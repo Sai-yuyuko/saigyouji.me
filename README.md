@@ -1,18 +1,24 @@
 # saigyouji.me
 
-A lightweight, fast-loading personal homepage for VRChat, themed after **Saigyouji Yuyuko** (midnight plum, sakura pink, and spirit-butterfly cerulean).
+Personal homepage and Japan Nationwide Angya (全国行脚) travel map for **Saigyouji UUZ** — live at [https://saigyouji.me](https://saigyouji.me).
 
-## Quick Customization
+## Highlights
 
-All profile details live in [`config.js`](./config.js):
+- **Yuyuko Dual Theme**: Midnight Sakura (dark) & Spring Sakura (light) glassmorphism with toggleable falling sakura petals and click-burst particles.
+- **Arcaea-Inspired Typography**: `GeosansLight` for display headings paired with `Exo-Light` for UI & clock digits, with clean CJK fallbacks.
+- **EN / 中 / 日 Multi-Language**: Instant client-side switching with browser-language auto-detection.
+- **Mini BGM Player**: Custom spinning-disc player with seekable progress bar, volume control, and *幽雅に咲かせ、墨染の桜* by TAMUSIC.
+- **Nationwide Angya Map ([travel.html](https://saigyouji.me/travel.html))**: Interactive 47-prefecture Japan SVG map highlighting visited prefectures in gold with per-prefecture notes and photo albums.
+- **Social Embeds & Zero Build**: Open Graph / Twitter Card preview metadata and pure static HTML/CSS/JS hosted on GitHub Pages.
 
-- **Profile**: Update `name`, `subtitle`, `statusText`, `bio`, and `tags`.
-- **Avatar**: Drop your avatar image into `assets/` (for example `assets/avatar.png`) and set `avatar: "./assets/avatar.png"`.
-- **Social Links**: Edit the `links` array (`type: "link"` opens a URL; `type: "copy"` copies an ID or email to the clipboard).
-- **VRChat Snapshots**: Put screenshots in `assets/` and update `image` paths inside the `gallery` array.
+## Project Structure
 
-## Deploy to GitHub Pages
+- `index.html`, `styles.css`, `app.js`, `config.js` — Main personal card page and localized configuration.
+- `travel.html`, `travel.css`, `travel.js`, `travel-data.js`, `japan-map-svg.js` — Interactive Japan 47-prefecture Angya map.
+- `assets/` — Avatar, minimalist sakura SVG favicon, BGM audio & cover art, and custom fonts.
+- `CNAME` — Custom domain binding (`saigyouji.me`) for GitHub Pages.
 
-1. Create a public repository on GitHub (for example `saigyouji-me`) and upload all files from this folder.
-2. Open **Settings → Pages** in the repository, set **Source** to **Deploy from a branch**, and select `main` / `/ (root)`.
-3. Under **Custom domain**, enter `saigyouji.me` (already included in `CNAME`) and enable **Enforce HTTPS** once DNS finishes propagating.
+## Quick Updates
+
+- **Profile, Links, BGM & Quotes**: Edit `config.js` (shared URLs/paths at the top, localized text inside `i18n`).
+- **Travel Map & Photos**: Add prefecture codes (`1`–`47`), notes, and photo paths (`./assets/travel/...`) inside `travel-data.js`.
