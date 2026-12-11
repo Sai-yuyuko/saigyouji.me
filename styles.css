@@ -338,6 +338,9 @@ body {
   align-items: center;
   gap: 7px;
   border: none;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
   background: transparent;
   color: var(--text-secondary);
   font-family: inherit;
