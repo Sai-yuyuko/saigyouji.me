@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=13" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
 </head>
 <body>
   <!-- Ambient Background Layers -->
@@ -124,32 +124,40 @@
     <!-- Mini BGM Player -->
     <section class="section" aria-label="Background Music">
       <div class="card bgm-card">
-        <div class="bgm-left">
-          <div id="bgm-disc" class="bgm-disc" aria-hidden="true">
-            <img id="bgm-cover" src="./assets/bgm-cover.jpg" alt="" />
-            <span class="bgm-disc-hole"></span>
+        <div class="bgm-top">
+          <div class="bgm-left">
+            <div id="bgm-disc" class="bgm-disc" aria-hidden="true">
+              <img id="bgm-cover" src="./assets/bgm-cover.jpg" alt="" />
+              <span class="bgm-disc-hole"></span>
+            </div>
+            <div class="bgm-info">
+              <span class="section-eyebrow">02 / BGM</span>
+              <div id="bgm-title" class="bgm-title">幽雅に咲かせ、墨染の桜</div>
+              <div id="bgm-artist" class="bgm-artist">TAMUSIC</div>
+            </div>
           </div>
-          <div class="bgm-info">
-            <span class="section-eyebrow">02 / BGM</span>
-            <div id="bgm-title" class="bgm-title">幽雅に咲かせ、墨染の桜</div>
-            <div id="bgm-artist" class="bgm-artist">TAMUSIC</div>
+
+          <div class="bgm-controls">
+            <div id="bgm-bars" class="bgm-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <input id="bgm-volume" class="bgm-volume" type="range" min="0" max="1" step="0.05" value="0.45" aria-label="BGM volume" />
+            <button id="bgm-toggle" class="bgm-play-btn" type="button" aria-label="Play or pause BGM">
+              <svg class="bgm-icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <polygon points="7,4 20,12 7,20" />
+              </svg>
+              <svg class="bgm-icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" rx="1" />
+                <rect x="14" y="4" width="4" height="16" rx="1" />
+              </svg>
+            </button>
           </div>
         </div>
 
-        <div class="bgm-controls">
-          <div id="bgm-bars" class="bgm-bars" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-          </div>
-          <input id="bgm-volume" class="bgm-volume" type="range" min="0" max="1" step="0.05" value="0.45" aria-label="BGM volume" />
-          <button id="bgm-toggle" class="bgm-play-btn" type="button" aria-label="Play or pause BGM">
-            <svg class="bgm-icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-              <polygon points="7,4 20,12 7,20" />
-            </svg>
-            <svg class="bgm-icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-              <rect x="6" y="4" width="4" height="16" rx="1" />
-              <rect x="14" y="4" width="4" height="16" rx="1" />
-            </svg>
-          </button>
+        <div id="bgm-progress-row" class="bgm-progress-row">
+          <span id="bgm-current" class="bgm-time">0:00</span>
+          <input id="bgm-seek" class="bgm-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek track progress" />
+          <span id="bgm-duration" class="bgm-time">3:35</span>
         </div>
       </div>
     </section>
@@ -194,6 +202,6 @@
   </div>
 
   <script src="./config.js?v=9"></script>
-  <script src="./app.js?v=14"></script>
+  <script src="./app.js?v=15"></script>
 </body>
 </html>

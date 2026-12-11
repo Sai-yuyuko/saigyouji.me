@@ -593,12 +593,44 @@ body {
 
 /* Mini BGM Player */
 .bgm-card {
-  padding: 16px 20px;
+  padding: 16px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bgm-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
+}
+
+.bgm-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bgm-time {
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+}
+
+.bgm-time:last-child {
+  text-align: right;
+}
+
+.bgm-seek {
+  flex: 1;
+  height: 4px;
+  accent-color: var(--sakura);
+  cursor: pointer;
+  margin: 0;
 }
 
 .bgm-left {

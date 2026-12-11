@@ -308,14 +308,57 @@
   const bgmBars = document.getElementById("bgm-bars");
   const bgmCover = document.getElementById("bgm-cover");
   const bgmVolume = document.getElementById("bgm-volume");
+  const bgmProgressRow = document.getElementById("bgm-progress-row");
+  const bgmSeek = document.getElementById("bgm-seek");
+  const bgmCurrent = document.getElementById("bgm-current");
+  const bgmDuration = document.getElementById("bgm-duration");
   if (bgmCover && bgmCfg.cover) bgmCover.src = bgmCfg.cover;
 
+  function formatTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const mins = Math.floor(sec / 60);
+    const secs = Math.floor(sec % 60);
+    return `${mins}:${String(secs).padStart(2, "0")}`;
+  }
+
   let bgmPlaying = false;
+  let isSeeking = false;
   let audioEl = null;
   let audioCtx = null;
   let synthTimer = null;
   let masterGain = null;
   let noteStep = 0;
+
+  if (bgmCfg.audioUrl) {
+    audioEl = new Audio(encodeURI(bgmCfg.audioUrl));
+    audioEl.loop = true;
+    audioEl.preload = "metadata";
+    audioEl.addEventListener("loadedmetadata", () => {
+      if (bgmDuration) bgmDuration.textContent = formatTime(audioEl.duration);
+    });
+    audioEl.addEventListener("timeupdate", () => {
+      if (isSeeking || !audioEl.duration) return;
+      if (bgmCurrent) bgmCurrent.textContent = formatTime(audioEl.currentTime);
+      if (bgmSeek) bgmSeek.value = String((audioEl.currentTime / audioEl.duration) * 100);
+    });
+  } else if (bgmProgressRow) {
+    bgmProgressRow.hidden = true;
+  }
+
+  if (bgmSeek) {
+    bgmSeek.addEventListener("pointerdown", () => { isSeeking = true; });
+    bgmSeek.addEventListener("input", () => {
+      if (!audioEl || !audioEl.duration) return;
+      const targetTime = (parseFloat(bgmSeek.value) / 100) * audioEl.duration;
+      if (bgmCurrent) bgmCurrent.textContent = formatTime(targetTime);
+    });
+    bgmSeek.addEventListener("change", () => {
+      if (audioEl && audioEl.duration) {
+        audioEl.currentTime = (parseFloat(bgmSeek.value) / 100) * audioEl.duration;
+      }
+      isSeeking = false;
+    });
+  }
 
   // Soft Japanese Hirajoshi pentatonic melody frequencies (Hz)
   const SAKURA_MELODY = [
@@ -364,11 +407,7 @@
 
   function startBgm() {
     const vol = bgmVolume ? parseFloat(bgmVolume.value) : 0.45;
-    if (bgmCfg.audioUrl) {
-      if (!audioEl) {
-        audioEl = new Audio(encodeURI(bgmCfg.audioUrl));
-        audioEl.loop = true;
-      }
+    if (bgmCfg.audioUrl && audioEl) {
       audioEl.volume = vol;
       audioEl.play().then(() => {
         setBgmVisual(true);
