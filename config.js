@@ -132,8 +132,8 @@ window.SITE_CONFIG = {
           source: "Arcaea Resonance"
         },
         {
-          text: "Every beat is a fleeting memory—catch it before it fades.",
-          source: "Rhythm Notes"
+          text: "Only that radiance, I never forgot.",
+          source: "Summer Pockets"
         },
         {
           text: "Warm coffee, the click of a shutter, and the quiet world at two in the morning.",
@@ -218,8 +218,8 @@ window.SITE_CONFIG = {
           source: "Arcaea 共鸣"
         },
         {
-          text: "每一个音符都是转瞬即逝的记忆，在消逝前抓住它。",
-          source: "音游笔记"
+          text: "唯有那份眩目，未曾忘却。",
+          source: "Summer Pockets"
         },
         {
           text: "热咖啡、快门声，和凌晨两点安静的世界。",
@@ -304,8 +304,8 @@ window.SITE_CONFIG = {
           source: "Arcaea の記憶"
         },
         {
-          text: "ひとつひとつのノーツは儚い記憶、消える前に捕まえて。",
-          source: "音ゲーノート"
+          text: "眩しさだけは、忘れなかった。",
+          source: "Summer Pockets"
         },
         {
           text: "温かいコーヒーとシャッター音、そして午前二時の静かな世界。",
