@@ -87,6 +87,7 @@
   const lightboxCaption = document.getElementById("lightbox-caption");
   const lightboxClose = document.getElementById("lightbox-close");
   const petalsBtn = document.getElementById("petals-toggle");
+  const themeToggle = document.getElementById("theme-toggle");
 
   function renderQuote() {
     const loc = getLocale();
@@ -115,6 +116,7 @@
     setText("gallery-title", loc.galleryTitle);
 
     if (petalsBtn && ui.petalsTitle) petalsBtn.title = ui.petalsTitle;
+    if (themeToggle && ui.themeTitle) themeToggle.title = ui.themeTitle;
 
     // Update active language pill
     document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -275,9 +277,21 @@
   updateClock();
   setInterval(updateClock, 1000);
 
-  // Lock to dark Midnight Sakura theme
-  document.documentElement.setAttribute("data-theme", "dark");
-  localStorage.removeItem("saigyouji-theme");
+  // Theme Toggle
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem("saigyouji-theme");
+  if (savedTheme === "light" || savedTheme === "dark") {
+    root.setAttribute("data-theme", savedTheme);
+  }
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("saigyouji-theme", next);
+      const ui = getLocale().ui || {};
+      showToast(next === "dark" ? ui.themeDark : ui.themeLight);
+    });
+  }
 
   // Lightweight Falling Sakura Petals & Spirit Motes Canvas
   const canvas = document.getElementById("sakura-canvas");
@@ -336,6 +350,7 @@
     function animate() {
       if (petalsEnabled) {
         ctx.clearRect(0, 0, width, height);
+        const isDark = root.getAttribute("data-theme") !== "light";
 
         for (let i = 0; i < petals.length; i++) {
           const p = petals[i];
@@ -357,14 +372,14 @@
           if (p.isSpirit) {
             ctx.beginPath();
             ctx.arc(0, 0, p.size, 0, Math.PI * 2);
-            ctx.fillStyle = "#9ec5f8";
+            ctx.fillStyle = isDark ? "#9ec5f8" : "#5e92db";
             ctx.fill();
           } else {
             ctx.beginPath();
             ctx.moveTo(0, -p.size);
             ctx.bezierCurveTo(p.size * 0.85, -p.size * 0.5, p.size * 0.7, p.size * 0.8, 0, p.size);
             ctx.bezierCurveTo(-p.size * 0.7, p.size * 0.8, -p.size * 0.85, -p.size * 0.5, 0, -p.size);
-            ctx.fillStyle = "#f6b2ce";
+            ctx.fillStyle = isDark ? "#f6b2ce" : "#e57aa6";
             ctx.fill();
           }
 
