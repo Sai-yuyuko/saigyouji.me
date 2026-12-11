@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#352954" />
+      <stop offset="55%" stop-color="#1e1a36" />
+      <stop offset="100%" stop-color="#121022" />
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f6acc8" stop-opacity="0.45" />
+      <stop offset="60%" stop-color="#91baf5" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#91baf5" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="petal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffdce9" />
+      <stop offset="100%" stop-color="#ec8db5" />
+    </linearGradient>
+    <linearGradient id="wing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d8ebff" />
+      <stop offset="100%" stop-color="#7daef0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="240" height="240" rx="120" fill="url(#bg)" />
+  <circle cx="120" cy="120" r="96" fill="url(#glow)" />
+  <circle cx="120" cy="120" r="102" fill="none" stroke="#f5b4ce" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="4 6" />
+
+  <!-- Stylized Sakura Blossom -->
+  <g transform="translate(120, 122)">
+    <g transform="rotate(0)">
+      <path d="M0,-10 C-18,-26 -24,-58 -6,-68 L0,-56 L6,-68 C24,-58 18,-26 0,-10 Z" fill="url(#petal)" opacity="0.92" />
+    </g>
+    <g transform="rotate(72)">
+      <path d="M0,-10 C-18,-26 -24,-58 -6,-68 L0,-56 L6,-68 C24,-58 18,-26 0,-10 Z" fill="url(#petal)" opacity="0.92" />
+    </g>
+    <g transform="rotate(144)">
+      <path d="M0,-10 C-18,-26 -24,-58 -6,-68 L0,-56 L6,-68 C24,-58 18,-26 0,-10 Z" fill="url(#petal)" opacity="0.92" />
+    </g>
+    <g transform="rotate(216)">
+      <path d="M0,-10 C-18,-26 -24,-58 -6,-68 L0,-56 L6,-68 C24,-58 18,-26 0,-10 Z" fill="url(#petal)" opacity="0.92" />
+    </g>
+    <g transform="rotate(288)">
+      <path d="M0,-10 C-18,-26 -24,-58 -6,-68 L0,-56 L6,-68 C24,-58 18,-26 0,-10 Z" fill="url(#petal)" opacity="0.92" />
+    </g>
+    <circle cx="0" cy="0" r="11" fill="#fff3f8" />
+    <circle cx="0" cy="0" r="5" fill="#7daef0" />
+  </g>
+
+  <!-- Spirit Butterfly accent -->
+  <g transform="translate(166, 72) rotate(18) scale(0.85)">
+    <path d="M0,0 C-14,-18 -28,-12 -22,4 C-18,12 -8,10 0,3 Z" fill="url(#wing)" opacity="0.9" />
+    <path d="M0,0 C14,-18 28,-12 22,4 C18,12 8,10 0,3 Z" fill="url(#wing)" opacity="0.9" />
+    <path d="M0,3 C-10,6 -16,18 -6,20 C-1,21 0,12 0,3 Z" fill="#f7b7d2" opacity="0.85" />
+    <path d="M0,3 C10,6 16,18 6,20 C1,21 0,12 0,3 Z" fill="#f7b7d2" opacity="0.85" />
+  </g>
+
+  <!-- Tiny luminous motes -->
+  <circle cx="62" cy="74" r="3" fill="#b7d7ff" opacity="0.85" />
+  <circle cx="76" cy="58" r="1.8" fill="#ffd4e5" opacity="0.75" />
+  <circle cx="176" cy="166" r="2.6" fill="#ffd4e5" opacity="0.8" />
+  <circle cx="66" cy="168" r="2" fill="#9bc2f7" opacity="0.7" />
+</svg>

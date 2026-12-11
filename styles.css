@@ -1,0 +1,753 @@
+/* ==========================================================================
+   Saigyouji Yuyuko Palette & Lightweight Glassmorphism Stylesheet
+   Dark Mode: Midnight Hakugyokurou (Deep Plum-Indigo + Sakura Pink + Spirit Blue)
+   Light Mode: Spring Hakugyokurou (Sakura Mist + Frosted Ivory + High-Contrast Ink)
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --bg-base: #121020;
+  --bg-gradient: radial-gradient(circle at 18% 12%, rgba(244, 166, 194, 0.16), transparent 46%),
+                 radial-gradient(circle at 84% 22%, rgba(133, 180, 245, 0.16), transparent 44%),
+                 radial-gradient(circle at 52% 88%, rgba(188, 128, 214, 0.12), transparent 50%),
+                 linear-gradient(165deg, #121020 0%, #1a1630 52%, #141428 100%);
+
+  --surface: rgba(28, 24, 48, 0.64);
+  --surface-hover: rgba(38, 32, 64, 0.8);
+  --surface-strong: rgba(24, 20, 42, 0.82);
+  --border: rgba(244, 182, 208, 0.18);
+  --border-hover: rgba(244, 182, 208, 0.42);
+  --shadow: 0 18px 42px rgba(6, 4, 16, 0.45);
+
+  --text-primary: #f7f2fa;
+  --text-secondary: #beb5d0;
+  --text-muted: #9389aa;
+
+  --sakura: #f5a9c7;
+  --sakura-soft: rgba(245, 169, 199, 0.14);
+  --cerulean: #8dbdf7;
+  --cerulean-soft: rgba(141, 189, 247, 0.15);
+
+  --orb-sakura: rgba(245, 152, 192, 0.2);
+  --orb-cerulean: rgba(125, 178, 246, 0.18);
+}
+
+[data-theme="light"] {
+  --bg-base: #faf4f8;
+  --bg-gradient: radial-gradient(circle at 16% 10%, rgba(244, 166, 194, 0.28), transparent 48%),
+                 radial-gradient(circle at 85% 20%, rgba(145, 189, 246, 0.26), transparent 46%),
+                 linear-gradient(165deg, #fdf6fa 0%, #f5f2fc 54%, #eef4fc 100%);
+
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-hover: rgba(255, 255, 255, 0.94);
+  --surface-strong: rgba(255, 255, 255, 0.9);
+  --border: rgba(186, 120, 154, 0.22);
+  --border-hover: rgba(186, 102, 145, 0.48);
+  --shadow: 0 14px 36px rgba(84, 58, 96, 0.09);
+
+  --text-primary: #251c36;
+  --text-secondary: #4e4266;
+  --text-muted: #6c6082;
+
+  --sakura: #cf568a;
+  --sakura-soft: rgba(207, 86, 138, 0.11);
+  --cerulean: #3f76c4;
+  --cerulean-soft: rgba(63, 118, 196, 0.11);
+
+  --orb-sakura: rgba(244, 166, 194, 0.24);
+  --orb-cerulean: rgba(133, 180, 245, 0.22);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-base);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: "Inter", "Noto Sans SC", "Hiragino Kaku Gothic ProN", "Yu Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Ambient Orbs & Sakura Canvas */
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(84px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-orb-sakura {
+  width: 340px;
+  height: 340px;
+  top: -80px;
+  left: -60px;
+  background: var(--orb-sakura);
+}
+
+.bg-orb-cerulean {
+  width: 380px;
+  height: 380px;
+  bottom: -100px;
+  right: -80px;
+  background: var(--orb-cerulean);
+}
+
+#sakura-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.35s ease;
+}
+
+#sakura-canvas.is-hidden {
+  opacity: 0;
+}
+
+/* Floating Top Bar */
+.topbar {
+  position: sticky;
+  top: 14px;
+  z-index: 20;
+  max-width: 760px;
+  margin: 14px auto 0;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-strong);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.94rem;
+  letter-spacing: 0.03em;
+}
+
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sakura), var(--cerulean));
+  box-shadow: 0 0 12px var(--sakura);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  gap: 2px;
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lang-btn:hover {
+  color: var(--text-primary);
+}
+
+.lang-btn.is-active {
+  color: var(--sakura);
+  background: var(--sakura-soft);
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.icon-btn:hover {
+  color: var(--sakura);
+  border-color: var(--border-hover);
+  background: var(--sakura-soft);
+  transform: translateY(-1px);
+}
+
+.icon-btn.is-off {
+  opacity: 0.45;
+}
+
+[data-theme="dark"] .icon-moon { display: none; }
+[data-theme="dark"] .icon-sun { display: block; }
+[data-theme="light"] .icon-moon { display: block; }
+[data-theme="light"] .icon-sun { display: none; }
+
+/* Main Container */
+.container {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 18px 56px;
+}
+
+/* Glass Card Base */
+.card {
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+}
+
+/* Hero Profile Card */
+.hero-card {
+  padding: 28px;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  border: 2px solid var(--border-hover);
+}
+
+.avatar-ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px dashed var(--sakura);
+  opacity: 0.55;
+  animation: slowSpin 26s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes slowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.hero-meta {
+  flex: 1;
+  min-width: 190px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--sakura);
+  background: var(--sakura-soft);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sakura);
+  box-shadow: 0 0 8px var(--sakura);
+}
+
+.profile-name {
+  margin: 0;
+  font-family: "Cormorant Garamond", "Noto Serif SC", "Yu Mincho", Georgia, serif;
+  font-size: 2.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+.profile-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.clock-box {
+  text-align: right;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--cerulean-soft);
+  border: 1px solid var(--border);
+  min-width: 118px;
+}
+
+.clock-time {
+  font-size: 1.45rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-sec {
+  font-size: 0.8rem;
+  color: var(--cerulean);
+  margin-left: 3px;
+  vertical-align: super;
+}
+
+.clock-date {
+  margin-top: 3px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-bio {
+  margin: 20px 0 18px;
+  font-size: 0.98rem;
+  color: var(--text-secondary);
+}
+
+.tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+}
+
+.tag:nth-child(odd) {
+  color: var(--sakura);
+  background: var(--sakura-soft);
+}
+
+.tag:nth-child(even) {
+  color: var(--cerulean);
+  background: var(--cerulean-soft);
+}
+
+/* Sections */
+.section {
+  margin-top: 26px;
+  scroll-margin-top: 84px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 4px 12px;
+}
+
+.section-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sakura);
+}
+
+.section-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", "Noto Serif SC", "Yu Mincho", Georgia, serif;
+  font-size: 1.32rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Social Links Grid */
+.links-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.links-grid > .link-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.link-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 16px;
+  text-decoration: none;
+  color: var(--text-primary);
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.link-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-hover);
+  background: var(--surface-hover);
+}
+
+.link-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.link-card[data-accent="sakura"] .link-icon {
+  color: var(--sakura);
+  background: var(--sakura-soft);
+}
+
+.link-card[data-accent="cerulean"] .link-icon {
+  color: var(--cerulean);
+  background: var(--cerulean-soft);
+}
+
+.link-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.link-name {
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.link-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.link-arrow {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  transition: transform 0.22s ease, color 0.22s ease;
+}
+
+.link-card:hover .link-arrow {
+  color: var(--sakura);
+  transform: translateX(3px);
+}
+
+/* Quote Card */
+.quote-card {
+  padding: 22px 24px;
+}
+
+.quote-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.pill-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--sakura-soft);
+  color: var(--sakura);
+  font-size: 0.78rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pill-btn:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+.quote-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", "Noto Serif SC", "Yu Mincho", Georgia, serif;
+  font-size: 1.28rem;
+  color: var(--text-primary);
+  line-height: 1.75;
+}
+
+.quote-source {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* Gallery Grid */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gallery-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.gallery-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-hover);
+}
+
+.gallery-media {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--sakura-soft), var(--cerulean-soft));
+}
+
+.gallery-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  padding: 12px;
+  text-align: center;
+}
+
+.gallery-meta {
+  padding: 11px 13px 13px;
+}
+
+.gallery-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.gallery-caption {
+  margin-top: 2px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Footer */
+.footer {
+  margin-top: 38px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.footer-sep {
+  color: var(--sakura);
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%) translateY(16px);
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-hover);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 50;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 8, 20, 0.86);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox img {
+  max-width: min(92vw, 960px);
+  max-height: 78vh;
+  border-radius: 16px;
+  border: 1px solid rgba(244, 182, 208, 0.3);
+}
+
+.lightbox-caption {
+  margin-top: 12px;
+  color: #f4eef8;
+  font-size: 0.9rem;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 182, 208, 0.35);
+  background: rgba(24, 20, 42, 0.75);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* Mobile Responsive */
+@media (max-width: 640px) {
+  .topbar {
+    margin: 10px 12px 0;
+    padding: 8px 14px;
+  }
+
+  .container {
+    padding: 18px 12px 44px;
+  }
+
+  .hero-card {
+    padding: 22px 18px;
+  }
+
+  .hero-top {
+    gap: 14px;
+  }
+
+  .clock-box {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .links-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-ring {
+    animation: none;
+  }
+  #sakura-canvas {
+    display: none;
+  }
+}

@@ -1,0 +1,245 @@
+// ============================================================================
+// Site Configuration for saigyouji.me (EN / 中文 / 日本語)
+// Edit shared URLs/images below, and customize text per language inside i18n.
+// ============================================================================
+
+window.SITE_CONFIG = {
+  brandText: "saigyouji.me",
+  avatar: "./assets/avatar.jpg",
+  defaultLang: "en",             // Fallback if visitor browser language is not zh/ja
+  showGallery: false,            // Set to true when you want to display VRChat snapshots
+
+  // Shared social links (descriptions are localized inside i18n.linksDesc)
+  links: [
+    {
+      id: "vrchat",
+      name: "VRChat",
+      icon: "vrchat",
+      type: "link",
+      url: "https://vrchat.com/home/user/usr_580eb207-7eda-4b2d-9dca-74e80f0c4b38",
+      accent: "sakura"
+    },
+    {
+      id: "twitter",
+      name: "X (Twitter)",
+      icon: "twitter",
+      type: "link",
+      url: "https://x.com/uuz_arcadexr",
+      accent: "cerulean"
+    },
+    {
+      id: "github",
+      name: "GitHub",
+      icon: "github",
+      type: "link",
+      url: "https://github.com/Sai-yuyuko",
+      accent: "cerulean"
+    },
+    {
+      id: "steam",
+      name: "Steam",
+      icon: "steam",
+      type: "link",
+      url: "https://steamcommunity.com/profiles/76561199182283731/",
+      accent: "sakura"
+    },
+    {
+      id: "discord",
+      name: "Discord",
+      icon: "discord",
+      type: "link",
+      url: "https://discord.com/users/1346426737222877196",
+      accent: "sakura"
+    }
+    // Uncomment after checking your CHUNITHM JP Friend Code on CHUNITHM-NET:
+    // ,{
+    //   id: "chunithm",
+    //   name: "CHUNITHM (JP)",
+    //   icon: "chunithm",
+    //   type: "copy",
+    //   copyValue: "00000000000",
+    //   accent: "cerulean"
+    // }
+  ],
+
+  // Shared gallery image paths (titles & captions are localized inside i18n.gallery)
+  galleryImages: [
+    "", // e.g. "./assets/photo1.jpg"
+    "", // e.g. "./assets/photo2.jpg"
+    ""  // e.g. "./assets/photo3.jpg"
+  ],
+
+  // Localized content for English, Simplified Chinese, and Japanese
+  i18n: {
+    en: {
+      htmlLang: "en",
+      siteTitle: "Saigyouji UUZ · Hakugyokurou Profile",
+      name: "Saigyouji UUZ",
+      subtitle: "Hakugyokurou · VRChat Player",
+      statusText: "Wandering under sakura · VRChat",
+      bio: "Hi, I'm UUZ! A Touhou & rhythm game enthusiast who enjoys tinkering in Unity and taking snapshots around VRChat. Off-screen, you'll probably find me brewing coffee or cooking something good. Feel free to say hi!",
+      tags: ["Unity", "Photography", "Cooking", "Coffee", "Touhou", "Rhythm Games"],
+      linksTitle: "Find Me Here",
+      linksDesc: {
+        vrchat: "Add me / View profile",
+        twitter: "Photos & daily posts",
+        github: "Code & side projects",
+        steam: "Let's play together",
+        discord: "View profile / Add friend",
+        chunithm: "Click to copy Friend Code"
+      },
+      shuffleBtn: "Shuffle ↻",
+      quotes: [
+        {
+          text: "Let me rest beneath the spring blossoms, on that night of the full moon in the second month.",
+          source: "Saigyo · Sankashu"
+        },
+        {
+          text: "Wherever cherry petals drift, even the night breeze turns gentle.",
+          source: "Hakugyokurou Notes"
+        },
+        {
+          text: "A quiet VRChat world and a bright moon are all it takes to unwind.",
+          source: "Late Night Log"
+        },
+        {
+          text: "Spirit butterflies, pale moonlight, and a quiet corner to stop by.",
+          source: "Saigyouji.me"
+        }
+      ],
+      galleryTitle: "VRChat Gallery",
+      galleryPlaceholder: "Add a VRChat snapshot",
+      gallery: [
+        { title: "Midnight Sakura", caption: "Reserved for a favorite VRChat world view" },
+        { title: "Spirit Butterflies", caption: "Moments captured with friends in VRChat" },
+        { title: "Quiet Stroll", caption: "Late-night world hopping snapshot" }
+      ],
+      ui: {
+        petalsTitle: "Toggle sakura petals",
+        themeTitle: "Toggle theme",
+        copied: "Copied",
+        quoteRefreshed: "Quote refreshed ✦",
+        galleryHint: "Drop screenshots into assets/ and set their paths in config.js",
+        themeDark: "Midnight Sakura theme",
+        themeLight: "Spring Sakura theme",
+        petalsOn: "Sakura petals enabled",
+        petalsOff: "Sakura petals paused",
+        langSwitched: "Language: English"
+      }
+    },
+
+    zh: {
+      htmlLang: "zh-CN",
+      siteTitle: "Saigyouji UUZ · 幽幽子的白玉楼名片",
+      name: "Saigyouji UUZ",
+      subtitle: "西行寺 · VRChat 玩家",
+      statusText: "在白玉楼赏樱中 · VRChat",
+      bio: "你好，我是 UUZ！平时喜欢在 VRChat 里到处拍照、折腾 Unity，也是东方和音游爱好者。线下的话，大概率在煮咖啡或者研究做饭。欢迎随时来找我玩！",
+      tags: ["Unity", "拍照", "烹饪", "咖啡", "东方 Project", "音游"],
+      linksTitle: "在这里找到我",
+      linksDesc: {
+        vrchat: "加好友 / 查看主页",
+        twitter: "日常 / VRC 照片与动态",
+        github: "代码与小项目",
+        steam: "一起联机打游戏",
+        discord: "查看主页 / 添加好友",
+        chunithm: "点击复制日服好友码"
+      },
+      shuffleBtn: "换一句 ↻",
+      quotes: [
+        {
+          text: "愿于春花之下死去，在那二月的望月之时。",
+          source: "西行法师 ·《山家集》"
+        },
+        {
+          text: "樱花飘落的地方，风也会变得温柔起来。",
+          source: "白玉楼随笔"
+        },
+        {
+          text: "今晚的月亮很亮，适合在 VRChat 里找个安静的图发呆。",
+          source: "VRChat 夜间记录"
+        },
+        {
+          text: "幽蝶翩跹，灯火微明，欢迎路过这片小小的花园。",
+          source: "Saigyouji.me"
+        }
+      ],
+      galleryTitle: "白玉楼相册",
+      galleryPlaceholder: "等待放入 VRC 截图",
+      gallery: [
+        { title: "白玉楼 · 夜樱", caption: "留给第一张最喜欢的 VRC 风景照" },
+        { title: "幽蝶 · 邂逅", caption: "和好友们在地图里拍的合影" },
+        { title: "微光 · 漫游", caption: "某个安静夜晚的闲逛记录" }
+      ],
+      ui: {
+        petalsTitle: "开关樱花飘落",
+        themeTitle: "切换明暗主题",
+        copied: "已复制",
+        quoteRefreshed: "已切换一句漫语 ✦",
+        galleryHint: "把 VRC 截图放到 assets 文件夹并在 config.js 里填写路径即可展示",
+        themeDark: "已切换到冥界夜樱模式",
+        themeLight: "已切换到白玉楼春樱模式",
+        petalsOn: "已开启樱花飘落",
+        petalsOff: "已暂停樱花飘落",
+        langSwitched: "已切换为简体中文"
+      }
+    },
+
+    ja: {
+      htmlLang: "ja",
+      siteTitle: "Saigyouji UUZ · 白玉楼プロフィール",
+      name: "Saigyouji UUZ",
+      subtitle: "西行寺 · VRChat プレイヤー",
+      statusText: "白玉楼で夜桜見物中 · VRChat",
+      bio: "こんにちは、UUZ です！VRChat での写真撮影や Unity いじりが好きな、東方＆音ゲー好きです。オフラインではだいたいコーヒーを淹れたり料理したりしています。気軽に話しかけてくださいね！",
+      tags: ["Unity", "写真撮影", "料理", "コーヒー", "東方Project", "音ゲー"],
+      linksTitle: "リンク集",
+      linksDesc: {
+        vrchat: "プロフィール / フレンド申請",
+        twitter: "写真や日常のポスト",
+        github: "コードと小さな制作物",
+        steam: "一緒にゲームしよう",
+        discord: "プロフィール / フレンド申請",
+        chunithm: "フレンドコードをコピー"
+      },
+      shuffleBtn: "もう一句 ↻",
+      quotes: [
+        {
+          text: "願はくは花の下にて春死なん、その如月の望月のころ。",
+          source: "西行法師・『山家集』"
+        },
+        {
+          text: "桜の舞うところでは、夜風もどこか優しくなる。",
+          source: "白玉楼メモ"
+        },
+        {
+          text: "静かな VRChat ワールドと月明かりがあれば、今夜はそれで十分。",
+          source: "深夜の散歩記録"
+        },
+        {
+          text: "幽蝶が舞い、灯りが揺れる小さな庭へようこそ。",
+          source: "Saigyouji.me"
+        }
+      ],
+      galleryTitle: "VRChat アルバム",
+      galleryPlaceholder: "VRC スクショを追加予定",
+      gallery: [
+        { title: "白玉楼・夜桜", caption: "お気に入りのワールド風景用" },
+        { title: "幽蝶・出会い", caption: "フレンドとの記念写真用" },
+        { title: "微光・散策", caption: "静かな夜のワールド巡り記録" }
+      ],
+      ui: {
+        petalsTitle: "桜吹雪のオン / オフ",
+        themeTitle: "ライト / ダーク切替",
+        copied: "コピーしました",
+        quoteRefreshed: "ことばを更新しました ✦",
+        galleryHint: "assets フォルダに画像を入れて config.js にパスを設定してください",
+        themeDark: "冥界夜桜テーマに切替",
+        themeLight: "白玉楼春桜テーマに切替",
+        petalsOn: "桜吹雪をオンにしました",
+        petalsOff: "桜吹雪を一時停止しました",
+        langSwitched: "日本語に切り替えました"
+      }
+    }
+  }
+};
