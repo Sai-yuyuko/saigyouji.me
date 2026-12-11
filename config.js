@@ -35,7 +35,7 @@ window.SITE_CONFIG = {
     },
     {
       id: "twitter",
-      name: "X (Twitter)",
+      name: "X",
       icon: "twitter",
       type: "link",
       url: "https://x.com/uuz_arcadexr",
