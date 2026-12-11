@@ -144,8 +144,8 @@ window.SITE_CONFIG = {
           source: "Snapshot Journal"
         },
         {
-          text: "Like pour-over coffee, take it slow—the best aftertaste never rushes.",
-          source: "Coffee Break"
+          text: "Let's 牛乳 Dance!",
+          source: "Saigyouji UUZ"
         }
       ],
       galleryTitle: "VRChat Gallery",
@@ -230,8 +230,8 @@ window.SITE_CONFIG = {
           source: "光影日记"
         },
         {
-          text: "像手冲咖啡一样，慢一点，余韵才会出来。",
-          source: "咖啡时间"
+          text: "Let's 牛乳 Dance!",
+          source: "Saigyouji UUZ"
         }
       ],
       galleryTitle: "白玉楼相册",
@@ -316,8 +316,8 @@ window.SITE_CONFIG = {
           source: "ファインダー越し"
         },
         {
-          text: "ハンドドリップのコーヒーみたいに、ゆっくり焦らず、余韻を楽しむ。",
-          source: "コーヒーブレイク"
+          text: "Let's 牛乳 Dance!",
+          source: "Saigyouji UUZ"
         }
       ],
       galleryTitle: "VRChat アルバム",
