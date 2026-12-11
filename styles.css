@@ -12,6 +12,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "ExoLight";
+  src: url("./assets/Exo-Light.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root,
 [data-theme="dark"] {
   --bg-base: #121020;
@@ -83,7 +91,7 @@ body {
   background-image: var(--bg-gradient);
   background-attachment: fixed;
   color: var(--text-primary);
-  font-family: "Inter", "Noto Sans SC", "Hiragino Kaku Gothic ProN", "Yu Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "ExoLight", "Inter", "Noto Sans SC", "Hiragino Kaku Gothic ProN", "Yu Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -373,7 +381,7 @@ body {
 }
 
 .clock-time {
-  font-family: "GeosansLight", "Inter", sans-serif;
+  font-family: "ExoLight", "GeosansLight", sans-serif;
   font-size: 1.55rem;
   font-weight: 400;
   letter-spacing: 0.05em;
@@ -477,8 +485,8 @@ body {
 }
 
 .section-eyebrow {
-  font-family: "GeosansLight", "Inter", sans-serif;
-  font-size: 0.78rem;
+  font-family: "ExoLight", "GeosansLight", sans-serif;
+  font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
