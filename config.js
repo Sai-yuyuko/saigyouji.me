@@ -42,12 +42,20 @@ window.SITE_CONFIG = {
       accent: "cerulean"
     },
     {
-      id: "github",
-      name: "GitHub",
-      icon: "github",
+      id: "discord",
+      name: "Discord",
+      icon: "discord",
       type: "link",
-      url: "https://github.com/Sai-yuyuko",
+      url: "https://discord.com/users/1346426737222877196",
       accent: "cerulean"
+    },
+    {
+      id: "line",
+      name: "LINE",
+      icon: "line",
+      type: "link",
+      url: "https://line.me/ti/p/cDgYkKmQtM",
+      accent: "sakura"
     },
     {
       id: "steam",
@@ -58,22 +66,13 @@ window.SITE_CONFIG = {
       accent: "sakura"
     },
     {
-      id: "discord",
-      name: "Discord",
-      icon: "discord",
+      id: "github",
+      name: "GitHub",
+      icon: "github",
       type: "link",
-      url: "https://discord.com/users/1346426737222877196",
-      accent: "sakura"
+      url: "https://github.com/Sai-yuyuko",
+      accent: "cerulean"
     }
-    // Uncomment after checking your CHUNITHM JP Friend Code on CHUNITHM-NET:
-    // ,{
-    //   id: "chunithm",
-    //   name: "CHUNITHM (JP)",
-    //   icon: "chunithm",
-    //   type: "copy",
-    //   copyValue: "00000000000",
-    //   accent: "cerulean"
-    // }
   ],
 
   // Shared gallery image paths (titles & captions are localized inside i18n.gallery)
@@ -102,10 +101,10 @@ window.SITE_CONFIG = {
       linksDesc: {
         vrchat: "Add me / View profile",
         twitter: "Photos & daily posts",
-        github: "Code & side projects",
-        steam: "Let's play together",
         discord: "View profile / Add friend",
-        chunithm: "Click to copy Friend Code"
+        line: "Add me on LINE",
+        steam: "Let's play together",
+        github: "Code & side projects"
       },
       shuffleBtn: "Shuffle ↻",
       quotes: [
@@ -190,10 +189,10 @@ window.SITE_CONFIG = {
       linksDesc: {
         vrchat: "加好友 / 查看主页",
         twitter: "日常 / VRC 照片与动态",
-        github: "代码与小项目",
-        steam: "一起联机打游戏",
         discord: "查看主页 / 添加好友",
-        chunithm: "点击复制日服好友码"
+        line: "添加 LINE 好友",
+        steam: "一起联机打游戏",
+        github: "代码与小项目"
       },
       shuffleBtn: "换一句 ↻",
       quotes: [
@@ -278,10 +277,10 @@ window.SITE_CONFIG = {
       linksDesc: {
         vrchat: "プロフィール / フレンド申請",
         twitter: "写真や日常のポスト",
-        github: "コードと小さな制作物",
-        steam: "一緒にゲームしよう",
         discord: "プロフィール / フレンド申請",
-        chunithm: "フレンドコードをコピー"
+        line: "LINE で友だち追加",
+        steam: "一緒にゲームしよう",
+        github: "コードと小さな制作物"
       },
       shuffleBtn: "もう一句 ↻",
       quotes: [
