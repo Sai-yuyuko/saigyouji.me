@@ -1,0 +1,394 @@
+/* ==========================================================================
+   Nationwide Angya (CHUNITHM-style Japan 47 Map) Stylesheet
+   Extends styles.css with gold pilgrimage highlights & split map/album layout
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --angya-gold: #f6c758;
+  --angya-gold-hover: #ffe082;
+  --angya-gold-soft: rgba(246, 199, 88, 0.16);
+  --angya-gold-glow: rgba(246, 199, 88, 0.42);
+  --map-unvisited: rgba(154, 142, 192, 0.15);
+  --map-unvisited-hover: rgba(245, 169, 199, 0.28);
+  --map-stroke: rgba(244, 195, 220, 0.28);
+}
+
+[data-theme="light"] {
+  --angya-gold: #e09f1f;
+  --angya-gold-hover: #f2b738;
+  --angya-gold-soft: rgba(224, 159, 31, 0.14);
+  --angya-gold-glow: rgba(224, 159, 31, 0.34);
+  --map-unvisited: rgba(120, 102, 150, 0.14);
+  --map-unvisited-hover: rgba(184, 60, 114, 0.22);
+  --map-stroke: rgba(98, 76, 128, 0.28);
+}
+
+/* Wider container for map + album panel */
+.topbar--wide,
+.container--wide {
+  max-width: 1040px;
+}
+
+/* Header & Progress Card */
+.angya-header {
+  padding: 24px 26px;
+}
+
+.angya-header-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.angya-title {
+  margin: 6px 0 6px;
+  font-family: "GeosansLight", "Noto Serif SC", "Yu Mincho", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.angya-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  max-width: 560px;
+}
+
+.angya-stats {
+  text-align: right;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: var(--angya-gold-soft);
+  border: 1px solid rgba(246, 199, 88, 0.36);
+  min-width: 156px;
+}
+
+.angya-count {
+  font-family: "ExoLight", "GeosansLight", sans-serif;
+  font-size: 1.65rem;
+  font-weight: 600;
+  color: var(--angya-gold);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.angya-count small {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.angya-percent {
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.05em;
+}
+
+.angya-bar-track {
+  margin-top: 18px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--map-unvisited);
+  overflow: hidden;
+}
+
+.angya-bar-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sakura), var(--angya-gold));
+  box-shadow: 0 0 14px var(--angya-gold-glow);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Main Split Grid */
+.angya-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+  gap: 18px;
+  align-items: start;
+}
+
+/* Map Card */
+.map-card {
+  position: relative;
+  padding: 18px;
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legend-dot--gold {
+  background: var(--angya-gold);
+  box-shadow: 0 0 8px var(--angya-gold-glow);
+}
+
+.legend-dot--empty {
+  background: var(--map-unvisited);
+  border: 1px solid var(--map-stroke);
+}
+
+.map-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.94;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.map-stage svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.map-stage .prefecture {
+  cursor: pointer;
+  transition: fill 0.2s ease, filter 0.2s ease, stroke 0.2s ease;
+}
+
+.map-stage .prefecture polygon,
+.map-stage .prefecture path {
+  fill: var(--map-unvisited);
+  stroke: var(--map-stroke);
+  stroke-width: 0.9;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.map-stage .prefecture:hover polygon,
+.map-stage .prefecture:hover path {
+  fill: var(--map-unvisited-hover);
+}
+
+.map-stage .prefecture.is-visited polygon,
+.map-stage .prefecture.is-visited path {
+  fill: var(--angya-gold);
+  stroke: rgba(255, 248, 225, 0.72);
+  stroke-width: 1;
+}
+
+.map-stage .prefecture.is-visited {
+  filter: drop-shadow(0 0 3px var(--angya-gold-glow));
+}
+
+.map-stage .prefecture.is-visited:hover polygon,
+.map-stage .prefecture.is-visited:hover path {
+  fill: var(--angya-gold-hover);
+}
+
+.map-stage .prefecture.is-selected polygon,
+.map-stage .prefecture.is-selected path {
+  stroke: var(--sakura);
+  stroke-width: 1.8;
+}
+
+.map-stage .prefecture.is-selected {
+  filter: drop-shadow(0 0 6px rgba(245, 169, 199, 0.55));
+}
+
+.map-stage .boundary-line {
+  stroke: var(--border-hover);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+/* Floating Map Tooltip */
+.map-tooltip {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: var(--surface-strong);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-hover);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translate(-50%, -120%);
+  transition: opacity 0.14s ease;
+  white-space: nowrap;
+}
+
+.map-tooltip.is-visible {
+  opacity: 1;
+}
+
+.map-tooltip-badge {
+  margin-left: 6px;
+  font-size: 0.7rem;
+  color: var(--angya-gold);
+  font-weight: 600;
+}
+
+/* Detail & Album Panel */
+.detail-card {
+  padding: 22px;
+  position: sticky;
+  top: 84px;
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.detail-name {
+  margin: 0;
+  font-family: "GeosansLight", "Noto Serif SC", "Yu Mincho", Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 400;
+}
+
+.detail-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.detail-badge--visited {
+  color: var(--angya-gold);
+  background: var(--angya-gold-soft);
+  border: 1px solid rgba(246, 199, 88, 0.4);
+}
+
+.detail-badge--unvisited {
+  color: var(--text-muted);
+  background: var(--map-unvisited);
+  border: 1px solid var(--border);
+}
+
+.detail-date {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--cerulean);
+}
+
+.detail-note {
+  margin: 12px 0 16px;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.album-thumb {
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  background: var(--surface-hover);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.album-thumb:hover {
+  transform: translateY(-2px);
+  border-color: var(--angya-gold);
+}
+
+.album-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.album-empty {
+  padding: 20px 14px;
+  border-radius: 14px;
+  border: 1px dashed var(--border);
+  background: var(--sakura-soft);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* Cleared Prefecture Chips */
+.chips-card {
+  margin-top: 18px;
+  padding: 18px 22px;
+}
+
+.chips-row {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pref-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 199, 88, 0.35);
+  background: var(--angya-gold-soft);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pref-chip:hover,
+.pref-chip.is-selected {
+  border-color: var(--angya-gold);
+  color: var(--angya-gold);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 820px) {
+  .angya-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-card {
+    position: static;
+  }
+
+  .angya-stats {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+}

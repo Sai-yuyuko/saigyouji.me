@@ -88,6 +88,8 @@ window.SITE_CONFIG = {
     en: {
       htmlLang: "en",
       siteTitle: "Hakugyokurou",
+      navHome: "Home",
+      navTravel: "Angya",
       name: "Saigyouji UUZ",
       statusText: "Wandering under sakura",
       bio: "Hi, I'm UUZ! A Touhou & rhythm game enthusiast who enjoys tinkering in Unity and taking snapshots around VRChat. Off-screen, you'll probably find me brewing coffee or cooking something good. Feel free to say hi!",
@@ -174,6 +176,8 @@ window.SITE_CONFIG = {
     zh: {
       htmlLang: "zh-CN",
       siteTitle: "幽幽子的白玉楼",
+      navHome: "主页",
+      navTravel: "全国行脚",
       name: "Saigyouji UUZ",
       statusText: "在白玉楼赏樱中",
       bio: "你好，我是 UUZ！平时喜欢在 VRChat 里到处拍照、折腾 Unity，也是东方和音游爱好者。线下的话，大概率在煮咖啡或者研究做饭。欢迎随时来找我玩！",
@@ -260,6 +264,8 @@ window.SITE_CONFIG = {
     ja: {
       htmlLang: "ja",
       siteTitle: "幽々子の白玉楼",
+      navHome: "ホーム",
+      navTravel: "全国行脚",
       name: "Saigyouji UUZ",
       statusText: "白玉楼で夜桜見物中",
       bio: "こんにちは、UUZ です！VRChat での写真撮影や Unity いじりが好きな、東方＆音ゲー好きです。オフラインではだいたいコーヒーを淹れたり料理したりしています。気軽に話しかけてくださいね！",

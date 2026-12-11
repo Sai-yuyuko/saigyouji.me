@@ -109,6 +109,8 @@
     if (avatarEl) avatarEl.alt = `${loc.name || "Saigyouji"} Avatar`;
 
     setText("profile-name", loc.name);
+    setText("nav-home", loc.navHome || "Home");
+    setText("nav-travel", loc.navTravel || "Angya");
     setText("profile-subtitle", loc.subtitle);
     setText("profile-status", loc.statusText);
     setText("profile-bio", loc.bio);

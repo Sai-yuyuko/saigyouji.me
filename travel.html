@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全国行脚 · 幽幽子的白玉楼</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./travel.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-sakura" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-cerulean" aria-hidden="true"></div>
+  <canvas id="sakura-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Top Bar -->
+  <header class="topbar topbar--wide">
+    <a class="brand" href="./index.html" aria-label="Back to home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>saigyouji.me</span>
+    </a>
+
+    <nav class="topbar-nav" aria-label="Site navigation">
+      <a id="nav-home" class="nav-link" href="./index.html">Home</a>
+      <a id="nav-travel" class="nav-link is-active" href="./travel.html">Angya</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button class="lang-btn" type="button" data-lang="en">EN</button>
+        <button class="lang-btn" type="button" data-lang="zh">中</button>
+        <button class="lang-btn" type="button" data-lang="ja">日</button>
+      </div>
+      <button id="petals-toggle" class="icon-btn" type="button" title="Toggle sakura petals" aria-label="Toggle falling sakura petals">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3c2 2.5 3.5 5 2 8-1.2 2.4-2 3-2 3s-.8-.6-2-3c-1.5-3 0-5.5 2-8z" />
+          <path d="M12 14c3-1.2 6-1 8 1-2.5 2-5.5 2.5-8 1" />
+          <path d="M12 14c-3-1.2-6-1-8 1 2.5 2 5.5 2.5 8 1" />
+          <path d="M12 14c1.8 2.4 2 5.2.5 7-2-1.5-2.5-4.3-.5-7" />
+        </svg>
+      </button>
+      <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle light and dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container container--wide">
+    <!-- Angya Progress Header -->
+    <section class="card angya-header">
+      <div class="angya-header-top">
+        <div>
+          <span id="angya-eyebrow" class="section-eyebrow">NATIONWIDE ANGYA · JAPAN 47</span>
+          <h1 id="angya-title" class="angya-title">Travel & Pilgrimage Map</h1>
+          <p id="angya-subtitle" class="angya-subtitle"></p>
+        </div>
+        <div class="angya-stats">
+          <div class="angya-count"><span id="visited-count">0</span> <small>/ 47</small></div>
+          <div id="angya-percent" class="angya-percent">0% · PREFECTURES CLEARED</div>
+        </div>
+      </div>
+      <div class="angya-bar-track" aria-hidden="true">
+        <div id="angya-bar-fill" class="angya-bar-fill"></div>
+      </div>
+    </section>
+
+    <!-- Map + Album Detail Grid -->
+    <section class="angya-grid">
+      <div class="card map-card">
+        <div class="map-legend">
+          <span class="legend-item"><span class="legend-dot legend-dot--gold"></span><span id="legend-visited">Visited</span></span>
+          <span class="legend-item"><span class="legend-dot legend-dot--empty"></span><span id="legend-unvisited">Unvisited</span></span>
+        </div>
+        <div id="map-stage" class="map-stage" aria-label="Interactive map of Japan's 47 prefectures"></div>
+      </div>
+
+      <aside id="detail-card" class="card detail-card" aria-live="polite">
+        <div class="detail-head">
+          <h2 id="detail-name" class="detail-name">Tokyo</h2>
+          <span id="detail-badge" class="detail-badge detail-badge--visited">CLEARED</span>
+        </div>
+        <div id="detail-date" class="detail-date"></div>
+        <p id="detail-note" class="detail-note"></p>
+        <div id="detail-album"></div>
+      </aside>
+    </section>
+
+    <!-- Quick Cleared Regions Chips -->
+    <section class="card chips-card">
+      <span id="chips-title" class="section-eyebrow">CLEARED REGIONS</span>
+      <div id="chips-row" class="chips-row"></div>
+    </section>
+
+    <footer class="footer">
+      <span>© <span id="footer-year">2026</span> saigyouji.me</span>
+      <span class="footer-sep">·</span>
+      <span>Hakugyokurou · Nationwide Angya</span>
+    </footer>
+  </main>
+
+  <div id="map-tooltip" class="map-tooltip" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close preview">✕</button>
+    <img id="lightbox-img" src="" alt="" />
+    <p id="lightbox-caption" class="lightbox-caption"></p>
+  </div>
+
+  <script src="./japan-map-svg.js"></script>
+  <script src="./travel-data.js"></script>
+  <script src="./travel.js"></script>
+</body>
+</html>
