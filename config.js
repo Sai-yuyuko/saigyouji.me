@@ -19,7 +19,7 @@ window.SITE_CONFIG = {
   // Leave audioUrl empty to use the built-in soft Hakugyokurou music-box synth,
   // or drop an MP3 into assets/ and set audioUrl: "./assets/bgm.mp3"
   bgm: {
-    audioUrl: "./assets/TAMUSIC - 幽雅に咲かせ、墨染の桜_H.ogg",
+    audioUrl: "./assets/bgm.mp3",
     cover: "./assets/avatar.jpg"
   },
 
