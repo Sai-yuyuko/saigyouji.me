@@ -4,6 +4,14 @@
    Light Mode: Spring Hakugyokurou (Sakura Mist + Frosted Ivory + High-Contrast Ink)
    ========================================================================== */
 
+@font-face {
+  font-family: "GeosansLight";
+  src: url("./assets/GeosansLight.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root,
 [data-theme="dark"] {
   --bg-base: #121020;
@@ -75,7 +83,7 @@ body {
   background-image: var(--bg-gradient);
   background-attachment: fixed;
   color: var(--text-primary);
-  font-family: "Inter", "Noto Sans SC", "Hiragino Kaku Gothic ProN", "Yu Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "GeosansLight", "Inter", "Noto Sans SC", "Hiragino Kaku Gothic ProN", "Yu Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -318,10 +326,10 @@ body {
 
 .profile-name {
   margin: 0;
-  font-family: "Cormorant Garamond", "Noto Serif SC", "Yu Mincho", Georgia, serif;
-  font-size: 2.15rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-family: "GeosansLight", "Noto Serif SC", "Yu Mincho", Georgia, serif;
+  font-size: 2.25rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
   line-height: 1.25;
 }
 
@@ -476,9 +484,10 @@ body {
 
 .section-title {
   margin: 0;
-  font-family: "Cormorant Garamond", "Noto Serif SC", "Yu Mincho", Georgia, serif;
+  font-family: "GeosansLight", "Noto Serif SC", "Yu Mincho", Georgia, serif;
   font-size: 1.32rem;
-  font-weight: 600;
+  font-weight: 400;
+  letter-spacing: 0.04em;
   color: var(--text-primary);
 }
 
@@ -738,8 +747,9 @@ body {
 
 .quote-text {
   margin: 0;
-  font-family: "Cormorant Garamond", "Noto Serif SC", "Yu Mincho", Georgia, serif;
-  font-size: 1.28rem;
+  font-family: "GeosansLight", "Noto Serif SC", "Yu Mincho", Georgia, serif;
+  font-size: 1.24rem;
+  letter-spacing: 0.02em;
   color: var(--text-primary);
   line-height: 1.75;
 }
