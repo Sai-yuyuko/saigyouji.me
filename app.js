@@ -366,7 +366,7 @@
     const vol = bgmVolume ? parseFloat(bgmVolume.value) : 0.45;
     if (bgmCfg.audioUrl) {
       if (!audioEl) {
-        audioEl = new Audio(bgmCfg.audioUrl);
+        audioEl = new Audio(encodeURI(bgmCfg.audioUrl));
         audioEl.loop = true;
       }
       audioEl.volume = vol;

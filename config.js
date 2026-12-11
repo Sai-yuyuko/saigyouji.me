@@ -19,7 +19,7 @@ window.SITE_CONFIG = {
   // Leave audioUrl empty to use the built-in soft Hakugyokurou music-box synth,
   // or drop an MP3 into assets/ and set audioUrl: "./assets/bgm.mp3"
   bgm: {
-    audioUrl: "",
+    audioUrl: "./assets/TAMUSIC - 幽雅に咲かせ、墨染の桜_H.ogg",
     cover: "./assets/avatar.jpg"
   },
 
@@ -94,8 +94,8 @@ window.SITE_CONFIG = {
       tags: ["Unity", "Photography", "Cooking", "Coffee", "Touhou", "Rhythm Games"],
       clockTzSuffix: "My Time",
       languagesLabel: "Languages:",
-      bgmTitle: "Hakugyokurou Music Box",
-      bgmArtist: "Ambient Sakura Chimes",
+      bgmTitle: "幽雅に咲かせ、墨染の桜",
+      bgmArtist: "TAMUSIC",
       linksTitle: "Find Me Here",
       linksDesc: {
         vrchat: "Add me / View profile",
@@ -156,8 +156,8 @@ window.SITE_CONFIG = {
       tags: ["Unity", "拍照", "烹饪", "咖啡", "东方 Project", "音游"],
       clockTzSuffix: "当地时间",
       languagesLabel: "交流语言：",
-      bgmTitle: "白玉楼八音盒",
-      bgmArtist: "樱花夜曲 · 氛围轻音",
+      bgmTitle: "幽雅に咲かせ、墨染の桜",
+      bgmArtist: "TAMUSIC",
       linksTitle: "在这里找到我",
       linksDesc: {
         vrchat: "加好友 / 查看主页",
@@ -218,8 +218,8 @@ window.SITE_CONFIG = {
       tags: ["Unity", "写真撮影", "料理", "コーヒー", "東方Project", "音ゲー"],
       clockTzSuffix: "現地時間",
       languagesLabel: "対応言語：",
-      bgmTitle: "白玉楼オルゴール",
-      bgmArtist: "夜桜アンビエント",
+      bgmTitle: "幽雅に咲かせ、墨染の桜",
+      bgmArtist: "TAMUSIC",
       linksTitle: "リンク集",
       linksDesc: {
         vrchat: "プロフィール / フレンド申請",
