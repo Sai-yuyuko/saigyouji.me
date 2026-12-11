@@ -4,12 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Saigyouji UUZ · Hakugyokurou Profile</title>
-  <meta name="description" content="Saigyouji UUZ's lightweight VRChat personal homepage." />
+  <meta name="description" content="Saigyouji UUZ — Touhou & rhythm game enthusiast, Unity tinkerer, VRChat traveler, coffee & cooking lover." />
+  <meta name="theme-color" content="#f5a9c7" />
+
+  <!-- Open Graph / Discord / X Share Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://saigyouji.me/" />
+  <meta property="og:site_name" content="saigyouji.me" />
+  <meta property="og:title" content="Saigyouji UUZ" />
+  <meta property="og:description" content="Touhou & rhythm game enthusiast · Unity · VRChat snapshots · Coffee & cooking." />
+  <meta property="og:image" content="https://saigyouji.me/assets/avatar.jpg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Saigyouji UUZ" />
+  <meta name="twitter:description" content="Touhou & rhythm game enthusiast · Unity · VRChat snapshots · Coffee & cooking." />
+  <meta name="twitter:image" content="https://saigyouji.me/assets/avatar.jpg" />
+
   <link rel="icon" type="image/jpeg" href="./assets/avatar.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <!-- Ambient Background Layers -->
@@ -73,15 +87,27 @@
           </button>
         </div>
 
-        <div class="clock-box" aria-label="Local time">
+        <div class="clock-box" aria-label="Owner local time">
           <div class="clock-time">
             <span id="clock-hm">00:00</span><span id="clock-sec" class="clock-sec">00</span>
           </div>
-          <div id="clock-date" class="clock-date">2026.12.11</div>
+          <div id="clock-date" class="clock-date">2026.12.12</div>
+          <div id="clock-tz" class="clock-tz">UTC+9 · Local</div>
         </div>
       </div>
 
       <p id="profile-bio" class="profile-bio"></p>
+
+      <div id="profile-meta-strip" class="meta-strip" aria-label="Languages">
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+          <span id="languages-label">Languages:</span>
+          <strong id="languages-value">中文 · EN · 日本語</strong>
+        </span>
+      </div>
 
       <div id="profile-tags" class="tags-row" aria-label="Interests"></div>
     </section>
@@ -95,11 +121,44 @@
       <div id="links-grid" class="links-grid"></div>
     </section>
 
+    <!-- Mini BGM Player -->
+    <section class="section" aria-label="Background Music">
+      <div class="card bgm-card">
+        <div class="bgm-left">
+          <div id="bgm-disc" class="bgm-disc" aria-hidden="true">
+            <img id="bgm-cover" src="./assets/avatar.jpg" alt="" />
+            <span class="bgm-disc-hole"></span>
+          </div>
+          <div class="bgm-info">
+            <span class="section-eyebrow">02 / BGM</span>
+            <div id="bgm-title" class="bgm-title">Hakugyokurou Music Box</div>
+            <div id="bgm-artist" class="bgm-artist">Ambient Sakura Chimes</div>
+          </div>
+        </div>
+
+        <div class="bgm-controls">
+          <div id="bgm-bars" class="bgm-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <input id="bgm-volume" class="bgm-volume" type="range" min="0" max="1" step="0.05" value="0.45" aria-label="BGM volume" />
+          <button id="bgm-toggle" class="bgm-play-btn" type="button" aria-label="Play or pause BGM">
+            <svg class="bgm-icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <polygon points="7,4 20,12 7,20" />
+            </svg>
+            <svg class="bgm-icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- Quote Card -->
     <section class="section" aria-label="Quote">
       <div class="card quote-card">
         <div class="quote-head">
-          <span class="section-eyebrow">02 / WHISPER</span>
+          <span class="section-eyebrow">03 / WHISPER</span>
           <button id="quote-refresh" class="pill-btn" type="button">Shuffle ↻</button>
         </div>
         <blockquote id="quote-text" class="quote-text"></blockquote>
@@ -110,7 +169,7 @@
     <!-- VRC Snapshots Section (hidden when config.showGallery is false) -->
     <section id="gallery-section" class="section" aria-label="VRChat Snapshots" hidden>
       <div class="section-head">
-        <span class="section-eyebrow">03 / SNAPSHOTS</span>
+        <span class="section-eyebrow">04 / SNAPSHOTS</span>
         <h2 id="gallery-title" class="section-title">VRChat Gallery</h2>
       </div>
       <div id="gallery-grid" class="gallery-grid"></div>
@@ -134,7 +193,7 @@
     <p id="lightbox-caption" class="lightbox-caption"></p>
   </div>
 
-  <script src="./config.js?v=3"></script>
-  <script src="./app.js?v=2"></script>
+  <script src="./config.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

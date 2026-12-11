@@ -10,6 +10,19 @@ window.SITE_CONFIG = {
   defaultLang: "en",             // Fallback if visitor browser language is not zh/ja
   showGallery: false,            // Set to true when you want to display VRChat snapshots
 
+  // Fixed owner timezone for the hero clock (e.g. "Asia/Tokyo" or "Asia/Shanghai")
+  timezone: "Asia/Tokyo",
+  timezoneLabel: "UTC+9",
+  languagesText: "中文 · EN · 日本語",
+
+  // Mini BGM player
+  // Leave audioUrl empty to use the built-in soft Hakugyokurou music-box synth,
+  // or drop an MP3 into assets/ and set audioUrl: "./assets/bgm.mp3"
+  bgm: {
+    audioUrl: "",
+    cover: "./assets/avatar.jpg"
+  },
+
   // Shared social links (descriptions are localized inside i18n.linksDesc)
   links: [
     {
@@ -79,6 +92,10 @@ window.SITE_CONFIG = {
       statusText: "Wandering under sakura",
       bio: "Hi, I'm UUZ! A Touhou & rhythm game enthusiast who enjoys tinkering in Unity and taking snapshots around VRChat. Off-screen, you'll probably find me brewing coffee or cooking something good. Feel free to say hi!",
       tags: ["Unity", "Photography", "Cooking", "Coffee", "Touhou", "Rhythm Games"],
+      clockTzSuffix: "My Time",
+      languagesLabel: "Languages:",
+      bgmTitle: "Hakugyokurou Music Box",
+      bgmArtist: "Ambient Sakura Chimes",
       linksTitle: "Find Me Here",
       linksDesc: {
         vrchat: "Add me / View profile",
@@ -124,6 +141,8 @@ window.SITE_CONFIG = {
         themeLight: "Spring Sakura theme",
         petalsOn: "Sakura petals enabled",
         petalsOff: "Sakura petals paused",
+        bgmPlay: "BGM playing ♪",
+        bgmPause: "BGM paused",
         langSwitched: "Language: English"
       }
     },
@@ -135,6 +154,10 @@ window.SITE_CONFIG = {
       statusText: "在白玉楼赏樱中",
       bio: "你好，我是 UUZ！平时喜欢在 VRChat 里到处拍照、折腾 Unity，也是东方和音游爱好者。线下的话，大概率在煮咖啡或者研究做饭。欢迎随时来找我玩！",
       tags: ["Unity", "拍照", "烹饪", "咖啡", "东方 Project", "音游"],
+      clockTzSuffix: "当地时间",
+      languagesLabel: "交流语言：",
+      bgmTitle: "白玉楼八音盒",
+      bgmArtist: "樱花夜曲 · 氛围轻音",
       linksTitle: "在这里找到我",
       linksDesc: {
         vrchat: "加好友 / 查看主页",
@@ -180,6 +203,8 @@ window.SITE_CONFIG = {
         themeLight: "已切换到白玉楼春樱模式",
         petalsOn: "已开启樱花飘落",
         petalsOff: "已暂停樱花飘落",
+        bgmPlay: "正在播放氛围音乐 ♪",
+        bgmPause: "已暂停音乐",
         langSwitched: "已切换为简体中文"
       }
     },
@@ -191,6 +216,10 @@ window.SITE_CONFIG = {
       statusText: "白玉楼で夜桜見物中",
       bio: "こんにちは、UUZ です！VRChat での写真撮影や Unity いじりが好きな、東方＆音ゲー好きです。オフラインではだいたいコーヒーを淹れたり料理したりしています。気軽に話しかけてくださいね！",
       tags: ["Unity", "写真撮影", "料理", "コーヒー", "東方Project", "音ゲー"],
+      clockTzSuffix: "現地時間",
+      languagesLabel: "対応言語：",
+      bgmTitle: "白玉楼オルゴール",
+      bgmArtist: "夜桜アンビエント",
       linksTitle: "リンク集",
       linksDesc: {
         vrchat: "プロフィール / フレンド申請",
@@ -236,6 +265,8 @@ window.SITE_CONFIG = {
         themeLight: "白玉楼春桜テーマに切替",
         petalsOn: "桜吹雪をオンにしました",
         petalsOff: "桜吹雪を一時停止しました",
+        bgmPlay: "BGM 再生中 ♪",
+        bgmPause: "BGM を一時停止しました",
         langSwitched: "日本語に切り替えました"
       }
     }

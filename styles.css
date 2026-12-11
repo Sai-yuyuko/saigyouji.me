@@ -386,10 +386,46 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.clock-tz {
+  margin-top: 2px;
+  font-size: 0.7rem;
+  color: var(--cerulean);
+  letter-spacing: 0.03em;
+}
+
 .profile-bio {
-  margin: 20px 0 18px;
+  margin: 20px 0 14px;
   font-size: 0.98rem;
   color: var(--text-secondary);
+}
+
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background: var(--cerulean-soft);
+  border: 1px solid var(--border);
+}
+
+.meta-chip svg {
+  color: var(--cerulean);
+  flex-shrink: 0;
+}
+
+.meta-chip strong {
+  color: var(--text-primary);
+  font-weight: 500;
 }
 
 .tags-row {
@@ -531,6 +567,142 @@ body {
   color: var(--sakura);
   transform: translateX(3px);
 }
+
+/* Mini BGM Player */
+.bgm-card {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.bgm-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bgm-disc {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid var(--border-hover);
+  box-shadow: 0 0 16px rgba(245, 169, 199, 0.22);
+  animation: slowSpin 14s linear infinite;
+  animation-play-state: paused;
+}
+
+.bgm-disc.is-playing {
+  animation-play-state: running;
+}
+
+.bgm-disc img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bgm-disc-hole {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--bg-base);
+  border: 2px solid var(--sakura);
+}
+
+.bgm-info {
+  min-width: 0;
+}
+
+.bgm-title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bgm-artist {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.bgm-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bgm-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+}
+
+.bgm-bars span {
+  width: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--sakura);
+  opacity: 0.45;
+  transition: height 0.2s ease, opacity 0.2s ease;
+}
+
+.bgm-bars.is-playing span {
+  opacity: 0.95;
+  animation: bgmBounce 0.9s ease-in-out infinite alternate;
+}
+
+.bgm-bars.is-playing span:nth-child(2) { animation-delay: 0.2s; }
+.bgm-bars.is-playing span:nth-child(3) { animation-delay: 0.4s; }
+.bgm-bars.is-playing span:nth-child(4) { animation-delay: 0.15s; }
+
+@keyframes bgmBounce {
+  0% { height: 4px; }
+  100% { height: 16px; }
+}
+
+.bgm-volume {
+  width: 68px;
+  accent-color: var(--sakura);
+  cursor: pointer;
+}
+
+.bgm-play-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border-hover);
+  background: var(--sakura-soft);
+  color: var(--sakura);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.bgm-play-btn:hover {
+  transform: scale(1.06);
+}
+
+.bgm-play-btn .bgm-icon-pause { display: none; }
+.bgm-play-btn.is-playing .bgm-icon-play { display: none; }
+.bgm-play-btn.is-playing .bgm-icon-pause { display: block; }
 
 /* Quote Card */
 .quote-card {

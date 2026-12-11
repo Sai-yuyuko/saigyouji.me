@@ -111,6 +111,11 @@
     setText("profile-subtitle", loc.subtitle);
     setText("profile-status", loc.statusText);
     setText("profile-bio", loc.bio);
+    setText("languages-label", loc.languagesLabel || "Languages:");
+    setText("languages-value", cfg.languagesText || "中文 · EN · 日本語");
+    setText("clock-tz", `${cfg.timezoneLabel || "UTC+9"} · ${loc.clockTzSuffix || "Local"}`);
+    setText("bgm-title", loc.bgmTitle || "Hakugyokurou Music Box");
+    setText("bgm-artist", loc.bgmArtist || "Ambient Sakura Chimes");
     setText("links-title", loc.linksTitle);
     setText("quote-refresh", loc.shuffleBtn);
     setText("gallery-title", loc.galleryTitle);
@@ -266,16 +271,159 @@
     if (e.key === "Escape") closeLightbox();
   });
 
-  // Live Clock
+  // Live Clock (fixed to owner's timezone in config.js)
   function updateClock() {
     const now = new Date();
-    const pad = (n) => String(n).padStart(2, "0");
-    setText("clock-hm", `${pad(now.getHours())}:${pad(now.getMinutes())}`);
-    setText("clock-sec", pad(now.getSeconds()));
-    setText("clock-date", `${now.getFullYear()}.${pad(now.getMonth() + 1)}.${pad(now.getDate())}`);
+    const tz = cfg.timezone || "Asia/Tokyo";
+    try {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: tz,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).formatToParts(now);
+      const get = (type) => (parts.find((p) => p.type === type) || {}).value || "00";
+      const hh = get("hour") === "24" ? "00" : get("hour");
+      setText("clock-hm", `${hh}:${get("minute")}`);
+      setText("clock-sec", get("second"));
+      setText("clock-date", `${get("year")}.${get("month")}.${get("day")}`);
+    } catch {
+      const pad = (n) => String(n).padStart(2, "0");
+      setText("clock-hm", `${pad(now.getHours())}:${pad(now.getMinutes())}`);
+      setText("clock-sec", pad(now.getSeconds()));
+      setText("clock-date", `${now.getFullYear()}.${pad(now.getMonth() + 1)}.${pad(now.getDate())}`);
+    }
   }
   updateClock();
   setInterval(updateClock, 1000);
+
+  // Mini BGM Player (custom MP3 if configured, otherwise gentle built-in Hakugyokurou music box)
+  const bgmCfg = cfg.bgm || {};
+  const bgmToggle = document.getElementById("bgm-toggle");
+  const bgmDisc = document.getElementById("bgm-disc");
+  const bgmBars = document.getElementById("bgm-bars");
+  const bgmCover = document.getElementById("bgm-cover");
+  const bgmVolume = document.getElementById("bgm-volume");
+  if (bgmCover && bgmCfg.cover) bgmCover.src = bgmCfg.cover;
+
+  let bgmPlaying = false;
+  let audioEl = null;
+  let audioCtx = null;
+  let synthTimer = null;
+  let masterGain = null;
+  let noteStep = 0;
+
+  // Soft Japanese Hirajoshi pentatonic melody frequencies (Hz)
+  const SAKURA_MELODY = [
+    587.33, 659.25, 698.46, 880.0, 932.33, 880.0, 698.46, 659.25,
+    587.33, 440.0, 466.16, 587.33, 698.46, 659.25, 587.33, 0,
+    880.0, 932.33, 1174.66, 932.33, 880.0, 698.46, 659.25, 587.33
+  ];
+
+  function playMusicBoxNote(freq) {
+    if (!audioCtx || !masterGain || !freq) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const overtone = audioCtx.createOscillator();
+    const env = audioCtx.createGain();
+    const overtoneGain = audioCtx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    overtone.type = "triangle";
+    overtone.frequency.setValueAtTime(freq * 2, now);
+
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.exponentialRampToValueAtTime(0.22, now + 0.03);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
+
+    overtoneGain.gain.setValueAtTime(0.04, now);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+
+    osc.connect(env);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(env);
+    env.connect(masterGain);
+
+    osc.start(now);
+    overtone.start(now);
+    osc.stop(now + 2.0);
+    overtone.stop(now + 0.7);
+  }
+
+  function setBgmVisual(playing) {
+    bgmPlaying = playing;
+    if (bgmToggle) bgmToggle.classList.toggle("is-playing", playing);
+    if (bgmDisc) bgmDisc.classList.toggle("is-playing", playing);
+    if (bgmBars) bgmBars.classList.toggle("is-playing", playing);
+  }
+
+  function startBgm() {
+    const vol = bgmVolume ? parseFloat(bgmVolume.value) : 0.45;
+    if (bgmCfg.audioUrl) {
+      if (!audioEl) {
+        audioEl = new Audio(bgmCfg.audioUrl);
+        audioEl.loop = true;
+      }
+      audioEl.volume = vol;
+      audioEl.play().then(() => {
+        setBgmVisual(true);
+        showToast((getLocale().ui || {}).bgmPlay);
+      }).catch(() => {
+        showToast("Audio playback blocked by browser");
+      });
+    } else {
+      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextCtor) return;
+      if (!audioCtx) {
+        audioCtx = new AudioContextCtor();
+        masterGain = audioCtx.createGain();
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      masterGain.gain.setValueAtTime(vol * 0.6, audioCtx.currentTime);
+
+      playMusicBoxNote(SAKURA_MELODY[noteStep % SAKURA_MELODY.length]);
+      noteStep += 1;
+      clearInterval(synthTimer);
+      synthTimer = setInterval(() => {
+        playMusicBoxNote(SAKURA_MELODY[noteStep % SAKURA_MELODY.length]);
+        noteStep += 1;
+      }, 680);
+
+      setBgmVisual(true);
+      showToast((getLocale().ui || {}).bgmPlay);
+    }
+  }
+
+  function stopBgm() {
+    if (audioEl) audioEl.pause();
+    clearInterval(synthTimer);
+    synthTimer = null;
+    setBgmVisual(false);
+    showToast((getLocale().ui || {}).bgmPause);
+  }
+
+  if (bgmToggle) {
+    bgmToggle.addEventListener("click", () => {
+      if (bgmPlaying) stopBgm();
+      else startBgm();
+    });
+  }
+
+  if (bgmVolume) {
+    bgmVolume.addEventListener("input", () => {
+      const vol = parseFloat(bgmVolume.value);
+      if (audioEl) audioEl.volume = vol;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(vol * 0.6, audioCtx.currentTime);
+      }
+    });
+  }
 
   // Theme Toggle
   const root = document.documentElement;
@@ -303,6 +451,32 @@
     let height = 0;
     const PETAL_COUNT = 22;
     const petals = [];
+    const bursts = [];
+
+    function spawnBurst(x, y) {
+      if (!petalsEnabled) return;
+      for (let i = 0; i < 8; i++) {
+        const dir = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.5;
+        const speed = 1.1 + Math.random() * 1.9;
+        bursts.push({
+          x,
+          y,
+          vx: Math.cos(dir) * speed,
+          vy: Math.sin(dir) * speed - 0.4,
+          size: i % 3 === 0 ? 2.4 + Math.random() * 1.8 : 4.2 + Math.random() * 3.5,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.12,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.014,
+          isSpirit: i % 3 === 0
+        });
+      }
+    }
+
+    document.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, a, input")) return;
+      spawnBurst(e.clientX, e.clientY);
+    });
 
     function resize() {
       width = canvas.width = window.innerWidth;
@@ -383,6 +557,42 @@
             ctx.fill();
           }
 
+          ctx.restore();
+        }
+
+        // Render click-burst sakura petals & spirit motes
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vy += 0.035;
+          b.vx *= 0.985;
+          b.angle += b.spin;
+          b.life -= b.decay;
+
+          if (b.life <= 0) {
+            bursts.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.angle);
+          ctx.globalAlpha = Math.max(0, b.life * 0.85);
+
+          if (b.isSpirit) {
+            ctx.beginPath();
+            ctx.arc(0, 0, b.size, 0, Math.PI * 2);
+            ctx.fillStyle = isDark ? "#a9ceff" : "#5a8fd9";
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(0, -b.size);
+            ctx.bezierCurveTo(b.size * 0.85, -b.size * 0.5, b.size * 0.7, b.size * 0.8, 0, b.size);
+            ctx.bezierCurveTo(-b.size * 0.7, b.size * 0.8, -b.size * 0.85, -b.size * 0.5, 0, -b.size);
+            ctx.fillStyle = isDark ? "#f9bdd6" : "#e372a1";
+            ctx.fill();
+          }
           ctx.restore();
         }
       }
