@@ -50,7 +50,8 @@
   }
 
   let currentLang = detectInitialLang();
-  let quoteIndex = 0;
+  const initialQuotes = (i18nMap[currentLang] || i18nMap.en || {}).quotes || [];
+  let quoteIndex = initialQuotes.length > 0 ? Math.floor(Math.random() * initialQuotes.length) : 0;
 
   function getLocale() {
     return i18nMap[currentLang] || i18nMap.en || {};

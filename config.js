@@ -112,16 +112,40 @@ window.SITE_CONFIG = {
           source: "Saigyo · Sankashu"
         },
         {
-          text: "Wherever cherry petals drift, even the night breeze turns gentle.",
+          text: "Flowers are beautiful because they fade, yet the moment they bloom is still my favorite.",
           source: "Hakugyokurou Notes"
         },
         {
-          text: "A quiet VRChat world and a bright moon are all it takes to unwind.",
+          text: "The border between life and death is no wider than a single falling cherry petal.",
+          source: "Perfect Cherry Blossom"
+        },
+        {
+          text: "The midnight sakura of Hakugyokurou are blooming especially bright tonight.",
+          source: "Saigyouji UUZ"
+        },
+        {
+          text: "Even before the spring breeze arrives, the tea and sweets at Hakugyokurou are always warm.",
+          source: "White Jade Tower"
+        },
+        {
+          text: "Between melodies of light and conflict, find the rhythm that belongs to you.",
+          source: "Arcaea Resonance"
+        },
+        {
+          text: "Every beat is a fleeting memory—catch it before it fades.",
+          source: "Rhythm Notes"
+        },
+        {
+          text: "Warm coffee, the click of a shutter, and the quiet world at two in the morning.",
           source: "Late Night Log"
         },
         {
-          text: "Spirit butterflies, pale moonlight, and a quiet corner to stop by.",
-          source: "Saigyouji.me"
+          text: "The instant you press the shutter, time pauses to keep that piece of the night for you.",
+          source: "Snapshot Journal"
+        },
+        {
+          text: "Like pour-over coffee, take it slow—the best aftertaste never rushes.",
+          source: "Coffee Break"
         }
       ],
       galleryTitle: "VRChat Gallery",
@@ -174,16 +198,40 @@ window.SITE_CONFIG = {
           source: "西行法师 ·《山家集》"
         },
         {
-          text: "樱花飘落的地方，风也会变得温柔起来。",
+          text: "花因凋零而美，但我最喜欢的还是它绽放的瞬间。",
           source: "白玉楼随笔"
         },
         {
-          text: "今晚的月亮很亮，适合在 VRChat 里找个安静的图发呆。",
-          source: "VRChat 夜间记录"
+          text: "生与死的境界，不过是樱花飘落的一瞬。",
+          source: "东方妖妖梦"
         },
         {
-          text: "幽蝶翩跹，灯火微明，欢迎路过这片小小的花园。",
-          source: "Saigyouji.me"
+          text: "今晚白玉楼的夜樱，开得格外漂亮呢。",
+          source: "Saigyouji UUZ"
+        },
+        {
+          text: "就算春风还没来，白玉楼的茶与点心也一直温着。",
+          source: "白玉楼茶席"
+        },
+        {
+          text: "在光芒的记忆与纷争的旋律之间，寻找属于自己的节拍。",
+          source: "Arcaea 共鸣"
+        },
+        {
+          text: "每一个音符都是转瞬即逝的记忆，在消逝前抓住它。",
+          source: "音游笔记"
+        },
+        {
+          text: "热咖啡、快门声，和凌晨两点安静的世界。",
+          source: "深夜记录"
+        },
+        {
+          text: "按下快门的那一秒，时间就替你把这片夜色留住了。",
+          source: "光影日记"
+        },
+        {
+          text: "像手冲咖啡一样，慢一点，余韵才会出来。",
+          source: "咖啡时间"
         }
       ],
       galleryTitle: "白玉楼相册",
@@ -236,16 +284,40 @@ window.SITE_CONFIG = {
           source: "西行法師・『山家集』"
         },
         {
-          text: "桜の舞うところでは、夜風もどこか優しくなる。",
+          text: "花は散るから美しい、でも咲く瞬間が一番好き。",
           source: "白玉楼メモ"
         },
         {
-          text: "静かな VRChat ワールドと月明かりがあれば、今夜はそれで十分。",
-          source: "深夜の散歩記録"
+          text: "生と死の境界は、桜の花びらが舞い落ちるほんの一瞬。",
+          source: "東方妖々夢"
         },
         {
-          text: "幽蝶が舞い、灯りが揺れる小さな庭へようこそ。",
-          source: "Saigyouji.me"
+          text: "今夜の白玉楼の夜桜は、ひときわ綺麗に咲いているわね。",
+          source: "Saigyouji UUZ"
+        },
+        {
+          text: "春風がまだ届かなくても、白玉楼のお茶とお菓子はいつでも温かい。",
+          source: "白玉楼の縁側"
+        },
+        {
+          text: "光の記憶と紛争の旋律のあいだで、自分だけのリズムを探す。",
+          source: "Arcaea の記憶"
+        },
+        {
+          text: "ひとつひとつのノーツは儚い記憶、消える前に捕まえて。",
+          source: "音ゲーノート"
+        },
+        {
+          text: "温かいコーヒーとシャッター音、そして午前二時の静かな世界。",
+          source: "深夜の記録"
+        },
+        {
+          text: "シャッターを切ったその一秒が、今夜の景色を閉じ込めてくれる。",
+          source: "ファインダー越し"
+        },
+        {
+          text: "ハンドドリップのコーヒーみたいに、ゆっくり焦らず、余韻を楽しむ。",
+          source: "コーヒーブレイク"
         }
       ],
       galleryTitle: "VRChat アルバム",
