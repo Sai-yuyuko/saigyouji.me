@@ -5,6 +5,7 @@
 
 window.SITE_CONFIG = {
   brandText: "saigyouji.me",
+  email: "uuz@saigyouji.me",
   avatar: "./assets/avatar.jpg",
   defaultLang: "en",             // Fallback if visitor browser language is not zh/ja
   showGallery: false,            // Set to true when you want to display VRChat snapshots

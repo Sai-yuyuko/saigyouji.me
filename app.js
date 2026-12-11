@@ -64,6 +64,24 @@
     avatarEl.src = cfg.avatar;
   }
 
+  const emailBtn = document.getElementById("profile-email");
+  if (emailBtn) {
+    if (cfg.email) {
+      setText("profile-email-text", cfg.email);
+      emailBtn.addEventListener("click", async () => {
+        const copyPrefix = (getLocale().ui || {}).copied || "Copied";
+        try {
+          await navigator.clipboard.writeText(cfg.email);
+          showToast(`${copyPrefix}: ${cfg.email}`);
+        } catch {
+          showToast(cfg.email);
+        }
+      });
+    } else {
+      emailBtn.hidden = true;
+    }
+  }
+
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
   const lightboxCaption = document.getElementById("lightbox-caption");

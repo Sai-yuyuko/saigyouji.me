@@ -331,6 +331,26 @@ body {
   color: var(--text-secondary);
 }
 
+.profile-email {
+  margin-top: 6px;
+  padding: 2px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.profile-email:hover {
+  color: var(--sakura);
+}
+
 .clock-box {
   text-align: right;
   padding: 10px 14px;
