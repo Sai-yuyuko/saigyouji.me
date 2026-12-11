@@ -20,7 +20,7 @@ window.SITE_CONFIG = {
   // or drop an MP3 into assets/ and set audioUrl: "./assets/bgm.mp3"
   bgm: {
     audioUrl: "./assets/bgm.mp3",
-    cover: "./assets/avatar.jpg"
+    cover: "./assets/bgm-cover.jpg"
   },
 
   // Shared social links (descriptions are localized inside i18n.linksDesc)
