@@ -125,7 +125,7 @@ window.SITE_CONFIG = {
         },
         {
           text: "Even before the spring breeze arrives, the tea and sweets at Hakugyokurou are always warm.",
-          source: "White Jade Tower"
+          source: "Hakugyokurou"
         },
         {
           text: "Between melodies of light and conflict, find the rhythm that belongs to you.",
@@ -145,7 +145,7 @@ window.SITE_CONFIG = {
         },
         {
           text: "Let's 牛乳 Dance!",
-          source: "Saigyouji UUZ"
+          source: "Oshama Scramble!"
         }
       ],
       galleryTitle: "VRChat Gallery",
@@ -231,7 +231,7 @@ window.SITE_CONFIG = {
         },
         {
           text: "Let's 牛乳 Dance!",
-          source: "Saigyouji UUZ"
+          source: "Oshama Scramble!"
         }
       ],
       galleryTitle: "白玉楼相册",
@@ -317,7 +317,7 @@ window.SITE_CONFIG = {
         },
         {
           text: "Let's 牛乳 Dance!",
-          source: "Saigyouji UUZ"
+          source: "Oshama Scramble!"
         }
       ],
       galleryTitle: "VRChat アルバム",
