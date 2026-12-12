@@ -10,6 +10,16 @@ window.SITE_CONFIG = {
   defaultLang: "en",             // Fallback if visitor browser language is not zh/ja
   showGallery: false,            // Set to true when you want to display VRChat snapshots
 
+  // Live status Cloudflare Worker endpoint (public GET; POST requires Secret token)
+  statusApi: "https://saigyouji-status.saigyouji.workers.dev/status",
+  statusPresets: {
+    coffee:  { en: "Brewing coffee ☕",           zh: "正在手冲咖啡 ☕",         ja: "コーヒーを淹れ中 ☕" },
+    cooking: { en: "Cooking something good 🍳",   zh: "正在研究做饭 🍳",         ja: "料理中 🍳" },
+    vrchat:  { en: "Exploring VRChat",            zh: "正在 VRChat 逛图",        ja: "VRChat でワールド巡り中" },
+    rhythm:  { en: "Playing rhythm games ♪",      zh: "正在打音游 ♪",            ja: "音ゲープレイ中 ♪" },
+    coding:  { en: "Tinkering with Unity / code", zh: "正在折腾 Unity / 写代码", ja: "Unity・コード作業中" }
+  },
+
   // Fixed owner timezone for the hero clock (e.g. "Asia/Tokyo" or "Asia/Shanghai")
   timezone: "Asia/Tokyo",
   timezoneLabel: "UTC+9",
@@ -84,6 +94,15 @@ window.SITE_CONFIG = {
 
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
+    {
+      version: "v1.6",
+      date: "2026.12.12",
+      text: {
+        en: "Connected Cloudflare Workers + KV live status API (preset-based, auto-expiring TTL, EN/ZH/JA synced).",
+        zh: "接入 Cloudflare Workers + KV 实时状态胶囊（支持预设三语切换、TTL 自动过期与一键隐身）。",
+        ja: "Cloudflare Workers + KV のリアルタイムステータス連携を実装（三言語プリセット・自動期限切れ対応）。"
+      }
+    },
     {
       version: "v1.5",
       date: "2026.12.12",

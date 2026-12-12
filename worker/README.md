@@ -1,0 +1,17 @@
+# saigyouji-status Cloudflare Worker
+
+Serverless live-status API for [saigyouji.me](https://saigyouji.me) built on Cloudflare Workers + KV.
+
+## Endpoints
+
+- `GET /status` — Returns `{ active, preset, updatedAt }` with `Cache-Control: public, max-age=60`.
+- `POST /status` — Requires `Authorization: Bearer <STATUS_TOKEN>` and JSON body:
+  ```json
+  { "preset": "coffee", "ttlMinutes": 90 }
+  ```
+  Allowed presets: `coffee`, `cooking`, `vrchat`, `rhythm`, `coding`, `clear`.
+
+## Required Cloudflare Bindings
+
+1. **KV Namespace**: Variable name `STATUS_KV`
+2. **Secret**: Variable name `STATUS_TOKEN` (encrypted in Cloudflare Dashboard; never committed to Git)

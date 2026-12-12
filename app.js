@@ -53,9 +53,35 @@
   let currentLang = detectInitialLang();
   const initialQuotes = (i18nMap[currentLang] || i18nMap.en || {}).quotes || [];
   let quoteIndex = initialQuotes.length > 0 ? Math.floor(Math.random() * initialQuotes.length) : 0;
+  let livePreset = null;
 
-  function getLocale() {
-    return i18nMap[currentLang] || i18nMap.en || {};
+  const getLocale = () => i18nMap[currentLang] || i18nMap.en || {};
+
+  function applyStatusPill() {
+    const loc = getLocale();
+    const pill = document.querySelector(".status-pill");
+    const presets = cfg.statusPresets || {};
+    const entry = livePreset && presets[livePreset];
+    if (entry) {
+      setText("profile-status", entry[currentLang] || entry.en || loc.statusText);
+      if (pill) pill.classList.add("is-live");
+    } else {
+      setText("profile-status", loc.statusText);
+      if (pill) pill.classList.remove("is-live");
+    }
+  }
+
+  async function fetchLiveStatus() {
+    if (!cfg.statusApi) return;
+    try {
+      const res = await fetch(cfg.statusApi, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      livePreset = data && data.active && typeof data.preset === "string" ? data.preset : null;
+      applyStatusPill();
+    } catch {
+      // Silently fall back to default static status when offline
+    }
   }
 
   // Static shared elements
@@ -115,7 +141,7 @@
     setText("nav-arcade", loc.navArcade || "Play");
     setText("nav-travel", loc.navTravel || "Angya");
     setText("profile-subtitle", loc.subtitle);
-    setText("profile-status", loc.statusText);
+    applyStatusPill();
     setText("profile-bio", loc.bio);
     setText("languages-label", loc.languagesLabel || "Languages:");
     setText("languages-value", cfg.languagesText || "中文 · EN · 日本語");
@@ -267,8 +293,10 @@
     });
   });
 
-  // Initial render
+  // Initial render & live status polling (every 60s)
   renderLocalizedContent();
+  fetchLiveStatus();
+  setInterval(fetchLiveStatus, 60000);
 
   // Quote shuffle button
   const quoteBtn = document.getElementById("quote-refresh");

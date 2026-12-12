@@ -359,6 +359,30 @@ body {
   border-radius: 50%;
   background: var(--sakura);
   box-shadow: 0 0 8px var(--sakura);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.status-pill.is-live {
+  border-color: rgba(125, 226, 178, 0.45);
+  background: rgba(125, 226, 178, 0.12);
+  color: #8ee6bc;
+}
+
+[data-theme="light"] .status-pill.is-live {
+  color: #16794b;
+  background: rgba(22, 121, 75, 0.11);
+  border-color: rgba(22, 121, 75, 0.35);
+}
+
+.status-pill.is-live .status-dot {
+  background: #5ee3a1;
+  box-shadow: 0 0 10px #5ee3a1;
+  animation: livePulse 2.2s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.65; }
 }
 
 .profile-name {
