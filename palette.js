@@ -23,7 +23,8 @@
       hint: "↑↓ Navigate · Enter Run · Esc Close",
       resultsCount: (n) => `${n} command${n === 1 ? "" : "s"} available`,
       devBadge: "DEV",
-      devOn: "Developer Mode unlocked ✦ Try Ctrl+K or tap avatar!",
+      devOn: "Developer Mode unlocked ✦ Press Ctrl+K or `/` to explore!",
+      devAlready: "Developer Mode is already enabled ✦",
       devOff: "Developer Mode disabled",
       tapRemaining: (n) => `${n} more tap${n === 1 ? "" : "s"} to enable Developer Mode…`,
       copiedEmail: `Copied: ${EMAIL}`,
@@ -39,7 +40,8 @@
       hint: "↑↓ 选择 · Enter 执行 · Esc 关闭",
       resultsCount: (n) => `找到 ${n} 条可用命令`,
       devBadge: "开发者",
-      devOn: "已开启开发者模式 ✦ 按 Ctrl+K 或点头像打开面板！",
+      devOn: "已开启开发者模式 ✦ 按 Ctrl+K 或 `/` 试试隐藏命令！",
+      devAlready: "你已经处于开发者模式了 ✦",
       devOff: "已关闭开发者模式",
       tapRemaining: (n) => `再点 ${n} 次即可开启开发者模式…`,
       copiedEmail: `已复制: ${EMAIL}`,
@@ -55,7 +57,8 @@
       hint: "↑↓ 移動 · Enter 実行 · Esc 閉じる",
       resultsCount: (n) => `${n} 件のコマンドが利用可能`,
       devBadge: "開発者",
-      devOn: "開発者モードが有効になりました ✦ Ctrl+K またはアイコンタップで開けます！",
+      devOn: "開発者モードが有効になりました ✦ Ctrl+K または `/` で開けます！",
+      devAlready: "すでに開発者モードです ✦",
       devOff: "開発者モードを無効にしました",
       tapRemaining: (n) => `あと ${n} 回タップで開発者モードを有効化…`,
       copiedEmail: `コピーしました: ${EMAIL}`,
@@ -568,7 +571,7 @@
     function handleAvatarTap() {
       const copy = UI_COPY[getLang()] || UI_COPY.en;
       if (isDevUnlocked()) {
-        openPalette();
+        notify(copy.devAlready);
         return;
       }
 
@@ -581,7 +584,6 @@
         clearTimeout(tapResetTimer);
         setDevUnlocked(true);
         notify(copy.devOn);
-        openPalette();
       } else if (tapCount >= 4) {
         notify(copy.tapRemaining(7 - tapCount));
       }
