@@ -1,15 +1,16 @@
 // ============================================================================
-// Command Palette & Developer Mode Easter Egg for saigyouji.me
-// - Always-accessible base commands via Ctrl+K / Cmd+K / `/`
+// Command Palette, Developer Mode & Standalone AI Assistant Dialog
+// - Base commands via Ctrl+K / Cmd+K / `/`
 // - Android-style 7-tap avatar unlock for hidden Developer Mode commands
-// - IME-safe (isComposing / keyCode 229), focus-trapped, inert background,
-//   screen-reader live count, and EN / ZH / JA fuzzy search
+// - Dedicated standalone Ask Modal (chat / verify stages, pre-warming,
+//   5-question 10-min sessionStorage token, #ask direct entry)
 // ============================================================================
 
 (function () {
   const DEV_STORAGE_KEY = "saigyouji-dev";
   const LANG_STORAGE_KEY = "saigyouji-lang";
   const THEME_STORAGE_KEY = "saigyouji-theme";
+  const ASK_SESSION_KEY = "saigyouji-ask-session";
   const API_BASE = "https://saigyouji-status.saigyouji.workers.dev";
   const VERIFY_BASE = "https://awmc-verify-deploy.onrender.com";
   const EMAIL = "uuz@saigyouji.me";
@@ -32,14 +33,18 @@
       stormStarted: "Sakura storm unleashed 🌸",
       stormReduced: "Reduced motion is enabled — sakura storm skipped",
       loadingApi: "Fetching from saigyouji-api…",
-      apiTimeout: "Request timed out (4s). Please try again.",
-      apiError: "Failed to reach saigyouji-api.",
-      askPlaceholder: "Ask about works, rhythm games, or Angya (max 200 chars)…",
-      askSend: "Ask",
+      apiTimeout: "Request timed out. Please try again.",
+      apiError: "Service temporarily unavailable. Please try again shortly.",
+      askTitle: "Site Assistant",
+      askWelcome: "Ask anything about Saigyouji UUZ's works, rhythm games, or Japan Angya map.",
+      askPlaceholder: "Ask a question (max 200 chars)…",
+      askSend: "Send",
       askThinking: "Thinking…",
-      askNeedVerify: "Solve the visual check below first (free server may take ~20s to wake up on first load).",
-      askVerified: "Verified ✦ You can send your question now.",
-      askNote: "Experimental AI assistant (Gemini Free Tier + AWMC-Verify) · May make mistakes · Do not enter personal info."
+      askSessionBadge: (rem, mins) => `${rem} left · ~${mins}m`,
+      askVerifyHint: "Complete one quick visual check to unlock 5 questions for 10 minutes.",
+      askWaking: "Waking up verification server (first load may take ~20s)…",
+      askVerifyBack: "← Back",
+      askNote: `Experimental AI assistant (Gemini Free Tier) · May make mistakes · Do not enter personal info · Prefer direct contact without visual CAPTCHA? Email ${EMAIL}.`
     },
     zh: {
       placeholder: "输入命令或关键词搜索…",
@@ -55,14 +60,18 @@
       stormStarted: "白玉楼樱吹雪发动 🌸",
       stormReduced: "已开启减少动态效果，跳过樱花暴风雨",
       loadingApi: "正在请求 saigyouji-api…",
-      apiTimeout: "请求超时（4 秒），请稍后再试。",
-      apiError: "无法连接到 saigyouji-api。",
-      askPlaceholder: "问问作品、音游或全国行脚（200 字以内）…",
+      apiTimeout: "请求超时，请稍后再试。",
+      apiError: "服务暂时不可用，请稍后再试。",
+      askTitle: "白玉楼小助手",
+      askWelcome: "可以问我关于站长作品、音游历程、全国行脚或本站架构的任何公开内容。",
+      askPlaceholder: "输入问题（200 字以内）…",
       askSend: "提问",
       askThinking: "正在思考…",
-      askNeedVerify: "请先完成下方视觉验证（免费容器休眠唤醒时首次加载可能需要 20 秒左右）。",
-      askVerified: "验证通过 ✦ 现在可以发送提问了。",
-      askNote: "实验性 AI 小助手（Gemini 免费层 + AWMC-Verify）· 回答仅供参考，请勿输入个人隐私。"
+      askSessionBadge: (rem, mins) => `还可提问 ${rem} 次 · 约 ${mins} 分钟`,
+      askVerifyHint: "完成一次视觉验证，即可解锁 10 分钟内连续提问 5 次。",
+      askWaking: "正在唤醒验证服务（免费容器首次唤醒可能需要约 20 秒）…",
+      askVerifyBack: "← 返回对话",
+      askNote: `实验性 AI 小助手（Gemini 免费层，提问可能用于改进产品）· 回答仅供参考，请勿输入个人隐私 · 不便完成视觉验证可直接发邮件至 ${EMAIL}。`
     },
     ja: {
       placeholder: "コマンドやキーワードを検索…",
@@ -78,14 +87,18 @@
       stormStarted: "桜吹雪モード発動 🌸",
       stormReduced: "視差効果を減らす設定のためスキップしました",
       loadingApi: "saigyouji-api へ問い合わせ中…",
-      apiTimeout: "タイムアウト（4秒）しました。",
-      apiError: "saigyouji-api に接続できませんでした。",
-      askPlaceholder: "制作物・音ゲー・全国行脚について質問（200文字以内）…",
+      apiTimeout: "タイムアウトしました。もう一度お試しください。",
+      apiError: "一時的に接続できませんでした。しばらくしてお試しください。",
+      askTitle: "白玉楼アシスタント",
+      askWelcome: "制作物・音ゲー・全国行脚・サイト構成について質問できます。",
+      askPlaceholder: "質問を入力（200文字以内）…",
       askSend: "送信",
       askThinking: "考え中…",
-      askNeedVerify: "先に下の視覚認証を完了してください（初回起動は20秒ほどかかる場合があります）。",
-      askVerified: "認証完了 ✦ 質問を送信できます。",
-      askNote: "実験的 AI アシスタント（Gemini 無料枠 + AWMC-Verify）· 誤りがある場合があります。個人情報は入力しないでください。"
+      askSessionBadge: (rem, mins) => `残り ${rem} 回 · 約 ${mins} 分`,
+      askVerifyHint: "視覚認証を1回クリアすると、10分間最大5回まで質問できます。",
+      askWaking: "認証サーバーを起動中（初回は20秒ほどかかる場合があります）…",
+      askVerifyBack: "← 戻る",
+      askNote: `実験的 AI アシスタント（Gemini 無料枠）· 誤りがある場合があります。個人情報は入力しないでください · 視覚認証が難しい場合は ${EMAIL} までご連絡ください。`
     }
   };
 
@@ -118,6 +131,31 @@
     } catch {}
   }
 
+  function readAskSession() {
+    if (!isBrowser) return null;
+    try {
+      const raw = sessionStorage.getItem(ASK_SESSION_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.token && parsed.remaining > 0 && parsed.expiresAt > Date.now()) {
+        return parsed;
+      }
+      sessionStorage.removeItem(ASK_SESSION_KEY);
+    } catch {}
+    return null;
+  }
+
+  function writeAskSession(token, remaining, expiresAt) {
+    if (!isBrowser) return;
+    try {
+      if (token && remaining > 0 && expiresAt > Date.now()) {
+        sessionStorage.setItem(ASK_SESSION_KEY, JSON.stringify({ token, remaining, expiresAt }));
+      } else {
+        sessionStorage.removeItem(ASK_SESSION_KEY);
+      }
+    } catch {}
+  }
+
   let toastTimer = null;
   function notify(msg) {
     if (!isBrowser || !msg) return;
@@ -139,9 +177,8 @@
   function triggerLangSwitch(lang) {
     if (!isBrowser) return;
     const btn = document.querySelector(`.lang-btn[data-lang="${lang}"]`);
-    if (btn) {
-      btn.click();
-    } else {
+    if (btn) btn.click();
+    else {
       try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch {}
       window.location.reload();
     }
@@ -149,24 +186,25 @@
 
   async function fetchJsonWithTimeout(url, showOutput) {
     const copy = UI_COPY[getLang()] || UI_COPY.en;
-    showOutput(copy.loadingApi);
+    showOutput(copy.loadingApi, false);
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
     try {
       const res = await fetch(url, controller ? { signal: controller.signal } : {});
       if (!res.ok) {
-        showOutput(`${copy.apiError} (HTTP ${res.status})`);
+        showOutput(`${copy.apiError} (HTTP ${res.status})`, false);
         return;
       }
       const data = await res.json();
       showOutput(JSON.stringify(data, null, 2), true);
     } catch (err) {
-      if (err && err.name === "AbortError") showOutput(copy.apiTimeout);
-      else showOutput(copy.apiError);
+      showOutput(err && err.name === "AbortError" ? copy.apiTimeout : copy.apiError, false);
     } finally {
       if (timer) clearTimeout(timer);
     }
   }
+
+  let openAskModalFn = () => {};
 
   // Data-driven command registry
   const COMMANDS = [
@@ -285,10 +323,9 @@
     {
       id: "dev-ask-assistant",
       devOnly: true,
-      keepOpen: true,
       title: { en: "Ask Site Assistant ✨", zh: "问问白玉楼小助手 ✨", ja: "サイトアシスタントに質問 ✨" },
       keywords: ["ask", "ai", "gemini", "assistant", "chat", "rag", "助手", "提问", "问答", "質問"],
-      run: ({ openAskBox }) => openAskBox()
+      run: () => openAskModalFn()
     },
     {
       id: "dev-sakura-storm",
@@ -346,7 +383,6 @@
     }
   ];
 
-  // Pure fuzzy matcher (exported for Node unit tests)
   function matchCommands(commands, query, devUnlocked) {
     const q = String(query || "").trim().toLowerCase();
     return commands.filter((cmd) => {
@@ -370,23 +406,6 @@
 
   window.__matchCommands = matchCommands;
 
-  let backdrop = null;
-  let inputEl = null;
-  let listEl = null;
-  let hintEl = null;
-  let outputEl = null;
-  let liveCountEl = null;
-  let askWrapEl = null;
-  let askInputEl = null;
-  let askBtnEl = null;
-  let askNoteEl = null;
-  let verifySlotEl = null;
-  let currentPassToken = null;
-  let verifyScriptLoaded = false;
-  let visibleCommands = [];
-  let activeIndex = 0;
-  let lastFocused = null;
-
   function setBackgroundInert(inertFlag) {
     document.querySelectorAll("body > header, body > main").forEach((el) => {
       el.inert = inertFlag;
@@ -394,6 +413,19 @@
       else el.removeAttribute("aria-hidden");
     });
   }
+
+  // ==========================================================================
+  // 1. Command Palette Dialog
+  // ==========================================================================
+  let backdrop = null;
+  let inputEl = null;
+  let listEl = null;
+  let hintEl = null;
+  let outputEl = null;
+  let liveCountEl = null;
+  let visibleCommands = [];
+  let activeIndex = 0;
+  let lastFocused = null;
 
   function ensurePaletteDom() {
     if (backdrop) return;
@@ -409,14 +441,6 @@
         </div>
         <div id="cmd-live-count" class="sr-only" aria-live="polite" aria-atomic="true"></div>
         <ul id="cmd-list" class="cmd-list" role="listbox"></ul>
-        <div id="cmd-ask-wrap" class="cmd-ask-wrap" hidden>
-          <div class="cmd-ask-row">
-            <input id="cmd-ask-input" class="cmd-ask-input" type="text" maxlength="200" autocomplete="off" />
-            <button id="cmd-ask-send" class="cmd-ask-btn" type="button">Ask</button>
-          </div>
-          <p id="cmd-ask-note" class="cmd-ask-note"></p>
-          <div id="cmd-verify-slot" class="cmd-verify-slot" hidden></div>
-        </div>
         <pre id="cmd-output" class="cmd-output" hidden></pre>
         <div id="cmd-hint" class="cmd-hint"></div>
       </div>
@@ -428,110 +452,6 @@
     hintEl = backdrop.querySelector("#cmd-hint");
     outputEl = backdrop.querySelector("#cmd-output");
     liveCountEl = backdrop.querySelector("#cmd-live-count");
-    askWrapEl = backdrop.querySelector("#cmd-ask-wrap");
-    askInputEl = backdrop.querySelector("#cmd-ask-input");
-    askBtnEl = backdrop.querySelector("#cmd-ask-send");
-    askNoteEl = backdrop.querySelector("#cmd-ask-note");
-    verifySlotEl = backdrop.querySelector("#cmd-verify-slot");
-
-    function loadVerifyScript() {
-      if (verifyScriptLoaded || (typeof customElements !== "undefined" && customElements.get("awmc-verify"))) {
-        verifyScriptLoaded = true;
-        return Promise.resolve();
-      }
-      return new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.src = `${VERIFY_BASE}/static/awmc-verify.js`;
-        s.async = true;
-        s.onload = () => { verifyScriptLoaded = true; resolve(); };
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
-    }
-
-    async function sendAskRequest(question, passToken) {
-      const copy = UI_COPY[getLang()] || UI_COPY.en;
-      if (verifySlotEl) {
-        verifySlotEl.hidden = true;
-        verifySlotEl.innerHTML = "";
-      }
-      if (askNoteEl) askNoteEl.textContent = copy.askNote;
-      if (askBtnEl) askBtnEl.disabled = true;
-      showOutput(copy.askThinking);
-      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = controller ? setTimeout(() => controller.abort(), 15000) : null;
-      try {
-        const res = await fetch(`${API_BASE}/ask`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question, passToken }),
-          ...(controller ? { signal: controller.signal } : {})
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          showOutput(data.error || `${copy.apiError} (HTTP ${res.status})`);
-          return;
-        }
-        showOutput(data.answer || copy.apiError);
-      } catch (err) {
-        showOutput(err && err.name === "AbortError" ? copy.apiTimeout : copy.apiError);
-      } finally {
-        if (timer) clearTimeout(timer);
-        if (askBtnEl) askBtnEl.disabled = false;
-      }
-    }
-
-    function mountVerifyWidget(pendingQuestion) {
-      if (!verifySlotEl) return;
-      currentPassToken = null;
-      verifySlotEl.innerHTML = "";
-      verifySlotEl.hidden = false;
-      const copy = UI_COPY[getLang()] || UI_COPY.en;
-      if (askNoteEl) askNoteEl.textContent = copy.askNeedVerify;
-
-      loadVerifyScript().then(() => {
-        if (!verifySlotEl) return;
-        verifySlotEl.innerHTML = "";
-        const widget = document.createElement("awmc-verify");
-        widget.setAttribute("api-base", VERIFY_BASE);
-        widget.setAttribute("types", "wire,note,motion");
-        widget.setAttribute("difficulty", "easy");
-        const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-        widget.setAttribute("theme", theme);
-        widget.addEventListener("verified", (e) => {
-          const token = e && e.detail ? e.detail.passToken : null;
-          if (token) {
-            sendAskRequest(pendingQuestion, token);
-          }
-        });
-        verifySlotEl.appendChild(widget);
-      }).catch(() => {
-        verifySlotEl.hidden = true;
-        showOutput(copy.apiError);
-      });
-    }
-
-    function submitAsk() {
-      if (!askInputEl || !askBtnEl || askBtnEl.disabled) return;
-      const q = askInputEl.value.trim();
-      if (!q) return;
-      if (outputEl) outputEl.hidden = true;
-      mountVerifyWidget(q);
-    }
-
-    if (askBtnEl) askBtnEl.addEventListener("click", submitAsk);
-    if (askInputEl) {
-      askInputEl.addEventListener("keydown", (e) => {
-        if (e.isComposing || e.keyCode === 229) return;
-        if (e.key === "Enter") {
-          e.preventDefault();
-          submitAsk();
-        } else if (e.key === "Escape") {
-          e.preventDefault();
-          closePalette();
-        }
-      });
-    }
 
     backdrop.addEventListener("click", (e) => {
       if (e.target === backdrop) closePalette();
@@ -544,11 +464,8 @@
     });
 
     inputEl.addEventListener("keydown", (e) => {
-      // Protect Chinese / Japanese IME composition from triggering commands on Enter
       if (e.isComposing || e.keyCode === 229) return;
-
       if (e.key === "Tab") {
-        // Keep Tab focus trapped inside the dialog input
         e.preventDefault();
         inputEl.focus();
       } else if (e.key === "ArrowDown") {
@@ -580,27 +497,10 @@
     outputEl.hidden = false;
   }
 
-  function openAskBox() {
-    if (!askWrapEl || !askInputEl || !askBtnEl || !askNoteEl) return;
-    const copy = UI_COPY[getLang()] || UI_COPY.en;
-    askInputEl.placeholder = copy.askPlaceholder;
-    askBtnEl.textContent = copy.askSend;
-    askBtnEl.disabled = false;
-    askNoteEl.textContent = copy.askNote;
-    askInputEl.value = "";
-    askWrapEl.hidden = false;
-    if (verifySlotEl) {
-      verifySlotEl.hidden = true;
-      verifySlotEl.innerHTML = "";
-    }
-    if (outputEl) outputEl.hidden = true;
-    requestAnimationFrame(() => askInputEl.focus());
-  }
-
   function executeCommand(cmd) {
     if (!cmd) return;
     if (!cmd.keepOpen) closePalette();
-    cmd.run({ showOutput, openAskBox });
+    cmd.run({ showOutput });
   }
 
   function updateActiveItem() {
@@ -662,10 +562,7 @@
           updateActiveItem();
         }
       });
-      li.addEventListener("mousedown", (e) => {
-        // Prevent input blur before click finishes
-        e.preventDefault();
-      });
+      li.addEventListener("mousedown", (e) => e.preventDefault());
       li.addEventListener("click", () => executeCommand(cmd));
       listEl.appendChild(li);
     });
@@ -681,7 +578,6 @@
     hintEl.textContent = copy.hint;
     inputEl.value = "";
     if (outputEl) outputEl.hidden = true;
-    if (askWrapEl) askWrapEl.hidden = true;
     activeIndex = 0;
     setBackgroundInert(true);
     backdrop.hidden = false;
@@ -695,6 +591,288 @@
     setBackgroundInert(false);
     if (lastFocused && typeof lastFocused.focus === "function") {
       lastFocused.focus();
+    }
+  }
+
+  // ==========================================================================
+  // 2. Standalone Ask Assistant Modal (Clean single-stage chat / verify UI)
+  // ==========================================================================
+  let askBackdrop = null;
+  let askTitleEl = null;
+  let askBadgeEl = null;
+  let askChatStage = null;
+  let askVerifyStage = null;
+  let askMessagesEl = null;
+  let askInputEl = null;
+  let askSendBtn = null;
+  let askNoteEl = null;
+  let askVerifyHintEl = null;
+  let askVerifySlot = null;
+  let askVerifyBackBtn = null;
+  let askLastFocused = null;
+  let verifyScriptPromise = null;
+
+  function preloadVerifyScript() {
+    if (typeof customElements !== "undefined" && customElements.get("awmc-verify")) {
+      return Promise.resolve();
+    }
+    if (verifyScriptPromise) return verifyScriptPromise;
+    verifyScriptPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = `${VERIFY_BASE}/static/awmc-verify.js`;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => {
+        verifyScriptPromise = null;
+        reject(new Error("verify script failed"));
+      };
+      document.head.appendChild(s);
+    });
+    return verifyScriptPromise;
+  }
+
+  function updateAskSessionBadge() {
+    if (!askBadgeEl) return;
+    const sess = readAskSession();
+    if (!sess) {
+      askBadgeEl.hidden = true;
+      return;
+    }
+    const copy = UI_COPY[getLang()] || UI_COPY.en;
+    const mins = Math.max(1, Math.ceil((sess.expiresAt - Date.now()) / 60000));
+    askBadgeEl.textContent = copy.askSessionBadge(sess.remaining, mins);
+    askBadgeEl.hidden = false;
+  }
+
+  function appendAskMessage(role, text) {
+    if (!askMessagesEl) return null;
+    const bubble = document.createElement("div");
+    bubble.className = `ask-msg ask-msg--${role}`;
+    bubble.textContent = text;
+    askMessagesEl.appendChild(bubble);
+    askMessagesEl.scrollTop = askMessagesEl.scrollHeight;
+    return bubble;
+  }
+
+  function showAskStage(stage) {
+    if (!askChatStage || !askVerifyStage) return;
+    const isVerify = stage === "verify";
+    askChatStage.hidden = isVerify;
+    askVerifyStage.hidden = !isVerify;
+    if (!isVerify && askVerifySlot) {
+      askVerifySlot.innerHTML = "";
+    }
+  }
+
+  function ensureAskModalDom() {
+    if (askBackdrop) return;
+    askBackdrop = document.createElement("div");
+    askBackdrop.className = "ask-backdrop";
+    askBackdrop.hidden = true;
+    askBackdrop.innerHTML = `
+      <div class="card ask-dialog" role="dialog" aria-modal="true" aria-labelledby="ask-modal-title">
+        <div class="ask-head">
+          <div class="ask-head-left">
+            <h2 id="ask-modal-title" class="ask-title">Site Assistant</h2>
+            <span id="ask-session-badge" class="ask-session-badge" hidden></span>
+          </div>
+          <button id="ask-close" class="icon-btn" type="button" aria-label="Close assistant">✕</button>
+        </div>
+
+        <div id="ask-stage-chat" class="ask-stage">
+          <div id="ask-messages" class="ask-messages" aria-live="polite"></div>
+          <div class="ask-composer">
+            <input id="ask-input" class="cmd-ask-input" type="text" maxlength="200" autocomplete="off" />
+            <button id="ask-send" class="cmd-ask-btn" type="button">Send</button>
+          </div>
+          <p id="ask-note" class="cmd-ask-note"></p>
+        </div>
+
+        <div id="ask-stage-verify" class="ask-stage" hidden>
+          <div class="ask-verify-top">
+            <button id="ask-verify-back" class="ask-back-btn" type="button">← Back</button>
+            <span id="ask-verify-hint" class="ask-verify-hint"></span>
+          </div>
+          <div id="ask-verify-slot" class="ask-verify-slot"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(askBackdrop);
+
+    askTitleEl = askBackdrop.querySelector("#ask-modal-title");
+    askBadgeEl = askBackdrop.querySelector("#ask-session-badge");
+    askChatStage = askBackdrop.querySelector("#ask-stage-chat");
+    askVerifyStage = askBackdrop.querySelector("#ask-stage-verify");
+    askMessagesEl = askBackdrop.querySelector("#ask-messages");
+    askInputEl = askBackdrop.querySelector("#ask-input");
+    askSendBtn = askBackdrop.querySelector("#ask-send");
+    askNoteEl = askBackdrop.querySelector("#ask-note");
+    askVerifyHintEl = askBackdrop.querySelector("#ask-verify-hint");
+    askVerifySlot = askBackdrop.querySelector("#ask-verify-slot");
+    askVerifyBackBtn = askBackdrop.querySelector("#ask-verify-back");
+
+    const closeBtn = askBackdrop.querySelector("#ask-close");
+    if (closeBtn) closeBtn.addEventListener("click", closeAskModal);
+    askBackdrop.addEventListener("click", (e) => {
+      if (e.target === askBackdrop) closeAskModal();
+    });
+    if (askVerifyBackBtn) {
+      askVerifyBackBtn.addEventListener("click", () => {
+        showAskStage("chat");
+        if (askInputEl) askInputEl.focus();
+      });
+    }
+
+    async function callAskApi(question, authPayload) {
+      const copy = UI_COPY[getLang()] || UI_COPY.en;
+      showAskStage("chat");
+      appendAskMessage("user", question);
+      const pendingBubble = appendAskMessage("bot", copy.askThinking);
+      if (askInputEl) askInputEl.value = "";
+      if (askSendBtn) askSendBtn.disabled = true;
+
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 18000) : null;
+      try {
+        const res = await fetch(`${API_BASE}/ask`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question, ...authPayload }),
+          ...(controller ? { signal: controller.signal } : {})
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 403 && data.requireVerify) {
+          writeAskSession(null, 0, 0);
+          updateAskSessionBadge();
+          if (pendingBubble) pendingBubble.remove();
+          startVerifyStage(question);
+          return;
+        }
+        if (!res.ok) {
+          if (pendingBubble) pendingBubble.textContent = data.error || `${copy.apiError} (HTTP ${res.status})`;
+          return;
+        }
+        if (pendingBubble) pendingBubble.textContent = data.answer || copy.apiError;
+        writeAskSession(data.sessionToken, data.remaining, data.expiresAt);
+        updateAskSessionBadge();
+      } catch (err) {
+        if (pendingBubble) {
+          pendingBubble.textContent = err && err.name === "AbortError" ? copy.apiTimeout : copy.apiError;
+        }
+      } finally {
+        if (timer) clearTimeout(timer);
+        if (askSendBtn) askSendBtn.disabled = false;
+        if (askMessagesEl) askMessagesEl.scrollTop = askMessagesEl.scrollHeight;
+      }
+    }
+
+    function startVerifyStage(pendingQuestion) {
+      const copy = UI_COPY[getLang()] || UI_COPY.en;
+      showAskStage("verify");
+      if (askVerifyBackBtn) askVerifyBackBtn.textContent = copy.askVerifyBack;
+      if (askVerifyHintEl) askVerifyHintEl.textContent = copy.askWaking;
+      if (askVerifySlot) askVerifySlot.innerHTML = "";
+
+      preloadVerifyScript().then(() => {
+        if (!askVerifySlot || askVerifyStage.hidden) return;
+        if (askVerifyHintEl) askVerifyHintEl.textContent = copy.askVerifyHint;
+        const widget = document.createElement("awmc-verify");
+        widget.setAttribute("api-base", VERIFY_BASE);
+        widget.setAttribute("types", "wire,note,motion");
+        widget.setAttribute("difficulty", "easy");
+        const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        widget.setAttribute("theme", theme);
+        widget.addEventListener("verified", (e) => {
+          const token = e && e.detail ? e.detail.passToken : null;
+          if (token) callAskApi(pendingQuestion, { passToken: token });
+        });
+        askVerifySlot.appendChild(widget);
+      }).catch(() => {
+        showAskStage("chat");
+        appendAskMessage("bot", copy.apiError);
+      });
+    }
+
+    function handleAskSubmit() {
+      if (!askInputEl || !askSendBtn || askSendBtn.disabled) return;
+      const q = askInputEl.value.trim();
+      if (!q) return;
+      const sess = readAskSession();
+      if (sess) {
+        callAskApi(q, { sessionToken: sess.token });
+      } else {
+        startVerifyStage(q);
+      }
+    }
+
+    if (askSendBtn) askSendBtn.addEventListener("click", handleAskSubmit);
+    if (askInputEl) {
+      askInputEl.addEventListener("keydown", (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleAskSubmit();
+        }
+      });
+    }
+
+    askBackdrop.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (askVerifyStage && !askVerifyStage.hidden) {
+          showAskStage("chat");
+          if (askInputEl) askInputEl.focus();
+        } else {
+          closeAskModal();
+        }
+      }
+    });
+  }
+
+  function openAskModal() {
+    ensureAskModalDom();
+    askLastFocused = document.activeElement;
+    const copy = UI_COPY[getLang()] || UI_COPY.en;
+    if (askTitleEl) askTitleEl.textContent = copy.askTitle;
+    if (askInputEl) askInputEl.placeholder = copy.askPlaceholder;
+    if (askSendBtn) askSendBtn.textContent = copy.askSend;
+    if (askNoteEl) askNoteEl.textContent = copy.askNote;
+
+    if (askMessagesEl && askMessagesEl.children.length === 0) {
+      appendAskMessage("bot", copy.askWelcome);
+    }
+
+    showAskStage("chat");
+    updateAskSessionBadge();
+    setBackgroundInert(true);
+    askBackdrop.hidden = false;
+
+    // Quietly pre-warm Render verification server while user types
+    if (!readAskSession()) {
+      preloadVerifyScript().catch(() => {});
+    }
+
+    requestAnimationFrame(() => askInputEl && askInputEl.focus());
+  }
+
+  function closeAskModal() {
+    if (!askBackdrop || askBackdrop.hidden) return;
+    askBackdrop.hidden = true;
+    showAskStage("chat");
+    setBackgroundInert(false);
+    if (askLastFocused && typeof askLastFocused.focus === "function") {
+      askLastFocused.focus();
+    }
+  }
+
+  openAskModalFn = openAskModal;
+
+  // Direct #ask hash entry on any page
+  if (window.location.hash === "#ask") {
+    openAskModal();
+    if (history.replaceState) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   }
 
@@ -712,6 +890,7 @@
   // Global keyboard shortcuts: Ctrl+K / Cmd+K or `/`
   document.addEventListener("keydown", (e) => {
     if (e.isComposing || e.keyCode === 229) return;
+    if (askBackdrop && !askBackdrop.hidden) return;
 
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
