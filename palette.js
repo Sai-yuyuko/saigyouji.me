@@ -533,9 +533,14 @@
     }
   }
 
-  // Optional desktop discoverability trigger button (e.g. footer `Ctrl K`)
+  // Optional discoverability trigger button (adapts ⌘ K on Apple vs Ctrl K on Windows/Linux)
   const triggerBtn = document.getElementById("cmd-trigger");
   if (triggerBtn) {
+    const kbdEl = triggerBtn.querySelector(".footer-kbd");
+    if (kbdEl) {
+      const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
+      kbdEl.textContent = isApple ? "⌘ K" : "Ctrl K";
+    }
     triggerBtn.addEventListener("click", openPalette);
   }
 

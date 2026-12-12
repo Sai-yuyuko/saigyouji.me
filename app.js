@@ -311,6 +311,8 @@
     setText("quote-refresh", loc.shuffleBtn);
     setText("gallery-title", loc.galleryTitle);
     setText("changelog-open", loc.changelogBtn || "Changelog");
+    setText("colophon-link", loc.colophonBtn || "Colophon");
+    setText("cmd-trigger-label", loc.quickNavBtn || "Quick nav");
     setText("changelog-title", loc.changelogTitle || "Site Updates");
     renderVisitCounter();
     renderChangelog();

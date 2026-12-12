@@ -1299,19 +1299,62 @@ body {
   -webkit-touch-callout: none;
 }
 
+.footer--stacked {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+a.footer-link,
+button.footer-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+a.footer-link:hover,
+button.footer-link:hover {
+  color: var(--sakura);
+}
+
+.footer-cmd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .footer-kbd {
   font-family: "ExoLight", "Inter", monospace;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  line-height: 1.2;
   padding: 1px 6px;
-  border-radius: 6px;
+  border-radius: 5px;
   border: 1px solid var(--border);
   background: var(--surface-hover);
+  color: var(--text-muted);
+}
+
+@media (hover: none) {
+  .footer-kbd {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {
-  .footer-desktop-only {
-    display: none;
-  }
   .cmd-backdrop {
     padding-top: 20px;
   }

@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=45" />
+  <link rel="stylesheet" href="./styles.css?v=48" />
 </head>
 <body>
   <!-- Ambient Background Layers -->
@@ -202,20 +202,26 @@
     </section>
 
     <!-- Minimal Footer -->
-    <footer class="footer">
-      <span>© <span id="footer-year">2026</span> saigyouji.me</span>
-      <span class="footer-sep">·</span>
-      <span>Since 2026.12.11</span>
-      <span class="footer-sep">·</span>
-      <button id="changelog-open" class="footer-link" type="button">Changelog</button>
-      <span class="footer-sep">·</span>
-      <a class="footer-link" href="./colophon.html">Colophon</a>
-      <span class="footer-sep">·</span>
-      <button id="cmd-trigger" class="footer-link footer-kbd" type="button" title="Open command palette">⌘K</button>
-      <span id="footer-views-wrap" hidden>
+    <footer class="footer footer--stacked">
+      <div class="footer-row">
+        <span>© <span id="footer-year">2026</span> saigyouji.me</span>
         <span class="footer-sep">·</span>
-        <span id="footer-views"></span>
-      </span>
+        <span>Since 2026.12.11</span>
+        <span id="footer-views-wrap" hidden>
+          <span class="footer-sep">·</span>
+          <span id="footer-views"></span>
+        </span>
+      </div>
+      <div class="footer-row">
+        <button id="changelog-open" class="footer-link" type="button">Changelog</button>
+        <span class="footer-sep">·</span>
+        <a id="colophon-link" class="footer-link" href="./colophon.html">Colophon</a>
+        <span class="footer-sep">·</span>
+        <button id="cmd-trigger" class="footer-link footer-cmd-btn" type="button" aria-keyshortcuts="Control+K Meta+K">
+          <span id="cmd-trigger-label">Quick nav</span>
+          <kbd class="footer-kbd" aria-hidden="true">Ctrl K</kbd>
+        </button>
+      </div>
     </footer>
   </main>
 
@@ -244,8 +250,8 @@
     <p id="lightbox-caption" class="lightbox-caption"></p>
   </div>
 
-  <script src="./config.js?v=45"></script>
-  <script src="./app.js?v=44"></script>
-  <script src="./palette.js?v=47"></script>
+  <script src="./config.js?v=48"></script>
+  <script src="./app.js?v=48"></script>
+  <script src="./palette.js?v=48"></script>
 </body>
 </html>
