@@ -15,3 +15,8 @@ Personal homepage, project showcase, rhythm game timeline, and Japan Nationwide 
 - **Works Showcase**: `projects-data.js`
 - **Rhythm Timeline**: `arcade-data.js`
 - **Travel Map & Photos**: `travel-data.js` (drop photos into `assets/travel/`)
+
+## Disclaimer
+
+Non-commercial personal site. All game screenshots, nameplates, music, and character assets belong to their respective copyright holders.
+

@@ -348,6 +348,66 @@
   text-wrap: pretty;
 }
 
+.plates-row {
+  margin-top: 13px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.plate-wrap {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 16px rgba(6, 4, 16, 0.32);
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.plate-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 14, 34, 0.18);
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.plate-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: saturate(0.74) brightness(0.86);
+  transition: filter 0.22s ease;
+}
+
+.plate-wrap:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-hover);
+}
+
+.plate-wrap:hover::after {
+  opacity: 0;
+}
+
+.plate-wrap:hover img {
+  filter: saturate(1.04) brightness(1.02);
+}
+
+.footer-disclaimer {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+@media (max-width: 540px) {
+  .plates-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .game-tool-link {
   margin-top: 12px;
   display: inline-flex;

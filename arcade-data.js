@@ -92,6 +92,10 @@ window.ARCADE_DATA = {
         { label: { en: "CN · 2021", zh: "国服 · 2021", ja: "中国版・2021" }, value: { en: "Earned 舞極 (Mai-Kiwami)", zh: "达成「舞极」牌子", ja: "「舞極」プレート獲得" } },
         { label: { en: "JP · 2024", zh: "日服 · 2024", ja: "日本版・2024" }, value: { en: "Casual occasional plays", zh: "偶尔佛系打两把", ja: "たまにまったりプレイ" } }
       ],
+      plates: [
+        { src: "./assets/maimai-maikiwami.webp", alt: "舞極 Plate" },
+        { src: "./assets/maimai-milk.webp", alt: "MILK Plate" }
+      ],
       note: {
         en: "Pushed hard on CN cabinets back in 2021; nowadays mostly just a casual visit on JP machines whenever the mood strikes.",
         zh: "当年在国服认真冲过舞极，来日本后偶尔路过机厅随缘打两把放松一下。",
@@ -211,7 +215,8 @@ window.ARCADE_DATA = {
       diffAriaPrefix: "Difficulties:",
       angyaBannerEyebrow: "LINKED PROGRESS",
       angyaBannerTitle: "Nationwide Angya Map · 14 / 47 Prefectures",
-      angyaBannerBtn: "View Map →"
+      angyaBannerBtn: "View Map →",
+      disclaimer: "Game screenshots & character assets belong to their respective owners."
     },
     zh: {
       siteTitle: "音游 · 幽幽子的白玉楼",
@@ -225,7 +230,8 @@ window.ARCADE_DATA = {
       diffAriaPrefix: "难度分级：",
       angyaBannerEyebrow: "联动进度",
       angyaBannerTitle: "全国行脚地图 · 已点亮 14 / 47 都道府县",
-      angyaBannerBtn: "查看地图 →"
+      angyaBannerBtn: "查看地图 →",
+      disclaimer: "游戏截图及角色形象版权归原权利方所有。"
     },
     ja: {
       siteTitle: "音ゲー · 幽々子の白玉楼",
@@ -239,7 +245,8 @@ window.ARCADE_DATA = {
       diffAriaPrefix: "難易度：",
       angyaBannerEyebrow: "連動データ",
       angyaBannerTitle: "全国行脚マップ · 14 / 47 都道府県クリア",
-      angyaBannerBtn: "マップを見る →"
+      angyaBannerBtn: "マップを見る →",
+      disclaimer: "ゲーム内画像およびキャラクターの権利は各権利者に帰属します。"
     }
   }
 };

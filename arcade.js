@@ -41,6 +41,7 @@
     setText("angya-banner-eyebrow", loc.angyaBannerEyebrow);
     setText("angya-banner-title", loc.angyaBannerTitle);
     setText("angya-banner-btn", loc.angyaBannerBtn);
+    setText("footer-disclaimer", loc.disclaimer);
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.lang === currentLang);
@@ -103,6 +104,10 @@
             </div>`).join("")}</div>`
         : "";
 
+      const platesHtml = Array.isArray(g.plates) && g.plates.length
+        ? `<div class="plates-row">${g.plates.map((p) => `<div class="plate-wrap"><img src="${p.src}" alt="${p.alt || g.name}" loading="lazy" /></div>`).join("")}</div>`
+        : "";
+
       const toolLinkHtml = g.toolLink
         ? `<a class="game-tool-link" href="${g.toolLink.url}" target="_blank" rel="noopener noreferrer">✦ ${g.toolLink.label[currentLang] || g.toolLink.label.en}</a>`
         : "";
@@ -123,6 +128,7 @@
             </div>
             ${rightBadgeHtml}
           </div>
+          ${platesHtml}
           ${serversHtml}
           ${noteText ? `<p class="game-note">${noteText}</p>` : ""}
           ${toolLinkHtml}
