@@ -84,18 +84,27 @@
     let text = loc.statusText;
     let isLive = false;
 
+    const ring = document.querySelector(".avatar-ring");
+    let ringMode = "idle";
+
     if (entry) {
       text = entry[currentLang] || entry.en || loc.statusText;
       isLive = true;
+      ringMode = (livePreset === "vrchat" || livePreset === "rhythm") ? "gaming" : "manual";
     } else if (liveGame) {
       text = formatPlayingGame(liveGame);
       isLive = true;
+      ringMode = "gaming";
     } else if (liveTrack) {
       text = formatListeningTrack(liveTrack, liveArtist);
       isLive = true;
+      ringMode = "music";
+    } else if (typeof bgmPlaying !== "undefined" && bgmPlaying) {
+      ringMode = "music";
     }
 
     setText("profile-status", text);
+    if (ring) ring.dataset.ring = ringMode;
     if (pill) {
       pill.classList.toggle("is-live", isLive);
       if (!isLive) pill.classList.remove("is-expanded");
@@ -709,6 +718,7 @@
     if (bgmToggle) bgmToggle.classList.toggle("is-playing", playing);
     if (bgmDisc) bgmDisc.classList.toggle("is-playing", playing);
     if (bgmBars) bgmBars.classList.toggle("is-playing", playing);
+    applyStatusPill();
   }
 
   function startBgm() {

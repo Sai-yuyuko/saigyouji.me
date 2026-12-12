@@ -328,15 +328,39 @@ body {
   position: absolute;
   inset: -5px;
   border-radius: 50%;
-  border: 1px dashed var(--sakura);
+  border: 1.5px dashed var(--sakura);
   opacity: 0.55;
   animation: slowSpin 26s linear infinite;
   pointer-events: none;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease, opacity 0.4s ease;
+}
+
+.avatar-ring[data-ring="gaming"] {
+  border-color: var(--cerulean);
+  opacity: 0.85;
+  box-shadow: 0 0 16px rgba(158, 197, 248, 0.45), inset 0 0 10px rgba(158, 197, 248, 0.2);
+}
+
+.avatar-ring[data-ring="music"] {
+  border-color: var(--sakura);
+  opacity: 0.9;
+  animation: slowSpin 18s linear infinite, ringBreathe 2.4s ease-in-out infinite;
+}
+
+.avatar-ring[data-ring="manual"] {
+  border-color: #f6c758;
+  opacity: 0.82;
+  box-shadow: 0 0 14px rgba(246, 199, 88, 0.38);
 }
 
 @keyframes slowSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+
+@keyframes ringBreathe {
+  0%, 100% { box-shadow: 0 0 8px rgba(245, 169, 199, 0.25); }
+  50% { box-shadow: 0 0 22px rgba(245, 169, 199, 0.65), inset 0 0 10px rgba(245, 169, 199, 0.25); }
 }
 
 .hero-meta {
