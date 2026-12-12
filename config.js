@@ -96,6 +96,26 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.8",
+      date: "2026.12.13",
+      type: "new",
+      link: { url: "./projects.html", label: { en: "Open Works →", zh: "逛逛作品页 →", ja: "制作物ページへ →" } },
+      items: {
+        en: [
+          "Published japan-angya-map as a standalone open-source GitHub template repository and added it to Works.",
+          "Added per-page 1200×630 OG share cards, hreflang, ?lang= URL support, sitemap.xml, and robots.txt."
+        ],
+        zh: [
+          "将日本 47 都道府县行脚地图拆分为独立开源模板仓库 japan-angya-map，并收录进作品页。",
+          "全站 4 页补齐 1200×630 定制社交分享大图、hreflang、?lang= 链接直达、sitemap.xml 与 robots.txt。"
+        ],
+        ja: [
+          "47都道府県行脚マップを独立オープンソーステンプレート japan-angya-map として公開し、制作物ページに追加。",
+          "各ページ専用の 1200×630 OGP 画像、hreflang、?lang= パラメータ、sitemap.xml・robots.txt を整備。"
+        ]
+      }
+    },
+    {
       version: "v1.7.1",
       date: "2026.12.13",
       type: "new",

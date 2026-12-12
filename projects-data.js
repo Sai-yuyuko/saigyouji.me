@@ -120,6 +120,25 @@ window.PROJECTS_DATA = {
       }
     },
     {
+      id: "japan-angya-map",
+      featured: false,
+      name: "japan-angya-map",
+      language: "JavaScript",
+      langColor: "#f6c758",
+      categories: ["web"],
+      stack: ["SVG Map", "Zero Dependencies", "EN / ZH / JA", "GitHub Template"],
+      repoUrl: "https://github.com/Sai-yuyuko/japan-angya-map",
+      extraLink: {
+        url: "./travel.html",
+        label: { en: "Live Demo →", zh: "在线演示 →", ja: "ライブデモ →" }
+      },
+      summary: {
+        en: "Open-source GitHub template for an interactive 47-prefecture Japan travel & nationwide angya map—zero build step, edit one data.js file and deploy straight to GitHub Pages with trilingual UI and dark/light themes.",
+        zh: "开源可复用的日本 47 都道府县「全国行脚」互动地图模板：零构建、零依赖，只需修改一份 data.js 即可直接部署到 GitHub Pages，内置六大区域进度条、三语切换与明暗主题。",
+        ja: "日本47都道府県「全国行脚」マップのオープンソーステンプレート。ゼロビルド・依存なしで data.js を編集するだけで GitHub Pages に公開でき、エリア別進捗・三言語・明暗テーマを標準搭載。"
+      }
+    },
+    {
       id: "saigyouji.me",
       featured: false,
       name: "saigyouji.me",
