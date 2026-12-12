@@ -15,3 +15,5 @@ Serverless live-status API for [saigyouji.me](https://saigyouji.me) built on Clo
 
 1. **KV Namespace**: Variable name `STATUS_KV`
 2. **Secret**: Variable name `STATUS_TOKEN` (encrypted in Cloudflare Dashboard; never committed to Git)
+3. **Secret (optional)**: Variable name `STEAM_API_KEY` (for automatic Steam in-game status when no manual preset is active)
+

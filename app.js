@@ -54,8 +54,15 @@
   const initialQuotes = (i18nMap[currentLang] || i18nMap.en || {}).quotes || [];
   let quoteIndex = initialQuotes.length > 0 ? Math.floor(Math.random() * initialQuotes.length) : 0;
   let livePreset = null;
+  let liveGame = null;
 
   const getLocale = () => i18nMap[currentLang] || i18nMap.en || {};
+
+  function formatPlayingGame(gameName) {
+    if (currentLang === "zh") return `正在玩 ${gameName}`;
+    if (currentLang === "ja") return `${gameName} をプレイ中`;
+    return `Playing ${gameName}`;
+  }
 
   function applyStatusPill() {
     const loc = getLocale();
@@ -64,6 +71,9 @@
     const entry = livePreset && presets[livePreset];
     if (entry) {
       setText("profile-status", entry[currentLang] || entry.en || loc.statusText);
+      if (pill) pill.classList.add("is-live");
+    } else if (liveGame) {
+      setText("profile-status", formatPlayingGame(liveGame));
       if (pill) pill.classList.add("is-live");
     } else {
       setText("profile-status", loc.statusText);
@@ -78,6 +88,7 @@
       if (!res.ok) return;
       const data = await res.json();
       livePreset = data && data.active && typeof data.preset === "string" ? data.preset : null;
+      liveGame = data && data.active && typeof data.game === "string" ? data.game : null;
       applyStatusPill();
     } catch {
       // Silently fall back to default static status when offline

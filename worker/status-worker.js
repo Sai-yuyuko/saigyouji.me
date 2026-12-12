@@ -3,10 +3,13 @@
 //
 // Required bindings in Cloudflare Dashboard (Settings -> Variables & Bindings):
 //   1. KV Namespace binding:  STATUS_KV
-//   2. Encrypted Secret:      STATUS_TOKEN   (your private password for POST)
+//   2. Encrypted Secret:      STATUS_TOKEN    (private Bearer token for POST)
+//   3. Encrypted Secret:      STEAM_API_KEY   (optional, for Steam in-game status)
 //
 // Zero secrets are stored in this file — safe to commit to a public GitHub repo.
 // ============================================================================
+
+const STEAM_ID = "76561199182283731";
 
 const ALLOWED_PRESETS = new Set([
   "coffee",
@@ -54,12 +57,29 @@ function jsonResponse(data, status, extraHeaders = {}) {
   });
 }
 
+async function fetchSteamInGame(env) {
+  if (!env.STEAM_API_KEY) return null;
+  const endpoint = `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${encodeURIComponent(env.STEAM_API_KEY)}&steamids=${STEAM_ID}`;
+  try {
+    const res = await fetch(endpoint, {
+      cf: { cacheTtl: 60, cacheEverything: true }
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const player = data?.response?.players?.[0];
+    const game = typeof player?.gameextrainfo === "string" ? player.gameextrainfo.trim() : "";
+    if (!game) return null;
+    return game.slice(0, 64);
+  } catch {
+    return null;
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const cors = corsHeaders(request);
 
-    // Handle CORS preflight
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
     }
@@ -68,34 +88,44 @@ export default {
       return jsonResponse({ error: "Not found" }, 404, cors);
     }
 
-    // GET /status — Public read with 60s edge/browser caching
+    // GET /status — Priority: 1. Manual preset (KV) -> 2. Steam in-game -> 3. Idle
     if (request.method === "GET") {
+      const cacheHeaders = { ...cors, "Cache-Control": "public, max-age=60" };
+
       const raw = await env.STATUS_KV.get(KV_KEY);
-      if (!raw) {
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && ALLOWED_PRESETS.has(parsed.preset)) {
+            return jsonResponse(
+              { active: true, source: "manual", preset: parsed.preset, game: null, updatedAt: parsed.updatedAt },
+              200,
+              cacheHeaders
+            );
+          }
+        } catch {
+          // Ignore malformed KV payload and fall through
+        }
+      }
+
+      // Only report Steam when actively in a game (never expose idle online/lastlogoff timestamps)
+      const steamGame = await fetchSteamInGame(env);
+      if (steamGame) {
         return jsonResponse(
-          { active: false, preset: null, updatedAt: null },
+          { active: true, source: "steam", preset: null, game: steamGame, updatedAt: null },
           200,
-          { ...cors, "Cache-Control": "public, max-age=60" }
+          cacheHeaders
         );
       }
 
-      try {
-        const parsed = JSON.parse(raw);
-        return jsonResponse(
-          { active: true, preset: parsed.preset, updatedAt: parsed.updatedAt },
-          200,
-          { ...cors, "Cache-Control": "public, max-age=60" }
-        );
-      } catch {
-        return jsonResponse(
-          { active: false, preset: null, updatedAt: null },
-          200,
-          { ...cors, "Cache-Control": "public, max-age=60" }
-        );
-      }
+      return jsonResponse(
+        { active: false, source: null, preset: null, game: null, updatedAt: null },
+        200,
+        cacheHeaders
+      );
     }
 
-    // POST /status — Authenticated status update (Shortcuts / local script)
+    // POST /status — Authenticated manual status update
     if (request.method === "POST") {
       const authHeader = request.headers.get("Authorization") || "";
       const expected = env.STATUS_TOKEN ? `Bearer ${env.STATUS_TOKEN}` : "";
@@ -120,7 +150,6 @@ export default {
         );
       }
 
-      // Stealth / Clear mode: delete status immediately
       if (preset === "clear") {
         await env.STATUS_KV.delete(KV_KEY);
         return jsonResponse({ ok: true, active: false, preset: null }, 200, cors);
