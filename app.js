@@ -123,6 +123,26 @@
     setText("links-title", loc.linksTitle);
     setText("quote-refresh", loc.shuffleBtn);
     setText("gallery-title", loc.galleryTitle);
+    setText("changelog-open", loc.changelogBtn || "Changelog");
+    setText("changelog-title", loc.changelogTitle || "Site Updates");
+
+    const changelogList = document.getElementById("changelog-list");
+    if (changelogList && Array.isArray(cfg.changelog)) {
+      changelogList.innerHTML = "";
+      cfg.changelog.forEach((entry) => {
+        const li = document.createElement("li");
+        li.className = "changelog-item";
+        const body = entry.text ? (entry.text[currentLang] || entry.text.en || "") : "";
+        li.innerHTML = `
+          <div class="changelog-meta">
+            <span class="changelog-ver">${entry.version || ""}</span>
+            <span>${entry.date || ""}</span>
+          </div>
+          <p class="changelog-text">${body}</p>
+        `;
+        changelogList.appendChild(li);
+      });
+    }
 
     if (petalsBtn && ui.petalsTitle) petalsBtn.title = ui.petalsTitle;
     if (themeToggle && ui.themeTitle) themeToggle.title = ui.themeTitle;
@@ -261,10 +281,28 @@
     });
   }
 
-  // Lightbox controls
+  // Lightbox & Changelog Modal controls
+  const changelogModal = document.getElementById("changelog-modal");
+  const changelogOpen = document.getElementById("changelog-open");
+  const changelogClose = document.getElementById("changelog-close");
+
   function closeLightbox() {
     if (lightbox) lightbox.hidden = true;
   }
+  function closeChangelog() {
+    if (changelogModal) changelogModal.hidden = true;
+  }
+
+  if (changelogOpen && changelogModal) {
+    changelogOpen.addEventListener("click", () => { changelogModal.hidden = false; });
+  }
+  if (changelogClose) changelogClose.addEventListener("click", closeChangelog);
+  if (changelogModal) {
+    changelogModal.addEventListener("click", (e) => {
+      if (e.target === changelogModal) closeChangelog();
+    });
+  }
+
   if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
   if (lightbox) {
     lightbox.addEventListener("click", (e) => {
@@ -272,7 +310,10 @@
     });
   }
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeLightbox();
+    if (e.key === "Escape") {
+      closeLightbox();
+      closeChangelog();
+    }
   });
 
   // Live Clock (fixed to owner's timezone in config.js)

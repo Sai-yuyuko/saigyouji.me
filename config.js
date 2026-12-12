@@ -83,6 +83,36 @@ window.SITE_CONFIG = {
   ],
 
   // Localized content for English, Simplified Chinese, and Japanese
+  changelog: [
+    {
+      version: "v1.2",
+      date: "2026.12.12",
+      text: {
+        en: "Added Nationwide Angya 47-prefecture map (14 cleared), LINE link, official brand icons, and Arcaea dual typography.",
+        zh: "上线日本 47 都道府县「全国行脚」互动地图（已点亮 14 县）、新增 LINE 链接、官方品牌图标与 Arcaea 双字体。",
+        ja: "日本47都道府県「全国行脚」マップ（14県クリア）を公開、LINE リンク・公式アイコン・Arcaea フォントを追加。"
+      }
+    },
+    {
+      version: "v1.1",
+      date: "2026.12.12",
+      text: {
+        en: "Added mini BGM player with TAMUSIC track & seek bar, clickable custom domain email, and click sakura burst.",
+        zh: "新增 TAMUSIC 迷你播放器与进度条、专属域名邮箱点击复制、以及空白处点击樱花绽放动效。",
+        ja: "TAMUSIC 再生対応ミニ BGM プレイヤー、独自ドメインメールコピー、クリック桜エフェクトを追加。"
+      }
+    },
+    {
+      version: "v1.0",
+      date: "2026.12.11",
+      text: {
+        en: "Launched saigyouji.me with Yuyuko Midnight/Spring Sakura dual themes and EN / ZH / JA switcher.",
+        zh: "saigyouji.me 正式上线，搭载幽幽子夜樱/春樱双主题与 EN / 中 / 日三语切换。",
+        ja: "saigyouji.me を公開。西行寺幽々子テーマ（夜桜／春桜）と三言語切替を実装。"
+      }
+    }
+  ],
+
   i18n: {
     en: {
       htmlLang: "en",
@@ -151,6 +181,8 @@ window.SITE_CONFIG = {
       ],
       galleryTitle: "VRChat Gallery",
       galleryPlaceholder: "Add a VRChat snapshot",
+      changelogBtn: "Changelog",
+      changelogTitle: "Site Updates",
       gallery: [
         { title: "Midnight Sakura", caption: "Reserved for a favorite VRChat world view" },
         { title: "Spirit Butterflies", caption: "Moments captured with friends in VRChat" },
@@ -239,6 +271,8 @@ window.SITE_CONFIG = {
       ],
       galleryTitle: "白玉楼相册",
       galleryPlaceholder: "等待放入 VRC 截图",
+      changelogBtn: "更新日志",
+      changelogTitle: "站点更新日志",
       gallery: [
         { title: "白玉楼 · 夜樱", caption: "留给第一张最喜欢的 VRC 风景照" },
         { title: "幽蝶 · 邂逅", caption: "和好友们在地图里拍的合影" },
@@ -327,6 +361,8 @@ window.SITE_CONFIG = {
       ],
       galleryTitle: "VRChat アルバム",
       galleryPlaceholder: "VRC スクショを追加予定",
+      changelogBtn: "更新履歴",
+      changelogTitle: "サイト更新履歴",
       gallery: [
         { title: "白玉楼・夜桜", caption: "お気に入りのワールド風景用" },
         { title: "幽蝶・出会い", caption: "フレンドとの記念写真用" },

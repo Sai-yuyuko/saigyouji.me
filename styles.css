@@ -915,6 +915,117 @@ body {
   color: var(--sakura);
 }
 
+.footer-link {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.footer-link:hover {
+  color: var(--sakura);
+  text-decoration-color: var(--sakura);
+}
+
+/* Changelog Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(10, 8, 20, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(100%, 480px);
+  max-height: 78vh;
+  overflow-y: auto;
+  padding: 22px 24px;
+  background: var(--surface-strong);
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modal-title {
+  margin: 4px 0 0;
+  font-family: "GeosansLight", "Noto Serif SC", "Yu Mincho", Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 400;
+}
+
+.changelog-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 16px;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.changelog-item {
+  position: relative;
+}
+
+.changelog-item::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sakura), var(--cerulean));
+  box-shadow: 0 0 8px var(--sakura);
+}
+
+.changelog-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.changelog-ver {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  color: var(--sakura);
+  background: var(--sakura-soft);
+  border: 1px solid var(--border);
+}
+
+.changelog-text {
+  margin: 5px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
 /* Toast Notification */
 .toast {
   position: fixed;
