@@ -1484,15 +1484,22 @@ button.footer-link:hover {
   padding: 12px 14px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: rgba(10, 7, 18, 0.65);
+  background: rgba(10, 7, 18, 0.55);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+  max-height: 220px;
+}
+
+.cmd-output--code {
   color: var(--cerulean);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.78rem;
   line-height: 1.55;
-  white-space: pre-wrap;
-  word-break: break-word;
-  overflow-x: auto;
-  max-height: 210px;
 }
 
 .cmd-ask-wrap {
@@ -1554,6 +1561,10 @@ button.footer-link:hover {
 
 [data-theme="light"] .cmd-output {
   background: rgba(240, 234, 248, 0.72);
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .cmd-output--code {
   color: #2f5ca3;
 }
 

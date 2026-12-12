@@ -152,7 +152,7 @@
         return;
       }
       const data = await res.json();
-      showOutput(JSON.stringify(data, null, 2));
+      showOutput(JSON.stringify(data, null, 2), true);
     } catch (err) {
       if (err && err.name === "AbortError") showOutput(copy.apiTimeout);
       else showOutput(copy.apiError);
@@ -506,8 +506,9 @@
     });
   }
 
-  function showOutput(text) {
+  function showOutput(text, isCode = false) {
     if (!outputEl) return;
+    outputEl.classList.toggle("cmd-output--code", Boolean(isCode));
     outputEl.textContent = text;
     outputEl.hidden = false;
   }
