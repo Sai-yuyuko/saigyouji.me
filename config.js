@@ -10,8 +10,9 @@ window.SITE_CONFIG = {
   defaultLang: "en",             // Fallback if visitor browser language is not zh/ja
   showGallery: false,            // Set to true when you want to display VRChat snapshots
 
-  // Live status Cloudflare Worker endpoint (public GET; POST requires Secret token)
+  // Live status & aggregate visit counter Cloudflare Worker endpoints
   statusApi: "https://saigyouji-status.saigyouji.workers.dev/status",
+  viewsApi: "https://saigyouji-status.saigyouji.workers.dev/views",
   statusPresets: {
     coffee:  { en: "Brewing coffee ☕",           zh: "正在手冲咖啡 ☕",         ja: "コーヒーを淹れ中 ☕" },
     cooking: { en: "Cooking something good 🍳",   zh: "正在研究做饭 🍳",         ja: "料理中 🍳" },
@@ -94,6 +95,25 @@ window.SITE_CONFIG = {
 
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
+    {
+      version: "v1.7.1",
+      date: "2026.12.13",
+      type: "new",
+      items: {
+        en: [
+          "Added custom Yuyuko-themed 404 page (EN / ZH / JA) for mistyped routes.",
+          "Added privacy-first, cookie-free footer visit counter via Cloudflare Workers KV and weekly automated broken-link checks."
+        ],
+        zh: [
+          "新增白玉楼主题自定义 404 页面（支持三语与明暗主题切换）。",
+          "页脚接入无 Cookie 隐私友好访问计数（Cloudflare KV），并新增每周自动失效外链巡检。"
+        ],
+        ja: [
+          "白玉楼テーマのカスタム 404 ページ（三言語・テーマ切替対応）を追加。",
+          "Cookie 不使用の訪問カウンター（Cloudflare KV）と週次リンク切れ自動チェックを導入。"
+        ]
+      }
+    },
     {
       version: "v1.7",
       date: "2026.12.13",
@@ -336,6 +356,7 @@ window.SITE_CONFIG = {
       galleryTitle: "VRChat Gallery",
       galleryPlaceholder: "Add a VRChat snapshot",
       changelogBtn: "Changelog",
+      viewsUnit: "visits",
       changelogTitle: "Site Updates",
       changelogLatest: "LATEST",
       changelogTypes: { new: "NEW", improve: "IMPROVE", fix: "FIX" },
@@ -432,6 +453,7 @@ window.SITE_CONFIG = {
       galleryTitle: "白玉楼相册",
       galleryPlaceholder: "等待放入 VRC 截图",
       changelogBtn: "更新日志",
+      viewsUnit: "次造访",
       changelogTitle: "站点更新日志",
       changelogLatest: "最新",
       changelogTypes: { new: "新增", improve: "优化", fix: "修复" },
@@ -528,6 +550,7 @@ window.SITE_CONFIG = {
       galleryTitle: "VRChat アルバム",
       galleryPlaceholder: "VRC スクショを追加予定",
       changelogBtn: "更新履歴",
+      viewsUnit: "回の訪問",
       changelogTitle: "サイト更新履歴",
       changelogLatest: "最新",
       changelogTypes: { new: "追加", improve: "改善", fix: "修正" },

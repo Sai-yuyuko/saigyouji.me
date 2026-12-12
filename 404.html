@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 · saigyouji.me</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#f5a9c7" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=10" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=36" />
+  <style>
+    .not-found-wrap {
+      min-height: calc(100vh - 120px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px 64px;
+    }
+
+    .not-found-card {
+      width: 100%;
+      max-width: 560px;
+      text-align: center;
+      padding: 44px 32px 38px;
+    }
+
+    .not-found-code {
+      font-family: "GeosansLight", "Exo-Light", "Inter", sans-serif;
+      font-size: clamp(4.2rem, 14vw, 6.4rem);
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      margin: 10px 0 14px;
+      background: linear-gradient(135deg, var(--sakura), var(--cerulean));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .not-found-title {
+      font-size: 1.35rem;
+      font-weight: 500;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    .not-found-desc {
+      margin: 0 auto 28px;
+      max-width: 44ch;
+      color: var(--text-muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .not-found-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .nf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .nf-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--sakura);
+    }
+
+    .nf-btn--primary {
+      background: rgba(245, 169, 199, 0.16);
+      border-color: rgba(245, 169, 199, 0.45);
+      color: var(--sakura);
+    }
+
+    [data-theme="light"] .nf-btn--primary {
+      background: rgba(217, 108, 152, 0.14);
+      border-color: rgba(217, 108, 152, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orb bg-orb-sakura" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-cerulean" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Back to home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>saigyouji.me</span>
+    </a>
+    <nav class="topbar-nav" aria-label="Site navigation">
+      <a id="nav-home" class="nav-link" href="/">Home</a>
+      <a id="nav-projects" class="nav-link" href="/projects.html">Works</a>
+      <a id="nav-arcade" class="nav-link" href="/arcade.html">Play</a>
+      <a id="nav-travel" class="nav-link" href="/travel.html">Angya</a>
+    </nav>
+    <div class="topbar-actions">
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button class="lang-btn" type="button" data-lang="en">EN</button>
+        <button class="lang-btn" type="button" data-lang="zh">中</button>
+        <button class="lang-btn" type="button" data-lang="ja">日</button>
+      </div>
+      <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle light and dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="not-found-wrap">
+    <section class="card not-found-card" aria-labelledby="nf-title">
+      <span class="section-eyebrow">404 / NOT FOUND</span>
+      <div class="not-found-code" aria-hidden="true">404</div>
+      <h1 id="nf-title" class="not-found-title">Lost in the cherry-blossom mist</h1>
+      <p id="nf-desc" class="not-found-desc">
+        The path you followed doesn't exist in Hakugyokurou — perhaps it drifted away with the petals.
+      </p>
+      <div class="not-found-actions">
+        <a id="nf-home" class="nf-btn nf-btn--primary" href="/">← Back to Home</a>
+        <a id="nf-projects" class="nf-btn" href="/projects.html">Works</a>
+        <a id="nf-arcade" class="nf-btn" href="/arcade.html">Play</a>
+        <a id="nf-travel" class="nf-btn" href="/travel.html">Angya</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const COPY = {
+        en: {
+          htmlLang: "en",
+          pageTitle: "404 · Hakugyokurou",
+          navHome: "Home",
+          navProjects: "Works",
+          navArcade: "Play",
+          navTravel: "Angya",
+          title: "Lost in the cherry-blossom mist",
+          desc: "The path you followed doesn't exist in Hakugyokurou — perhaps it drifted away with the petals.",
+          homeBtn: "← Back to Home"
+        },
+        zh: {
+          htmlLang: "zh-CN",
+          pageTitle: "404 · 幽幽子的白玉楼",
+          navHome: "主页",
+          navProjects: "作品",
+          navArcade: "音游",
+          navTravel: "全国行脚",
+          title: "迷失在白玉楼的樱花雾里了",
+          desc: "你访问的路径不存在，也许已经随风中的樱花一起飘散了。",
+          homeBtn: "← 返回白玉楼主页"
+        },
+        ja: {
+          htmlLang: "ja",
+          pageTitle: "404 · 幽々子の白玉楼",
+          navHome: "ホーム",
+          navProjects: "制作物",
+          navArcade: "音ゲー",
+          navTravel: "全国行脚",
+          title: "白玉楼の桜霧に迷い込んでしまったようです",
+          desc: "お探しのページは見つかりませんでした。花びらと一緒にどこかへ舞い散ったのかもしれません。",
+          homeBtn: "← ホームへ戻る"
+        }
+      };
+
+      const root = document.documentElement;
+      const savedTheme = localStorage.getItem("saigyouji-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        root.setAttribute("data-theme", savedTheme);
+      }
+
+      const themeBtn = document.getElementById("theme-toggle");
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          localStorage.setItem("saigyouji-theme", next);
+        });
+      }
+
+      function detectLang() {
+        const saved = localStorage.getItem("saigyouji-lang");
+        if (saved && COPY[saved]) return saved;
+        const browser = (navigator.language || "").toLowerCase();
+        if (browser.startsWith("zh")) return "zh";
+        if (browser.startsWith("ja")) return "ja";
+        return "en";
+      }
+
+      let currentLang = detectLang();
+
+      function applyLang() {
+        const loc = COPY[currentLang] || COPY.en;
+        root.lang = loc.htmlLang;
+        document.title = loc.pageTitle;
+        const set = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        set("nav-home", loc.navHome);
+        set("nav-projects", loc.navProjects);
+        set("nav-arcade", loc.navArcade);
+        set("nav-travel", loc.navTravel);
+        set("nf-title", loc.title);
+        set("nf-desc", loc.desc);
+        set("nf-home", loc.homeBtn);
+        set("nf-projects", loc.navProjects);
+        set("nf-arcade", loc.navArcade);
+        set("nf-travel", loc.navTravel);
+
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.lang === currentLang);
+        });
+      }
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.lang;
+          if (!next || !COPY[next] || next === currentLang) return;
+          currentLang = next;
+          localStorage.setItem("saigyouji-lang", currentLang);
+          applyLang();
+        });
+      });
+
+      applyLang();
+    })();
+  </script>
+</body>
+</html>

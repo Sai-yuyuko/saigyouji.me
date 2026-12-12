@@ -57,6 +57,7 @@
   let liveGame = null;
   let liveTrack = null;
   let liveArtist = null;
+  let siteViews = null;
   let changelogExpanded = false;
 
   const getLocale = () => i18nMap[currentLang] || i18nMap.en || {};
@@ -123,6 +124,53 @@
       applyStatusPill();
     } catch {
       // Silently keep default static status on timeout or network error
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function renderVisitCounter() {
+    const wrap = document.getElementById("footer-views-wrap");
+    const el = document.getElementById("footer-views");
+    if (!wrap || !el || typeof siteViews !== "number") return;
+    const unit = getLocale().viewsUnit || "visits";
+    el.textContent = `${siteViews.toLocaleString()} ${unit}`;
+    wrap.hidden = false;
+  }
+
+  async function syncVisitCounter() {
+    if (!cfg.viewsApi) return;
+    const sessionKey = "saigyouji-viewed";
+    let alreadyCounted = false;
+    try {
+      alreadyCounted = sessionStorage.getItem(sessionKey) === "1";
+    } catch {
+      alreadyCounted = false;
+    }
+
+    const method = alreadyCounted ? "GET" : "POST";
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
+    try {
+      const res = await fetch(cfg.viewsApi, {
+        method,
+        ...(controller ? { signal: controller.signal } : {})
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && typeof data.views === "number" && Number.isFinite(data.views) && data.views >= 0) {
+        siteViews = data.views;
+        if (!alreadyCounted) {
+          try {
+            sessionStorage.setItem(sessionKey, "1");
+          } catch {
+            // Ignore storage restrictions in private browsing modes
+          }
+        }
+        renderVisitCounter();
+      }
+    } catch {
+      // Silently keep counter hidden on network error or timeout
     } finally {
       if (timer) clearTimeout(timer);
     }
@@ -197,6 +245,7 @@
     setText("gallery-title", loc.galleryTitle);
     setText("changelog-open", loc.changelogBtn || "Changelog");
     setText("changelog-title", loc.changelogTitle || "Site Updates");
+    renderVisitCounter();
     renderChangelog();
 
     if (petalsBtn && ui.petalsTitle) petalsBtn.title = ui.petalsTitle;
@@ -320,8 +369,9 @@
     });
   });
 
-  // Initial render & live status polling (every 60s)
+  // Initial render, privacy-first visit counter, & live status polling (every 60s)
   renderLocalizedContent();
+  syncVisitCounter();
   fetchLiveStatus();
   setInterval(fetchLiveStatus, 60000);
 
