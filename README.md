@@ -16,7 +16,7 @@ Personal homepage, project showcase, rhythm game timeline, and Japan Nationwide 
 - **Rhythm Timeline**: `arcade-data.js`
 - **Travel Map & Photos**: `travel-data.js` (drop photos into `assets/travel/`)
 
-## Disclaimer
+## License & Disclaimer
 
-Non-commercial personal site. All game screenshots, nameplates, music, and character assets belong to their respective copyright holders.
+Source code is licensed under the [MIT License](./LICENSE). Personal content (text, avatar, travel photos) and third-party game screenshots, nameplates, music, and character assets remain the property of their respective copyright holders. Non-commercial personal site.
 
