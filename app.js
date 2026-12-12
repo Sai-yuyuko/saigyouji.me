@@ -38,8 +38,11 @@
     if (el && val !== undefined) el.textContent = val;
   };
 
-  // Detect initial language: saved choice -> browser language -> defaultLang
+  // Detect initial language: ?lang= query -> saved choice -> browser language -> defaultLang
   function detectInitialLang() {
+    const param = new URLSearchParams(window.location.search).get("lang");
+    if (param && i18nMap[param]) return param;
+
     const saved = localStorage.getItem("saigyouji-lang");
     if (saved && i18nMap[saved]) return saved;
 

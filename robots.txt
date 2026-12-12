@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://saigyouji.me/sitemap.xml
