@@ -1,6 +1,16 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 const { COMMANDS, PRESET_FAQS, matchCommands } = require("../palette.js");
+
+function loadBrowserData(filename, globalName) {
+  const code = fs.readFileSync(path.join(__dirname, "..", filename), "utf8");
+  const sandbox = { window: {} };
+  vm.runInNewContext(code, sandbox);
+  return sandbox.window[globalName];
+}
 
 test("every command defines id, trilingual titles, and search keywords", () => {
   assert.ok(Array.isArray(COMMANDS) && COMMANDS.length > 0);
@@ -50,5 +60,25 @@ test("every preset FAQ defines id, trilingual question, and trilingual answer", 
     assert.ok(typeof faq.id === "string" && faq.id.length > 0);
     assert.ok(faq.question && faq.question.en && faq.question.zh && faq.question.ja, `missing FAQ question for ${faq.id}`);
     assert.ok(faq.answer && faq.answer.en && faq.answer.zh && faq.answer.ja, `missing FAQ answer for ${faq.id}`);
+    if (faq.link && faq.link.path) {
+      assert.ok(fs.existsSync(path.join(__dirname, "..", faq.link.path)), `broken FAQ internal link: ${faq.link.path}`);
+    }
+  }
+});
+
+test("preset FAQ counts stay in sync with projects-data.js, arcade-data.js, and travel-data.js", () => {
+  const projectsData = loadBrowserData("projects-data.js", "PROJECTS_DATA");
+  const arcadeData = loadBrowserData("arcade-data.js", "ARCADE_DATA");
+  const travelData = loadBrowserData("travel-data.js", "TRAVEL_DATA");
+
+  const worksCount = String(projectsData.projects.length);
+  const gamesCount = String(arcadeData.games.length);
+  const visitedCount = String(Object.keys(travelData.visited).length);
+
+  const byId = Object.fromEntries(PRESET_FAQS.map((f) => [f.id, f]));
+  for (const lang of ["en", "zh", "ja"]) {
+    assert.ok(byId.works.answer[lang].includes(worksCount), `works FAQ (${lang}) out of sync with ${worksCount}`);
+    assert.ok(byId.rhythm.answer[lang].includes(gamesCount), `rhythm FAQ (${lang}) out of sync with ${gamesCount}`);
+    assert.ok(byId.angya.answer[lang].includes(visitedCount), `angya FAQ (${lang}) out of sync with ${visitedCount}`);
   }
 });

@@ -97,6 +97,26 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.10",
+      date: "2026.12.13",
+      type: "new",
+      link: { url: "#ask", label: { en: "Open Assistant ✨", zh: "体验白玉楼小助手 ✨", ja: "アシスタントを開く ✨" } },
+      items: {
+        en: [
+          "Launched standalone Site Assistant (#ask): instant zero-CAPTCHA trilingual preset FAQs + Gemini Free-tier AI fallback.",
+          "Secured AI queries with self-hosted AWMC-Verify (procedural wire/note/motion), 5-question 10-min server session tokens, and data-sync CI tests."
+        ],
+        zh: [
+          "上线独立「白玉楼小助手」窗口（#ask）：6 个三语预设问题免验证秒答 + Gemini 免费层 AI 自由提问兜底。",
+          "AI 通道接入自托管 AWMC-Verify 视觉验证（纯算法题型）、10 分钟 / 5 题服务端会话令牌与全站数据一致性单测。"
+        ],
+        ja: [
+          "独立型「白玉楼アシスタント」（#ask）を公開：認証不要の即答 FAQ＋Gemini 無料枠 AI のハイブリッド構成。",
+          "AI 質問にセルフホスト AWMC-Verify 視覚認証、10分・5回サーバートークン、データ整合性テストを導入。"
+        ]
+      }
+    },
+    {
       version: "v1.9",
       date: "2026.12.13",
       type: "new",

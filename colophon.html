@@ -238,7 +238,7 @@
             "Infrastructure & Fonts Note: Static hosting (GitHub Pages), the edge API (Cloudflare Workers), and external font stylesheets (Google Fonts) necessarily receive standard HTTP request metadata (including IP addresses) under their respective privacy policies.",
             "Live Status & Preferences: The homepage status pill reflects only the site owner’s own activity (manual presets, Steam, ListenBrainz) — no visitor data is stored. Language, theme, sakura-petal, and optional Developer Mode flags stay strictly in your own browser’s localStorage.",
             "Aggregate Counter: The background visit counter stores only a single anonymous integer in Cloudflare KV, with session-level deduplication.",
-            "Optional AI Assistant (Developer Mode): Questions submitted to the experimental site assistant are sent via saigyouji-api to the Google Gemini API Free Tier (which Google may use to improve products under its free-tier terms). Visual verification runs on a separate Render instance (awmc-verify-deploy.onrender.com, powered by MIT-licensed AWMC-TEAM/awmc-verify), and your 10-minute / 5-question session token is kept strictly in browser sessionStorage (cleared when the tab closes). Questions are not stored by this site — please avoid entering personal information."
+            "Optional AI Assistant (Developer Mode): Instant preset FAQ chips run 100% locally in your browser and send zero data to any server. Free-text AI questions are sent via saigyouji-api to the Google Gemini API Free Tier (which Google may use to improve products under its free-tier terms). Visual verification is self-hosted by the site owner on a separate Render instance (awmc-verify-deploy.onrender.com, powered by MIT-licensed AWMC-TEAM/awmc-verify), and your 10-minute / 5-question session token is kept strictly in browser sessionStorage (cleared when the tab closes). Questions are not stored by this site — please avoid entering personal information."
           ]
         },
         zh: {
@@ -273,7 +273,7 @@
             "托管与外部字体说明：静态托管（GitHub Pages）、边缘接口（Cloudflare Workers）以及外部字体（Google Fonts）在响应请求时会按各自基础设施政策处理标准 HTTP 请求信息（包括 IP 地址）。",
             "实时状态与本地偏好：首页状态胶囊仅展示站长本人的公开状态（预设、Steam、ListenBrainz），不收集访客信息；语言、明暗主题、樱花特效与可选的开发者模式标记仅保存在你本地浏览器的 localStorage 中。",
             "聚合计数：后台访问计数仅在 Cloudflare KV 中保存一个匿名整数，并按浏览器会话去重。",
-            "可选 AI 小助手（开发者模式）：提问内容会经由 saigyouji-api 发送至 Google Gemini API 免费层（按 Google 免费层条款可能用于产品改进）；视觉验证运行在独立的 Render 实例（awmc-verify-deploy.onrender.com，基于开源项目 AWMC-TEAM/awmc-verify），10 分钟 / 5 题的短期会话令牌仅存于浏览器 sessionStorage（关闭标签页即销毁）。本站不保存提问记录，请勿输入个人隐私信息。"
+            "可选 AI 小助手（开发者模式）：预设问题按钮 100% 在本地浏览器运行，不向任何服务器发送数据；自由提问内容会经由 saigyouji-api 发送至 Google Gemini API 免费层（按 Google 免费层条款可能用于产品改进）。视觉验证由站长自托管在独立的 Render 实例（awmc-verify-deploy.onrender.com，基于 MIT 协议的 AWMC-TEAM/awmc-verify），10 分钟 / 5 题的短期会话令牌仅存于浏览器 sessionStorage（关闭标签页即销毁）。本站不保存提问记录，请勿输入个人隐私信息。"
           ]
         },
         ja: {
@@ -308,7 +308,7 @@
             "ホスティング・外部フォントについて：静的配信（GitHub Pages）、エッジ API（Cloudflare Workers）、外部フォント（Google Fonts）では、各基盤のポリシーに従い通常の HTTP リクエスト情報（IP アドレス等）が処理されます。",
             "リアルタイムステータス・ローカル設定：トップのステータス欄は管理人本人の状態のみを表示し、訪問者の情報は保存しません。言語・テーマ・桜吹雪および任意の開発者モードフラグはお使いのブラウザの localStorage のみに保持されます。",
             "訪問カウンター：Cloudflare KV には匿名の合計整数のみを保存し、セッション単位で重複カウントを防いでいます。",
-            "実験的 AI アシスタント（開発者モード）：質問は saigyouji-api 経由で Google Gemini API 無料枠へ送信されます（Google の無料枠規約により品質向上に利用される場合があります）。視覚認証は独立した Render インスタンス（awmc-verify-deploy.onrender.com、AWMC-TEAM/awmc-verify）で動作し、10分・5回分のセッショントークンはブラウザの sessionStorage のみに保持されます。個人情報は入力しないでください。"
+            "実験的 AI アシスタント（開発者モード）：定型 FAQ ボタンはブラウザ内で完結し外部送信は一切行いません。自由質問のみ saigyouji-api 経由で Google Gemini API 無料枠へ送信されます（Google の無料枠規約により品質向上に利用される場合があります）。視覚認証は管理人が Render 上で独自運用するインスタンス（awmc-verify-deploy.onrender.com、AWMC-TEAM/awmc-verify）で動作し、10分・5回分のセッショントークンはブラウザの sessionStorage のみに保持されます。個人情報は入力しないでください。"
           ]
         }
       };

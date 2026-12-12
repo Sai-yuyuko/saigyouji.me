@@ -688,11 +688,26 @@
     }
     if (verifyScriptPromise) return verifyScriptPromise;
     verifyScriptPromise = new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        verifyScriptPromise = null;
+        reject(new Error("verify script timeout"));
+      }, 25000);
       const s = document.createElement("script");
       s.src = `${VERIFY_BASE}/static/awmc-verify.js`;
       s.async = true;
-      s.onload = () => resolve();
+      s.onload = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      };
       s.onerror = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
         verifyScriptPromise = null;
         reject(new Error("verify script failed"));
       };
@@ -991,13 +1006,17 @@
 
   openAskModalFn = openAskModal;
 
-  // Direct #ask hash entry on any page
-  if (window.location.hash === "#ask") {
-    openAskModal();
-    if (history.replaceState) {
-      history.replaceState(null, "", window.location.pathname + window.location.search);
+  // Direct #ask hash entry on any page (initial load + in-page links like Changelog)
+  function checkAskHash() {
+    if (window.location.hash === "#ask") {
+      openAskModal();
+      if (history.replaceState) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
     }
   }
+  checkAskHash();
+  window.addEventListener("hashchange", checkAskHash);
 
   // Optional discoverability trigger button (adapts ⌘ K on Apple vs Ctrl K on Windows/Linux)
   const triggerBtn = document.getElementById("cmd-trigger");

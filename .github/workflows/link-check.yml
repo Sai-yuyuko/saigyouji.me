@@ -41,7 +41,7 @@ jobs:
             --exclude 'uuz@saigyouji\.me'
             --exclude '^https?://(www\.)?x\.com/'
             --exclude '^https?://(www\.)?discord\.com/'
-            *.html config.js projects-data.js arcade-data.js README.md
+            *.html config.js projects-data.js arcade-data.js palette.js README.md
           fail: false
           output: lychee/out.md
 
