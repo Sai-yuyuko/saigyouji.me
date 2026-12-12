@@ -814,6 +814,28 @@
       spawnBurst(e.clientX, e.clientY);
     });
 
+    window.addEventListener("saigyouji:sakura-storm", () => {
+      if (!petalsEnabled) {
+        petalsEnabled = true;
+        localStorage.setItem("saigyouji-petals", "on");
+        syncPetalState();
+      }
+      for (let i = 0; i < 42; i++) {
+        bursts.push({
+          x: Math.random() * width,
+          y: -10 - Math.random() * 140,
+          vx: -1.4 + Math.random() * 2.8,
+          vy: 1.6 + Math.random() * 2.4,
+          size: i % 4 === 0 ? 2.6 + Math.random() * 2 : 5.2 + Math.random() * 4.2,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.14,
+          life: 1.45,
+          decay: 0.006 + Math.random() * 0.005,
+          isSpirit: i % 4 === 0
+        });
+      }
+    });
+
     function resize() {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;

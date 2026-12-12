@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=42" />
+  <link rel="stylesheet" href="./styles.css?v=44" />
   <style>
     .colophon-hero {
       padding: 26px 28px;
@@ -235,7 +235,7 @@
           privacy: [
             "Our own code sets no cookies, loads no ad or behavioral analytics scripts, and does not log visitor IP addresses, User-Agents, or browser fingerprints.",
             "Infrastructure & Fonts Note: Static hosting (GitHub Pages), the edge API (Cloudflare Workers), and external font stylesheets (Google Fonts) necessarily receive standard HTTP request metadata (including IP addresses) under their respective privacy policies.",
-            "Live Status & Preferences: The homepage status pill reflects only the site owner’s own activity (manual presets, Steam, ListenBrainz) — no visitor data is stored. Language, theme, and sakura-petal preferences stay strictly in your own browser’s localStorage.",
+            "Live Status & Preferences: The homepage status pill reflects only the site owner’s own activity (manual presets, Steam, ListenBrainz) — no visitor data is stored. Language, theme, sakura-petal, and optional Developer Mode flags stay strictly in your own browser’s localStorage.",
             "Aggregate Counter: The background visit counter stores only a single anonymous integer in Cloudflare KV, with session-level deduplication."
           ]
         },
@@ -268,7 +268,7 @@
           privacy: [
             "本站自身代码不设置 Cookie，不接入任何广告或第三方行为统计脚本，也不记录访客的 IP 地址、User-Agent 或设备指纹。",
             "托管与外部字体说明：静态托管（GitHub Pages）、边缘接口（Cloudflare Workers）以及外部字体（Google Fonts）在响应请求时会按各自基础设施政策处理标准 HTTP 请求信息（包括 IP 地址）。",
-            "实时状态与本地偏好：首页状态胶囊仅展示站长本人的公开状态（预设、Steam、ListenBrainz），不收集访客信息；语言、明暗主题与樱花特效设置仅保存在你本地浏览器的 localStorage 中。",
+            "实时状态与本地偏好：首页状态胶囊仅展示站长本人的公开状态（预设、Steam、ListenBrainz），不收集访客信息；语言、明暗主题、樱花特效与可选的开发者模式标记仅保存在你本地浏览器的 localStorage 中。",
             "聚合计数：后台访问计数仅在 Cloudflare KV 中保存一个匿名整数，并按浏览器会话去重。"
           ]
         },
@@ -301,7 +301,7 @@
           privacy: [
             "本サイト自身のコードでは Cookie を設定せず、広告・行動解析トラッカーを使用せず、訪問者の IP アドレスやフィンガープリントを記録しません。",
             "ホスティング・外部フォントについて：静的配信（GitHub Pages）、エッジ API（Cloudflare Workers）、外部フォント（Google Fonts）では、各基盤のポリシーに従い通常の HTTP リクエスト情報（IP アドレス等）が処理されます。",
-            "リアルタイムステータス・ローカル設定：トップのステータス欄は管理人本人の状態のみを表示し、訪問者の情報は保存しません。言語・テーマ設定はお使いのブラウザの localStorage のみに保持されます。",
+            "リアルタイムステータス・ローカル設定：トップのステータス欄は管理人本人の状態のみを表示し、訪問者の情報は保存しません。言語・テーマ・桜吹雪および任意の開発者モードフラグはお使いのブラウザの localStorage のみに保持されます。",
             "訪問カウンター：Cloudflare KV には匿名の合計整数のみを保存し、セッション単位で重複カウントを防いでいます。"
           ]
         }
@@ -385,5 +385,6 @@
       render();
     })();
   </script>
+  <script src="./palette.js?v=44"></script>
 </body>
 </html>
