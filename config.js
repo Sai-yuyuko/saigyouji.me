@@ -97,42 +97,22 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
-      version: "v1.10",
-      date: "2026.12.13",
-      type: "new",
-      link: { url: "#ask", label: { en: "Open Assistant ✨", zh: "体验白玉楼小助手 ✨", ja: "アシスタントを開く ✨" } },
-      items: {
-        en: [
-          "Launched standalone Site Assistant (#ask): instant zero-CAPTCHA trilingual preset FAQs + Gemini Free-tier AI fallback.",
-          "Secured AI queries with self-hosted AWMC-Verify (procedural wire/note/motion), 5-question 10-min server session tokens, and data-sync CI tests."
-        ],
-        zh: [
-          "上线独立「白玉楼小助手」窗口（#ask）：6 个三语预设问题免验证秒答 + Gemini 免费层 AI 自由提问兜底。",
-          "AI 通道接入自托管 AWMC-Verify 视觉验证（纯算法题型）、10 分钟 / 5 题服务端会话令牌与全站数据一致性单测。"
-        ],
-        ja: [
-          "独立型「白玉楼アシスタント」（#ask）を公開：認証不要の即答 FAQ＋Gemini 無料枠 AI のハイブリッド構成。",
-          "AI 質問にセルフホスト AWMC-Verify 視覚認証、10分・5回サーバートークン、データ整合性テストを導入。"
-        ]
-      }
-    },
-    {
       version: "v1.9",
       date: "2026.12.13",
       type: "new",
       link: { url: "./colophon.html", label: { en: "Open Colophon →", zh: "查看关于本站 →", ja: "サイトについて →" } },
       items: {
         en: [
-          "Added accessible Ctrl+K / `/` command palette across all pages (including 404) with trilingual search, IME safety, and 7-tap avatar Developer Mode easter eggs.",
-          "Added /colophon page, cross-document CSS View Transitions, relative visitor timezone clock, and automated Node unit tests."
+          "Added /colophon page, cross-document CSS View Transitions, relative visitor timezone clock, and Ctrl+K / `/` quick-nav palette across all pages.",
+          "A hidden door appeared beneath the midnight sakura… “Seven gentle knocks upon the portrait may awaken a quiet whisper.”"
         ],
         zh: [
-          "全站（含 404 页）上线 Ctrl+K / `/` 命令面板（支持三语搜索与输入法防误触），以及连点头像 7 次解锁的开发者模式彩蛋。",
-          "新增 /colophon 关于本站页、跨页面 CSS 视图过渡动画、访客本地时差对照与自动化单元测试。"
+          "新增 /colophon 关于本站页、跨页面 CSS 视图过渡动画、访客本地时差对照与全站 Ctrl+K / `/` 快速跳转面板。",
+          "白玉楼的夜樱深处似乎多了一扇暗门——「若对画中人轻叩七声，或许能唤醒一段不曾写进目录的私语。」"
         ],
         ja: [
-          "全ページ（404 含む）に Ctrl+K / `/` コマンドパレット（三言語検索・IME 誤爆防止）とアイコン 7 回タップ開発者モードを追加。",
-          "/colophon ページ、View Transitions アニメーション、訪問者との時差表示、Node ユニットテストを導入。"
+          "/colophon ページ、View Transitions 画面遷移、訪問者との時差表示、全ページ対応の Ctrl+K / `/` クイック移動を導入。",
+          "白玉楼の夜桜の奥に小さな隠し扉が増えたようです——「肖像を七度そっと叩けば、目録にない囁きが目覚めるかもしれません。」"
         ]
       }
     },
