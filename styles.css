@@ -148,12 +148,16 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--surface-strong);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(20, 15, 34, 0.92);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
   border: 1px solid var(--border);
   border-radius: 999px;
   box-shadow: var(--shadow);
+}
+
+[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, 0.94);
 }
 
 .brand {

@@ -54,6 +54,26 @@ window.PROJECTS_DATA = {
       }
     },
     {
+      id: "ArcSF",
+      featured: false,
+      name: "ArcSF",
+      language: "TypeScript",
+      langColor: "#5b9cf5",
+      categories: ["web"],
+      stack: ["TypeScript", "React", "Vite", "WebAssembly", "SQLite"],
+      repoUrl: "https://github.com/Sai-yuyuko/ArcSF",
+      preview: "./assets/arcsf-preview.jpg",
+      extraLink: {
+        url: "https://sai-yuyuko.github.io/ArcSF/",
+        label: { en: "Open Live Tool ↗", zh: "在线使用 ↗", ja: "オンラインで使う ↗" }
+      },
+      summary: {
+        en: "Local-first Arcaea 99.5% Shiny Pure & Lost Score (LS) tracker built with React, Vite, and WebAssembly SQLite. Parses st3 saves 100% inside the browser with zero uploads across 760+ charts.",
+        zh: "基于 React + Vite + WebAssembly SQLite 构建的本地优先 Arcaea 99.5% 大 P 与失分（LS）查询工具：100% 浏览器内解析 st3 存档不上传数据，覆盖 760+ 谱面并支持自定义 charts.json。",
+        ja: "React・Vite・WebAssembly SQLite で構築したローカル完結型 Arcaea 99.5% 理論値・失点（LS）チェッカー。st3 セーブデータを外部送信せずブラウザ内で解析し、760譜面以上に対応。"
+      }
+    },
+    {
       id: "cv-screen-trigger",
       featured: false,
       name: "cv-screen-trigger",
@@ -85,76 +105,33 @@ window.PROJECTS_DATA = {
       }
     },
     {
-      id: "ArcSF",
-      featured: false,
-      name: "ArcSF",
-      language: "JavaScript",
-      langColor: "#f6c758",
-      categories: ["web"],
-      stack: ["JavaScript", "Local SQLite", "Zero Upload", "Arcaea"],
-      repoUrl: "https://github.com/Sai-yuyuko/ArcSF",
-      preview: "./assets/arcsf-preview.jpg",
-      extraLink: {
-        url: "https://sai-yuyuko.github.io/ArcSF/",
-        label: { en: "Open Live Tool ↗", zh: "在线使用 ↗", ja: "オンラインで使う ↗" }
-      },
-      summary: {
-        en: "Local-first Arcaea 99.5% Shiny Pure & Lost Score (LS) tracker. Parses st3 saves 100% inside the browser with zero uploads across 760+ charts, complete with difficulty filters and custom charts.json import.",
-        zh: "纯浏览器本地运行的 Arcaea 99.5% 大 P 达标与失分（LS）查询工具：100% 本地解析 st3 存档不上传任何数据，覆盖 760+ 谱面，支持难度筛选、失分排序与自定义 charts.json 导入。",
-        ja: "完全ブラウザ内ローカル動作の Arcaea 99.5% 理論値・失点（LS）チェッカー。st3 セーブデータを外部送信せず解析し、760譜面以上の絞り込みやカスタム charts.json 読込に対応。"
-      }
-    },
-    {
-      id: "saigyouji-api",
-      featured: false,
-      name: "saigyouji-api",
-      language: "JavaScript",
-      langColor: "#f6c758",
-      categories: ["web"],
-      stack: ["Cloudflare Workers", "Workers KV", "Steam API", "ListenBrainz", "CI"],
-      repoUrl: "https://github.com/Sai-yuyuko/saigyouji-api",
-      summary: {
-        en: "Serverless Cloudflare Workers + KV backend powering saigyouji.me's live status pill—aggregates authenticated mobile presets, Steam in-game detection, and ListenBrainz now-playing with edge caching and unit tests.",
-        zh: "驱动 saigyouji.me 实时状态胶囊的 Serverless 后端（Cloudflare Workers + KV）：按优先级聚合手机密钥预设、Steam 游戏中状态与 ListenBrainz 实时听歌，附带边缘缓存、单元测试与 GitHub Actions CI。",
-        ja: "saigyouji.me のリアルタイムステータスを支える Cloudflare Workers + KV バックエンド。手動プリセット・Steam プレイ中・ListenBrainz 再生中をエッジキャッシュ＆ユニットテスト付きで統合。"
-      }
-    },
-    {
-      id: "japan-angya-map",
-      featured: false,
-      name: "japan-angya-map",
-      language: "JavaScript",
-      langColor: "#f6c758",
-      categories: ["web"],
-      stack: ["SVG Map", "Zero Dependencies", "EN / ZH / JA", "GitHub Template"],
-      repoUrl: "https://github.com/Sai-yuyuko/japan-angya-map",
-      extraLink: {
-        url: "./travel.html",
-        label: { en: "Live Demo →", zh: "在线演示 →", ja: "ライブデモ →" }
-      },
-      summary: {
-        en: "Open-source GitHub template for an interactive 47-prefecture Japan travel & nationwide angya map—zero build step, edit one data.js file and deploy straight to GitHub Pages with trilingual UI and dark/light themes.",
-        zh: "开源可复用的日本 47 都道府县「全国行脚」互动地图模板：零构建、零依赖，只需修改一份 data.js 即可直接部署到 GitHub Pages，内置六大区域进度条、三语切换与明暗主题。",
-        ja: "日本47都道府県「全国行脚」マップのオープンソーステンプレート。ゼロビルド・依存なしで data.js を編集するだけで GitHub Pages に公開でき、エリア別進捗・三言語・明暗テーマを標準搭載。"
-      }
-    },
-    {
       id: "saigyouji.me",
       featured: false,
-      name: "saigyouji.me",
+      name: "saigyouji.me Ecosystem",
       language: "JavaScript",
       langColor: "#f6c758",
       categories: ["web", "vrchat"],
-      stack: ["HTML / CSS / JS", "SVG Map", "GitHub Pages"],
+      stack: ["Cloudflare Workers", "Workers KV", "GitHub Actions CI", "SVG Map", "GitHub Pages"],
       repoUrl: "https://github.com/Sai-yuyuko/saigyouji.me",
-      extraLink: {
-        url: "./travel.html",
-        label: { en: "Angya Map →", zh: "全国行脚地图 →", ja: "全国行脚マップ →" }
-      },
+      repoLabel: { en: "Website Repo ↗", zh: "网站源码 ↗", ja: "サイト本体 ↗" },
+      extraLinks: [
+        {
+          url: "https://github.com/Sai-yuyuko/saigyouji-api",
+          label: { en: "Workers API ↗", zh: "后端 API ↗", ja: "バックエンド API ↗" }
+        },
+        {
+          url: "https://github.com/Sai-yuyuko/japan-angya-map",
+          label: { en: "Angya Template ↗", zh: "行脚地图模板 ↗", ja: "行脚マップ雛形 ↗" }
+        },
+        {
+          url: "./travel.html",
+          label: { en: "Live Angya Map →", zh: "体验全国行脚 →", ja: "全国行脚マップ →" }
+        }
+      ],
       summary: {
-        en: "This very Yuyuko-themed personal homepage & interactive Japan 47-prefecture Nationwide Angya map—zero-build static architecture with Arcaea dual typography, EN/ZH/JA i18n, and custom BGM player.",
-        zh: "正是你正在浏览的幽幽子主题个人主页与日本 47 都道府县「全国行脚」互动地图——零构建纯静态架构，集成 Arcaea 双字体、三语切换与自定义 BGM 播放器。",
-        ja: "今ご覧いただいている西行寺幽々子テーマの個人サイト＆47都道府県「全国行脚」マップ。ゼロビルド静的構成、Arcaea フォント、三言語切替、独自 BGM プレイヤーを搭載。"
+        en: "The full-stack system behind this site: a zero-build trilingual static site on GitHub Pages, a tested & auto-deployed Cloudflare Workers + KV API (live status, Steam/ListenBrainz sync, release feed, privacy-first views), and an open-source 47-prefecture Japan Angya map template.",
+        zh: "驱动本站的完整三仓库体系：GitHub Pages 纯静态三语前端、带自动化测试与部署的 Cloudflare Workers + KV 后端（实时状态、Steam/听歌同步、Release 同步与无 Cookie 访问计数），以及独立开源的日本 47 县行脚地图模板。",
+        ja: "本サイトを支える3リポジトリ構成のフルスタック基盤：GitHub Pages 静的フロントエンド、自動テスト・デプロイ付き Cloudflare Workers + KV バックエンド、そして独立公開した日本47都道府県行脚マップテンプレート。"
       }
     }
   ],

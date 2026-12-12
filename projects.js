@@ -87,10 +87,18 @@
       ? `<a class="project-link project-link--secondary" href="${activeRelUrl}" target="_blank" rel="noopener noreferrer">${loc.downloadLatest}${activeTag ? ` (${activeTag})` : ""} ↓</a>`
       : "";
 
-    const isExternalExtra = proj.extraLink && /^https?:\/\//.test(proj.extraLink.url || "");
-    const extraBtn = proj.extraLink
-      ? `<a class="project-link project-link--secondary" href="${proj.extraLink.url}"${isExternalExtra ? ' target="_blank" rel="noopener noreferrer"' : ""}>${proj.extraLink.label[currentLang] || proj.extraLink.label.en}</a>`
-      : "";
+    const extras = Array.isArray(proj.extraLinks)
+      ? proj.extraLinks
+      : (proj.extraLink ? [proj.extraLink] : []);
+    const extraBtns = extras.map((link) => {
+      const isExt = /^https?:\/\//.test(link.url || "");
+      const label = (link.label && (link.label[currentLang] || link.label.en)) || "";
+      return `<a class="project-link project-link--secondary" href="${link.url}"${isExt ? ' target="_blank" rel="noopener noreferrer"' : ""}>${label}</a>`;
+    }).join("");
+
+    const primaryLabel = proj.repoLabel
+      ? (proj.repoLabel[currentLang] || proj.repoLabel.en || loc.viewRepo)
+      : loc.viewRepo;
 
     card.innerHTML = `
       <div class="project-head">
@@ -108,9 +116,9 @@
       ${highlightsHtml}
       ${stackHtml}
       <div class="project-actions">
-        <a class="project-link" href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer">${loc.viewRepo}</a>
+        <a class="project-link" href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer">${primaryLabel}</a>
         ${releaseBtn}
-        ${extraBtn}
+        ${extraBtns}
       </div>
     `;
 
