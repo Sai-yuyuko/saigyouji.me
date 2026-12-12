@@ -690,6 +690,8 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 24%;
+  transform: scale(1.38);
   display: block;
 }
 
@@ -734,6 +736,15 @@ body {
   align-items: flex-end;
   gap: 3px;
   height: 16px;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: width 0.25s ease, opacity 0.25s ease;
+}
+
+.bgm-bars.is-playing {
+  width: 22px;
+  opacity: 1;
 }
 
 .bgm-bars span {
@@ -741,12 +752,10 @@ body {
   height: 4px;
   border-radius: 2px;
   background: var(--sakura);
-  opacity: 0.45;
-  transition: height 0.2s ease, opacity 0.2s ease;
+  opacity: 0.95;
 }
 
 .bgm-bars.is-playing span {
-  opacity: 0.95;
   animation: bgmBounce 0.9s ease-in-out infinite alternate;
 }
 
@@ -903,8 +912,9 @@ body {
 .footer {
   margin-top: 38px;
   text-align: center;
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  opacity: 0.86;
   display: flex;
   justify-content: center;
   gap: 8px;
@@ -919,7 +929,7 @@ body {
   border: none;
   padding: 0;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-family: inherit;
   font-size: inherit;
   cursor: pointer;

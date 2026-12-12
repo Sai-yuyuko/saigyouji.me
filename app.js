@@ -111,6 +111,7 @@
 
     setText("profile-name", loc.name);
     setText("nav-home", loc.navHome || "Home");
+    setText("nav-projects", loc.navProjects || "Works");
     setText("nav-travel", loc.navTravel || "Angya");
     setText("profile-subtitle", loc.subtitle);
     setText("profile-status", loc.statusText);

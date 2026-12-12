@@ -165,6 +165,7 @@
     document.title = loc.siteTitle || "Nationwide Angya";
     setText("footer-year", String(new Date().getFullYear()));
     setText("nav-home", loc.navHome);
+    setText("nav-projects", loc.navProjects || "Works");
     setText("nav-travel", loc.navTravel);
     setText("angya-eyebrow", loc.eyebrow);
     setText("angya-title", loc.title);

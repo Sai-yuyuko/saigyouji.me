@@ -55,131 +55,131 @@ window.TRAVEL_DATA = {
     47: { en: "Okinawa",   zh: "冲绳县",   ja: "沖縄県" }
   },
 
-  // Visited prefectures (14 / 47) — add photo paths inside each `photos` array anytime
+  // Visited prefectures (14 / 47) — feel free to edit notes or add photo paths anytime
   visited: {
     7: {
       date: "Koriyama · Aizuwakamatsu",
       note: {
-        en: "Visited: Koriyama, Aizuwakamatsu.",
-        zh: "足迹：郡山、会津若松。",
-        ja: "訪問先：郡山・会津若松。"
+        en: "Quiet castle-town streets of Aizu and everyday evenings in Koriyama—a peaceful Tohoku home base surrounded by mountains.",
+        zh: "会津若松安静的城下町街道，和郡山熟悉的日常黄昏——群山环抱的东北据点。",
+        ja: "会津若松の静かな城下町と、郡山の見慣れた夕暮れ。山々に囲まれた落ち着いた東北の拠点。"
       },
       photos: []
     },
     13: {
       date: "Tokyo",
       note: {
-        en: "Visited: Tokyo.",
-        zh: "足迹：东京。",
-        ja: "訪問先：東京。"
+        en: "Electric nights, arcade lights, specialty coffee corners, and endless streets worth wandering with a camera.",
+        zh: "霓虹夜色、机厅灯光、转角的精品咖啡馆，以及背着相机怎么逛都逛不完的街道。",
+        ja: "ネオンの夜、ゲーセンの明かり、ふと立ち寄る珈琲店。カメラ片手に何度歩いても飽きない街。"
       },
       photos: []
     },
     14: {
       date: "Yokosuka · Kamakura · Yokohama",
       note: {
-        en: "Visited: Yokosuka, Kamakura, Yokohama.",
-        zh: "足迹：横须贺、镰仓、横滨。",
-        ja: "訪問先：横須賀・鎌倉・横浜。"
+        en: "Harbor breezes in Yokohama, seaside tracks in Kamakura, and the distinct coastal atmosphere of Yokosuka.",
+        zh: "横滨港的晚风、镰仓沿着海岸线行驶的电车，以及横须贺独有的海港气息。",
+        ja: "横浜港の潮風、鎌倉の海沿いの線路、そして横須賀ならではの港町の空気。"
       },
       photos: []
     },
     15: {
       date: "Itoigawa",
       note: {
-        en: "Visited: Itoigawa.",
-        zh: "足迹：丝鱼川。",
-        ja: "訪問先：糸魚川。"
+        en: "Where the Sea of Japan meets the northern Alps—stopped by Itoigawa along the Hokuriku journey for the coastal horizon.",
+        zh: "日本海与北阿尔卑斯山脉交汇的地方，沿着北陆一路经过丝鱼川，吹了吹海边的风。",
+        ja: "日本海と北アルプスが交わる糸魚川。北陸の旅の途中で眺めた広い水平線が印象的。"
       },
       photos: []
     },
     16: {
       date: "Toyama",
       note: {
-        en: "Visited: Toyama.",
-        zh: "足迹：富山。",
-        ja: "訪問先：富山。"
+        en: "Crisp northern air, quiet trams gliding through town, and distant snow-dusted peaks framing the skyline.",
+        zh: "清冽的北陆空气、安静滑过街头的有轨电车，抬头便能望见远方的立山连峰。",
+        ja: "澄んだ空気と街を走る路面電車。ふと見上げると遠くに連なる山並みが美しい街。"
       },
       photos: []
     },
     17: {
       date: "Kanazawa",
       note: {
-        en: "Visited: Kanazawa.",
-        zh: "足迹：金泽。",
-        ja: "訪問先：金沢。"
+        en: "Traditional teahouse alleys, tranquil gardens, and soft rain-washed streets that feel made for slow photography.",
+        zh: "茶屋街的木格窗、静谧的庭园与细雨洗过的石板路，每走几步都想按下快门。",
+        ja: "茶屋街の格子戸、静かな庭園、雨上がりの石畳。ゆっくり写真を撮りたくなる上品な古都。"
       },
       photos: []
     },
     18: {
       date: "Fukui · Tsuruga",
       note: {
-        en: "Visited: Fukui, Tsuruga.",
-        zh: "足迹：福井、敦贺。",
-        ja: "訪問先：福井・敦賀。"
+        en: "Explored Fukui and the historic port town of Tsuruga—unhurried coastal views and calm rail-junction vibes.",
+        zh: "走过福井与港口小城敦贺，节奏不紧不慢，带着北陆海港独有的安静氛围。",
+        ja: "福井と歴史ある港町・敦賀を巡った旅。海辺の落ち着いた雰囲気とゆったりした時間が心地よい。"
       },
       photos: []
     },
     20: {
       date: "Nagano · Suwa",
       note: {
-        en: "Visited: Nagano, Suwa.",
-        zh: "足迹：长野、诹访。",
-        ja: "訪問先：長野・諏訪。"
+        en: "Highland breeze around Lake Suwa and the shrines of Nagano—a must-visit pilgrimage stop for any Touhou fan.",
+        zh: "长野的高原清风与诹访湖畔的神社——东方爱好者无论如何都要亲自走一趟的圣地。",
+        ja: "長野の爽やかな風と諏訪湖畔の神社。東方ファンなら一度は訪れたい特別な場所。"
       },
       photos: []
     },
     25: {
       date: "Omihachiman",
       note: {
-        en: "Visited: Omihachiman.",
-        zh: "足迹：近江八幡。",
-        ja: "訪問先：近江八幡。"
+        en: "Strolled along the willow-lined canals and old merchant streets of Omihachiman beside Lake Biwa.",
+        zh: "在琵琶湖畔的近江八幡沿着水乡河道与古街慢步，安静得像时间慢了半拍。",
+        ja: "琵琶湖のほとり、近江八幡の水郷と古い町並みを散策。時間がゆっくり流れる穏やかな風景。"
       },
       photos: []
     },
     26: {
       date: "Kyoto · Uji",
       note: {
-        en: "Visited: Kyoto, Uji.",
-        zh: "足迹：京都、宇治。",
-        ja: "訪問先：京都・宇治。"
+        en: "Evening light over Kyoto's shrines and the gentle scent of matcha drifting along the riverbanks of Uji.",
+        zh: "京都古寺的暮色余晖，还有宇治川畔随风飘来的淡淡抹茶香。",
+        ja: "京都の夕暮れに染まる寺社と、宇治川沿いに漂うほのかな抹茶の香り。"
       },
       photos: []
     },
     27: {
       date: "Osaka",
       note: {
-        en: "Visited: Osaka.",
-        zh: "足迹：大阪。",
-        ja: "訪問先：大阪。"
+        en: "Lively night streets, late-night comfort food, and unmistakable Kansai energy after sunset.",
+        zh: "越夜越热闹的街头灯火、让人停不下来的关西美食，以及扑面而来的烟火气。",
+        ja: "夜になるほど賑わう街明かりと美味しいグルメ、エネルギーに満ちた大阪の夜。"
       },
       photos: []
     },
     28: {
       date: "Kobe",
       note: {
-        en: "Visited: Kobe.",
-        zh: "足迹：神户。",
-        ja: "訪問先：神戸。"
+        en: "Harbor lights reflecting on the water, hillside cafés, and a relaxed port-city walk in Kobe.",
+        zh: "港湾水面映出的城市灯火、半山腰的咖啡香气，在神户来一场松弛的海港散步。",
+        ja: "水面に映る港の夜景と坂道のカフェ。異国情緒あふれる神戸の海辺をのんびり散策。"
       },
       photos: []
     },
     29: {
       date: "Nara",
       note: {
-        en: "Visited: Nara.",
-        zh: "足迹：奈良。",
-        ja: "訪問先：奈良。"
+        en: "Ancient cedar paths, quiet temple eaves, and unhurried afternoon sunlight shared with wandering deer.",
+        zh: "参天古杉间的幽静步道、千年寺社的飞檐，和午后阳光里悠闲漫步的小鹿。",
+        ja: "古木が並ぶ静かな参道と大きな寺社、午後の木漏れ日の中でのんびり過ごす鹿たち。"
       },
       photos: []
     },
     37: {
       date: "Takamatsu · Naoshima · Ogijima",
       note: {
-        en: "Visited: Takamatsu, Naoshima, Ogijima (Summer Pockets pilgrimage!).",
-        zh: "足迹：高松、直岛、男木岛（Summer Pockets 圣地巡礼！）。",
-        ja: "訪問先：高松・直島・男木島（Summer Pockets 聖地巡礼！）。"
+        en: "Ferries across the Seto Inland Sea from Takamatsu to Naoshima and Ogijima—chasing that unforgettable Summer Pockets radiance.",
+        zh: "从高松乘渡轮跨过濑户内海登上直岛与男木岛——追寻那份《Summer Pockets》里未曾忘却的夏日眩目。",
+        ja: "高松からフェリーで瀬戸内海を渡り、直島と男木島へ。忘れられない『Summer Pockets』の眩しさを追いかけて。"
       },
       photos: []
     }
@@ -189,6 +189,7 @@ window.TRAVEL_DATA = {
     en: {
       siteTitle: "Angya Map · Hakugyokurou",
       navHome: "Home",
+      navProjects: "Works",
       navTravel: "Angya",
       eyebrow: "NATIONWIDE ANGYA · JAPAN 47",
       title: "Travel & Pilgrimage Map",
@@ -208,6 +209,7 @@ window.TRAVEL_DATA = {
     zh: {
       siteTitle: "全国行脚 · 幽幽子的白玉楼",
       navHome: "主页",
+      navProjects: "作品",
       navTravel: "全国行脚",
       eyebrow: "NATIONWIDE ANGYA · 日本 47 都道府县",
       title: "全国行脚地图",
@@ -227,6 +229,7 @@ window.TRAVEL_DATA = {
     ja: {
       siteTitle: "全国行脚 · 幽々子の白玉楼",
       navHome: "ホーム",
+      navProjects: "制作物",
       navTravel: "全国行脚",
       eyebrow: "NATIONWIDE ANGYA · 47 都道府県",
       title: "全国行脚マップ",

@@ -85,6 +85,15 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.3",
+      date: "2026.12.12",
+      text: {
+        en: "Launched Works showcase page with multi-tag filtering & Release links, enriched all 14 Angya travel notes, and refined homepage polish.",
+        zh: "正式上线「作品」展示页（支持分类筛选与最新版直达）、补全 14 个都道府县的行脚小记，并打磨首页播放器与对比度细节。",
+        ja: "「制作物」ページ（タグ絞り込み＆リリース直リンク対応）を公開、14都道府県の行脚メモを充実、トップ細部を調整。"
+      }
+    },
+    {
       version: "v1.2",
       date: "2026.12.12",
       text: {
@@ -118,6 +127,7 @@ window.SITE_CONFIG = {
       htmlLang: "en",
       siteTitle: "Hakugyokurou",
       navHome: "Home",
+      navProjects: "Works",
       navTravel: "Angya",
       name: "Saigyouji UUZ",
       statusText: "Wandering under sakura",
@@ -134,7 +144,7 @@ window.SITE_CONFIG = {
         discord: "View profile / Add friend",
         line: "Add me on LINE",
         steam: "Let's play together",
-        github: "Code & side projects"
+        github: "Repos & source · See Works"
       },
       shuffleBtn: "Shuffle ↻",
       quotes: [
@@ -208,6 +218,7 @@ window.SITE_CONFIG = {
       htmlLang: "zh-CN",
       siteTitle: "幽幽子的白玉楼",
       navHome: "主页",
+      navProjects: "作品",
       navTravel: "全国行脚",
       name: "Saigyouji UUZ",
       statusText: "在白玉楼赏樱中",
@@ -224,7 +235,7 @@ window.SITE_CONFIG = {
         discord: "查看主页 / 添加好友",
         line: "添加 LINE 好友",
         steam: "一起联机打游戏",
-        github: "代码与小项目"
+        github: "源码仓库 · 详见作品页"
       },
       shuffleBtn: "换一句 ↻",
       quotes: [
@@ -298,6 +309,7 @@ window.SITE_CONFIG = {
       htmlLang: "ja",
       siteTitle: "幽々子の白玉楼",
       navHome: "ホーム",
+      navProjects: "制作物",
       navTravel: "全国行脚",
       name: "Saigyouji UUZ",
       statusText: "白玉楼で夜桜見物中",
@@ -314,7 +326,7 @@ window.SITE_CONFIG = {
         discord: "プロフィール / フレンド申請",
         line: "LINE で友だち追加",
         steam: "一緒にゲームしよう",
-        github: "コードと小さな制作物"
+        github: "ソースコード・制作物ページへ"
       },
       shuffleBtn: "もう一句 ↻",
       quotes: [
