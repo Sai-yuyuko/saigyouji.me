@@ -406,13 +406,13 @@
         e.preventDefault();
         if (visibleCommands.length) {
           activeIndex = (activeIndex + 1) % visibleCommands.length;
-          renderList();
+          updateActiveItem();
         }
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         if (visibleCommands.length) {
           activeIndex = (activeIndex - 1 + visibleCommands.length) % visibleCommands.length;
-          renderList();
+          updateActiveItem();
         }
       } else if (e.key === "Enter") {
         e.preventDefault();
@@ -434,6 +434,20 @@
     if (!cmd) return;
     if (!cmd.keepOpen) closePalette();
     cmd.run({ showOutput });
+  }
+
+  function updateActiveItem() {
+    if (!listEl || !inputEl) return;
+    const items = listEl.querySelectorAll(".cmd-item");
+    items.forEach((li, idx) => {
+      const isAct = idx === activeIndex;
+      li.classList.toggle("is-active", isAct);
+      li.setAttribute("aria-selected", isAct ? "true" : "false");
+      if (isAct) {
+        inputEl.setAttribute("aria-activedescendant", li.id);
+        li.scrollIntoView({ block: "nearest" });
+      }
+    });
   }
 
   function renderList() {
@@ -476,17 +490,20 @@
       }
 
       li.addEventListener("mouseenter", () => {
-        activeIndex = idx;
-        renderList();
+        if (activeIndex !== idx) {
+          activeIndex = idx;
+          updateActiveItem();
+        }
+      });
+      li.addEventListener("mousedown", (e) => {
+        // Prevent input blur before click finishes
+        e.preventDefault();
       });
       li.addEventListener("click", () => executeCommand(cmd));
       listEl.appendChild(li);
-
-      if (idx === activeIndex) {
-        inputEl.setAttribute("aria-activedescendant", optId);
-        li.scrollIntoView({ block: "nearest" });
-      }
     });
+
+    updateActiveItem();
   }
 
   function openPalette() {
