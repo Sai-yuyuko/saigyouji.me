@@ -36,24 +36,6 @@ window.PROJECTS_DATA = {
       }
     },
     {
-      id: "VRChatCaptureTranslator",
-      featured: false,
-      name: "VRChatCaptureTranslator",
-      language: "C#",
-      langColor: "#f5a9c7",
-      categories: ["vrchat", "ai"],
-      stack: ["C#", ".NET 4.8", "SteamVR", "Windows OCR"],
-      repoUrl: "https://github.com/Sai-yuyuko/VRChatCaptureTranslator",
-      releaseUrl: "https://github.com/Sai-yuyuko/VRChatCaptureTranslator/releases/latest",
-      releaseTag: "v0.3.1",
-      preview: "",
-      summary: {
-        en: "Lightweight SteamVR (Quest 3 via Virtual Desktop) & Windows overlay: box-select Japanese/English text in VR to run local Windows OCR and display Simplified Chinese translations directly over the captured frame.",
-        zh: "面向 SteamVR（Quest 3 / Virtual Desktop）与 Windows 桌面的轻量浮层翻译工具：VR 内双击手柄 X 框选日英文文本，调用本地 Windows OCR 识别并将中文译文直接叠加显示在画面上。",
-        ja: "SteamVR（Quest 3 / Virtual Desktop）＆Windows 向けの軽量オーバーレイ翻訳ツール。VR 内で範囲選択した日英テキストをローカル Windows OCR で認識し、画面上に翻訳を重ねて表示。"
-      }
-    },
-    {
       id: "ArcSF",
       featured: false,
       name: "ArcSF",
@@ -87,6 +69,24 @@ window.PROJECTS_DATA = {
         en: "Low-latency screen region vision trigger and desktop automation testing tool using HSV color range or template matching, consecutive-frame debounce, cooldown control, and a global ESC kill switch.",
         zh: "低延迟屏幕区域视觉检测与桌面自动化测试工具：支持 HSV 色域与模板匹配、多帧防抖、冷却时间控制以及全局 ESC 紧急停止。",
         ja: "HSV 色域・テンプレートマッチングを用いた低遅延画面認識トリガー＆デスクトップ自動化ツール。連続フレームデバウンス、クールダウン制御、グローバル ESC 緊急停止に対応。"
+      }
+    },
+    {
+      id: "VRChatCaptureTranslator",
+      featured: false,
+      name: "VRChatCaptureTranslator",
+      language: "C#",
+      langColor: "#f5a9c7",
+      categories: ["vrchat", "ai"],
+      stack: ["C#", ".NET 4.8", "SteamVR", "Windows OCR"],
+      repoUrl: "https://github.com/Sai-yuyuko/VRChatCaptureTranslator",
+      releaseUrl: "https://github.com/Sai-yuyuko/VRChatCaptureTranslator/releases/latest",
+      releaseTag: "v0.3.1",
+      preview: "",
+      summary: {
+        en: "Lightweight SteamVR (Quest 3 via Virtual Desktop) & Windows overlay: box-select Japanese/English text in VR to run local Windows OCR and display Simplified Chinese translations directly over the captured frame.",
+        zh: "面向 SteamVR（Quest 3 / Virtual Desktop）与 Windows 桌面的轻量浮层翻译工具：VR 内双击手柄 X 框选日英文文本，调用本地 Windows OCR 识别并将中文译文直接叠加显示在画面上。",
+        ja: "SteamVR（Quest 3 / Virtual Desktop）＆Windows 向けの軽量オーバーレイ翻訳ツール。VR 内で範囲選択した日英テキストをローカル Windows OCR で認識し、画面上に翻訳を重ねて表示。"
       }
     },
     {
