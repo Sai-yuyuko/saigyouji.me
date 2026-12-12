@@ -97,6 +97,26 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.9",
+      date: "2026.12.13",
+      type: "new",
+      link: { url: "./colophon.html", label: { en: "Open Colophon →", zh: "查看关于本站 →", ja: "サイトについて →" } },
+      items: {
+        en: [
+          "Added accessible Ctrl+K / `/` command palette across all pages (including 404) with trilingual search, IME safety, and 7-tap avatar Developer Mode easter eggs.",
+          "Added /colophon page, cross-document CSS View Transitions, relative visitor timezone clock, and automated Node unit tests."
+        ],
+        zh: [
+          "全站（含 404 页）上线 Ctrl+K / `/` 命令面板（支持三语搜索与输入法防误触），以及连点头像 7 次解锁的开发者模式彩蛋。",
+          "新增 /colophon 关于本站页、跨页面 CSS 视图过渡动画、访客本地时差对照与自动化单元测试。"
+        ],
+        ja: [
+          "全ページ（404 含む）に Ctrl+K / `/` コマンドパレット（三言語検索・IME 誤爆防止）とアイコン 7 回タップ開発者モードを追加。",
+          "/colophon ページ、View Transitions アニメーション、訪問者との時差表示、Node ユニットテストを導入。"
+        ]
+      }
+    },
+    {
       version: "v1.8",
       date: "2026.12.13",
       type: "new",

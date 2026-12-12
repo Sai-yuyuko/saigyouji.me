@@ -2,7 +2,8 @@
 // Command Palette & Developer Mode Easter Egg for saigyouji.me
 // - Always-accessible base commands via Ctrl+K / Cmd+K / `/`
 // - Android-style 7-tap avatar unlock for hidden Developer Mode commands
-// - Full keyboard navigation, focus restoration, and EN / ZH / JA search
+// - IME-safe (isComposing / keyCode 229), focus-trapped, inert background,
+//   screen-reader live count, and EN / ZH / JA fuzzy search
 // ============================================================================
 
 (function () {
@@ -12,11 +13,15 @@
   const API_BASE = "https://saigyouji-status.saigyouji.workers.dev";
   const EMAIL = "uuz@saigyouji.me";
 
+  const isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
+  const navBase = () => (isBrowser && window.location.protocol === "file:" ? "./" : "/");
+
   const UI_COPY = {
     en: {
       placeholder: "Type a command or search…",
       empty: "No matching commands.",
       hint: "↑↓ Navigate · Enter Run · Esc Close",
+      resultsCount: (n) => `${n} command${n === 1 ? "" : "s"} available`,
       devBadge: "DEV",
       devOn: "Developer Mode unlocked ✦ Try Ctrl+K or tap avatar!",
       devOff: "Developer Mode disabled",
@@ -25,12 +30,14 @@
       stormStarted: "Sakura storm unleashed 🌸",
       stormReduced: "Reduced motion is enabled — sakura storm skipped",
       loadingApi: "Fetching from saigyouji-api…",
+      apiTimeout: "Request timed out (4s). Please try again.",
       apiError: "Failed to reach saigyouji-api."
     },
     zh: {
       placeholder: "输入命令或关键词搜索…",
       empty: "没有找到匹配的命令。",
       hint: "↑↓ 选择 · Enter 执行 · Esc 关闭",
+      resultsCount: (n) => `找到 ${n} 条可用命令`,
       devBadge: "开发者",
       devOn: "已开启开发者模式 ✦ 按 Ctrl+K 或点头像打开面板！",
       devOff: "已关闭开发者模式",
@@ -39,12 +46,14 @@
       stormStarted: "白玉楼樱吹雪发动 🌸",
       stormReduced: "已开启减少动态效果，跳过樱花暴风雨",
       loadingApi: "正在请求 saigyouji-api…",
+      apiTimeout: "请求超时（4 秒），请稍后再试。",
       apiError: "无法连接到 saigyouji-api。"
     },
     ja: {
       placeholder: "コマンドやキーワードを検索…",
       empty: "一致するコマンドがありません。",
       hint: "↑↓ 移動 · Enter 実行 · Esc 閉じる",
+      resultsCount: (n) => `${n} 件のコマンドが利用可能`,
       devBadge: "開発者",
       devOn: "開発者モードが有効になりました ✦ Ctrl+K またはアイコンタップで開けます！",
       devOff: "開発者モードを無効にしました",
@@ -53,13 +62,17 @@
       stormStarted: "桜吹雪モード発動 🌸",
       stormReduced: "視差効果を減らす設定のためスキップしました",
       loadingApi: "saigyouji-api へ問い合わせ中…",
+      apiTimeout: "タイムアウト（4秒）しました。",
       apiError: "saigyouji-api に接続できませんでした。"
     }
   };
 
   function getLang() {
-    const saved = localStorage.getItem(LANG_STORAGE_KEY);
-    if (saved && UI_COPY[saved]) return saved;
+    if (!isBrowser) return "en";
+    try {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved && UI_COPY[saved]) return saved;
+    } catch {}
     const htmlLang = (document.documentElement.lang || "").toLowerCase();
     if (htmlLang.startsWith("zh")) return "zh";
     if (htmlLang.startsWith("ja")) return "ja";
@@ -67,6 +80,7 @@
   }
 
   function isDevUnlocked() {
+    if (!isBrowser) return false;
     try {
       return localStorage.getItem(DEV_STORAGE_KEY) === "1";
     } catch {
@@ -75,17 +89,16 @@
   }
 
   function setDevUnlocked(flag) {
+    if (!isBrowser) return;
     try {
       if (flag) localStorage.setItem(DEV_STORAGE_KEY, "1");
       else localStorage.removeItem(DEV_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors in restricted private modes
-    }
+    } catch {}
   }
 
   let toastTimer = null;
   function notify(msg) {
-    if (!msg) return;
+    if (!isBrowser || !msg) return;
     let toast = document.getElementById("toast");
     if (!toast) {
       toast = document.createElement("div");
@@ -102,12 +115,34 @@
   }
 
   function triggerLangSwitch(lang) {
+    if (!isBrowser) return;
     const btn = document.querySelector(`.lang-btn[data-lang="${lang}"]`);
     if (btn) {
       btn.click();
     } else {
       try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch {}
       window.location.reload();
+    }
+  }
+
+  async function fetchJsonWithTimeout(url, showOutput) {
+    const copy = UI_COPY[getLang()] || UI_COPY.en;
+    showOutput(copy.loadingApi);
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
+    try {
+      const res = await fetch(url, controller ? { signal: controller.signal } : {});
+      if (!res.ok) {
+        showOutput(`${copy.apiError} (HTTP ${res.status})`);
+        return;
+      }
+      const data = await res.json();
+      showOutput(JSON.stringify(data, null, 2));
+    } catch (err) {
+      if (err && err.name === "AbortError") showOutput(copy.apiTimeout);
+      else showOutput(copy.apiError);
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 
@@ -118,35 +153,35 @@
       devOnly: false,
       title: { en: "Go to Home", zh: "前往主页", ja: "ホームへ移動" },
       keywords: ["home", "index", "主页", "首页", "ホーム", "top"],
-      run: () => { window.location.href = "./index.html"; }
+      run: () => { window.location.href = `${navBase()}index.html`; }
     },
     {
       id: "nav-works",
       devOnly: false,
       title: { en: "Go to Works", zh: "前往作品页", ja: "制作物ページへ" },
       keywords: ["works", "projects", "code", "作品", "项目", "制作物"],
-      run: () => { window.location.href = "./projects.html"; }
+      run: () => { window.location.href = `${navBase()}projects.html`; }
     },
     {
       id: "nav-play",
       devOnly: false,
       title: { en: "Go to Play (Rhythm Games)", zh: "前往音游之路", ja: "音ゲーページへ" },
       keywords: ["play", "arcade", "rhythm", "arcaea", "maimai", "chunithm", "sdvx", "音游", "音ゲー"],
-      run: () => { window.location.href = "./arcade.html"; }
+      run: () => { window.location.href = `${navBase()}arcade.html`; }
     },
     {
       id: "nav-angya",
       devOnly: false,
       title: { en: "Go to Nationwide Angya Map", zh: "前往全国行脚地图", ja: "全国行脚マップへ" },
       keywords: ["angya", "travel", "map", "japan", "行脚", "地图", "旅行", "全国行脚", "マップ"],
-      run: () => { window.location.href = "./travel.html"; }
+      run: () => { window.location.href = `${navBase()}travel.html`; }
     },
     {
       id: "nav-colophon",
       devOnly: false,
       title: { en: "Go to Colophon (About Site)", zh: "查看关于本站 (Colophon)", ja: "サイトについて (Colophon)" },
       keywords: ["colophon", "about", "credits", "license", "privacy", "关于", "版权", "隐私", "ライセンス"],
-      run: () => { window.location.href = "./colophon.html"; }
+      run: () => { window.location.href = `${navBase()}colophon.html`; }
     },
     {
       id: "toggle-theme",
@@ -193,11 +228,13 @@
       run: async () => {
         const copy = UI_COPY[getLang()] || UI_COPY.en;
         try {
-          await navigator.clipboard.writeText(EMAIL);
-          notify(copy.copiedEmail);
-        } catch {
-          notify(EMAIL);
-        }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(EMAIL);
+            notify(copy.copiedEmail);
+            return;
+          }
+        } catch {}
+        notify(EMAIL);
       }
     },
     {
@@ -208,7 +245,7 @@
       run: () => {
         const btn = document.getElementById("bgm-toggle");
         if (btn) btn.click();
-        else window.location.href = "./index.html";
+        else window.location.href = `${navBase()}index.html`;
       }
     },
     {
@@ -219,10 +256,10 @@
       run: () => {
         const btn = document.getElementById("changelog-open");
         if (btn) btn.click();
-        else window.location.href = "./index.html";
+        else window.location.href = `${navBase()}index.html`;
       }
     },
-    // --- Hidden Developer Mode / Easter Egg Commands ---
+    // --- Hidden Developer Mode / Easter Egg Commands (strictly read-only) ---
     {
       id: "dev-sakura-storm",
       devOnly: true,
@@ -256,17 +293,7 @@
       keepOpen: true,
       title: { en: "Inspect Live API /version", zh: "查看线上后端 /version", ja: "API /version を確認" },
       keywords: ["version", "commit", "deploy", "api", "debug", "版本", "后端", "バージョン"],
-      run: async ({ showOutput }) => {
-        const copy = UI_COPY[getLang()] || UI_COPY.en;
-        showOutput(copy.loadingApi);
-        try {
-          const res = await fetch(`${API_BASE}/version`);
-          const data = await res.json();
-          showOutput(JSON.stringify(data, null, 2));
-        } catch {
-          showOutput(copy.apiError);
-        }
-      }
+      run: ({ showOutput }) => fetchJsonWithTimeout(`${API_BASE}/version`, showOutput)
     },
     {
       id: "dev-api-status",
@@ -274,17 +301,7 @@
       keepOpen: true,
       title: { en: "Inspect Raw /status JSON", zh: "查看实时状态原始 JSON", ja: "ステータス生 JSON を表示" },
       keywords: ["status", "json", "steam", "music", "debug", "状态", "调试", "ステータス"],
-      run: async ({ showOutput }) => {
-        const copy = UI_COPY[getLang()] || UI_COPY.en;
-        showOutput(copy.loadingApi);
-        try {
-          const res = await fetch(`${API_BASE}/status`);
-          const data = await res.json();
-          showOutput(JSON.stringify(data, null, 2));
-        } catch {
-          showOutput(copy.apiError);
-        }
-      }
+      run: ({ showOutput }) => fetchJsonWithTimeout(`${API_BASE}/status`, showOutput)
     },
     {
       id: "dev-reset",
@@ -299,7 +316,7 @@
     }
   ];
 
-  // Pure fuzzy matcher (exported on window for optional testing)
+  // Pure fuzzy matcher (exported for Node unit tests)
   function matchCommands(commands, query, devUnlocked) {
     const q = String(query || "").trim().toLowerCase();
     return commands.filter((cmd) => {
@@ -315,17 +332,31 @@
       return q.split(/\s+/).every((part) => haystack.includes(part));
     });
   }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { COMMANDS, matchCommands };
+  }
+  if (!isBrowser) return;
+
   window.__matchCommands = matchCommands;
 
-  // Build accessible dialog DOM lazily
   let backdrop = null;
   let inputEl = null;
   let listEl = null;
   let hintEl = null;
   let outputEl = null;
+  let liveCountEl = null;
   let visibleCommands = [];
   let activeIndex = 0;
   let lastFocused = null;
+
+  function setBackgroundInert(inertFlag) {
+    document.querySelectorAll("body > header, body > main").forEach((el) => {
+      el.inert = inertFlag;
+      if (inertFlag) el.setAttribute("aria-hidden", "true");
+      else el.removeAttribute("aria-hidden");
+    });
+  }
 
   function ensurePaletteDom() {
     if (backdrop) return;
@@ -339,6 +370,7 @@
           <input id="cmd-input" class="cmd-input" type="text" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" />
           <kbd class="cmd-kbd">ESC</kbd>
         </div>
+        <div id="cmd-live-count" class="sr-only" aria-live="polite" aria-atomic="true"></div>
         <ul id="cmd-list" class="cmd-list" role="listbox"></ul>
         <pre id="cmd-output" class="cmd-output" hidden></pre>
         <div id="cmd-hint" class="cmd-hint"></div>
@@ -350,6 +382,7 @@
     listEl = backdrop.querySelector("#cmd-list");
     hintEl = backdrop.querySelector("#cmd-hint");
     outputEl = backdrop.querySelector("#cmd-output");
+    liveCountEl = backdrop.querySelector("#cmd-live-count");
 
     backdrop.addEventListener("click", (e) => {
       if (e.target === backdrop) closePalette();
@@ -362,7 +395,14 @@
     });
 
     inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowDown") {
+      // Protect Chinese / Japanese IME composition from triggering commands on Enter
+      if (e.isComposing || e.keyCode === 229) return;
+
+      if (e.key === "Tab") {
+        // Keep Tab focus trapped inside the dialog input
+        e.preventDefault();
+        inputEl.focus();
+      } else if (e.key === "ArrowDown") {
         e.preventDefault();
         if (visibleCommands.length) {
           activeIndex = (activeIndex + 1) % visibleCommands.length;
@@ -403,6 +443,8 @@
     visibleCommands = matchCommands(COMMANDS, inputEl.value, isDevUnlocked());
     if (activeIndex >= visibleCommands.length) activeIndex = 0;
 
+    if (liveCountEl) liveCountEl.textContent = copy.resultsCount(visibleCommands.length);
+
     listEl.innerHTML = "";
     if (!visibleCommands.length) {
       const li = document.createElement("li");
@@ -417,7 +459,7 @@
       const li = document.createElement("li");
       const optId = `cmd-opt-${cmd.id}`;
       li.id = optId;
-      li.role = "option";
+      li.setAttribute("role", "option");
       li.className = `cmd-item${idx === activeIndex ? " is-active" : ""}`;
       li.setAttribute("aria-selected", idx === activeIndex ? "true" : "false");
 
@@ -456,6 +498,7 @@
     inputEl.value = "";
     if (outputEl) outputEl.hidden = true;
     activeIndex = 0;
+    setBackgroundInert(true);
     backdrop.hidden = false;
     renderList();
     requestAnimationFrame(() => inputEl.focus());
@@ -464,13 +507,22 @@
   function closePalette() {
     if (!backdrop || backdrop.hidden) return;
     backdrop.hidden = true;
+    setBackgroundInert(false);
     if (lastFocused && typeof lastFocused.focus === "function") {
       lastFocused.focus();
     }
   }
 
+  // Optional desktop discoverability trigger button (e.g. footer `Ctrl K`)
+  const triggerBtn = document.getElementById("cmd-trigger");
+  if (triggerBtn) {
+    triggerBtn.addEventListener("click", openPalette);
+  }
+
   // Global keyboard shortcuts: Ctrl+K / Cmd+K or `/`
   document.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       if (backdrop && !backdrop.hidden) closePalette();
@@ -486,7 +538,7 @@
     }
   });
 
-  // Android-style 7-tap avatar unlock (supports mouse, touch, and keyboard Enter/Space)
+  // Android-style 7-tap avatar unlock (mouse, touch, and keyboard Enter/Space)
   const avatar = document.getElementById("profile-avatar");
   if (avatar) {
     avatar.setAttribute("tabindex", "0");
@@ -520,6 +572,7 @@
 
     avatar.addEventListener("click", handleAvatarTap);
     avatar.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         handleAvatarTap();

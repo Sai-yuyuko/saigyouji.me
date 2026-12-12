@@ -1280,6 +1280,43 @@ body {
 }
 
 /* Command Palette Modal (Ctrl+K / `/` & Developer Mode) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+#profile-avatar {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.footer-kbd {
+  font-family: "ExoLight", "Inter", monospace;
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-hover);
+}
+
+@media (max-width: 640px) {
+  .footer-desktop-only {
+    display: none;
+  }
+  .cmd-backdrop {
+    padding-top: 20px;
+  }
+}
+
 .cmd-backdrop {
   position: fixed;
   inset: 0;
