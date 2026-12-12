@@ -135,7 +135,11 @@
   function renderVisitCounter() {
     const wrap = document.getElementById("footer-views-wrap");
     const el = document.getElementById("footer-views");
-    if (!wrap || !el || typeof siteViews !== "number") return;
+    const threshold = typeof cfg.viewsMinDisplay === "number" ? cfg.viewsMinDisplay : 100;
+    if (!wrap || !el || typeof siteViews !== "number" || siteViews < threshold) {
+      if (wrap) wrap.hidden = true;
+      return;
+    }
     const unit = getLocale().viewsUnit || "visits";
     el.textContent = `${siteViews.toLocaleString()} ${unit}`;
     wrap.hidden = false;
@@ -143,6 +147,22 @@
 
   async function syncVisitCounter() {
     if (!cfg.viewsApi) return;
+
+    // Allow owner to opt out of counting on their own devices via ?owner=1
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("owner") === "1") {
+      try { localStorage.setItem("saigyouji-owner", "1"); } catch {}
+    } else if (params.get("owner") === "0") {
+      try { localStorage.removeItem("saigyouji-owner"); } catch {}
+    }
+
+    let isOwner = false;
+    try {
+      isOwner = localStorage.getItem("saigyouji-owner") === "1";
+    } catch {
+      isOwner = false;
+    }
+
     const sessionKey = "saigyouji-viewed";
     let alreadyCounted = false;
     try {
@@ -151,7 +171,7 @@
       alreadyCounted = false;
     }
 
-    const method = alreadyCounted ? "GET" : "POST";
+    const method = (isOwner || alreadyCounted) ? "GET" : "POST";
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
     try {

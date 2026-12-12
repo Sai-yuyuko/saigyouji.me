@@ -13,6 +13,7 @@ window.SITE_CONFIG = {
   // Live status & aggregate visit counter Cloudflare Worker endpoints
   statusApi: "https://saigyouji-status.saigyouji.workers.dev/status",
   viewsApi: "https://saigyouji-status.saigyouji.workers.dev/views",
+  viewsMinDisplay: 100,          // Keep collecting quietly; only display publicly once >= 100
   statusPresets: {
     coffee:  { en: "Brewing coffee ☕",           zh: "正在手冲咖啡 ☕",         ja: "コーヒーを淹れ中 ☕" },
     cooking: { en: "Cooking something good 🍳",   zh: "正在研究做饭 🍳",         ja: "料理中 🍳" },
