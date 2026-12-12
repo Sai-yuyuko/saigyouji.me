@@ -84,13 +84,10 @@
         ? `<span class="diff-dots" aria-hidden="true">${diffs.map((d) => `<span class="diff-dot" style="background:${d.color}"></span>`).join("")}</span>`
         : "";
 
-      const rightBadgeHtml = g.rank
-        ? `<div class="rank-emblem">
-             <span class="rank-diamond" aria-hidden="true">
-               <span class="rank-diamond-shape"></span>
-               <span class="rank-diamond-star">✦</span>
-             </span>
-             <span class="rank-number">${g.rank}</span>
+      const rightBadgeHtml = g.rank && g.rankFrame
+        ? `<div class="arcaea-rank-badge">
+             <img class="arcaea-rank-frame" src="${g.rankFrame}" alt="Arcaea Rank Frame" />
+             <span class="arcaea-rank-num">${g.rank}</span>
            </div>`
         : (Array.isArray(g.badges) && g.badges.length
             ? `<div class="badges-row">${g.badges.map((b) => `<span class="ach-badge ach-badge--${b.tone || "sakura"}">${b.text[currentLang] || b.text.en}</span>`).join("")}</div>`

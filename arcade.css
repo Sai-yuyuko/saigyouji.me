@@ -182,82 +182,45 @@
   opacity: 0.9;
 }
 
-/* Original CSS Crimson Diamond Rank Emblem */
-.rank-emblem {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  padding: 8px 16px 8px 12px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, rgba(164, 24, 86, 0.26), rgba(92, 22, 74, 0.34));
-  border: 1px solid rgba(245, 132, 180, 0.45);
-  box-shadow: 0 6px 20px rgba(138, 18, 72, 0.28);
-  flex-shrink: 0;
-}
-
-.rank-diamond {
+/* Arcaea Top-200 Rank Frame Emblem */
+.arcaea-rank-badge {
   position: relative;
-  width: 34px;
-  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 148px;
+  height: 71px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 12px rgba(176, 32, 92, 0.42));
+  transition: transform 0.22s ease, filter 0.22s ease;
 }
 
-.rank-diamond-shape {
-  width: 24px;
-  height: 24px;
-  transform: rotate(45deg);
-  border-radius: 4px;
-  background: linear-gradient(135deg, #c9266d, #6b1246);
-  border: 1.5px solid #ff9ec9;
-  box-shadow: 0 0 12px rgba(235, 86, 152, 0.55);
+.arcaea-rank-badge:hover {
+  transform: scale(1.04);
+  filter: drop-shadow(0 6px 16px rgba(225, 58, 128, 0.58));
 }
 
-.rank-diamond-star {
+.arcaea-rank-frame {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.arcaea-rank-num {
   position: absolute;
-  font-size: 0.72rem;
-  color: #fff3f8;
-  line-height: 1;
-}
-
-.rank-meta {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-
-.rank-caption {
-  font-family: "Inter", "Noto Sans SC", sans-serif;
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #f9b8d4;
-}
-
-.rank-number {
-  margin-top: 2px;
-  font-family: "ExoLight", "Inter", sans-serif;
-  font-size: 1.25rem;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: "ExoLight", "GeosansLight", sans-serif;
+  font-size: 0.96rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 10px rgba(245, 169, 199, 0.45);
-}
-
-[data-theme="light"] .rank-emblem {
-  background: linear-gradient(135deg, rgba(196, 36, 102, 0.14), rgba(122, 32, 92, 0.1));
-}
-
-[data-theme="light"] .rank-caption {
-  color: #9e2258;
-}
-
-[data-theme="light"] .rank-number {
-  color: #5c1034;
-  text-shadow: none;
+  text-shadow: 0 1px 6px rgba(38, 0, 20, 0.95), 0 0 10px rgba(255, 175, 210, 0.55);
+  white-space: nowrap;
 }
 
 /* Achievement Badges */
