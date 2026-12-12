@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { COMMANDS, matchCommands } = require("../palette.js");
+const { COMMANDS, PRESET_FAQS, matchCommands } = require("../palette.js");
 
 test("every command defines id, trilingual titles, and search keywords", () => {
   assert.ok(Array.isArray(COMMANDS) && COMMANDS.length > 0);
@@ -42,4 +42,13 @@ test("multi-token query filters developer commands accurately", () => {
 test("unmatched query returns empty array", () => {
   const res = matchCommands(COMMANDS, "zzzz-nonexistent-command", true);
   assert.deepEqual(res, []);
+});
+
+test("every preset FAQ defines id, trilingual question, and trilingual answer", () => {
+  assert.ok(Array.isArray(PRESET_FAQS) && PRESET_FAQS.length >= 6);
+  for (const faq of PRESET_FAQS) {
+    assert.ok(typeof faq.id === "string" && faq.id.length > 0);
+    assert.ok(faq.question && faq.question.en && faq.question.zh && faq.question.ja, `missing FAQ question for ${faq.id}`);
+    assert.ok(faq.answer && faq.answer.en && faq.answer.zh && faq.answer.ja, `missing FAQ answer for ${faq.id}`);
+  }
 });

@@ -36,10 +36,12 @@
       apiTimeout: "Request timed out. Please try again.",
       apiError: "Service temporarily unavailable. Please try again shortly.",
       askTitle: "Site Assistant",
-      askWelcome: "Ask anything about Saigyouji UUZ's works, rhythm games, or Japan Angya map.",
-      askPlaceholder: "Ask a question (max 200 chars)…",
-      askSend: "Send",
+      askWelcome: "Pick a quick question below for an instant answer, or type your own to ask the AI assistant.",
+      askPlaceholder: "Other questions? Ask AI (1 quick check)…",
+      askSend: "Ask AI",
       askThinking: "Thinking…",
+      askSourcePreset: "Owner Preset",
+      askSourceAi: "AI Generated · May make mistakes",
       askSessionBadge: (rem, mins) => `${rem} left · ~${mins}m`,
       askVerifyHint: "Complete one quick visual check to unlock 5 questions for 10 minutes.",
       askWaking: "Waking up verification server (first load may take ~20s)…",
@@ -63,10 +65,12 @@
       apiTimeout: "请求超时，请稍后再试。",
       apiError: "服务暂时不可用，请稍后再试。",
       askTitle: "白玉楼小助手",
-      askWelcome: "可以问我关于站长作品、音游历程、全国行脚或本站架构的任何公开内容。",
-      askPlaceholder: "输入问题（200 字以内）…",
-      askSend: "提问",
+      askWelcome: "直接点击下方常见问题可秒出预设回答（免验证），或在下方自由提问让 AI 助手回答。",
+      askPlaceholder: "其他问题？问问 AI 助手（需 1 次验证）…",
+      askSend: "问 AI",
       askThinking: "正在思考…",
+      askSourcePreset: "站长预设回答",
+      askSourceAi: "AI 生成 · 仅供参考",
       askSessionBadge: (rem, mins) => `还可提问 ${rem} 次 · 约 ${mins} 分钟`,
       askVerifyHint: "完成一次视觉验证，即可解锁 10 分钟内连续提问 5 次。",
       askWaking: "正在唤醒验证服务（免费容器首次唤醒可能需要约 20 秒）…",
@@ -90,10 +94,12 @@
       apiTimeout: "タイムアウトしました。もう一度お試しください。",
       apiError: "一時的に接続できませんでした。しばらくしてお試しください。",
       askTitle: "白玉楼アシスタント",
-      askWelcome: "制作物・音ゲー・全国行脚・サイト構成について質問できます。",
-      askPlaceholder: "質問を入力（200文字以内）…",
-      askSend: "送信",
+      askWelcome: "下のよくある質問は認証なしで即答します。自由な質問は下の入力欄から AI に聞けます。",
+      askPlaceholder: "その他の質問を AI に聞く（初回のみ認証）…",
+      askSend: "AI に聞く",
       askThinking: "考え中…",
+      askSourcePreset: "管理人の定型回答",
+      askSourceAi: "AI 生成・誤りの可能性あり",
       askSessionBadge: (rem, mins) => `残り ${rem} 回 · 約 ${mins} 分`,
       askVerifyHint: "視覚認証を1回クリアすると、10分間最大5回まで質問できます。",
       askWaking: "認証サーバーを起動中（初回は20秒ほどかかる場合があります）…",
@@ -383,6 +389,69 @@
     }
   ];
 
+  // Instant preset FAQs (zero CAPTCHA, zero API quota, always available)
+  const PRESET_FAQS = [
+    {
+      id: "works",
+      question: { en: "What projects have you built?", zh: "你做过哪些项目？", ja: "どんな制作物がありますか？" },
+      answer: {
+        en: "6 featured works across VRChat tools, computer vision, AI, and Web: vrchat-whisper-osc (offline Faster-Whisper OSC captions), ArcSF (TypeScript/Wasm Arcaea score tracker), cv-screen-trigger, VRChatCaptureTranslator, gemini-adk-labs, and the saigyouji.me ecosystem.",
+        zh: "共收录 6 组代表作品，涵盖 VRChat 工具、计算机视觉、AI 与 Web：vrchat-whisper-osc（本地离线语音转 OSC 字幕）、ArcSF（TypeScript + Wasm Arcaea 查分器）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs 以及 saigyouji.me 三仓库生态。",
+        ja: "VRChat ツール・画像処理・AI・Web にまたがる6作品を公開中：vrchat-whisper-osc、ArcSF（TypeScript/Wasm 製 Arcaea スコア管理）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、saigyouji.me エコシステム。"
+      },
+      link: { path: "projects.html", label: { en: "Open Works →", zh: "逛逛作品页 →", ja: "制作物ページへ →" } }
+    },
+    {
+      id: "flagship",
+      question: { en: "Show me your favorite project", zh: "最得意的作品是哪个？", ja: "一番のおすすめ制作物は？" },
+      answer: {
+        en: "Two highlights: vrchat-whisper-osc (100% offline GPU/CPU speech-to-text for VRChat OSC with CJK/emoji-safe UTF-16 trimming) and ArcSF (browser-local SQLite WebAssembly tracker for 760+ Arcaea charts with zero uploads).",
+        zh: "最推荐看两个：一个是主推项目 vrchat-whisper-osc（100% 离线语音转 VRChat 字幕，严格兼容中日文与 Emoji 截断）；另一个是可以直接在线体验的 ArcSF（纯浏览器 Wasm 解析 st3 存档，不上传任何数据）。",
+        ja: "おすすめは2つ：完全オフラインで動く VRChat 字幕ツール「vrchat-whisper-osc」と、ブラウザ内で完結する Arcaea 失点チェッカー「ArcSF」です。"
+      },
+      link: { url: "https://sai-yuyuko.github.io/ArcSF/", external: true, label: { en: "Try ArcSF Live ↗", zh: "在线体验 ArcSF ↗", ja: "ArcSF を試す ↗" } }
+    },
+    {
+      id: "stack",
+      question: { en: "How is this site built?", zh: "这个站是怎么做的？", ja: "このサイトはどう作られていますか？" },
+      answer: {
+        en: "Zero-build vanilla HTML/CSS/JS on GitHub Pages, paired with a standalone Cloudflare Workers + KV API (saigyouji-api) for live status, Steam/ListenBrainz sync, GitHub Releases, and this assistant—backed by automated Node unit tests and weekly link checks.",
+        zh: "前端采用零构建原生 HTML/CSS/JS 托管在 GitHub Pages；后端拆分为独立仓库 saigyouji-api（Cloudflare Workers + KV），负责实时状态、Steam/听歌同步、Release 自动同步与小助手，并配齐自动化单元测试与每周死链巡检。",
+        ja: "フロントはゼロビルドの純粋な HTML/CSS/JS（GitHub Pages）、バックエンドは Cloudflare Workers + KV（saigyouji-api）で構成し、自動テスト・自動デプロイ・週次リンクチェックを運用しています。"
+      },
+      link: { path: "colophon.html", label: { en: "Read Colophon →", zh: "查看关于本站 →", ja: "サイトについて →" } }
+    },
+    {
+      id: "rhythm",
+      question: { en: "What rhythm games do you play?", zh: "你玩哪些音游？", ja: "どんな音ゲーを遊びますか？" },
+      answer: {
+        en: "7 titles from 2020 to 2026: BanG Dream! (first game, Roselia fan), Arcaea (main game, #194 world rank emblem), maimai DX (CN 舞極 + JP), CHUNITHM (TASOLLER + JP Rainbow Rating), SOUND VOLTEX (FAUCETWO, VF 16.335), Beat Saber (6163.84pp), and In Falsus.",
+        zh: "从 2020 年入坑至今共 7 款：BanG Dream!（入坑作，推 Roselia）、Arcaea（主力，#194 徽章）、maimai DX（国服舞極 + 日服）、CHUNITHM（抬手乐 + 日服虹 RA）、SDVX（法务司 2，VF 16.335）、Beat Saber（6163.84pp）与 In Falsus。",
+        ja: "2020年から7タイトルをプレイ：バンドリ（入門・Roselia推し）、Arcaea（メイン・#194）、maimai DX、CHUNITHM（虹レート）、SDVX（VF 16.335）、Beat Saber（6163.84pp）、In Falsus。"
+      },
+      link: { path: "arcade.html", label: { en: "View Rhythm Timeline →", zh: "查看音游之路 →", ja: "音ゲーページへ →" } }
+    },
+    {
+      id: "angya",
+      question: { en: "Where in Japan have you visited?", zh: "你去过日本哪些地方？", ja: "日本はどこに行きましたか？" },
+      answer: {
+        en: "14 of 47 Japanese prefectures cleared so far (29.8%), spanning Tohoku (Fukushima), Kanto (Tokyo, Kanagawa), Hokuriku/Chubu (Niigata, Toyama, Ishikawa, Fukui), Kansai (Kyoto, Osaka, Hyogo, Nara), and Chugoku (Hiroshima). The SVG map is also open-sourced as japan-angya-map.",
+        zh: "目前已点亮日本 47 都道府县中的 14 个（29.8%），涵盖东北（福岛）、关东（东京/神奈川）、北陆（新泻/富山/石川/福井）、关西（京都/大阪/兵库/奈良）及中国地区（广岛）。地图组件已作为 japan-angya-map 独立开源。",
+        ja: "現在47都道府県中14県クリア（29.8%）。福島・東京・神奈川・北陸4県・関西・広島などを巡っています。地図自体は japan-angya-map としてオープンソース公開中です。"
+      },
+      link: { path: "travel.html", label: { en: "Open Angya Map →", zh: "打开全国行脚地图 →", ja: "全国行脚マップへ →" } }
+    },
+    {
+      id: "contact",
+      question: { en: "How can I reach you?", zh: "怎么联系你？", ja: "連絡先を教えてください" },
+      answer: {
+        en: `You can email ${EMAIL} directly, or connect via VRChat, X (@uuz_arcadexr), Discord, LINE, Steam, and GitHub—all linked on the homepage. Languages: Chinese, English, and Japanese.`,
+        zh: `可以直接发邮件到 ${EMAIL}，也可以通过首页的 VRChat、X（@uuz_arcadexr）、Discord、LINE、Steam 或 GitHub 找到我。支持中文、英语和日语交流！`,
+        ja: `${EMAIL} 宛てのメール、またはトップページの VRChat・X（@uuz_arcadexr）・Discord・LINE・Steam・GitHub からお気軽にどうぞ。中国語・英語・日本語に対応しています。`
+      }
+    }
+  ];
+
   function matchCommands(commands, query, devUnlocked) {
     const q = String(query || "").trim().toLowerCase();
     return commands.filter((cmd) => {
@@ -400,7 +469,7 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { COMMANDS, matchCommands };
+    module.exports = { COMMANDS, PRESET_FAQS, matchCommands };
   }
   if (!isBrowser) return;
 
@@ -603,6 +672,7 @@
   let askChatStage = null;
   let askVerifyStage = null;
   let askMessagesEl = null;
+  let askFaqRowEl = null;
   let askInputEl = null;
   let askSendBtn = null;
   let askNoteEl = null;
@@ -644,14 +714,61 @@
     askBadgeEl.hidden = false;
   }
 
-  function appendAskMessage(role, text) {
+  function appendAskMessage(role, text, opts = {}) {
     if (!askMessagesEl) return null;
     const bubble = document.createElement("div");
     bubble.className = `ask-msg ask-msg--${role}`;
-    bubble.textContent = text;
+
+    if (opts.sourceBadge) {
+      const badge = document.createElement("div");
+      badge.className = `ask-msg-source${opts.isAi ? " ask-msg-source--ai" : ""}`;
+      badge.textContent = opts.sourceBadge;
+      bubble.appendChild(badge);
+    }
+
+    const body = document.createElement("div");
+    body.className = "ask-msg-body";
+    body.textContent = text;
+    bubble.appendChild(body);
+
+    if (opts.link) {
+      const lang = getLang();
+      const a = document.createElement("a");
+      a.className = "ask-msg-link";
+      a.href = opts.link.url || `${navBase()}${opts.link.path}`;
+      if (opts.link.external) {
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      }
+      a.textContent = opts.link.label[lang] || opts.link.label.en;
+      bubble.appendChild(a);
+    }
+
     askMessagesEl.appendChild(bubble);
     askMessagesEl.scrollTop = askMessagesEl.scrollHeight;
-    return bubble;
+    return body;
+  }
+
+  function renderAskFaqs() {
+    if (!askFaqRowEl) return;
+    const lang = getLang();
+    const copy = UI_COPY[lang] || UI_COPY.en;
+    askFaqRowEl.innerHTML = "";
+    PRESET_FAQS.forEach((faq) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ask-faq-chip";
+      btn.textContent = faq.question[lang] || faq.question.en;
+      btn.addEventListener("click", () => {
+        appendAskMessage("user", faq.question[lang] || faq.question.en);
+        appendAskMessage("bot", faq.answer[lang] || faq.answer.en, {
+          sourceBadge: copy.askSourcePreset,
+          isAi: false,
+          link: faq.link
+        });
+      });
+      askFaqRowEl.appendChild(btn);
+    });
   }
 
   function showAskStage(stage) {
@@ -681,6 +798,7 @@
 
         <div id="ask-stage-chat" class="ask-stage">
           <div id="ask-messages" class="ask-messages" aria-live="polite"></div>
+          <div id="ask-faq-row" class="ask-faq-row" aria-label="Quick preset questions"></div>
           <div class="ask-composer">
             <input id="ask-input" class="cmd-ask-input" type="text" maxlength="200" autocomplete="off" />
             <button id="ask-send" class="cmd-ask-btn" type="button">Send</button>
@@ -704,6 +822,7 @@
     askChatStage = askBackdrop.querySelector("#ask-stage-chat");
     askVerifyStage = askBackdrop.querySelector("#ask-stage-verify");
     askMessagesEl = askBackdrop.querySelector("#ask-messages");
+    askFaqRowEl = askBackdrop.querySelector("#ask-faq-row");
     askInputEl = askBackdrop.querySelector("#ask-input");
     askSendBtn = askBackdrop.querySelector("#ask-send");
     askNoteEl = askBackdrop.querySelector("#ask-note");
@@ -727,7 +846,10 @@
       const copy = UI_COPY[getLang()] || UI_COPY.en;
       showAskStage("chat");
       appendAskMessage("user", question);
-      const pendingBubble = appendAskMessage("bot", copy.askThinking);
+      const pendingBody = appendAskMessage("bot", copy.askThinking, {
+        sourceBadge: copy.askSourceAi,
+        isAi: true
+      });
       if (askInputEl) askInputEl.value = "";
       if (askSendBtn) askSendBtn.disabled = true;
 
@@ -744,20 +866,20 @@
         if (res.status === 403 && data.requireVerify) {
           writeAskSession(null, 0, 0);
           updateAskSessionBadge();
-          if (pendingBubble) pendingBubble.remove();
+          if (pendingBody && pendingBody.parentElement) pendingBody.parentElement.remove();
           startVerifyStage(question);
           return;
         }
         if (!res.ok) {
-          if (pendingBubble) pendingBubble.textContent = data.error || `${copy.apiError} (HTTP ${res.status})`;
+          if (pendingBody) pendingBody.textContent = data.error || `${copy.apiError} (HTTP ${res.status})`;
           return;
         }
-        if (pendingBubble) pendingBubble.textContent = data.answer || copy.apiError;
+        if (pendingBody) pendingBody.textContent = data.answer || copy.apiError;
         writeAskSession(data.sessionToken, data.remaining, data.expiresAt);
         updateAskSessionBadge();
       } catch (err) {
-        if (pendingBubble) {
-          pendingBubble.textContent = err && err.name === "AbortError" ? copy.apiTimeout : copy.apiError;
+        if (pendingBody) {
+          pendingBody.textContent = err && err.name === "AbortError" ? copy.apiTimeout : copy.apiError;
         }
       } finally {
         if (timer) clearTimeout(timer);
@@ -843,6 +965,7 @@
       appendAskMessage("bot", copy.askWelcome);
     }
 
+    renderAskFaqs();
     showAskStage("chat");
     updateAskSessionBadge();
     setBackgroundInert(true);
