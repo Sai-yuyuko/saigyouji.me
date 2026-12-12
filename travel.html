@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="./travel.css" />
+  <link rel="stylesheet" href="./styles.css?v=22" />
+  <link rel="stylesheet" href="./travel.css?v=23" />
 </head>
 <body>
   <div class="bg-orb bg-orb-sakura" aria-hidden="true"></div>
@@ -83,21 +83,27 @@
         <div id="map-stage" class="map-stage" aria-label="Interactive map of Japan's 47 prefectures"></div>
       </div>
 
-      <aside id="detail-card" class="card detail-card" aria-live="polite">
-        <div class="detail-head">
-          <h2 id="detail-name" class="detail-name">Tokyo</h2>
-          <span id="detail-badge" class="detail-badge detail-badge--visited">CLEARED</span>
-        </div>
-        <div id="detail-date" class="detail-date"></div>
-        <p id="detail-note" class="detail-note"></p>
-        <div id="detail-album"></div>
-      </aside>
-    </section>
+      <div class="detail-column">
+        <aside id="detail-card" class="card detail-card" aria-live="polite">
+          <div class="detail-head">
+            <h2 id="detail-name" class="detail-name">Tokyo</h2>
+            <span id="detail-badge" class="detail-badge detail-badge--visited">CLEARED</span>
+          </div>
+          <div id="detail-date" class="detail-date"></div>
+          <p id="detail-note" class="detail-note"></p>
+          <div id="detail-album"></div>
+        </aside>
 
-    <!-- Quick Cleared Regions Chips -->
-    <section class="card chips-card">
-      <span id="chips-title" class="section-eyebrow">CLEARED REGIONS</span>
-      <div id="chips-row" class="chips-row"></div>
+        <section class="card region-card" aria-label="Regional progress">
+          <span id="regions-title" class="section-eyebrow">REGIONAL PROGRESS</span>
+          <div id="regions-list" class="regions-list"></div>
+        </section>
+
+        <section class="card chips-card" aria-label="Cleared regions">
+          <span id="chips-title" class="section-eyebrow">CLEARED REGIONS</span>
+          <div id="chips-row" class="chips-row"></div>
+        </section>
+      </div>
     </section>
 
     <footer class="footer">
@@ -117,7 +123,7 @@
   </div>
 
   <script src="./japan-map-svg.js"></script>
-  <script src="./travel-data.js"></script>
-  <script src="./travel.js"></script>
+  <script src="./travel-data.js?v=23"></script>
+  <script src="./travel.js?v=23"></script>
 </body>
 </html>

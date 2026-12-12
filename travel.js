@@ -113,6 +113,36 @@
     });
   }
 
+  const REGIONS = [
+    { name: { en: "Hokkaido & Tohoku", zh: "北海道・东北", ja: "北海道・東北" }, codes: [1, 2, 3, 4, 5, 6, 7] },
+    { name: { en: "Kanto",             zh: "关东",         ja: "関東" },         codes: [8, 9, 10, 11, 12, 13, 14] },
+    { name: { en: "Chubu & Hokuriku",  zh: "中部・北陆",   ja: "中部・北陸" },   codes: [15, 16, 17, 18, 19, 20, 21, 22, 23] },
+    { name: { en: "Kansai",            zh: "关西",         ja: "関西" },         codes: [24, 25, 26, 27, 28, 29, 30] },
+    { name: { en: "Chugoku & Shikoku", zh: "中国・四国",   ja: "中国・四国" },   codes: [31, 32, 33, 34, 35, 36, 37, 38, 39] },
+    { name: { en: "Kyushu & Okinawa",  zh: "九州・冲绳",   ja: "九州・沖縄" },   codes: [40, 41, 42, 43, 44, 45, 46, 47] }
+  ];
+
+  function renderRegions() {
+    const list = document.getElementById("regions-list");
+    if (!list) return;
+    list.innerHTML = "";
+    REGIONS.forEach((reg) => {
+      const done = reg.codes.filter((c) => Boolean(visited[c])).length;
+      const total = reg.codes.length;
+      const pct = (done / total) * 100;
+      const row = document.createElement("div");
+      row.className = "region-row";
+      row.innerHTML = `
+        <div class="region-row-top">
+          <span>${reg.name[currentLang] || reg.name.en}</span>
+          <span class="region-count ${done > 0 ? "is-lit" : ""}">${done} / ${total}</span>
+        </div>
+        <div class="region-bar"><div class="region-bar-fill" style="width:${pct}%"></div></div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
   function renderChips() {
     const row = document.getElementById("chips-row");
     if (!row) return;
@@ -141,6 +171,7 @@
     setText("angya-subtitle", loc.subtitle);
     setText("legend-visited", loc.legendVisited);
     setText("legend-unvisited", loc.legendUnvisited);
+    setText("regions-title", loc.regionsTitle || "REGIONAL PROGRESS");
     setText("chips-title", loc.visitedListTitle);
 
     const count = visitedCodes.length;
@@ -154,6 +185,7 @@
       btn.classList.toggle("is-active", btn.dataset.lang === currentLang);
     });
 
+    renderRegions();
     renderChips();
     renderDetail(selectedCode);
   }

@@ -251,11 +251,64 @@
   font-weight: 600;
 }
 
-/* Detail & Album Panel */
+/* Detail & Right Column Stack */
+.detail-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .detail-card {
   padding: 22px;
-  position: sticky;
-  top: 84px;
+}
+
+.region-card {
+  padding: 18px 22px;
+}
+
+.regions-list {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+.region-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.region-row-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.region-count {
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.region-count.is-lit {
+  color: var(--angya-gold);
+}
+
+.region-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--map-unvisited);
+  overflow: hidden;
+}
+
+.region-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sakura), var(--angya-gold));
 }
 
 .detail-head {
@@ -345,7 +398,6 @@
 
 /* Cleared Prefecture Chips */
 .chips-card {
-  margin-top: 18px;
   padding: 18px 22px;
 }
 

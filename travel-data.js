@@ -200,6 +200,7 @@ window.TRAVEL_DATA = {
       noPhotosVisited: "Visited! Drop photos into assets/travel/ and list them in travel-data.js to build this album.",
       noPhotosUnvisited: "Not visited yet — waiting for a future trip!",
       visitedListTitle: "Cleared Regions",
+      regionsTitle: "Regional Progress",
       legendVisited: "Visited",
       legendUnvisited: "Unvisited"
     },
@@ -217,6 +218,7 @@ window.TRAVEL_DATA = {
       noPhotosVisited: "已点亮该地区！以后把旅行照片放进 assets/travel/ 并在 travel-data.js 里填入路径即可展示合集。",
       noPhotosUnvisited: "尚未踏足此地——留待下一次出发！",
       visitedListTitle: "已点亮地区",
+      regionsTitle: "各区域行脚进度",
       legendVisited: "已去过",
       legendUnvisited: "未去过"
     },
@@ -234,6 +236,7 @@ window.TRAVEL_DATA = {
       noPhotosVisited: "訪問済み！assets/travel/ に写真を入れて travel-data.js に追記するとアルバムが表示されます。",
       noPhotosUnvisited: "まだ未訪問のエリア——次の旅のお楽しみ！",
       visitedListTitle: "訪問済みエリア",
+      regionsTitle: "エリア別達成度",
       legendVisited: "訪問済",
       legendUnvisited: "未訪問"
     }
