@@ -82,16 +82,20 @@
   }
 
   async function fetchLiveStatus() {
-    if (!cfg.statusApi) return;
+    if (!cfg.statusApi || document.hidden) return;
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
     try {
-      const res = await fetch(cfg.statusApi, { cache: "no-store" });
+      const res = await fetch(cfg.statusApi, controller ? { signal: controller.signal } : {});
       if (!res.ok) return;
       const data = await res.json();
       livePreset = data && data.active && typeof data.preset === "string" ? data.preset : null;
       liveGame = data && data.active && typeof data.game === "string" ? data.game : null;
       applyStatusPill();
     } catch {
-      // Silently fall back to default static status when offline
+      // Silently keep default static status on timeout or network error
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 
