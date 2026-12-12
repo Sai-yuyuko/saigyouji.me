@@ -149,6 +149,12 @@
   box-shadow: 0 0 8px var(--angya-gold-glow);
 }
 
+.legend-dot--selected {
+  background: var(--angya-gold);
+  border: 1.8px solid var(--sakura);
+  box-shadow: 0 0 8px rgba(245, 169, 199, 0.55);
+}
+
 .legend-dot--empty {
   background: var(--map-unvisited);
   border: 1px solid var(--map-stroke);

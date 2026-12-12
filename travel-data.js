@@ -202,6 +202,7 @@ window.TRAVEL_DATA = {
       visitedListTitle: "Cleared Regions",
       regionsTitle: "Regional Progress",
       legendVisited: "Visited",
+      legendSelected: "Selected",
       legendUnvisited: "Unvisited"
     },
     zh: {
@@ -220,6 +221,7 @@ window.TRAVEL_DATA = {
       visitedListTitle: "已点亮地区",
       regionsTitle: "各区域行脚进度",
       legendVisited: "已去过",
+      legendSelected: "当前选中",
       legendUnvisited: "未去过"
     },
     ja: {
@@ -238,6 +240,7 @@ window.TRAVEL_DATA = {
       visitedListTitle: "訪問済みエリア",
       regionsTitle: "エリア別達成度",
       legendVisited: "訪問済",
+      legendSelected: "選択中",
       legendUnvisited: "未訪問"
     }
   }

@@ -170,6 +170,7 @@
     setText("angya-title", loc.title);
     setText("angya-subtitle", loc.subtitle);
     setText("legend-visited", loc.legendVisited);
+    setText("legend-selected", loc.legendSelected || "Selected");
     setText("legend-unvisited", loc.legendUnvisited);
     setText("regions-title", loc.regionsTitle || "REGIONAL PROGRESS");
     setText("chips-title", loc.visitedListTitle);
