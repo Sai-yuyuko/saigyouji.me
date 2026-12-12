@@ -397,9 +397,9 @@
 .footer-disclaimer {
   margin-top: 8px;
   text-align: center;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  opacity: 0.85;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  opacity: 0.78;
 }
 
 @media (max-width: 540px) {
