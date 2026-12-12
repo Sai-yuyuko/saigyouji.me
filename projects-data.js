@@ -84,6 +84,26 @@ window.PROJECTS_DATA = {
       }
     },
     {
+      id: "ArcSF",
+      featured: false,
+      name: "ArcSF",
+      language: "JavaScript",
+      langColor: "#f6c758",
+      categories: ["web"],
+      stack: ["JavaScript", "Local SQLite", "Zero Upload", "Arcaea"],
+      repoUrl: "https://github.com/Sai-yuyuko/ArcSF",
+      preview: "./assets/arcsf-preview.jpg",
+      extraLink: {
+        url: "https://sai-yuyuko.github.io/ArcSF/",
+        label: { en: "Open Live Tool ↗", zh: "在线使用 ↗", ja: "オンラインで使う ↗" }
+      },
+      summary: {
+        en: "Local-first Arcaea 99.5% Shiny Pure & Lost Score (LS) tracker. Parses st3 saves 100% inside the browser with zero uploads across 760+ charts, complete with difficulty filters and custom charts.json import.",
+        zh: "纯浏览器本地运行的 Arcaea 99.5% 大 P 达标与失分（LS）查询工具：100% 本地解析 st3 存档不上传任何数据，覆盖 760+ 谱面，支持难度筛选、失分排序与自定义 charts.json 导入。",
+        ja: "完全ブラウザ内ローカル動作の Arcaea 99.5% 理論値・失点（LS）チェッカー。st3 セーブデータを外部送信せず解析し、760譜面以上の絞り込みやカスタム charts.json 読込に対応。"
+      }
+    },
+    {
       id: "saigyouji.me",
       featured: false,
       name: "saigyouji.me",

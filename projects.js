@@ -62,8 +62,9 @@
       ? `<a class="project-link project-link--secondary" href="${proj.releaseUrl}" target="_blank" rel="noopener noreferrer">${loc.downloadLatest}${proj.releaseTag ? ` (${proj.releaseTag})` : ""} ↓</a>`
       : "";
 
+    const isExternalExtra = proj.extraLink && /^https?:\/\//.test(proj.extraLink.url || "");
     const extraBtn = proj.extraLink
-      ? `<a class="project-link project-link--secondary" href="${proj.extraLink.url}">${proj.extraLink.label[currentLang] || proj.extraLink.label.en}</a>`
+      ? `<a class="project-link project-link--secondary" href="${proj.extraLink.url}"${isExternalExtra ? ' target="_blank" rel="noopener noreferrer"' : ""}>${proj.extraLink.label[currentLang] || proj.extraLink.label.en}</a>`
       : "";
 
     card.innerHTML = `

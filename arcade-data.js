@@ -57,6 +57,14 @@ window.ARCADE_DATA = {
       servers: [
         { label: { en: "Site Link", zh: "本站彩蛋", ja: "サイト連動" }, value: { en: "GeosansLight + Exo-Light typography", zh: "本站 GeosansLight + Exo-Light 双字体灵感来源", ja: "本サイトのフォントデザインの原点" } }
       ],
+      toolLink: {
+        url: "https://sai-yuyuko.github.io/ArcSF/",
+        label: {
+          en: "My Tool: ArcSF Lost Score Tracker ↗",
+          zh: "自制工具：ArcSF 谱面失分查询 ↗",
+          ja: "自作ツール：ArcSF 失点チェッカー ↗"
+        }
+      },
       note: {
         en: "My core rhythm game since 2021—still the title I've poured the most hours and love into.",
         zh: "从 2021 年起投入最深的主力音游，也是陪伴我最久、最有感情的一作。",

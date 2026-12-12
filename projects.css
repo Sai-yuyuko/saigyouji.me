@@ -264,12 +264,16 @@
   background: var(--cerulean-soft);
 }
 
-/* Standard 2x2 Grid */
+/* Standard 2-Column Grid (auto-balances odd last card) */
 .projects-grid {
   margin-top: 16px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+}
+
+.projects-grid > .project-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 720px) {

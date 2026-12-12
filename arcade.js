@@ -103,6 +103,10 @@
             </div>`).join("")}</div>`
         : "";
 
+      const toolLinkHtml = g.toolLink
+        ? `<a class="game-tool-link" href="${g.toolLink.url}" target="_blank" rel="noopener noreferrer">✦ ${g.toolLink.label[currentLang] || g.toolLink.label.en}</a>`
+        : "";
+
       wrap.innerHTML = `
         <span class="timeline-node" aria-hidden="true"></span>
         <article class="card game-card${g.rank ? " game-card--highlight" : ""}">
@@ -121,6 +125,7 @@
           </div>
           ${serversHtml}
           ${noteText ? `<p class="game-note">${noteText}</p>` : ""}
+          ${toolLinkHtml}
         </article>
       `;
 

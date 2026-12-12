@@ -85,6 +85,15 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.5",
+      date: "2026.12.12",
+      text: {
+        en: "Added ArcSF (local-first Arcaea 99.5% & Lost Score tracker) with preview to Works and linked it from the Play page.",
+        zh: "作品页新增自制工具 ArcSF（Arcaea 99.5% 大 P 与失分本地查询器）及预览图，并在音游页 Arcaea 卡片加入直达联动。",
+        ja: "制作物ページに自作ツール「ArcSF（Arcaea 失点チェッカー）」とプレビューを追加、音ゲーページの Arcaea カードから連動。"
+      }
+    },
+    {
       version: "v1.4",
       date: "2026.12.12",
       text: {

@@ -348,6 +348,27 @@
   text-wrap: pretty;
 }
 
+.game-tool-link {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--sakura);
+  background: var(--sakura-soft);
+  border: 1px solid var(--border);
+  transition: all 0.2s ease;
+}
+
+.game-tool-link:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
 /* Linked Angya Banner */
 .angya-banner {
   margin-top: 22px;
