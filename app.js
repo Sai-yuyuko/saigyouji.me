@@ -242,6 +242,50 @@
     setText("quote-source", `${dash} ${q.source}`);
   }
 
+  function getTimezoneDiffText() {
+    const tz = cfg.timezone || "Asia/Tokyo";
+    const loc = getLocale();
+    try {
+      const now = new Date();
+      const toUtcMs = (timeZone) => {
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }).formatToParts(now);
+        const n = (type) => Number((parts.find((p) => p.type === type) || {}).value || 0);
+        const h = n("hour") === 24 ? 0 : n("hour");
+        return Date.UTC(n("year"), n("month") - 1, n("day"), h, n("minute"));
+      };
+      const ownerOffsetMin = Math.round((toUtcMs(tz) - toUtcMs("UTC")) / 60000);
+      const visitorOffsetMin = -now.getTimezoneOffset();
+      const diffMin = ownerOffsetMin - visitorOffsetMin;
+
+      if (diffMin === 0) {
+        if (currentLang === "zh") return "与你同个时区";
+        if (currentLang === "ja") return "同じタイムゾーン";
+        return "Same timezone";
+      }
+
+      const absHours = Math.abs(diffMin) / 60;
+      const hStr = Number.isInteger(absHours) ? String(absHours) : absHours.toFixed(1);
+      if (diffMin > 0) {
+        if (currentLang === "zh") return `比你快 ${hStr} 小时`;
+        if (currentLang === "ja") return `あなたより +${hStr}時間`;
+        return `${hStr}h ahead of you`;
+      }
+      if (currentLang === "zh") return `比你慢 ${hStr} 小时`;
+      if (currentLang === "ja") return `あなたより -${hStr}時間`;
+      return `${hStr}h behind you`;
+    } catch {
+      return loc.clockTzSuffix || "Local";
+    }
+  }
+
   function renderLocalizedContent() {
     const loc = getLocale();
     const ui = loc.ui || {};
@@ -260,7 +304,7 @@
     setText("profile-bio", loc.bio);
     setText("languages-label", loc.languagesLabel || "Languages:");
     setText("languages-value", cfg.languagesText || "中文 · EN · 日本語");
-    setText("clock-tz", `${cfg.timezoneLabel || "UTC+9"} · ${loc.clockTzSuffix || "Local"}`);
+    setText("clock-tz", `${cfg.timezoneLabel || "UTC+9"} · ${getTimezoneDiffText()}`);
     setText("bgm-title", loc.bgmTitle || "Hakugyokurou Music Box");
     setText("bgm-artist", loc.bgmArtist || "Ambient Sakura Chimes");
     setText("links-title", loc.linksTitle);
