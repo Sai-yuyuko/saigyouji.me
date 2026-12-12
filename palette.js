@@ -32,7 +32,11 @@
       stormReduced: "Reduced motion is enabled — sakura storm skipped",
       loadingApi: "Fetching from saigyouji-api…",
       apiTimeout: "Request timed out (4s). Please try again.",
-      apiError: "Failed to reach saigyouji-api."
+      apiError: "Failed to reach saigyouji-api.",
+      askPlaceholder: "Ask about works, rhythm games, or Angya (max 200 chars)…",
+      askSend: "Ask",
+      askThinking: "Thinking…",
+      askNote: "Experimental AI assistant (Gemini Free Tier) · May make mistakes · Do not enter personal info."
     },
     zh: {
       placeholder: "输入命令或关键词搜索…",
@@ -49,7 +53,11 @@
       stormReduced: "已开启减少动态效果，跳过樱花暴风雨",
       loadingApi: "正在请求 saigyouji-api…",
       apiTimeout: "请求超时（4 秒），请稍后再试。",
-      apiError: "无法连接到 saigyouji-api。"
+      apiError: "无法连接到 saigyouji-api。",
+      askPlaceholder: "问问作品、音游或全国行脚（200 字以内）…",
+      askSend: "提问",
+      askThinking: "正在思考…",
+      askNote: "实验性 AI 小助手（Gemini 免费层）· 回答仅供参考，请勿输入个人隐私。"
     },
     ja: {
       placeholder: "コマンドやキーワードを検索…",
@@ -66,7 +74,11 @@
       stormReduced: "視差効果を減らす設定のためスキップしました",
       loadingApi: "saigyouji-api へ問い合わせ中…",
       apiTimeout: "タイムアウト（4秒）しました。",
-      apiError: "saigyouji-api に接続できませんでした。"
+      apiError: "saigyouji-api に接続できませんでした。",
+      askPlaceholder: "制作物・音ゲー・全国行脚について質問（200文字以内）…",
+      askSend: "送信",
+      askThinking: "考え中…",
+      askNote: "実験的 AI アシスタント（Gemini 無料枠）· 誤りがある場合があります。個人情報は入力しないでください。"
     }
   };
 
@@ -264,6 +276,14 @@
     },
     // --- Hidden Developer Mode / Easter Egg Commands (strictly read-only) ---
     {
+      id: "dev-ask-assistant",
+      devOnly: true,
+      keepOpen: true,
+      title: { en: "Ask Site Assistant ✨", zh: "问问白玉楼小助手 ✨", ja: "サイトアシスタントに質問 ✨" },
+      keywords: ["ask", "ai", "gemini", "assistant", "chat", "rag", "助手", "提问", "问答", "質問"],
+      run: ({ openAskBox }) => openAskBox()
+    },
+    {
       id: "dev-sakura-storm",
       devOnly: true,
       title: { en: "Trigger Sakura Storm 🌸", zh: "发动白玉楼樱吹雪 🌸", ja: "桜吹雪モード発動 🌸" },
@@ -349,6 +369,10 @@
   let hintEl = null;
   let outputEl = null;
   let liveCountEl = null;
+  let askWrapEl = null;
+  let askInputEl = null;
+  let askBtnEl = null;
+  let askNoteEl = null;
   let visibleCommands = [];
   let activeIndex = 0;
   let lastFocused = null;
@@ -375,6 +399,13 @@
         </div>
         <div id="cmd-live-count" class="sr-only" aria-live="polite" aria-atomic="true"></div>
         <ul id="cmd-list" class="cmd-list" role="listbox"></ul>
+        <div id="cmd-ask-wrap" class="cmd-ask-wrap" hidden>
+          <div class="cmd-ask-row">
+            <input id="cmd-ask-input" class="cmd-ask-input" type="text" maxlength="200" autocomplete="off" />
+            <button id="cmd-ask-send" class="cmd-ask-btn" type="button">Ask</button>
+          </div>
+          <p id="cmd-ask-note" class="cmd-ask-note"></p>
+        </div>
         <pre id="cmd-output" class="cmd-output" hidden></pre>
         <div id="cmd-hint" class="cmd-hint"></div>
       </div>
@@ -386,6 +417,54 @@
     hintEl = backdrop.querySelector("#cmd-hint");
     outputEl = backdrop.querySelector("#cmd-output");
     liveCountEl = backdrop.querySelector("#cmd-live-count");
+    askWrapEl = backdrop.querySelector("#cmd-ask-wrap");
+    askInputEl = backdrop.querySelector("#cmd-ask-input");
+    askBtnEl = backdrop.querySelector("#cmd-ask-send");
+    askNoteEl = backdrop.querySelector("#cmd-ask-note");
+
+    async function submitAsk() {
+      if (!askInputEl || !askBtnEl) return;
+      const q = askInputEl.value.trim();
+      if (!q) return;
+      const copy = UI_COPY[getLang()] || UI_COPY.en;
+      askBtnEl.disabled = true;
+      showOutput(copy.askThinking);
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 12000) : null;
+      try {
+        const res = await fetch(`${API_BASE}/ask`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q }),
+          ...(controller ? { signal: controller.signal } : {})
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showOutput(data.error || `${copy.apiError} (HTTP ${res.status})`);
+          return;
+        }
+        showOutput(data.answer || copy.apiError);
+      } catch (err) {
+        showOutput(err && err.name === "AbortError" ? copy.apiTimeout : copy.apiError);
+      } finally {
+        if (timer) clearTimeout(timer);
+        askBtnEl.disabled = false;
+      }
+    }
+
+    if (askBtnEl) askBtnEl.addEventListener("click", submitAsk);
+    if (askInputEl) {
+      askInputEl.addEventListener("keydown", (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitAsk();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          closePalette();
+        }
+      });
+    }
 
     backdrop.addEventListener("click", (e) => {
       if (e.target === backdrop) closePalette();
@@ -433,10 +512,22 @@
     outputEl.hidden = false;
   }
 
+  function openAskBox() {
+    if (!askWrapEl || !askInputEl || !askBtnEl || !askNoteEl) return;
+    const copy = UI_COPY[getLang()] || UI_COPY.en;
+    askInputEl.placeholder = copy.askPlaceholder;
+    askBtnEl.textContent = copy.askSend;
+    askNoteEl.textContent = copy.askNote;
+    askInputEl.value = "";
+    askWrapEl.hidden = false;
+    if (outputEl) outputEl.hidden = true;
+    requestAnimationFrame(() => askInputEl.focus());
+  }
+
   function executeCommand(cmd) {
     if (!cmd) return;
     if (!cmd.keepOpen) closePalette();
-    cmd.run({ showOutput });
+    cmd.run({ showOutput, openAskBox });
   }
 
   function updateActiveItem() {
@@ -517,6 +608,7 @@
     hintEl.textContent = copy.hint;
     inputEl.value = "";
     if (outputEl) outputEl.hidden = true;
+    if (askWrapEl) askWrapEl.hidden = true;
     activeIndex = 0;
     setBackgroundInert(true);
     backdrop.hidden = false;

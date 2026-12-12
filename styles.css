@@ -1488,9 +1488,68 @@ button.footer-link:hover {
   color: var(--cerulean);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.78rem;
-  line-height: 1.5;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
   overflow-x: auto;
-  max-height: 180px;
+  max-height: 210px;
+}
+
+.cmd-ask-wrap {
+  margin: 0 12px 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-hover);
+}
+
+.cmd-ask-wrap[hidden] {
+  display: none;
+}
+
+.cmd-ask-row {
+  display: flex;
+  gap: 8px;
+}
+
+.cmd-ask-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(10, 7, 18, 0.45);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.86rem;
+}
+
+[data-theme="light"] .cmd-ask-input {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.cmd-ask-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-hover);
+  background: var(--sakura-soft);
+  color: var(--sakura);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cmd-ask-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.cmd-ask-note {
+  margin: 7px 0 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.45;
 }
 
 [data-theme="light"] .cmd-output {
