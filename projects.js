@@ -24,7 +24,27 @@
 
   let currentLang = detectLang();
   let activeFilter = "all";
+  let liveReleases = {};
   const getLoc = () => i18nMap[currentLang] || i18nMap.en || {};
+
+  async function syncLatestReleases() {
+    if (!data.releasesApi) return;
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
+    try {
+      const res = await fetch(data.releasesApi, controller ? { signal: controller.signal } : {});
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json && json.releases && typeof json.releases === "object") {
+        liveReleases = json.releases;
+        render();
+      }
+    } catch {
+      // Silently keep static fallback releaseTag
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
 
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
@@ -58,8 +78,11 @@
       ? `<div class="stack-row">${proj.stack.map((s) => `<span class="stack-pill">${s}</span>`).join("")}</div>`
       : "";
 
-    const releaseBtn = proj.releaseUrl
-      ? `<a class="project-link project-link--secondary" href="${proj.releaseUrl}" target="_blank" rel="noopener noreferrer">${loc.downloadLatest}${proj.releaseTag ? ` (${proj.releaseTag})` : ""} ↓</a>`
+    const liveRel = liveReleases[proj.id];
+    const activeTag = (liveRel && liveRel.tag) || proj.releaseTag;
+    const activeRelUrl = (liveRel && liveRel.url) || proj.releaseUrl;
+    const releaseBtn = activeRelUrl
+      ? `<a class="project-link project-link--secondary" href="${activeRelUrl}" target="_blank" rel="noopener noreferrer">${loc.downloadLatest}${activeTag ? ` (${activeTag})` : ""} ↓</a>`
       : "";
 
     const isExternalExtra = proj.extraLink && /^https?:\/\//.test(proj.extraLink.url || "");
@@ -335,4 +358,5 @@
   }
 
   render();
+  syncLatestReleases();
 })();

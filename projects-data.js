@@ -3,6 +3,7 @@
 // ============================================================================
 
 window.PROJECTS_DATA = {
+  releasesApi: "https://saigyouji-status.saigyouji.workers.dev/releases",
   filters: [
     { id: "all",    label: { en: "All",         zh: "全部",       ja: "すべて" } },
     { id: "vrchat", label: { en: "VRChat",      zh: "VRChat",     ja: "VRChat" } },
