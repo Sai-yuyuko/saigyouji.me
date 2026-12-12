@@ -1004,19 +1004,20 @@ body {
 
 .modal-title {
   margin: 4px 0 0;
-  font-family: "GeosansLight", "Noto Serif SC", "Yu Mincho", Georgia, serif;
+  font-family: "GeosansLight", "Noto Sans SC", "Hiragino Kaku Gothic ProN", sans-serif;
   font-size: 1.45rem;
-  font-weight: 400;
+  font-weight: 300;
+  letter-spacing: 0.03em;
 }
 
 .changelog-list {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 16px;
+  padding: 0 0 0 18px;
   border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .changelog-item {
@@ -1026,7 +1027,7 @@ body {
 .changelog-item::before {
   content: "";
   position: absolute;
-  left: -21px;
+  left: -23px;
   top: 6px;
   width: 9px;
   height: 9px;
@@ -1035,29 +1036,101 @@ body {
   box-shadow: 0 0 8px var(--sakura);
 }
 
+.changelog-item--latest::before {
+  background: #f6c758;
+  box-shadow: 0 0 11px rgba(246, 199, 88, 0.85);
+}
+
 .changelog-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-family: "ExoLight", "Inter", sans-serif;
-  font-size: 0.76rem;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-family: "Inter", "Noto Sans SC", sans-serif;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
 .changelog-ver {
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
   color: var(--sakura);
   background: var(--sakura-soft);
   border: 1px solid var(--border);
 }
 
-.changelog-text {
-  margin: 5px 0 0;
-  font-size: 0.88rem;
+.changelog-latest {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #f6c758;
+  background: rgba(246, 199, 88, 0.16);
+  border: 1px solid rgba(246, 199, 88, 0.45);
+}
+
+[data-theme="light"] .changelog-latest {
+  color: #9c6206;
+}
+
+.changelog-type {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--cerulean);
+  background: var(--cerulean-soft);
+  border: 1px solid var(--border);
+}
+
+.changelog-bullets {
+  margin: 6px 0 0;
+  padding-left: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
   color: var(--text-secondary);
-  line-height: 1.6;
+  line-height: 1.58;
+}
+
+.changelog-jump {
+  margin-top: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  color: var(--sakura);
+  text-decoration: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.changelog-jump:hover {
+  opacity: 0.85;
+  transform: translateX(2px);
+}
+
+.changelog-more-btn {
+  margin-top: 16px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-hover);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.changelog-more-btn:hover {
+  color: var(--sakura);
+  border-color: var(--border-hover);
 }
 
 /* Toast Notification */

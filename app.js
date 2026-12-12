@@ -55,6 +55,7 @@
   let quoteIndex = initialQuotes.length > 0 ? Math.floor(Math.random() * initialQuotes.length) : 0;
   let livePreset = null;
   let liveGame = null;
+  let changelogExpanded = false;
 
   const getLocale = () => i18nMap[currentLang] || i18nMap.en || {};
 
@@ -168,24 +169,7 @@
     setText("gallery-title", loc.galleryTitle);
     setText("changelog-open", loc.changelogBtn || "Changelog");
     setText("changelog-title", loc.changelogTitle || "Site Updates");
-
-    const changelogList = document.getElementById("changelog-list");
-    if (changelogList && Array.isArray(cfg.changelog)) {
-      changelogList.innerHTML = "";
-      cfg.changelog.forEach((entry) => {
-        const li = document.createElement("li");
-        li.className = "changelog-item";
-        const body = entry.text ? (entry.text[currentLang] || entry.text.en || "") : "";
-        li.innerHTML = `
-          <div class="changelog-meta">
-            <span class="changelog-ver">${entry.version || ""}</span>
-            <span>${entry.date || ""}</span>
-          </div>
-          <p class="changelog-text">${body}</p>
-        `;
-        changelogList.appendChild(li);
-      });
-    }
+    renderChangelog();
 
     if (petalsBtn && ui.petalsTitle) petalsBtn.title = ui.petalsTitle;
     if (themeToggle && ui.themeTitle) themeToggle.title = ui.themeTitle;
@@ -326,10 +310,78 @@
     });
   }
 
+  function renderChangelog() {
+    const loc = getLocale();
+    const list = document.getElementById("changelog-list");
+    const moreBtn = document.getElementById("changelog-more");
+    if (!list || !Array.isArray(cfg.changelog)) return;
+
+    const VISIBLE_LIMIT = 3;
+    const entries = changelogExpanded ? cfg.changelog : cfg.changelog.slice(0, VISIBLE_LIMIT);
+    const typeLabels = loc.changelogTypes || { new: "NEW", improve: "IMPROVE", fix: "FIX" };
+
+    list.innerHTML = "";
+    entries.forEach((entry, idx) => {
+      const isLatest = idx === 0;
+      const li = document.createElement("li");
+      li.className = `changelog-item${isLatest ? " changelog-item--latest" : ""}`;
+
+      const bullets = entry.items
+        ? (entry.items[currentLang] || entry.items.en || [])
+        : (entry.text ? [entry.text[currentLang] || entry.text.en || ""] : []);
+
+      const typeBadge = entry.type && typeLabels[entry.type]
+        ? `<span class="changelog-type">${typeLabels[entry.type]}</span>`
+        : "";
+      const latestBadge = isLatest
+        ? `<span class="changelog-latest">${loc.changelogLatest || "LATEST"}</span>`
+        : "";
+
+      const bulletsHtml = bullets.length
+        ? `<ul class="changelog-bullets">${bullets.map((b) => `<li>${b}</li>`).join("")}</ul>`
+        : "";
+
+      const linkHtml = entry.link
+        ? `<a class="changelog-jump" href="${entry.link.url}"${entry.link.external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${entry.link.label[currentLang] || entry.link.label.en}</a>`
+        : "";
+
+      li.innerHTML = `
+        <div class="changelog-meta">
+          <span class="changelog-ver">${entry.version || ""}</span>
+          ${latestBadge}
+          ${typeBadge}
+          <span>${entry.date || ""}</span>
+        </div>
+        ${bulletsHtml}
+        ${linkHtml}
+      `;
+
+      // Close modal cleanly if clicking an in-page anchor link
+      const jump = li.querySelector(".changelog-jump");
+      if (jump && entry.link && String(entry.link.url).startsWith("#")) {
+        jump.addEventListener("click", () => closeChangelog());
+      }
+
+      list.appendChild(li);
+    });
+
+    if (moreBtn) {
+      const hasMore = cfg.changelog.length > VISIBLE_LIMIT;
+      moreBtn.hidden = !hasMore;
+      if (hasMore) {
+        const remaining = cfg.changelog.length - VISIBLE_LIMIT;
+        moreBtn.textContent = changelogExpanded
+          ? (loc.changelogShowLess || "Collapse")
+          : `${loc.changelogShowMore || "Show earlier updates"} (${remaining})`;
+      }
+    }
+  }
+
   // Lightbox & Changelog Modal controls
   const changelogModal = document.getElementById("changelog-modal");
   const changelogOpen = document.getElementById("changelog-open");
   const changelogClose = document.getElementById("changelog-close");
+  const changelogMore = document.getElementById("changelog-more");
 
   function closeLightbox() {
     if (lightbox) lightbox.hidden = true;
@@ -339,7 +391,17 @@
   }
 
   if (changelogOpen && changelogModal) {
-    changelogOpen.addEventListener("click", () => { changelogModal.hidden = false; });
+    changelogOpen.addEventListener("click", () => {
+      changelogExpanded = false;
+      renderChangelog();
+      changelogModal.hidden = false;
+    });
+  }
+  if (changelogMore) {
+    changelogMore.addEventListener("click", () => {
+      changelogExpanded = !changelogExpanded;
+      renderChangelog();
+    });
   }
   if (changelogClose) changelogClose.addEventListener("click", closeChangelog);
   if (changelogModal) {

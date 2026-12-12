@@ -97,64 +97,130 @@ window.SITE_CONFIG = {
     {
       version: "v1.6",
       date: "2026.12.12",
-      text: {
-        en: "Connected Cloudflare Workers + KV live status API (preset-based, auto-expiring TTL, EN/ZH/JA synced).",
-        zh: "接入 Cloudflare Workers + KV 实时状态胶囊（支持预设三语切换、TTL 自动过期与一键隐身）。",
-        ja: "Cloudflare Workers + KV のリアルタイムステータス連携を実装（三言語プリセット・自動期限切れ対応）。"
+      type: "new",
+      link: { url: "#top", label: { en: "Status Pill ↑", zh: "查看状态栏 ↑", ja: "ステータスを見る ↑" } },
+      items: {
+        en: [
+          "Connected Cloudflare Workers + KV live status API (manual presets + auto Steam in-game).",
+          "Added 60s cache, hidden-tab pause, and 4s silent fallback timeout."
+        ],
+        zh: [
+          "接入 Cloudflare Workers + KV 实时状态胶囊（手机快捷指令预设 + Steam 游戏中自动同步）。",
+          "内置 60 秒缓存、后台标签页暂停轮询与 4 秒超时静默回退。"
+        ],
+        ja: [
+          "Cloudflare Workers + KV のリアルタイムステータス連携（手動プリセット＋Steam プレイ中自動反映）。",
+          "60秒キャッシュ、非表示タブ停止、4秒タイムアウトの静かなフォールバックを実装。"
+        ]
       }
     },
     {
       version: "v1.5",
       date: "2026.12.12",
-      text: {
-        en: "Added ArcSF (local-first Arcaea 99.5% & Lost Score tracker) with preview to Works and linked it from the Play page.",
-        zh: "作品页新增自制工具 ArcSF（Arcaea 99.5% 大 P 与失分本地查询器）及预览图，并在音游页 Arcaea 卡片加入直达联动。",
-        ja: "制作物ページに自作ツール「ArcSF（Arcaea 失点チェッカー）」とプレビューを追加、音ゲーページの Arcaea カードから連動。"
+      type: "new",
+      link: { url: "https://sai-yuyuko.github.io/ArcSF/", external: true, label: { en: "Open ArcSF ↗", zh: "体验 ArcSF ↗", ja: "ArcSF を開く ↗" } },
+      items: {
+        en: [
+          "Added ArcSF (local-first Arcaea 99.5% & Lost Score tracker) with preview to Works.",
+          "Linked ArcSF directly inside the Play page's Arcaea card & added subpage click sakura bursts."
+        ],
+        zh: [
+          "作品页新增自制工具 ArcSF（Arcaea 99.5% 大 P 与失分本地查询器）与预览图。",
+          "在音游页 Arcaea 卡片加入直达联动，并为所有子页面补齐点击樱花特效。"
+        ],
+        ja: [
+          "制作物ページに自作ツール「ArcSF（Arcaea 失点チェッカー）」とプレビューを追加。",
+          "音ゲーページの Arcaea カードから連動＆全サブページにクリック桜エフェクトを追加。"
+        ]
       }
     },
     {
       version: "v1.4",
       date: "2026.12.12",
-      text: {
-        en: "Launched Play rhythm game timeline (2020–2026) covering 7 titles across Mobile, Arcade, Controller, and PC/VR.",
-        zh: "正式上线「音游」时间轴页（2020–2026），收录横跨移动端、街机、手台与 PC/VR 的 7 款音游足迹。",
-        ja: "「音ゲー」タイムラインページ（2020–2026）を公開。モバイル・AC・専コン・PC/VR の7タイトルを収録。"
+      type: "new",
+      link: { url: "./arcade.html", label: { en: "Open Play →", zh: "逛逛音游页 →", ja: "音ゲーページへ →" } },
+      items: {
+        en: [
+          "Launched Play rhythm game timeline (2020–2026) covering 7 titles across Mobile, Arcade, Controller & PC/VR.",
+          "Added Arcaea #194 emblem and maimai DX plates with muted rest / hover bloom."
+        ],
+        zh: [
+          "正式上线「音游」时间轴页（2020–2026），收录横跨移动端、街机、手台与 PC/VR 的 7 款音游。",
+          "加入 Arcaea #194 徽章与 maimai 姓名框（平时柔和降饱和，悬停恢复鲜亮）。"
+        ],
+        ja: [
+          "「音ゲー」タイムライン（2020–2026）を公開。全7タイトルをプラットフォーム別に整理。",
+          "Arcaea #194 バッジと maimai プレート（ホバーで鮮やかに光る演出）を追加。"
+        ]
       }
     },
     {
       version: "v1.3",
       date: "2026.12.12",
-      text: {
-        en: "Launched Works showcase page with multi-tag filtering & Release links, enriched all 14 Angya travel notes, and refined homepage polish.",
-        zh: "正式上线「作品」展示页（支持分类筛选与最新版直达）、补全 14 个都道府县的行脚小记，并打磨首页播放器与对比度细节。",
-        ja: "「制作物」ページ（タグ絞り込み＆リリース直リンク対応）を公開、14都道府県の行脚メモを充実、トップ細部を調整。"
+      type: "improve",
+      link: { url: "./projects.html", label: { en: "Open Works →", zh: "逛逛作品页 →", ja: "制作物ページへ →" } },
+      items: {
+        en: [
+          "Launched Works showcase page with multi-tag filtering & direct GitHub Release links.",
+          "Enriched all 14 Angya prefecture notes and refined homepage BGM disc crop & contrast."
+        ],
+        zh: [
+          "上线「作品」展示页，支持多标签筛选与 GitHub Release 最新版直达。",
+          "补全 14 个都道府县的三语行脚小记，并优化首页播放器封面裁切与对比度。"
+        ],
+        ja: [
+          "「制作物」ページを公開（タグ絞り込み＆リリース直リンク対応）。",
+          "14都道府県の行脚メモを充実し、トップの BGM 盤面とコントラストを調整。"
+        ]
       }
     },
     {
       version: "v1.2",
       date: "2026.12.12",
-      text: {
-        en: "Added Nationwide Angya 47-prefecture map (14 cleared), LINE link, official brand icons, and Arcaea dual typography.",
-        zh: "上线日本 47 都道府县「全国行脚」互动地图（已点亮 14 县）、新增 LINE 链接、官方品牌图标与 Arcaea 双字体。",
-        ja: "日本47都道府県「全国行脚」マップ（14県クリア）を公開、LINE リンク・公式アイコン・Arcaea フォントを追加。"
+      type: "new",
+      link: { url: "./travel.html", label: { en: "Open Angya →", zh: "逛逛全国行脚 →", ja: "全国行脚へ →" } },
+      items: {
+        en: [
+          "Launched Japan 47-prefecture Nationwide Angya interactive SVG map (14 cleared).",
+          "Added LINE link, official brand SVGs, and Arcaea GeosansLight + Exo-Light typography."
+        ],
+        zh: [
+          "上线日本 47 都道府县「全国行脚」互动矢量地图（已点亮 14 县 + 区域进度条）。",
+          "新增 LINE 链接、官方品牌图标与 Arcaea 双字体组合。"
+        ],
+        ja: [
+          "日本47都道府県「全国行脚」マップ（14県クリア＋エリア別達成度）を公開。",
+          "LINE リンク、公式ブランドアイコン、Arcaea フォントを導入。"
+        ]
       }
     },
     {
       version: "v1.1",
       date: "2026.12.12",
-      text: {
-        en: "Added mini BGM player with TAMUSIC track & seek bar, clickable custom domain email, and click sakura burst.",
-        zh: "新增 TAMUSIC 迷你播放器与进度条、专属域名邮箱点击复制、以及空白处点击樱花绽放动效。",
-        ja: "TAMUSIC 再生対応ミニ BGM プレイヤー、独自ドメインメールコピー、クリック桜エフェクトを追加。"
+      type: "new",
+      items: {
+        en: [
+          "Added TAMUSIC mini BGM player with seekable progress bar & custom album disc.",
+          "Added clickable custom email (uuz@saigyouji.me), 10 curated quotes, and sakura click burst."
+        ],
+        zh: [
+          "新增 TAMUSIC 迷你播放器（带可拖动进度条与专辑旋转封面）。",
+          "新增点击复制专属邮箱 uuz@saigyouji.me、10 句精选语录与点击樱花特效。"
+        ],
+        ja: [
+          "シークバー付き TAMUSIC ミニ BGM プレイヤーを追加。",
+          "独自ドメインメールコピー、10種のひとこと、クリック桜エフェクトを実装。"
+        ]
       }
     },
     {
       version: "v1.0",
       date: "2026.12.11",
-      text: {
-        en: "Launched saigyouji.me with Yuyuko Midnight/Spring Sakura dual themes and EN / ZH / JA switcher.",
-        zh: "saigyouji.me 正式上线，搭载幽幽子夜樱/春樱双主题与 EN / 中 / 日三语切换。",
-        ja: "saigyouji.me を公開。西行寺幽々子テーマ（夜桜／春桜）と三言語切替を実装。"
+      type: "new",
+      items: {
+        en: ["Launched saigyouji.me with Yuyuko Midnight/Spring Sakura dual themes and EN / ZH / JA switcher."],
+        zh: ["saigyouji.me 正式上线，搭载幽幽子夜樱/春樱双主题与 EN / 中 / 日三语切换。"],
+        ja: ["saigyouji.me を公開。西行寺幽々子テーマ（夜桜／春桜）と三言語切替を実装。"]
       }
     }
   ],
@@ -231,6 +297,10 @@ window.SITE_CONFIG = {
       galleryPlaceholder: "Add a VRChat snapshot",
       changelogBtn: "Changelog",
       changelogTitle: "Site Updates",
+      changelogLatest: "LATEST",
+      changelogTypes: { new: "NEW", improve: "IMPROVE", fix: "FIX" },
+      changelogShowMore: "Show earlier updates",
+      changelogShowLess: "Collapse",
       gallery: [
         { title: "Midnight Sakura", caption: "Reserved for a favorite VRChat world view" },
         { title: "Spirit Butterflies", caption: "Moments captured with friends in VRChat" },
@@ -323,6 +393,10 @@ window.SITE_CONFIG = {
       galleryPlaceholder: "等待放入 VRC 截图",
       changelogBtn: "更新日志",
       changelogTitle: "站点更新日志",
+      changelogLatest: "最新",
+      changelogTypes: { new: "新增", improve: "优化", fix: "修复" },
+      changelogShowMore: "查看更早的更新",
+      changelogShowLess: "收起历史",
       gallery: [
         { title: "白玉楼 · 夜樱", caption: "留给第一张最喜欢的 VRC 风景照" },
         { title: "幽蝶 · 邂逅", caption: "和好友们在地图里拍的合影" },
@@ -415,6 +489,10 @@ window.SITE_CONFIG = {
       galleryPlaceholder: "VRC スクショを追加予定",
       changelogBtn: "更新履歴",
       changelogTitle: "サイト更新履歴",
+      changelogLatest: "最新",
+      changelogTypes: { new: "追加", improve: "改善", fix: "修正" },
+      changelogShowMore: "過去の更新を見る",
+      changelogShowLess: "折りたたむ",
       gallery: [
         { title: "白玉楼・夜桜", caption: "お気に入りのワールド風景用" },
         { title: "幽蝶・出会い", caption: "フレンドとの記念写真用" },
