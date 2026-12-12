@@ -77,19 +77,35 @@
     const pill = document.querySelector(".status-pill");
     const presets = cfg.statusPresets || {};
     const entry = livePreset && presets[livePreset];
+    let text = loc.statusText;
+    let isLive = false;
+
     if (entry) {
-      setText("profile-status", entry[currentLang] || entry.en || loc.statusText);
-      if (pill) pill.classList.add("is-live");
+      text = entry[currentLang] || entry.en || loc.statusText;
+      isLive = true;
     } else if (liveGame) {
-      setText("profile-status", formatPlayingGame(liveGame));
-      if (pill) pill.classList.add("is-live");
+      text = formatPlayingGame(liveGame);
+      isLive = true;
     } else if (liveTrack) {
-      setText("profile-status", formatListeningTrack(liveTrack, liveArtist));
-      if (pill) pill.classList.add("is-live");
-    } else {
-      setText("profile-status", loc.statusText);
-      if (pill) pill.classList.remove("is-live");
+      text = formatListeningTrack(liveTrack, liveArtist);
+      isLive = true;
     }
+
+    setText("profile-status", text);
+    if (pill) {
+      pill.classList.toggle("is-live", isLive);
+      if (!isLive) pill.classList.remove("is-expanded");
+      pill.title = isLive ? text : "";
+    }
+  }
+
+  const statusPillEl = document.querySelector(".status-pill");
+  if (statusPillEl) {
+    statusPillEl.addEventListener("click", () => {
+      if (statusPillEl.classList.contains("is-live")) {
+        statusPillEl.classList.toggle("is-expanded");
+      }
+    });
   }
 
   async function fetchLiveStatus() {
