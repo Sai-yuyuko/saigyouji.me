@@ -412,10 +412,10 @@
         <div id="cmd-ask-wrap" class="cmd-ask-wrap" hidden>
           <div class="cmd-ask-row">
             <input id="cmd-ask-input" class="cmd-ask-input" type="text" maxlength="200" autocomplete="off" />
-            <button id="cmd-ask-send" class="cmd-ask-btn" type="button" disabled>Ask</button>
+            <button id="cmd-ask-send" class="cmd-ask-btn" type="button">Ask</button>
           </div>
           <p id="cmd-ask-note" class="cmd-ask-note"></p>
-          <div id="cmd-verify-slot" class="cmd-verify-slot"></div>
+          <div id="cmd-verify-slot" class="cmd-verify-slot" hidden></div>
         </div>
         <pre id="cmd-output" class="cmd-output" hidden></pre>
         <div id="cmd-hint" class="cmd-hint"></div>
@@ -449,49 +449,14 @@
       });
     }
 
-    function mountVerifyWidget() {
-      if (!verifySlotEl) return;
-      currentPassToken = null;
-      if (askBtnEl) askBtnEl.disabled = true;
-      verifySlotEl.innerHTML = "";
+    async function sendAskRequest(question, passToken) {
       const copy = UI_COPY[getLang()] || UI_COPY.en;
-      if (askNoteEl) askNoteEl.textContent = `${copy.askNeedVerify} ${copy.askNote}`;
-
-      loadVerifyScript().then(() => {
-        if (!verifySlotEl) return;
+      if (verifySlotEl) {
+        verifySlotEl.hidden = true;
         verifySlotEl.innerHTML = "";
-        const widget = document.createElement("awmc-verify");
-        widget.setAttribute("api-base", VERIFY_BASE);
-        widget.setAttribute("types", "wire,note,motion");
-        widget.setAttribute("difficulty", "easy");
-        const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-        widget.setAttribute("theme", theme);
-        widget.addEventListener("verified", (e) => {
-          currentPassToken = e && e.detail ? e.detail.passToken : null;
-          if (askBtnEl) askBtnEl.disabled = !currentPassToken;
-          if (askNoteEl && currentPassToken) {
-            const loc = UI_COPY[getLang()] || UI_COPY.en;
-            askNoteEl.textContent = `${loc.askVerified} ${loc.askNote}`;
-          }
-        });
-        widget.addEventListener("expired", () => {
-          currentPassToken = null;
-          if (askBtnEl) askBtnEl.disabled = true;
-        });
-        verifySlotEl.appendChild(widget);
-      }).catch(() => {
-        showOutput(copy.apiError);
-      });
-    }
-
-    async function submitAsk() {
-      if (!askInputEl || !askBtnEl) return;
-      const q = askInputEl.value.trim();
-      if (!q || !currentPassToken) return;
-      const copy = UI_COPY[getLang()] || UI_COPY.en;
-      const tokenToUse = currentPassToken;
-      currentPassToken = null;
-      askBtnEl.disabled = true;
+      }
+      if (askNoteEl) askNoteEl.textContent = copy.askNote;
+      if (askBtnEl) askBtnEl.disabled = true;
       showOutput(copy.askThinking);
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = controller ? setTimeout(() => controller.abort(), 15000) : null;
@@ -499,7 +464,7 @@
         const res = await fetch(`${API_BASE}/ask`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: q, passToken: tokenToUse }),
+          body: JSON.stringify({ question, passToken }),
           ...(controller ? { signal: controller.signal } : {})
         });
         const data = await res.json().catch(() => ({}));
@@ -512,11 +477,47 @@
         showOutput(err && err.name === "AbortError" ? copy.apiTimeout : copy.apiError);
       } finally {
         if (timer) clearTimeout(timer);
-        mountVerifyWidget();
+        if (askBtnEl) askBtnEl.disabled = false;
       }
     }
 
-    backdrop.__mountVerifyWidget = mountVerifyWidget;
+    function mountVerifyWidget(pendingQuestion) {
+      if (!verifySlotEl) return;
+      currentPassToken = null;
+      verifySlotEl.innerHTML = "";
+      verifySlotEl.hidden = false;
+      const copy = UI_COPY[getLang()] || UI_COPY.en;
+      if (askNoteEl) askNoteEl.textContent = copy.askNeedVerify;
+
+      loadVerifyScript().then(() => {
+        if (!verifySlotEl) return;
+        verifySlotEl.innerHTML = "";
+        const widget = document.createElement("awmc-verify");
+        widget.setAttribute("api-base", VERIFY_BASE);
+        widget.setAttribute("types", "wire,note,motion");
+        widget.setAttribute("difficulty", "easy");
+        const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        widget.setAttribute("theme", theme);
+        widget.addEventListener("verified", (e) => {
+          const token = e && e.detail ? e.detail.passToken : null;
+          if (token) {
+            sendAskRequest(pendingQuestion, token);
+          }
+        });
+        verifySlotEl.appendChild(widget);
+      }).catch(() => {
+        verifySlotEl.hidden = true;
+        showOutput(copy.apiError);
+      });
+    }
+
+    function submitAsk() {
+      if (!askInputEl || !askBtnEl || askBtnEl.disabled) return;
+      const q = askInputEl.value.trim();
+      if (!q) return;
+      if (outputEl) outputEl.hidden = true;
+      mountVerifyWidget(q);
+    }
 
     if (askBtnEl) askBtnEl.addEventListener("click", submitAsk);
     if (askInputEl) {
@@ -584,12 +585,15 @@
     const copy = UI_COPY[getLang()] || UI_COPY.en;
     askInputEl.placeholder = copy.askPlaceholder;
     askBtnEl.textContent = copy.askSend;
+    askBtnEl.disabled = false;
+    askNoteEl.textContent = copy.askNote;
     askInputEl.value = "";
     askWrapEl.hidden = false;
-    if (outputEl) outputEl.hidden = true;
-    if (backdrop && typeof backdrop.__mountVerifyWidget === "function") {
-      backdrop.__mountVerifyWidget();
+    if (verifySlotEl) {
+      verifySlotEl.hidden = true;
+      verifySlotEl.innerHTML = "";
     }
+    if (outputEl) outputEl.hidden = true;
     requestAnimationFrame(() => askInputEl.focus());
   }
 
