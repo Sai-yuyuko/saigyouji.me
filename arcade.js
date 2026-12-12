@@ -168,6 +168,32 @@
     let width = 0;
     let height = 0;
     const petals = [];
+    const bursts = [];
+
+    function spawnBurst(x, y) {
+      if (!petalsEnabled) return;
+      for (let i = 0; i < 8; i++) {
+        const dir = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.5;
+        const speed = 1.1 + Math.random() * 1.9;
+        bursts.push({
+          x,
+          y,
+          vx: Math.cos(dir) * speed,
+          vy: Math.sin(dir) * speed - 0.4,
+          size: i % 3 === 0 ? 2.4 + Math.random() * 1.8 : 4.2 + Math.random() * 3.5,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.12,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.014,
+          isSpirit: i % 3 === 0
+        });
+      }
+    }
+
+    document.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, a, input")) return;
+      spawnBurst(e.clientX, e.clientY);
+    });
 
     function resize() {
       width = canvas.width = window.innerWidth;
@@ -237,6 +263,35 @@
             ctx.bezierCurveTo(p.size * 0.85, -p.size * 0.5, p.size * 0.7, p.size * 0.8, 0, p.size);
             ctx.bezierCurveTo(-p.size * 0.7, p.size * 0.8, -p.size * 0.85, -p.size * 0.5, 0, -p.size);
             ctx.fillStyle = isDark ? "#f6b2ce" : "#e57aa6";
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vy += 0.035;
+          b.vx *= 0.985;
+          b.angle += b.spin;
+          b.life -= b.decay;
+          if (b.life <= 0) { bursts.splice(i, 1); continue; }
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.angle);
+          ctx.globalAlpha = Math.max(0, b.life * 0.85);
+          if (b.isSpirit) {
+            ctx.beginPath();
+            ctx.arc(0, 0, b.size, 0, Math.PI * 2);
+            ctx.fillStyle = isDark ? "#a9ceff" : "#5a8fd9";
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(0, -b.size);
+            ctx.bezierCurveTo(b.size * 0.85, -b.size * 0.5, b.size * 0.7, b.size * 0.8, 0, b.size);
+            ctx.bezierCurveTo(-b.size * 0.7, b.size * 0.8, -b.size * 0.85, -b.size * 0.5, 0, -b.size);
+            ctx.fillStyle = isDark ? "#f9bdd6" : "#e372a1";
             ctx.fill();
           }
           ctx.restore();
