@@ -104,6 +104,21 @@ window.PROJECTS_DATA = {
       }
     },
     {
+      id: "saigyouji-api",
+      featured: false,
+      name: "saigyouji-api",
+      language: "JavaScript",
+      langColor: "#f6c758",
+      categories: ["web"],
+      stack: ["Cloudflare Workers", "Workers KV", "Steam API", "ListenBrainz", "CI"],
+      repoUrl: "https://github.com/Sai-yuyuko/saigyouji-api",
+      summary: {
+        en: "Serverless Cloudflare Workers + KV backend powering saigyouji.me's live status pill—aggregates authenticated mobile presets, Steam in-game detection, and ListenBrainz now-playing with edge caching and unit tests.",
+        zh: "驱动 saigyouji.me 实时状态胶囊的 Serverless 后端（Cloudflare Workers + KV）：按优先级聚合手机密钥预设、Steam 游戏中状态与 ListenBrainz 实时听歌，附带边缘缓存、单元测试与 GitHub Actions CI。",
+        ja: "saigyouji.me のリアルタイムステータスを支える Cloudflare Workers + KV バックエンド。手動プリセット・Steam プレイ中・ListenBrainz 再生中をエッジキャッシュ＆ユニットテスト付きで統合。"
+      }
+    },
+    {
       id: "saigyouji.me",
       featured: false,
       name: "saigyouji.me",
