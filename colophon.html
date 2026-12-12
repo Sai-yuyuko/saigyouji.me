@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colophon · About This Site · Saigyouji UUZ</title>
+  <meta name="description" content="How saigyouji.me is built: static architecture, Cloudflare Workers API, typography, palette, map & music credits, licenses, and privacy commitments." />
+  <meta name="theme-color" content="#f5a9c7" />
+  <link rel="canonical" href="https://saigyouji.me/colophon.html" />
+  <link rel="alternate" hreflang="en" href="https://saigyouji.me/colophon.html?lang=en" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://saigyouji.me/colophon.html?lang=zh" />
+  <link rel="alternate" hreflang="ja" href="https://saigyouji.me/colophon.html?lang=ja" />
+  <link rel="alternate" hreflang="x-default" href="https://saigyouji.me/colophon.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://saigyouji.me/colophon.html" />
+  <meta property="og:site_name" content="Hakugyokurou · saigyouji.me" />
+  <meta property="og:title" content="Colophon · How saigyouji.me Is Built" />
+  <meta property="og:description" content="Architecture, typography, Geolonia map & TAMUSIC credits, game-asset rights notices, and zero-cookie privacy policy." />
+  <meta property="og:image" content="https://saigyouji.me/assets/og-home.png?v=2" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Saigyouji UUZ personal website preview card" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Colophon · How saigyouji.me Is Built" />
+  <meta name="twitter:description" content="Architecture, typography, Geolonia map & TAMUSIC credits, game-asset rights notices, and zero-cookie privacy policy." />
+  <meta name="twitter:image" content="https://saigyouji.me/assets/og-home.png?v=2" />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=10" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=39" />
+  <style>
+    .colophon-hero {
+      padding: 26px 28px;
+    }
+
+    .colophon-title {
+      margin: 6px 0 8px;
+      font-family: "GeosansLight", "Noto Sans SC", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-size: 2rem;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+
+    .colophon-subtitle {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .colophon-stack {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .colophon-card {
+      padding: 22px 26px;
+    }
+
+    .colophon-card h2 {
+      margin: 6px 0 12px;
+      font-size: 1.18rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .colophon-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.68;
+    }
+
+    .colophon-list a {
+      color: var(--cerulean);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(158, 197, 248, 0.35);
+    }
+
+    .colophon-list a:hover {
+      color: var(--sakura);
+      border-bottom-color: var(--sakura);
+    }
+
+    .palette-row {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-family: "ExoLight", "Inter", monospace;
+    }
+
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orb bg-orb-sakura" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-cerulean" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./index.html" aria-label="Back to home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>saigyouji.me</span>
+    </a>
+
+    <nav class="topbar-nav" aria-label="Site navigation">
+      <a id="nav-home" class="nav-link" href="./index.html">Home</a>
+      <a id="nav-projects" class="nav-link" href="./projects.html">Works</a>
+      <a id="nav-arcade" class="nav-link" href="./arcade.html">Play</a>
+      <a id="nav-travel" class="nav-link" href="./travel.html">Angya</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button class="lang-btn" type="button" data-lang="en">EN</button>
+        <button class="lang-btn" type="button" data-lang="zh">中</button>
+        <button class="lang-btn" type="button" data-lang="ja">日</button>
+      </div>
+      <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle light and dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card colophon-hero">
+      <span class="section-eyebrow">COLOPHON</span>
+      <h1 id="col-title" class="colophon-title">About This Site</h1>
+      <p id="col-subtitle" class="colophon-subtitle"></p>
+    </section>
+
+    <div class="colophon-stack">
+      <section class="card colophon-card">
+        <span class="section-eyebrow">01 / ARCHITECTURE</span>
+        <h2 id="sec-arch-title">Stack &amp; Infrastructure</h2>
+        <ul id="sec-arch-list" class="colophon-list"></ul>
+      </section>
+
+      <section class="card colophon-card">
+        <span class="section-eyebrow">02 / DESIGN &amp; TYPE</span>
+        <h2 id="sec-design-title">Palette &amp; Typography</h2>
+        <ul id="sec-design-list" class="colophon-list"></ul>
+        <div class="palette-row" aria-label="Theme color swatches">
+          <span class="swatch"><span class="swatch-dot" style="background:#f5a9c7"></span>#f5a9c7 Sakura</span>
+          <span class="swatch"><span class="swatch-dot" style="background:#9ec5f8"></span>#9ec5f8 Cerulean</span>
+          <span class="swatch"><span class="swatch-dot" style="background:#f6c758"></span>#f6c758 Angya Gold</span>
+          <span class="swatch"><span class="swatch-dot" style="background:#110d1b"></span>#110d1b Midnight</span>
+        </div>
+      </section>
+
+      <section class="card colophon-card">
+        <span class="section-eyebrow">03 / CREDITS &amp; LICENSES</span>
+        <h2 id="sec-credits-title">Data Sources, Music &amp; Rights</h2>
+        <ul id="sec-credits-list" class="colophon-list"></ul>
+      </section>
+
+      <section class="card colophon-card">
+        <span class="section-eyebrow">04 / PRIVACY</span>
+        <h2 id="sec-privacy-title">Zero-Cookie Commitment</h2>
+        <ul id="sec-privacy-list" class="colophon-list"></ul>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span>© <span id="footer-year">2026</span> saigyouji.me</span>
+      <span class="footer-sep">·</span>
+      <span>Since 2026.12.11</span>
+      <span class="footer-sep">·</span>
+      <a id="footer-home" class="footer-link" href="./index.html">Back to Home</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const COPY = {
+        en: {
+          htmlLang: "en",
+          pageTitle: "Colophon · saigyouji.me",
+          navHome: "Home", navProjects: "Works", navArcade: "Play", navTravel: "Angya",
+          footerHome: "Back to Home",
+          title: "About This Site",
+          subtitle: "How saigyouji.me is built, where the map, fonts, and music come from, how licenses are split, and how visitor privacy is respected.",
+          archTitle: "Stack & Infrastructure",
+          arch: [
+            'Frontend: Zero-build static HTML, CSS, and vanilla JavaScript hosted on GitHub Pages (<a href="https://github.com/Sai-yuyuko/saigyouji.me" target="_blank" rel="noopener noreferrer">saigyouji.me</a>).',
+            'Backend API: Serverless Cloudflare Workers + KV (<a href="https://github.com/Sai-yuyuko/saigyouji-api" target="_blank" rel="noopener noreferrer">saigyouji-api</a>) powering live status (authenticated mobile presets, Steam in-game, ListenBrainz now-playing), GitHub Release sync, and anonymous aggregate views.',
+            'Automation: GitHub Actions runs zero-dependency Node unit tests, Cloudflare deploys with post-deploy smoke checks, and weekly automated broken-link scans via lychee.'
+          ],
+          designTitle: "Palette & Typography",
+          design: [
+            "Color palette inspired by Saigyouji Yuyuko (Touhou Project): Midnight Sakura dark mode and Spring Sakura light mode, paired with Angya Gold accents.",
+            "Typography: GeosansLight & Exo-Light for display titles and numerals, paired with Inter and Noto Sans SC (loaded from Google Fonts with system fallbacks)."
+          ],
+          creditsTitle: "Data Sources, Music & Rights",
+          credits: [
+            'Source Code License: Site source code, backend API, and the standalone <a href="https://github.com/Sai-yuyuko/japan-angya-map" target="_blank" rel="noopener noreferrer">japan-angya-map</a> template are licensed under the MIT License. Personal prose, travel notes, and personal photos remain all rights reserved.',
+            'Japan 47-Prefecture SVG Map: Derived from <a href="https://github.com/geolonia/japanese-prefectures" target="_blank" rel="noopener noreferrer">geolonia/japanese-prefectures</a> by Geolonia (MIT License).',
+            "Background Music: “幽雅に咲かせ、墨染の桜” arranged by TAMUSIC (non-commercial personal fan tribute; all rights belong to the original composers and arrangers).",
+            "Game Screenshots & Assets: Rhythm game plates, rank frames, and character illustrations displayed on the Play page are personal gameplay records; all trademarks and artwork belong to their respective rights holders (lowiro, SEGA, KONAMI, Craft Egg / Bushiroad, Beat Games, etc.)."
+          ],
+          privacyTitle: "Zero-Cookie Commitment",
+          privacy: [
+            "No cookies, no advertising scripts, and no third-party behavioral trackers.",
+            "Language, theme, and sakura-petal preferences are stored strictly inside your own browser’s localStorage.",
+            "The aggregate visit counter stores only a single anonymous integer in Cloudflare KV — no IP addresses, user agents, or device fingerprints are ever logged."
+          ]
+        },
+        zh: {
+          htmlLang: "zh-CN",
+          pageTitle: "关于本站 · 幽幽子的白玉楼",
+          navHome: "主页", navProjects: "作品", navArcade: "音游", navTravel: "全国行脚",
+          footerHome: "返回主页",
+          title: "关于本站（Colophon）",
+          subtitle: "记录 saigyouji.me 的技术架构、视觉字体、地图与音乐素材署名、各部分许可证边界以及隐私承诺。",
+          archTitle: "技术栈与基础设施",
+          arch: [
+            '前端：纯静态零构建的原生 HTML / CSS / JavaScript，托管于 GitHub Pages（<a href="https://github.com/Sai-yuyuko/saigyouji.me" target="_blank" rel="noopener noreferrer">saigyouji.me</a>）。',
+            '后端 API：基于 Cloudflare Workers + KV 的 Serverless 服务（<a href="https://github.com/Sai-yuyuko/saigyouji-api" target="_blank" rel="noopener noreferrer">saigyouji-api</a>），负责实时状态（手机密钥预设 / Steam 游戏中 / ListenBrainz 正在听）、GitHub Release 自动同步与匿名访问计数。',
+            '工程自动化：通过 GitHub Actions 完成零依赖 Node 单元测试、Cloudflare 自动部署与上线冒烟检查，以及每周定时全站失效外链巡检（lychee）。'
+          ],
+          designTitle: "配色与字体",
+          design: [
+            "视觉灵感源自《东方 Project》西行寺幽幽子，提供「冥界夜樱」暗色与「白玉楼春樱」亮色两套主题，行脚地图点缀金色高光。",
+            "字体组合：标题与数字采用 GeosansLight 与 Exo-Light，正文搭配 Inter 与思源黑体（Noto Sans SC，经 Google Fonts 加载并带系统字体回退）。"
+          ],
+          creditsTitle: "素材来源、音乐与版权声明",
+          credits: [
+            '开源许可：本站前端源码、后端 API 及独立模板仓库 <a href="https://github.com/Sai-yuyuko/japan-angya-map" target="_blank" rel="noopener noreferrer">japan-angya-map</a> 均采用 MIT 许可证开源；个人原创文案、旅行小记与个人照片保留所有权利。',
+            '日本 47 都道府县矢量地图：源自 Geolonia 开源项目 <a href="https://github.com/geolonia/japanese-prefectures" target="_blank" rel="noopener noreferrer">geolonia/japanese-prefectures</a>（MIT 许可证）。',
+            "背景音乐：TAMUSIC 编曲《幽雅に咲かせ、墨染の桜》，仅作非商业个人同人展示，版权归原作者与编曲社团所有。",
+            "音游截图与资产：音游页展示的姓名框、排名徽章与角色形象仅作为个人游玩记录展示，相关商标与美术资产版权归原权利方（lowiro、SEGA、KONAMI、Craft Egg / Bushiroad、Beat Games 等）所有。"
+          ],
+          privacyTitle: "隐私与无 Cookie 承诺",
+          privacy: [
+            "本站不使用任何 Cookie，不接入广告脚本或第三方行为追踪器。",
+            "语言选择、明暗主题与樱花特效开关仅保存在你本地浏览器的 localStorage 中。",
+            "访问统计仅在 Cloudflare KV 中保存一个匿名整数，不记录访客 IP、User-Agent 或设备指纹。"
+          ]
+        },
+        ja: {
+          htmlLang: "ja",
+          pageTitle: "サイトについて · 幽々子の白玉楼",
+          navHome: "ホーム", navProjects: "制作物", navArcade: "音ゲー", navTravel: "全国行脚",
+          footerHome: "ホームへ戻る",
+          title: "サイトについて（Colophon）",
+          subtitle: "saigyouji.me の技術構成、フォント・配色、地図や音楽のクレジット、ライセンス範囲、プライバシー方針をまとめています。",
+          archTitle: "技術構成・インフラ",
+          arch: [
+            'フロントエンド：ゼロビルドの純粋な HTML / CSS / JavaScript で構築し、GitHub Pages で配信（<a href="https://github.com/Sai-yuyuko/saigyouji.me" target="_blank" rel="noopener noreferrer">saigyouji.me</a>）。',
+            'バックエンド API：Cloudflare Workers + KV（<a href="https://github.com/Sai-yuyuko/saigyouji-api" target="_blank" rel="noopener noreferrer">saigyouji-api</a>）により、リアルタイムステータス（手動プリセット／Steam／ListenBrainz）、GitHub Release 自動同期、匿名カウンターを稼働。',
+            '自動化：GitHub Actions によるユニットテスト、Cloudflare 自動デプロイ＆スモークテスト、週次リンク切れ巡回（lychee）を運用。'
+          ],
+          designTitle: "配色とタイポグラフィ",
+          design: [
+            "東方Project・西行寺幽々子をイメージした「夜桜（ダーク）」と「春桜（ライト）」の2テーマに、全国行脚のゴールドアクセントを組み合わせています。",
+            "フォント：見出し・数値に GeosansLight と Exo-Light、本文に Inter / Noto Sans SC（Google Fonts + システムフォントフォールバック）を使用。"
+          ],
+          creditsTitle: "クレジット・ライセンス・権利表記",
+          credits: [
+            'ソースコードライセンス：本サイト本体、API、独立テンプレート <a href="https://github.com/Sai-yuyuko/japan-angya-map" target="_blank" rel="noopener noreferrer">japan-angya-map</a> のコードは MIT ライセンスです。個人の文章・行脚メモ・写真の権利は制作者に帰属します。',
+            '日本47都道府県 SVG 地図：Geolonia の <a href="https://github.com/geolonia/japanese-prefectures" target="_blank" rel="noopener noreferrer">geolonia/japanese-prefectures</a>（MIT ライセンス）を利用しています。',
+            "BGM：TAMUSIC アレンジ『幽雅に咲かせ、墨染の桜』（非営利の個人ファンサイト利用。権利は原曲・アレンジ制作者に帰属します）。",
+            "ゲーム画像・アセット：音ゲーページのプレートやランキング枠等は個人のプレイ記録として掲載しており、著作権・商標権は各権利元（lowiro、SEGA、KONAMI、Craft Egg / Bushiroad、Beat Games 等）に帰属します。"
+          ],
+          privacyTitle: "プライバシー・ノーCookie方針",
+          privacy: [
+            "Cookie、広告タグ、サードパーティの行動トラッカーは一切使用していません。",
+            "言語・テーマ・桜吹雪の設定はお使いのブラウザの localStorage のみに保存されます。",
+            "訪問カウンターは Cloudflare KV に匿名の合計値のみを保存し、IP アドレスやフィンガープリントは記録しません。"
+          ]
+        }
+      };
+
+      const root = document.documentElement;
+      const savedTheme = localStorage.getItem("saigyouji-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        root.setAttribute("data-theme", savedTheme);
+      }
+
+      const themeBtn = document.getElementById("theme-toggle");
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          localStorage.setItem("saigyouji-theme", next);
+        });
+      }
+
+      function detectLang() {
+        const param = new URLSearchParams(window.location.search).get("lang");
+        if (param && COPY[param]) return param;
+        const saved = localStorage.getItem("saigyouji-lang");
+        if (saved && COPY[saved]) return saved;
+        const browser = (navigator.language || "").toLowerCase();
+        if (browser.startsWith("zh")) return "zh";
+        if (browser.startsWith("ja")) return "ja";
+        return "en";
+      }
+
+      let currentLang = detectLang();
+
+      function fillList(id, items) {
+        const ul = document.getElementById(id);
+        if (!ul) return;
+        ul.innerHTML = items.map((html) => `<li>${html}</li>`).join("");
+      }
+
+      function render() {
+        const loc = COPY[currentLang] || COPY.en;
+        root.lang = loc.htmlLang;
+        document.title = loc.pageTitle;
+        const set = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        set("footer-year", String(new Date().getFullYear()));
+        set("nav-home", loc.navHome);
+        set("nav-projects", loc.navProjects);
+        set("nav-arcade", loc.navArcade);
+        set("nav-travel", loc.navTravel);
+        set("footer-home", loc.footerHome);
+        set("col-title", loc.title);
+        set("col-subtitle", loc.subtitle);
+        set("sec-arch-title", loc.archTitle);
+        set("sec-design-title", loc.designTitle);
+        set("sec-credits-title", loc.creditsTitle);
+        set("sec-privacy-title", loc.privacyTitle);
+
+        fillList("sec-arch-list", loc.arch);
+        fillList("sec-design-list", loc.design);
+        fillList("sec-credits-list", loc.credits);
+        fillList("sec-privacy-list", loc.privacy);
+
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.lang === currentLang);
+        });
+      }
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.lang;
+          if (!next || !COPY[next] || next === currentLang) return;
+          currentLang = next;
+          localStorage.setItem("saigyouji-lang", currentLang);
+          render();
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
