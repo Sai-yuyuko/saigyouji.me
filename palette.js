@@ -259,7 +259,7 @@
       run: () => {
         const btn = document.getElementById("changelog-open");
         if (btn) btn.click();
-        else window.location.href = `${navBase()}index.html`;
+        else window.location.href = `${navBase()}index.html#changelog`;
       }
     },
     // --- Hidden Developer Mode / Easter Egg Commands (strictly read-only) ---

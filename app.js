@@ -538,11 +538,18 @@
   }
 
   if (changelogOpen && changelogModal) {
-    changelogOpen.addEventListener("click", () => {
+    const openChangelogModal = () => {
       changelogExpanded = false;
       renderChangelog();
       changelogModal.hidden = false;
-    });
+    };
+    changelogOpen.addEventListener("click", openChangelogModal);
+    if (window.location.hash === "#changelog") {
+      openChangelogModal();
+      if (history.replaceState) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }
   }
   if (changelogMore) {
     changelogMore.addEventListener("click", () => {
