@@ -95,6 +95,26 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.7",
+      date: "2026.12.13",
+      type: "improve",
+      link: { url: "https://github.com/Sai-yuyuko/saigyouji-api", external: true, label: { en: "View saigyouji-api ↗", zh: "查看后端仓库 ↗", ja: "バックエンドを見る ↗" } },
+      items: {
+        en: [
+          "Extracted backend into standalone saigyouji-api repo with automated CI/CD testing, deployment, and post-deploy smoke checks.",
+          "Added automatic GitHub Release version sync (/releases) for Works cards and long-title tap-to-expand on the status pill."
+        ],
+        zh: [
+          "后端独立拆分为 saigyouji-api 仓库，接入 GitHub Actions 自动化单元测试、Cloudflare 部署与上线冒烟检查。",
+          "作品页接入 GitHub Release 版本号自动同步（/releases），首页状态胶囊支持超长歌名点击展开。"
+        ],
+        ja: [
+          "バックエンドを独立リポジトリ saigyouji-api へ分離し、自動テスト・自動デプロイ・スモークテストを構築。",
+          "制作物ページの GitHub Release 自動同期（/releases）と、長文曲名のタップ展開に対応。"
+        ]
+      }
+    },
+    {
       version: "v1.6.1",
       date: "2026.12.12",
       type: "new",
