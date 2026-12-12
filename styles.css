@@ -1279,11 +1279,36 @@ body {
   }
 }
 
+/* Cross-Document View Transitions (progressive enhancement: Chrome 126+, Edge 126+, Safari 18.2+) */
+@view-transition {
+  navigation: auto;
+}
+
+.topbar {
+  view-transition-name: site-topbar;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.24s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(site-topbar) {
+  animation-duration: 0.24s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .avatar-ring {
     animation: none;
   }
   #sakura-canvas {
     display: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.001ms !important;
   }
 }
