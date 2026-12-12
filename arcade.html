@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>音游 · 幽幽子的白玉楼</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=26" />
+  <link rel="stylesheet" href="./arcade.css?v=26" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-sakura" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-cerulean" aria-hidden="true"></div>
+  <canvas id="sakura-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <a class="brand" href="./index.html" aria-label="Back to home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>saigyouji.me</span>
+    </a>
+
+    <nav class="topbar-nav" aria-label="Site navigation">
+      <a id="nav-home" class="nav-link" href="./index.html">Home</a>
+      <a id="nav-projects" class="nav-link" href="./projects.html">Works</a>
+      <a id="nav-arcade" class="nav-link is-active" href="./arcade.html">Play</a>
+      <a id="nav-travel" class="nav-link" href="./travel.html">Angya</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button class="lang-btn" type="button" data-lang="en">EN</button>
+        <button class="lang-btn" type="button" data-lang="zh">中</button>
+        <button class="lang-btn" type="button" data-lang="ja">日</button>
+      </div>
+      <button id="petals-toggle" class="icon-btn" type="button" title="Toggle sakura petals" aria-label="Toggle falling sakura petals">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3c2 2.5 3.5 5 2 8-1.2 2.4-2 3-2 3s-.8-.6-2-3c-1.5-3 0-5.5 2-8z" />
+          <path d="M12 14c3-1.2 6-1 8 1-2.5 2-5.5 2.5-8 1" />
+          <path d="M12 14c-3-1.2-6-1-8 1 2.5 2 5.5 2.5 8 1" />
+          <path d="M12 14c1.8 2.4 2 5.2.5 7-2-1.5-2.5-4.3-.5-7" />
+        </svg>
+      </button>
+      <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle light and dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card arcade-header">
+      <span id="arcade-eyebrow" class="section-eyebrow">RHYTHM GAME JOURNEY · SINCE 2021</span>
+      <h1 id="arcade-title" class="arcade-title">Play & Rhythm Log</h1>
+      <p id="arcade-subtitle" class="arcade-subtitle"></p>
+      <div id="filter-row" class="filter-row" role="tablist" aria-label="Platform filters"></div>
+    </section>
+
+    <section id="games-stack" class="games-stack" aria-label="Rhythm games timeline"></section>
+
+    <a class="card angya-banner" href="./travel.html">
+      <div>
+        <span id="angya-banner-eyebrow" class="section-eyebrow">LINKED PROGRESS</span>
+        <div id="angya-banner-title" class="angya-banner-title">Nationwide Angya Map · 14 / 47 Prefectures</div>
+      </div>
+      <span id="angya-banner-btn" class="angya-banner-btn">View Map →</span>
+    </a>
+
+    <footer class="footer">
+      <span>© <span id="footer-year">2026</span> saigyouji.me</span>
+      <span class="footer-sep">·</span>
+      <span>Hakugyokurou · Rhythm Journey</span>
+    </footer>
+  </main>
+
+  <script src="./arcade-data.js?v=26"></script>
+  <script src="./arcade.js?v=26"></script>
+</body>
+</html>

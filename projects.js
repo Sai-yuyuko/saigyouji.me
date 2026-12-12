@@ -108,6 +108,7 @@
     setText("footer-year", String(new Date().getFullYear()));
     setText("nav-home", loc.navHome);
     setText("nav-projects", loc.navProjects);
+    setText("nav-arcade", loc.navArcade || "Play");
     setText("nav-travel", loc.navTravel);
     setText("works-eyebrow", loc.eyebrow);
     setText("works-title", loc.title);

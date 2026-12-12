@@ -85,6 +85,15 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.4",
+      date: "2026.12.12",
+      text: {
+        en: "Launched Play rhythm game timeline (2020–2026) covering 7 titles across Mobile, Arcade, Controller, and PC/VR.",
+        zh: "正式上线「音游」时间轴页（2020–2026），收录横跨移动端、街机、手台与 PC/VR 的 7 款音游足迹。",
+        ja: "「音ゲー」タイムラインページ（2020–2026）を公開。モバイル・AC・専コン・PC/VR の7タイトルを収録。"
+      }
+    },
+    {
       version: "v1.3",
       date: "2026.12.12",
       text: {
@@ -128,6 +137,7 @@ window.SITE_CONFIG = {
       siteTitle: "Hakugyokurou",
       navHome: "Home",
       navProjects: "Works",
+      navArcade: "Play",
       navTravel: "Angya",
       name: "Saigyouji UUZ",
       statusText: "Wandering under sakura",
@@ -219,6 +229,7 @@ window.SITE_CONFIG = {
       siteTitle: "幽幽子的白玉楼",
       navHome: "主页",
       navProjects: "作品",
+      navArcade: "音游",
       navTravel: "全国行脚",
       name: "Saigyouji UUZ",
       statusText: "在白玉楼赏樱中",
@@ -310,6 +321,7 @@ window.SITE_CONFIG = {
       siteTitle: "幽々子の白玉楼",
       navHome: "ホーム",
       navProjects: "制作物",
+      navArcade: "音ゲー",
       navTravel: "全国行脚",
       name: "Saigyouji UUZ",
       statusText: "白玉楼で夜桜見物中",

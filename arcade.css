@@ -1,0 +1,406 @@
+/* ==========================================================================
+   Standalone Play / Rhythm Timeline Stylesheet (Local Preview)
+   ========================================================================== */
+
+.arcade-header {
+  padding: 24px 26px;
+}
+
+.arcade-title {
+  margin: 6px 0 8px;
+  font-family: "GeosansLight", "Noto Sans SC", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 2rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.arcade-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.filter-row {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-hover);
+  color: var(--text-secondary);
+  font-family: "Inter", "Noto Sans SC", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+.filter-pill.is-active {
+  color: var(--sakura);
+  background: var(--sakura-soft);
+  border-color: var(--border-hover);
+}
+
+/* Vertical Timeline Container */
+.games-stack {
+  position: relative;
+  margin-top: 22px;
+  padding-left: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.games-stack::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--sakura), var(--cerulean), rgba(246, 199, 88, 0.7));
+  opacity: 0.55;
+}
+
+.timeline-entry {
+  position: relative;
+  animation: cardFadeIn 0.24s ease both;
+}
+
+.timeline-node {
+  position: absolute;
+  left: -25px;
+  top: 24px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg-base);
+  border: 2px solid var(--sakura);
+  box-shadow: 0 0 10px var(--sakura);
+}
+
+.timeline-entry--highlight .timeline-node {
+  border-color: #f6c758;
+  box-shadow: 0 0 12px rgba(246, 199, 88, 0.75);
+}
+
+@keyframes cardFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.game-card {
+  padding: 20px 24px;
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-hover);
+}
+
+.game-card--highlight {
+  background: linear-gradient(135deg, rgba(196, 86, 146, 0.13), rgba(141, 189, 247, 0.08)), var(--surface);
+  border-color: rgba(245, 169, 199, 0.34);
+}
+
+.game-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.game-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.game-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.game-year {
+  font-family: "Inter", "ExoLight", sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--cerulean);
+  background: var(--cerulean-soft);
+  border: 1px solid rgba(141, 189, 247, 0.32);
+  font-variant-numeric: tabular-nums;
+}
+
+.game-name {
+  margin: 0;
+  font-family: "GeosansLight", "ExoLight", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.game-subrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.diff-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.diff-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  opacity: 0.9;
+}
+
+/* Original CSS Crimson Diamond Rank Emblem */
+.rank-emblem {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(164, 24, 86, 0.26), rgba(92, 22, 74, 0.34));
+  border: 1px solid rgba(245, 132, 180, 0.45);
+  box-shadow: 0 6px 20px rgba(138, 18, 72, 0.28);
+  flex-shrink: 0;
+}
+
+.rank-diamond {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rank-diamond-shape {
+  width: 24px;
+  height: 24px;
+  transform: rotate(45deg);
+  border-radius: 4px;
+  background: linear-gradient(135deg, #c9266d, #6b1246);
+  border: 1.5px solid #ff9ec9;
+  box-shadow: 0 0 12px rgba(235, 86, 152, 0.55);
+}
+
+.rank-diamond-star {
+  position: absolute;
+  font-size: 0.72rem;
+  color: #fff3f8;
+  line-height: 1;
+}
+
+.rank-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.rank-caption {
+  font-family: "Inter", "Noto Sans SC", sans-serif;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f9b8d4;
+}
+
+.rank-number {
+  margin-top: 2px;
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px rgba(245, 169, 199, 0.45);
+}
+
+[data-theme="light"] .rank-emblem {
+  background: linear-gradient(135deg, rgba(196, 36, 102, 0.14), rgba(122, 32, 92, 0.1));
+}
+
+[data-theme="light"] .rank-caption {
+  color: #9e2258;
+}
+
+[data-theme="light"] .rank-number {
+  color: #5c1034;
+  text-shadow: none;
+}
+
+/* Achievement Badges */
+.badges-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.ach-badge {
+  font-family: "ExoLight", "Noto Sans SC", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.ach-badge--gold {
+  color: #f6c758;
+  background: rgba(246, 199, 88, 0.15);
+  border-color: rgba(246, 199, 88, 0.45);
+}
+
+.ach-badge--rainbow {
+  color: #ffe399;
+  background: linear-gradient(120deg, rgba(245, 169, 199, 0.2), rgba(246, 199, 88, 0.2), rgba(141, 189, 247, 0.24));
+  border-color: rgba(246, 199, 88, 0.48);
+}
+
+.ach-badge--sakura {
+  color: var(--sakura);
+  background: var(--sakura-soft);
+  border-color: rgba(245, 169, 199, 0.4);
+}
+
+.ach-badge--cerulean {
+  color: var(--cerulean);
+  background: var(--cerulean-soft);
+  border-color: rgba(141, 189, 247, 0.4);
+}
+
+[data-theme="light"] .ach-badge--gold,
+[data-theme="light"] .ach-badge--rainbow {
+  color: #9c6206;
+}
+
+/* Server / Setup Rows */
+.server-list {
+  margin-top: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.server-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.server-label {
+  font-family: "ExoLight", "Noto Sans SC", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--sakura);
+  letter-spacing: 0.03em;
+}
+
+.server-val {
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.game-note {
+  margin: 12px 2px 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+/* Linked Angya Banner */
+.angya-banner {
+  margin-top: 22px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.angya-banner:hover {
+  border-color: rgba(246, 199, 88, 0.55);
+  transform: translateY(-2px);
+}
+
+.angya-banner-title {
+  margin-top: 3px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.angya-banner-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: #f6c758;
+  background: rgba(246, 199, 88, 0.14);
+  border: 1px solid rgba(246, 199, 88, 0.4);
+}
+
+[data-theme="light"] .angya-banner-btn {
+  color: #a86c05;
+}
+
+@media (max-width: 540px) {
+  .games-stack {
+    padding-left: 20px;
+  }
+
+  .games-stack::before {
+    left: 5px;
+  }
+
+  .timeline-node {
+    left: -20px;
+    width: 10px;
+    height: 10px;
+  }
+
+  .game-card {
+    padding: 18px 16px;
+  }
+}
