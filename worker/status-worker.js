@@ -10,6 +10,7 @@
 // ============================================================================
 
 const STEAM_ID = "76561199182283731";
+const LISTENBRAINZ_USER = "yuyuko258";
 
 const ALLOWED_PRESETS = new Set([
   "coffee",
@@ -75,6 +76,33 @@ async function fetchSteamInGame(env) {
   }
 }
 
+async function fetchListenBrainzNowPlaying() {
+  if (!LISTENBRAINZ_USER) return null;
+  const endpoint = `https://api.listenbrainz.org/1/user/${encodeURIComponent(LISTENBRAINZ_USER)}/playing-now`;
+  try {
+    const res = await fetch(endpoint, {
+      headers: { "User-Agent": "saigyouji.me-status-worker/1.0" },
+      cf: { cacheTtl: 45, cacheEverything: true }
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const payload = data?.payload;
+    if (!payload?.playing_now || !Array.isArray(payload.listens) || payload.listens.length === 0) {
+      return null;
+    }
+    const meta = payload.listens[0]?.track_metadata;
+    const track = typeof meta?.track_name === "string" ? meta.track_name.trim() : "";
+    const artist = typeof meta?.artist_name === "string" ? meta.artist_name.trim() : "";
+    if (!track) return null;
+    return {
+      track: track.slice(0, 60),
+      artist: artist.slice(0, 48)
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -88,7 +116,7 @@ export default {
       return jsonResponse({ error: "Not found" }, 404, cors);
     }
 
-    // GET /status — Priority: 1. Manual preset (KV) -> 2. Steam in-game -> 3. Idle
+    // GET /status — Priority: 1. Manual preset -> 2. Steam in-game -> 3. ListenBrainz now-playing -> 4. Idle
     if (request.method === "GET") {
       const cacheHeaders = { ...cors, "Cache-Control": "public, max-age=60" };
 
@@ -98,28 +126,36 @@ export default {
           const parsed = JSON.parse(raw);
           if (parsed && ALLOWED_PRESETS.has(parsed.preset)) {
             return jsonResponse(
-              { active: true, source: "manual", preset: parsed.preset, game: null, updatedAt: parsed.updatedAt },
+              { active: true, source: "manual", preset: parsed.preset, game: null, track: null, artist: null, updatedAt: parsed.updatedAt },
               200,
               cacheHeaders
             );
           }
         } catch {
-          // Ignore malformed KV payload and fall through
+          // Ignore malformed KV payload
         }
       }
 
-      // Only report Steam when actively in a game (never expose idle online/lastlogoff timestamps)
       const steamGame = await fetchSteamInGame(env);
       if (steamGame) {
         return jsonResponse(
-          { active: true, source: "steam", preset: null, game: steamGame, updatedAt: null },
+          { active: true, source: "steam", preset: null, game: steamGame, track: null, artist: null, updatedAt: null },
+          200,
+          cacheHeaders
+        );
+      }
+
+      const music = await fetchListenBrainzNowPlaying();
+      if (music) {
+        return jsonResponse(
+          { active: true, source: "music", preset: null, game: null, track: music.track, artist: music.artist, updatedAt: null },
           200,
           cacheHeaders
         );
       }
 
       return jsonResponse(
-        { active: false, source: null, preset: null, game: null, updatedAt: null },
+        { active: false, source: null, preset: null, game: null, track: null, artist: null, updatedAt: null },
         200,
         cacheHeaders
       );

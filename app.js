@@ -55,6 +55,8 @@
   let quoteIndex = initialQuotes.length > 0 ? Math.floor(Math.random() * initialQuotes.length) : 0;
   let livePreset = null;
   let liveGame = null;
+  let liveTrack = null;
+  let liveArtist = null;
   let changelogExpanded = false;
 
   const getLocale = () => i18nMap[currentLang] || i18nMap.en || {};
@@ -63,6 +65,11 @@
     if (currentLang === "zh") return `正在玩 ${gameName}`;
     if (currentLang === "ja") return `${gameName} をプレイ中`;
     return `Playing ${gameName}`;
+  }
+
+  function formatListeningTrack(track, artist) {
+    const label = artist ? `${track} — ${artist}` : track;
+    return `♪ ${label}`;
   }
 
   function applyStatusPill() {
@@ -75,6 +82,9 @@
       if (pill) pill.classList.add("is-live");
     } else if (liveGame) {
       setText("profile-status", formatPlayingGame(liveGame));
+      if (pill) pill.classList.add("is-live");
+    } else if (liveTrack) {
+      setText("profile-status", formatListeningTrack(liveTrack, liveArtist));
       if (pill) pill.classList.add("is-live");
     } else {
       setText("profile-status", loc.statusText);
@@ -92,6 +102,8 @@
       const data = await res.json();
       livePreset = data && data.active && typeof data.preset === "string" ? data.preset : null;
       liveGame = data && data.active && typeof data.game === "string" ? data.game : null;
+      liveTrack = data && data.active && typeof data.track === "string" ? data.track : null;
+      liveArtist = data && data.active && typeof data.artist === "string" ? data.artist : null;
       applyStatusPill();
     } catch {
       // Silently keep default static status on timeout or network error

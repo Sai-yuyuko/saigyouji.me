@@ -95,6 +95,26 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.6.1",
+      date: "2026.12.12",
+      type: "new",
+      link: { url: "#top", label: { en: "Status Pill ↑", zh: "查看状态栏 ↑", ja: "ステータスを見る ↑" } },
+      items: {
+        en: [
+          "Added ListenBrainz live now-playing music sync to the status pill (Priority: Manual > Steam > Music).",
+          "Upgraded Changelog modal with Latest highlight, type tags, folding, and quick-jump links."
+        ],
+        zh: [
+          "状态栏新增 ListenBrainz 实时听歌同步（优先级：手机手动 > Steam 游戏 > 正在听的歌）。",
+          "升级更新日志弹窗：金色最新徽章、分类标签、默认折叠与功能直达链接。"
+        ],
+        ja: [
+          "ListenBrainz のリアルタイム再生中楽曲をステータス欄に連携（手動＞Steam＞音楽の優先度）。",
+          "更新履歴モーダルを改善（最新バッジ・タグ・折りたたみ・ページ直リンク）。"
+        ]
+      }
+    },
+    {
       version: "v1.6",
       date: "2026.12.12",
       type: "new",

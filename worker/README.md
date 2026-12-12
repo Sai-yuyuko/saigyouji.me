@@ -4,7 +4,7 @@ Serverless live-status API for [saigyouji.me](https://saigyouji.me) built on Clo
 
 ## Endpoints
 
-- `GET /status` — Returns `{ active, preset, updatedAt }` with `Cache-Control: public, max-age=60`.
+- `GET /status` — Returns `{ active, source, preset, game, track, artist, updatedAt }` with `Cache-Control: public, max-age=60` (priority: Manual KV > Steam in-game > ListenBrainz playing-now).
 - `POST /status` — Requires `Authorization: Bearer <STATUS_TOKEN>` and JSON body:
   ```json
   { "preset": "coffee", "ttlMinutes": 90 }
