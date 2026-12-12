@@ -1559,6 +1559,13 @@ button.footer-link:hover {
   line-height: 1.45;
 }
 
+.cmd-verify-slot {
+  margin-top: 10px;
+  max-height: 360px;
+  overflow-y: auto;
+  border-radius: 10px;
+}
+
 [data-theme="light"] .cmd-output {
   background: rgba(240, 234, 248, 0.72);
   color: var(--text-primary);

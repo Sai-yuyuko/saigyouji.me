@@ -11,6 +11,7 @@
   const LANG_STORAGE_KEY = "saigyouji-lang";
   const THEME_STORAGE_KEY = "saigyouji-theme";
   const API_BASE = "https://saigyouji-status.saigyouji.workers.dev";
+  const VERIFY_BASE = "https://awmc-verify-deploy.onrender.com";
   const EMAIL = "uuz@saigyouji.me";
 
   const isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
@@ -36,7 +37,9 @@
       askPlaceholder: "Ask about works, rhythm games, or Angya (max 200 chars)…",
       askSend: "Ask",
       askThinking: "Thinking…",
-      askNote: "Experimental AI assistant (Gemini Free Tier) · May make mistakes · Do not enter personal info."
+      askNeedVerify: "Solve the visual check below first (free server may take ~20s to wake up on first load).",
+      askVerified: "Verified ✦ You can send your question now.",
+      askNote: "Experimental AI assistant (Gemini Free Tier + AWMC-Verify) · May make mistakes · Do not enter personal info."
     },
     zh: {
       placeholder: "输入命令或关键词搜索…",
@@ -57,7 +60,9 @@
       askPlaceholder: "问问作品、音游或全国行脚（200 字以内）…",
       askSend: "提问",
       askThinking: "正在思考…",
-      askNote: "实验性 AI 小助手（Gemini 免费层）· 回答仅供参考，请勿输入个人隐私。"
+      askNeedVerify: "请先完成下方视觉验证（免费容器休眠唤醒时首次加载可能需要 20 秒左右）。",
+      askVerified: "验证通过 ✦ 现在可以发送提问了。",
+      askNote: "实验性 AI 小助手（Gemini 免费层 + AWMC-Verify）· 回答仅供参考，请勿输入个人隐私。"
     },
     ja: {
       placeholder: "コマンドやキーワードを検索…",
@@ -78,7 +83,9 @@
       askPlaceholder: "制作物・音ゲー・全国行脚について質問（200文字以内）…",
       askSend: "送信",
       askThinking: "考え中…",
-      askNote: "実験的 AI アシスタント（Gemini 無料枠）· 誤りがある場合があります。個人情報は入力しないでください。"
+      askNeedVerify: "先に下の視覚認証を完了してください（初回起動は20秒ほどかかる場合があります）。",
+      askVerified: "認証完了 ✦ 質問を送信できます。",
+      askNote: "実験的 AI アシスタント（Gemini 無料枠 + AWMC-Verify）· 誤りがある場合があります。個人情報は入力しないでください。"
     }
   };
 
@@ -373,6 +380,9 @@
   let askInputEl = null;
   let askBtnEl = null;
   let askNoteEl = null;
+  let verifySlotEl = null;
+  let currentPassToken = null;
+  let verifyScriptLoaded = false;
   let visibleCommands = [];
   let activeIndex = 0;
   let lastFocused = null;
@@ -402,9 +412,10 @@
         <div id="cmd-ask-wrap" class="cmd-ask-wrap" hidden>
           <div class="cmd-ask-row">
             <input id="cmd-ask-input" class="cmd-ask-input" type="text" maxlength="200" autocomplete="off" />
-            <button id="cmd-ask-send" class="cmd-ask-btn" type="button">Ask</button>
+            <button id="cmd-ask-send" class="cmd-ask-btn" type="button" disabled>Ask</button>
           </div>
           <p id="cmd-ask-note" class="cmd-ask-note"></p>
+          <div id="cmd-verify-slot" class="cmd-verify-slot"></div>
         </div>
         <pre id="cmd-output" class="cmd-output" hidden></pre>
         <div id="cmd-hint" class="cmd-hint"></div>
@@ -421,21 +432,74 @@
     askInputEl = backdrop.querySelector("#cmd-ask-input");
     askBtnEl = backdrop.querySelector("#cmd-ask-send");
     askNoteEl = backdrop.querySelector("#cmd-ask-note");
+    verifySlotEl = backdrop.querySelector("#cmd-verify-slot");
+
+    function loadVerifyScript() {
+      if (verifyScriptLoaded || (typeof customElements !== "undefined" && customElements.get("awmc-verify"))) {
+        verifyScriptLoaded = true;
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = `${VERIFY_BASE}/static/awmc-verify.js`;
+        s.async = true;
+        s.onload = () => { verifyScriptLoaded = true; resolve(); };
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    function mountVerifyWidget() {
+      if (!verifySlotEl) return;
+      currentPassToken = null;
+      if (askBtnEl) askBtnEl.disabled = true;
+      verifySlotEl.innerHTML = "";
+      const copy = UI_COPY[getLang()] || UI_COPY.en;
+      if (askNoteEl) askNoteEl.textContent = `${copy.askNeedVerify} ${copy.askNote}`;
+
+      loadVerifyScript().then(() => {
+        if (!verifySlotEl) return;
+        verifySlotEl.innerHTML = "";
+        const widget = document.createElement("awmc-verify");
+        widget.setAttribute("api-base", VERIFY_BASE);
+        widget.setAttribute("types", "wire,note,motion");
+        widget.setAttribute("difficulty", "easy");
+        const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        widget.setAttribute("theme", theme);
+        widget.addEventListener("verified", (e) => {
+          currentPassToken = e && e.detail ? e.detail.passToken : null;
+          if (askBtnEl) askBtnEl.disabled = !currentPassToken;
+          if (askNoteEl && currentPassToken) {
+            const loc = UI_COPY[getLang()] || UI_COPY.en;
+            askNoteEl.textContent = `${loc.askVerified} ${loc.askNote}`;
+          }
+        });
+        widget.addEventListener("expired", () => {
+          currentPassToken = null;
+          if (askBtnEl) askBtnEl.disabled = true;
+        });
+        verifySlotEl.appendChild(widget);
+      }).catch(() => {
+        showOutput(copy.apiError);
+      });
+    }
 
     async function submitAsk() {
       if (!askInputEl || !askBtnEl) return;
       const q = askInputEl.value.trim();
-      if (!q) return;
+      if (!q || !currentPassToken) return;
       const copy = UI_COPY[getLang()] || UI_COPY.en;
+      const tokenToUse = currentPassToken;
+      currentPassToken = null;
       askBtnEl.disabled = true;
       showOutput(copy.askThinking);
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = controller ? setTimeout(() => controller.abort(), 12000) : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 15000) : null;
       try {
         const res = await fetch(`${API_BASE}/ask`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: q }),
+          body: JSON.stringify({ question: q, passToken: tokenToUse }),
           ...(controller ? { signal: controller.signal } : {})
         });
         const data = await res.json().catch(() => ({}));
@@ -448,9 +512,11 @@
         showOutput(err && err.name === "AbortError" ? copy.apiTimeout : copy.apiError);
       } finally {
         if (timer) clearTimeout(timer);
-        askBtnEl.disabled = false;
+        mountVerifyWidget();
       }
     }
+
+    backdrop.__mountVerifyWidget = mountVerifyWidget;
 
     if (askBtnEl) askBtnEl.addEventListener("click", submitAsk);
     if (askInputEl) {
@@ -518,10 +584,12 @@
     const copy = UI_COPY[getLang()] || UI_COPY.en;
     askInputEl.placeholder = copy.askPlaceholder;
     askBtnEl.textContent = copy.askSend;
-    askNoteEl.textContent = copy.askNote;
     askInputEl.value = "";
     askWrapEl.hidden = false;
     if (outputEl) outputEl.hidden = true;
+    if (backdrop && typeof backdrop.__mountVerifyWidget === "function") {
+      backdrop.__mountVerifyWidget();
+    }
     requestAnimationFrame(() => askInputEl.focus());
   }
 
