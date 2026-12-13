@@ -549,6 +549,71 @@
     { id: "saigyouji.me", name: "saigyouji.me Ecosystem", language: "JavaScript", stack: ["Cloudflare Workers", "Workers KV", "GitHub Pages"] }
   ];
 
+  // Fallback cleared Angya prefecture count for pages without travel-data.js (synced by unit test)
+  const TERMINAL_ANGYA_CLEARED_FALLBACK = 14;
+  const TERMINAL_SITE_SINCE = "2026-12-11";
+
+  const SUDO_LINES = {
+    en: [
+      ["[sudo] password for uuz:", "uuz is not in the sudoers file. This incident will be reported to Yuyuko."],
+      ["No root here. Only sakura."],
+      ["Permission denied: this action requires Hakugyokurou admin approval."]
+    ],
+    zh: [
+      ["[sudo] uuz 的密码：", "uuz 不在 sudoers 文件中。此事将被报告给幽幽子。"],
+      ["这里是白玉楼，没有 root，只有樱花。"],
+      ["权限不足：此操作需要冥界管理员批准。"]
+    ],
+    ja: [
+      ["[sudo] uuz のパスワード:", "uuz は sudoers に載っていません。この件は幽々子に報告されます。"],
+      ["ここに root はありません。あるのは桜だけです。"],
+      ["権限がありません：白玉楼管理者の承認が必要です。"]
+    ]
+  };
+
+  const NEOFETCH_SAKURA_ART = [
+    "      .  *  .",
+    "   .  *  ❀  *  .",
+    " *   .  ✿  .   *",
+    "   .  *  ❀  *  .",
+    "      .  *  ."
+  ].join("\n");
+
+  const NEOFETCH_LABELS = {
+    en: {
+      themeDark: "Midnight Sakura (dark)",
+      themeLight: "Spring Sakura (light)",
+      langName: "English",
+      angya: (n) => `${n} / 47 prefectures`
+    },
+    zh: {
+      themeDark: "冥界夜樱 (dark)",
+      themeLight: "白玉楼春樱 (light)",
+      langName: "中文",
+      angya: (n) => `${n} / 47 都道府县`
+    },
+    ja: {
+      themeDark: "冥界夜桜 (dark)",
+      themeLight: "白玉楼春桜 (light)",
+      langName: "日本語",
+      angya: (n) => `${n} / 47 都道府県`
+    }
+  };
+
+  function getAngyaClearedCount(ctx) {
+    if (ctx && typeof ctx.angyaCleared === "number") return ctx.angyaCleared;
+    if (isBrowser && window.TRAVEL_DATA && window.TRAVEL_DATA.visited && typeof window.TRAVEL_DATA.visited === "object") {
+      return Object.keys(window.TRAVEL_DATA.visited).length;
+    }
+    return TERMINAL_ANGYA_CLEARED_FALLBACK;
+  }
+
+  function getThemeKey(ctx) {
+    if (ctx && (ctx.theme === "light" || ctx.theme === "dark")) return ctx.theme;
+    if (isBrowser && document.documentElement.getAttribute("data-theme") === "light") return "light";
+    return "dark";
+  }
+
   function getTerminalWorks(ctx) {
     if (ctx && Array.isArray(ctx.works)) return ctx.works;
     if (isBrowser && window.PROJECTS_DATA && Array.isArray(window.PROJECTS_DATA.projects)) {
@@ -594,7 +659,9 @@
       },
       run: (_, ctx) => {
         const lang = (ctx && ctx.lang) || getLang();
-        return TERMINAL_COMMANDS.map((cmd) => `${cmd.name.padEnd(10)}${cmd.help[lang] || cmd.help.en}`);
+        return TERMINAL_COMMANDS
+          .filter((cmd) => !cmd.hidden)
+          .map((cmd) => `${cmd.name.padEnd(10)}${cmd.help[lang] || cmd.help.en}`);
       }
     },
     {
@@ -699,6 +766,69 @@
         if (ctx && typeof ctx.close === "function") ctx.close();
         return [];
       }
+    },
+    {
+      name: "sudo",
+      aliases: [],
+      hidden: true,
+      help: {
+        en: "Nice try (read-only shell)",
+        zh: "彩蛋：白玉楼没有 root",
+        ja: "イースターエッグ（root 権限なし）"
+      },
+      run: (_, ctx) => {
+        const lang = (ctx && ctx.lang) || getLang();
+        const pool = SUDO_LINES[lang] || SUDO_LINES.en;
+        const rand = (ctx && typeof ctx.random === "function") ? ctx.random() : Math.random();
+        const idx = Math.min(pool.length - 1, Math.max(0, Math.floor(rand * pool.length)));
+        return pool[idx].slice();
+      }
+    },
+    {
+      name: "neofetch",
+      aliases: [],
+      hidden: true,
+      async: true,
+      help: {
+        en: "Display site info card",
+        zh: "显示站点信息卡片",
+        ja: "サイト情報カードを表示"
+      },
+      run: async (_, ctx) => {
+        const lang = (ctx && ctx.lang) || getLang();
+        const labels = NEOFETCH_LABELS[lang] || NEOFETCH_LABELS.en;
+        const host = (ctx && ctx.host) || (isBrowser && window.location && window.location.host) || "saigyouji.me";
+        const themeKey = getThemeKey(ctx);
+        const themeLabel = themeKey === "light" ? labels.themeLight : labels.themeDark;
+        const apiBase = (ctx && ctx.apiBase) || API_BASE;
+
+        let apiCommit = "offline";
+        let deployedAt = "—";
+        const res = await fetchTerminalJson(`${apiBase}/version`, ctx);
+        if (res.ok && res.data && typeof res.data === "object") {
+          apiCommit = String(res.data.commit || res.data.version || "online");
+          if (res.data.deployedAt) deployedAt = String(res.data.deployedAt);
+        }
+
+        const rows = [
+          ["Site", host],
+          ["Theme", themeLabel],
+          ["Lang", labels.langName],
+          ["API", apiCommit],
+          ["Deployed", deployedAt],
+          ["Angya", labels.angya(getAngyaClearedCount(ctx))],
+          ["Since", TERMINAL_SITE_SINCE]
+        ];
+
+        return {
+          lines: rows.map(([k, v]) => `${k}: ${v}`),
+          twoColumn: {
+            art: NEOFETCH_SAKURA_ART,
+            title: "uuz@saigyouji.me",
+            rows
+          }
+        };
+      }
     }
   ];
 
@@ -745,6 +875,7 @@
     let bestName = null;
     let bestDist = Infinity;
     for (const cmd of TERMINAL_COMMANDS) {
+      if (cmd.hidden) continue;
       const dist = levenshteinDistance(key, cmd.name);
       if (dist <= 2 && dist < cmd.name.length && dist < bestDist) {
         bestDist = dist;
@@ -772,25 +903,31 @@
     const result = await cmd.run(parsed.args, { ...ctx, lang });
     if (result && !Array.isArray(result) && typeof result === "object") {
       const lines = Array.isArray(result.lines) ? result.lines.map(String) : [];
-      return { lines, isError: Boolean(result.isError), empty: false };
+      return {
+        lines,
+        isError: Boolean(result.isError),
+        empty: false,
+        twoColumn: result.twoColumn || null
+      };
     }
     if (Array.isArray(result)) {
-      return { lines: result.map(String), isError: false, empty: false };
+      return { lines: result.map(String), isError: false, empty: false, twoColumn: null };
     }
-    return { lines: result ? [String(result)] : [], isError: false, empty: false };
+    return { lines: result ? [String(result)] : [], isError: false, empty: false, twoColumn: null };
   }
 
   function completeTerminalInput(input) {
     const raw = String(input || "");
+    const visibleNames = TERMINAL_COMMANDS.filter((c) => !c.hidden).map((c) => c.name);
     const trimmedStart = raw.replace(/^\s+/, "");
-    if (!trimmedStart) return { value: raw, candidates: TERMINAL_COMMANDS.map((c) => c.name) };
+    if (!trimmedStart) return { value: raw, candidates: visibleNames };
 
     const endsWithSpace = /\s$/.test(trimmedStart);
     const parts = trimmedStart.split(/\s+/);
 
     if (parts.length === 1 && !endsWithSpace) {
       const prefix = parts[0].toLowerCase();
-      const matches = TERMINAL_COMMANDS.map((c) => c.name).filter((n) => n.startsWith(prefix));
+      const matches = visibleNames.filter((n) => n.startsWith(prefix));
       if (matches.length === 0) return { value: raw, candidates: [] };
       if (matches.length === 1) {
         const suffix = matches[0] === "ls" ? " " : "";
@@ -825,6 +962,8 @@
       matchCommands,
       TERMINAL_COMMANDS,
       TERMINAL_WORKS_FALLBACK,
+      TERMINAL_ANGYA_CLEARED_FALLBACK,
+      SUDO_LINES,
       parseTerminalLine,
       suggestTerminalCommand,
       execTerminalLine,
@@ -1576,6 +1715,45 @@
     termLogEl.scrollTop = termLogEl.scrollHeight;
   }
 
+  function appendTermTwoColumn(block) {
+    if (!termLogEl || !block) return;
+    const card = document.createElement("div");
+    card.className = "term-neofetch";
+
+    const artPre = document.createElement("pre");
+    artPre.className = "term-neofetch-art";
+    artPre.setAttribute("aria-hidden", "true");
+    artPre.textContent = block.art || "";
+
+    const info = document.createElement("div");
+    info.className = "term-neofetch-info";
+
+    if (block.title) {
+      const titleEl = document.createElement("div");
+      titleEl.className = "term-neofetch-title";
+      titleEl.textContent = block.title;
+      const sepEl = document.createElement("div");
+      sepEl.className = "term-neofetch-sep";
+      sepEl.textContent = "-".repeat(Math.max(12, String(block.title).length));
+      info.append(titleEl, sepEl);
+    }
+
+    const grid = document.createElement("dl");
+    grid.className = "term-neofetch-grid";
+    (block.rows || []).forEach(([k, v]) => {
+      const dt = document.createElement("dt");
+      dt.textContent = String(k);
+      const dd = document.createElement("dd");
+      dd.textContent = String(v);
+      grid.append(dt, dd);
+    });
+    info.appendChild(grid);
+
+    card.append(artPre, info);
+    termLogEl.appendChild(card);
+    termLogEl.scrollTop = termLogEl.scrollHeight;
+  }
+
   function clearTermLog() {
     if (termLogEl) termLogEl.textContent = "";
   }
@@ -1610,7 +1788,11 @@
         close: closeTerminalModal
       });
       if (loadingLine && loadingLine.parentNode) loadingLine.remove();
-      result.lines.forEach((l) => appendTermLine(l, result.isError ? "error" : ""));
+      if (result.twoColumn) {
+        appendTermTwoColumn(result.twoColumn);
+      } else {
+        result.lines.forEach((l) => appendTermLine(l, result.isError ? "error" : ""));
+      }
     } finally {
       if (loadingLine && loadingLine.parentNode) loadingLine.remove();
       termBusy = false;

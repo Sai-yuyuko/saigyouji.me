@@ -9,6 +9,8 @@ const {
   matchCommands,
   TERMINAL_COMMANDS,
   TERMINAL_WORKS_FALLBACK,
+  TERMINAL_ANGYA_CLEARED_FALLBACK,
+  SUDO_LINES,
   parseTerminalLine,
   suggestTerminalCommand,
   execTerminalLine,
@@ -110,9 +112,11 @@ test("terminal entry stays hidden in command palette until developer mode is unl
 });
 
 test("every terminal command defines name, trilingual help, and run handler", () => {
-  assert.equal(TERMINAL_COMMANDS.length, 7);
-  const expectedNames = ["help", "whoami", "ls", "status", "version", "clear", "exit"];
-  assert.deepEqual(TERMINAL_COMMANDS.map((c) => c.name), expectedNames);
+  const visible = TERMINAL_COMMANDS.filter((c) => !c.hidden);
+  const expectedVisible = ["help", "whoami", "ls", "status", "version", "clear", "exit"];
+  assert.deepEqual(visible.map((c) => c.name), expectedVisible);
+  assert.ok(TERMINAL_COMMANDS.some((c) => c.name === "sudo" && c.hidden === true));
+  assert.ok(TERMINAL_COMMANDS.some((c) => c.name === "neofetch" && c.hidden === true));
 
   for (const cmd of TERMINAL_COMMANDS) {
     assert.ok(typeof cmd.name === "string" && cmd.name.length > 0);
@@ -139,15 +143,17 @@ test("execTerminalLine handles empty, unknown, case-insensitive, and trilingual 
     assert.equal(unknown.lines.length, 1);
     assert.ok(unknown.lines[0].includes("nonexistent-cmd"));
 
+    const visibleCount = TERMINAL_COMMANDS.filter((c) => !c.hidden).length;
     const helpRes = await execTerminalLine("  HELP  ", { lang });
     assert.equal(helpRes.isError, false);
-    assert.equal(helpRes.lines.length, TERMINAL_COMMANDS.length);
+    assert.equal(helpRes.lines.length, visibleCount);
     assert.ok(helpRes.lines.some((l) => l.startsWith("status")));
+    assert.equal(helpRes.lines.some((l) => l.startsWith("sudo")), false);
   }
 
   const aliasHelp = await execTerminalLine("?", { lang: "en" });
   assert.equal(aliasHelp.isError, false);
-  assert.equal(aliasHelp.lines.length, TERMINAL_COMMANDS.length);
+  assert.equal(aliasHelp.lines.length, TERMINAL_COMMANDS.filter((c) => !c.hidden).length);
 
   const whoamiZh = await execTerminalLine("whoami", { lang: "zh" });
   assert.equal(whoamiZh.isError, false);
@@ -257,4 +263,64 @@ test("execTerminalLine treats HTML-like input strictly as plain text", async () 
   const res = await execTerminalLine(payload, { lang: "en" });
   assert.equal(res.isError, true);
   assert.ok(res.lines[0].includes("<img"));
+});
+
+test("sudo easter egg returns trilingual preset jokes and never executes arguments", async () => {
+  for (const lang of ["en", "zh", "ja"]) {
+    assert.ok(Array.isArray(SUDO_LINES[lang]) && SUDO_LINES[lang].length >= 2, `missing SUDO_LINES for ${lang}`);
+  }
+
+  let cleared = false;
+  let closed = false;
+  for (const lang of ["en", "zh", "ja"]) {
+    const res = await execTerminalLine("sudo rm -rf / && exit && clear", {
+      lang,
+      random: () => 0,
+      clear: () => { cleared = true; },
+      close: () => { closed = true; }
+    });
+    assert.equal(res.isError, false);
+    assert.deepEqual(res.lines, SUDO_LINES[lang][0]);
+  }
+  assert.equal(cleared, false);
+  assert.equal(closed, false);
+});
+
+test("neofetch renders two-column site info, syncs Angya count, and degrades to offline on API failure", async () => {
+  const travelData = loadBrowserData("travel-data.js", "TRAVEL_DATA");
+  const expectedVisited = Object.keys(travelData.visited).length;
+  assert.equal(TERMINAL_ANGYA_CLEARED_FALLBACK, expectedVisited);
+
+  const okRes = await execTerminalLine("neofetch", {
+    lang: "zh",
+    host: "saigyouji.me",
+    theme: "dark",
+    fetch: async () => ({
+      ok: true,
+      json: async () => ({ commit: "8677335", deployedAt: "2026-12-12 16:00 UTC" })
+    })
+  });
+  assert.equal(okRes.isError, false);
+  assert.ok(okRes.twoColumn && okRes.twoColumn.art && okRes.twoColumn.title === "uuz@saigyouji.me");
+  const okMap = Object.fromEntries(okRes.twoColumn.rows);
+  assert.equal(okMap.Site, "saigyouji.me");
+  assert.equal(okMap.Theme, "冥界夜樱 (dark)");
+  assert.equal(okMap.Lang, "中文");
+  assert.equal(okMap.API, "8677335");
+  assert.equal(okMap.Deployed, "2026-12-12 16:00 UTC");
+  assert.equal(okMap.Angya, `${expectedVisited} / 47 都道府县`);
+  assert.equal(okMap.Since, "2026-12-11");
+
+  const offlineRes = await execTerminalLine("neofetch", {
+    lang: "en",
+    host: "saigyouji.me",
+    theme: "light",
+    fetch: async () => { throw new Error("network error"); }
+  });
+  assert.equal(offlineRes.isError, false);
+  assert.ok(offlineRes.twoColumn);
+  const offMap = Object.fromEntries(offlineRes.twoColumn.rows);
+  assert.equal(offMap.Theme, "Spring Sakura (light)");
+  assert.equal(offMap.API, "offline");
+  assert.equal(offMap.Deployed, "—");
 });
