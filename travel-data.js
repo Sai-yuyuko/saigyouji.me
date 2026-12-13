@@ -205,7 +205,15 @@ window.TRAVEL_DATA = {
       regionsTitle: "Regional Progress",
       legendVisited: "Visited",
       legendSelected: "Selected",
-      legendUnvisited: "Unvisited"
+      legendUnvisited: "Unvisited",
+      shareBtn: "Share Card",
+      shareModalTitle: "Generate Share Card",
+      shareDark: "Midnight",
+      shareLight: "Spring",
+      shareDownload: "Download PNG",
+      shareNative: "Share Image",
+      shareDownloaded: "Saved PNG card",
+      shareShared: "Shared image"
     },
     zh: {
       siteTitle: "全国行脚 · 幽幽子的白玉楼",
@@ -226,7 +234,15 @@ window.TRAVEL_DATA = {
       regionsTitle: "各区域行脚进度",
       legendVisited: "已去过",
       legendSelected: "当前选中",
-      legendUnvisited: "未去过"
+      legendUnvisited: "未去过",
+      shareBtn: "生成分享图",
+      shareModalTitle: "生成全国行脚分享图",
+      shareDark: "夜樱深色",
+      shareLight: "春樱浅色",
+      shareDownload: "下载 PNG",
+      shareNative: "分享图片",
+      shareDownloaded: "已保存 PNG 分享图",
+      shareShared: "已调起系统分享"
     },
     ja: {
       siteTitle: "全国行脚 · 幽々子の白玉楼",
@@ -247,7 +263,15 @@ window.TRAVEL_DATA = {
       regionsTitle: "エリア別達成度",
       legendVisited: "訪問済",
       legendSelected: "選択中",
-      legendUnvisited: "未訪問"
+      legendUnvisited: "未訪問",
+      shareBtn: "シェア画像",
+      shareModalTitle: "全国行脚シェア画像",
+      shareDark: "夜桜ダーク",
+      shareLight: "春桜ライト",
+      shareDownload: "PNG を保存",
+      shareNative: "画像を共有",
+      shareDownloaded: "PNG 画像を保存しました",
+      shareShared: "画像を共有しました"
     }
   }
 };
