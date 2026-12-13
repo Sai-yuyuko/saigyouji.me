@@ -6,6 +6,7 @@ const vm = require("node:vm");
 
 const {
   CARD_FONT_FAMILY,
+  getCardFontStack,
   CARD_PRESETS,
   CARD_THEMES,
   CARD_COPY,
@@ -62,7 +63,11 @@ test("computeCardLayout provides crisp 2x presets for landscape (1200x630) and s
   assert.equal(land.width, 1200);
   assert.equal(land.height, 630);
   assert.equal(land.scale, 2);
-  assert.ok(land.mapBox.x + land.mapBox.size <= land.width);
+  assert.equal(land.header.x, land.pad);
+  assert.equal(land.progress.x, land.pad);
+  assert.equal(land.regions.x, land.pad);
+  assert.ok(land.mapBox.y >= 48);
+  assert.ok(land.width - (land.mapBox.x + land.mapBox.size) >= 56);
   assert.ok(land.mapBox.y + land.mapBox.size <= land.height);
 
   const sq = computeCardLayout("square");
@@ -89,6 +94,16 @@ test("card fonts, themes, filenames, and trilingual credits follow privacy and l
   assert.equal(CARD_FONT_FAMILY.toLowerCase().includes("geosans"), false);
   assert.ok(CARD_FONT_FAMILY.includes("Inter"));
   assert.ok(CARD_FONT_FAMILY.includes("Noto Sans SC"));
+
+  for (const lang of ["en", "zh", "ja"]) {
+    const titleFont = getCardFontStack(lang, true);
+    const bodyFont = getCardFontStack(lang, false);
+    assert.equal(titleFont.toLowerCase().includes("geosans"), false);
+    assert.equal(bodyFont.toLowerCase().includes("geosans"), false);
+    assert.ok(titleFont.includes("serif"));
+  }
+  assert.equal(getCardFontStack("ja", false).includes("Noto Sans SC"), false);
+  assert.equal(getCardFontStack("ja", true).includes("Noto Serif SC"), false);
 
   assert.ok(CARD_THEMES.dark && CARD_THEMES.light);
   assert.ok(CARD_PRESETS.landscape && CARD_PRESETS.square);

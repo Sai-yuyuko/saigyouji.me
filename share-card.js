@@ -15,8 +15,23 @@
     { name: { en: "Kyushu & Okinawa",  zh: "九州・冲绳",   ja: "九州・沖縄" },   codes: [40, 41, 42, 43, 44, 45, 46, 47] }
   ];
 
-  // Open-source / system font stack only (never GeosansLight in redistributed PNGs)
+  // Open-source / system font stacks per language (never GeosansLight in redistributed PNGs)
   const CARD_FONT_FAMILY = '"Inter", "Noto Sans SC", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif';
+
+  function getCardFontStack(lang, isTitle = false) {
+    if (isTitle) {
+      if (lang === "ja") return '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif';
+      if (lang === "zh") return '"Noto Serif SC", "Songti SC", "STSong", Georgia, serif';
+      return 'Georgia, "Noto Serif SC", serif';
+    }
+    if (lang === "ja") {
+      return '"Inter", "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans JP", system-ui, sans-serif';
+    }
+    if (lang === "zh") {
+      return '"Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+    }
+    return '"Inter", system-ui, -apple-system, sans-serif';
+  }
 
   const CARD_PRESETS = {
     landscape: { key: "landscape", width: 1200, height: 630, scale: 2 },
@@ -37,10 +52,10 @@
       accentSakura: "#f5a9c7",
       accentGold: "#f6c758",
       accentGoldGlow: "rgba(246, 199, 88, 0.35)",
-      mapUnvisited: "rgba(166, 154, 206, 0.24)",
-      mapStroke: "rgba(244, 195, 220, 0.34)",
+      mapUnvisited: "rgba(170, 158, 212, 0.27)",
+      mapStroke: "rgba(244, 206, 230, 0.48)",
       mapVisitedStroke: "#fff0be",
-      boundaryStroke: "rgba(244, 195, 220, 0.28)",
+      boundaryStroke: "rgba(244, 195, 220, 0.18)",
       barTrack: "rgba(166, 154, 206, 0.22)"
     },
     light: {
@@ -56,10 +71,10 @@
       accentSakura: "#b83c72",
       accentGold: "#d99214",
       accentGoldGlow: "rgba(217, 146, 20, 0.26)",
-      mapUnvisited: "rgba(128, 110, 158, 0.20)",
-      mapStroke: "rgba(98, 76, 128, 0.32)",
+      mapUnvisited: "rgba(128, 110, 158, 0.22)",
+      mapStroke: "rgba(98, 76, 128, 0.44)",
       mapVisitedStroke: "#fff8e0",
-      boundaryStroke: "rgba(98, 76, 128, 0.26)",
+      boundaryStroke: "rgba(98, 76, 128, 0.18)",
       barTrack: "rgba(128, 110, 158, 0.18)"
     }
   };
@@ -201,12 +216,12 @@
         height,
         scale,
         pad: 56,
-        mapBox: { x: 250, y: 155, size: 580 },
-        mapStrokeWidth: 1.05,
-        header: { x: 56, y: 68 },
-        progress: { x: 56, y: 748, width: 420 },
-        regions: { x: 520, y: 748, width: 504, rowGap: 38, cols: 2 },
-        footerY: height - 38
+        mapBox: { x: 266, y: 164, size: 548 },
+        mapStrokeWidth: 1.25,
+        header: { x: 56, y: 74 },
+        progress: { x: 56, y: 754, width: 420 },
+        regions: { x: 520, y: 754, width: 504, rowGap: 44, cols: 2 },
+        footerY: height - 40
       };
     }
 
@@ -215,13 +230,13 @@
       width,
       height,
       scale,
-      pad: 52,
-      mapBox: { x: 618, y: 46, size: 524 },
-      mapStrokeWidth: 1.15,
-      header: { x: 56, y: 72 },
-      progress: { x: 56, y: 186, width: 500 },
-      regions: { x: 56, y: 310, width: 500, rowGap: 42, cols: 2 },
-      footerY: height - 36
+      pad: 56,
+      mapBox: { x: 632, y: 56, size: 496 },
+      mapStrokeWidth: 1.35,
+      header: { x: 56, y: 78 },
+      progress: { x: 56, y: 204, width: 492 },
+      regions: { x: 56, y: 368, width: 492, rowGap: 52, cols: 2 },
+      footerY: height - 42
     };
   }
 
@@ -284,13 +299,16 @@
     // Apply outer svg-map matrix
     ctx.transform(...parsedMap.mapMatrix);
 
-    // Draw inset divider lines (Hokkaido / Okinawa)
+    // Draw inset divider lines (Hokkaido / Okinawa) as subtle dashed hairlines
     if (parsedMap.boundaryLines.length > 0) {
       ctx.save();
       ctx.transform(...parsedMap.boundaryMatrix);
       ctx.strokeStyle = palette.boundaryStroke;
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = 1.6;
       ctx.lineCap = "round";
+      if (typeof ctx.setLineDash === "function") {
+        ctx.setLineDash([7, 7]);
+      }
       parsedMap.boundaryLines.forEach((ln) => {
         ctx.beginPath();
         ctx.moveTo(ln.x1, ln.y1);
@@ -357,34 +375,37 @@
     const parsedMap = options.parsedMap || parseJapanMapSvg(options.svgString || "");
     drawMap(ctx, parsedMap, visitedSet, layout, palette);
 
+    const bodyFont = getCardFontStack(lang, false);
+    const titleFont = getCardFontStack(lang, true);
+
     // 3. Header
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = palette.accentSakura;
-    ctx.font = `600 14px ${CARD_FONT_FAMILY}`;
-    ctx.fillText(options.eyebrow || copy.eyebrow, layout.header.x, layout.header.y);
+    ctx.font = `600 14px ${bodyFont}`;
+    ctx.fillText(options.eyebrow || copy.eyebrow, layout.header.x, layout.header.y, layout.progress.width);
 
     ctx.fillStyle = palette.textPrimary;
-    ctx.font = `700 ${sizeKey === "square" ? 42 : 40}px ${CARD_FONT_FAMILY}`;
-    ctx.fillText(options.title || copy.title, layout.header.x, layout.header.y + 50);
+    ctx.font = `700 ${sizeKey === "square" ? 42 : 40}px ${titleFont}`;
+    ctx.fillText(options.title || copy.title, layout.header.x, layout.header.y + 54, layout.progress.width);
 
     // 4. Progress block (14 / 47 + bar)
     const prog = layout.progress;
     ctx.fillStyle = palette.accentGold;
-    ctx.font = `700 ${sizeKey === "square" ? 68 : 64}px ${CARD_FONT_FAMILY}`;
+    ctx.font = `700 ${sizeKey === "square" ? 68 : 66}px ${bodyFont}`;
     const countText = String(cleared);
     ctx.fillText(countText, prog.x, prog.y + 54);
     const countWidth = ctx.measureText(countText).width;
 
     ctx.fillStyle = palette.textMuted;
-    ctx.font = `500 28px ${CARD_FONT_FAMILY}`;
+    ctx.font = `500 28px ${bodyFont}`;
     ctx.fillText(` / ${total}`, prog.x + countWidth + 4, prog.y + 52);
 
     ctx.fillStyle = palette.textSecondary;
-    ctx.font = `500 16px ${CARD_FONT_FAMILY}`;
-    ctx.fillText(`${pct}% · ${copy.clearedSuffix}`, prog.x, prog.y + 84);
+    ctx.font = `500 16px ${bodyFont}`;
+    ctx.fillText(`${pct}% · ${copy.clearedSuffix}`, prog.x, prog.y + 84, prog.width);
 
     // Progress bar
-    const barY = prog.y + 100;
+    const barY = prog.y + 102;
     const barH = 10;
     drawRoundedRect(ctx, prog.x, barY, prog.width, barH, 999);
     ctx.fillStyle = palette.barTrack;
@@ -403,29 +424,29 @@
     // 5. Regional progress (2-column compact grid)
     const regBox = layout.regions;
     ctx.fillStyle = palette.textMuted;
-    ctx.font = `600 12px ${CARD_FONT_FAMILY}`;
+    ctx.font = `600 12px ${bodyFont}`;
     ctx.fillText(copy.regionsTitle, regBox.x, regBox.y + 12);
 
-    const colGap = 24;
+    const colGap = 26;
     const colW = (regBox.width - colGap) / 2;
     regionStats.forEach((reg, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const rx = regBox.x + col * (colW + colGap);
-      const ry = regBox.y + 36 + row * regBox.rowGap;
+      const ry = regBox.y + 42 + row * regBox.rowGap;
       const label = (reg.name && (reg.name[lang] || reg.name.en)) || "";
       const statStr = `${reg.done}/${reg.total}`;
 
-      ctx.fillStyle = palette.textSecondary;
-      ctx.font = `500 13px ${CARD_FONT_FAMILY}`;
-      ctx.fillText(label, rx, ry);
-
       ctx.fillStyle = reg.done > 0 ? palette.accentGold : palette.textMuted;
-      ctx.font = `600 13px ${CARD_FONT_FAMILY}`;
+      ctx.font = `600 13px ${bodyFont}`;
       const statW = ctx.measureText(statStr).width;
       ctx.fillText(statStr, rx + colW - statW, ry);
 
-      const miniBarY = ry + 9;
+      ctx.fillStyle = palette.textSecondary;
+      ctx.font = `500 13px ${bodyFont}`;
+      ctx.fillText(label, rx, ry, Math.max(40, colW - statW - 10));
+
+      const miniBarY = ry + 10;
       drawRoundedRect(ctx, rx, miniBarY, colW, 5, 999);
       ctx.fillStyle = palette.barTrack;
       ctx.fill();
@@ -437,17 +458,20 @@
       }
     });
 
-    // 6. Footer credits (site host + Geolonia MIT attribution)
+    // 6. Footer credits (aligned with left column, improved legibility)
     const host = options.siteHost || "saigyouji.me";
     const creditLeft = options.signature ? `${options.signature} · ${host}` : host;
     const creditRight = options.attribution || copy.creditMap;
 
-    ctx.fillStyle = palette.textMuted;
-    ctx.font = `500 13px ${CARD_FONT_FAMILY}`;
+    ctx.save();
+    ctx.globalAlpha = 0.86;
+    ctx.fillStyle = palette.textSecondary;
+    ctx.font = `500 14px ${bodyFont}`;
     ctx.fillText(creditLeft, layout.pad, layout.footerY);
 
     const rightW = ctx.measureText(creditRight).width;
     ctx.fillText(creditRight, layout.width - layout.pad - rightW, layout.footerY);
+    ctx.restore();
 
     ctx.restore();
     return layout;
@@ -459,7 +483,8 @@
     const loads = Promise.allSettled([
       document.fonts.load('700 48px "Inter"'),
       document.fonts.load('600 16px "Inter"'),
-      document.fonts.load('500 16px "Noto Sans SC"')
+      document.fonts.load('500 16px "Noto Sans SC"'),
+      document.fonts.load('700 42px "Noto Serif SC"')
     ]);
     await Promise.race([loads, timeout]);
   }
@@ -518,6 +543,7 @@
   const api = {
     DEFAULT_REGIONS,
     CARD_FONT_FAMILY,
+    getCardFontStack,
     CARD_PRESETS,
     CARD_THEMES,
     CARD_COPY,
