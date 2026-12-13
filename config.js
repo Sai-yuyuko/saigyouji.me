@@ -97,6 +97,22 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.9.1",
+      date: "2026.12.13",
+      type: "new",
+      items: {
+        en: [
+          "Where petals fall in silence, a single line waits for you to speak. No clicking, just typing. It knows only a few words, and never lies. Ask for root, and it will politely decline: only sakura here."
+        ],
+        zh: [
+          "樱落无声的地方，有一行灯在等你开口。不必点按，只需输入；它只懂几个词，却从不说谎。想要最高权限？抱歉，这里只有樱花。"
+        ],
+        ja: [
+          "桜の散る静けさの奥に、話しかけを待つ一行の灯り。クリックはいらない、打ち込むだけ。知る言葉は少なくても、嘘はつかない。root を求めても、返ってくるのは桜だけ。"
+        ]
+      }
+    },
+    {
       version: "v1.9",
       date: "2026.12.13",
       type: "new",
