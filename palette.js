@@ -43,6 +43,8 @@
       askSourcePreset: "Owner Preset",
       askSourceAi: "AI Generated · May make mistakes",
       askSessionBadge: (rem, mins) => `${rem}/5 left · ~${mins}m`,
+      askComposerMetaPending: "First AI question requires 1 quick visual check (unlocks 5 questions).",
+      askComposerMetaActive: (rem, mins) => `Verified · ${rem}/5 left (~${mins}m)`,
       askVerifyHint: "Complete one quick visual check to unlock 5 questions for 10 minutes.",
       askWaking: "Waking up verification server… (~20s on first load)",
       askVerifyBack: "← Cancel",
@@ -73,6 +75,8 @@
       askSourcePreset: "站长预设回答",
       askSourceAi: "AI 生成 · 仅供参考",
       askSessionBadge: (rem, mins) => `剩余 ${rem}/5 次 · 约 ${mins} 分钟`,
+      askComposerMetaPending: "自由提问需先完成 1 次视觉验证（解锁 10 分钟内 5 次提问）。",
+      askComposerMetaActive: (rem, mins) => `已通过验证 · 剩余 ${rem}/5 次（约 ${mins} 分钟）`,
       askVerifyHint: "完成一次视觉验证，即可解锁 10 分钟内连续提问 5 次。",
       askWaking: "正在唤醒验证服务…（首次冷启动约 20 秒）",
       askVerifyBack: "← 取消",
@@ -103,6 +107,8 @@
       askSourcePreset: "管理人の定型回答",
       askSourceAi: "AI 生成・誤りの可能性あり",
       askSessionBadge: (rem, mins) => `残り ${rem}/5 回 · 約 ${mins} 分`,
+      askComposerMetaPending: "自由質問は初回のみ視覚認証が必要です（10分間・5回分）。",
+      askComposerMetaActive: (rem, mins) => `認証済み · 残り ${rem}/5 回（約 ${mins} 分）`,
       askVerifyHint: "視覚認証を1回クリアすると、10分間最大5回まで質問できます。",
       askWaking: "認証サーバーを起動中…（初回は約20秒）",
       askVerifyBack: "← キャンセル",
@@ -678,6 +684,7 @@
   let askFaqRowEl = null;
   let askInputEl = null;
   let askSendBtn = null;
+  let askComposerMetaEl = null;
   let askNoteEl = null;
   let askVerifyHintEl = null;
   let askVerifySlot = null;
@@ -720,16 +727,25 @@
   }
 
   function updateAskSessionBadge() {
-    if (!askBadgeEl) return;
     const sess = readAskSession();
+    const copy = UI_COPY[getLang()] || UI_COPY.en;
     if (!sess) {
-      askBadgeEl.hidden = true;
+      if (askBadgeEl) askBadgeEl.hidden = true;
+      if (askComposerMetaEl) {
+        askComposerMetaEl.textContent = copy.askComposerMetaPending;
+        askComposerMetaEl.classList.remove("is-verified");
+      }
       return;
     }
-    const copy = UI_COPY[getLang()] || UI_COPY.en;
     const mins = Math.max(1, Math.ceil((sess.expiresAt - Date.now()) / 60000));
-    askBadgeEl.textContent = copy.askSessionBadge(sess.remaining, mins);
-    askBadgeEl.hidden = false;
+    if (askBadgeEl) {
+      askBadgeEl.textContent = copy.askSessionBadge(sess.remaining, mins);
+      askBadgeEl.hidden = false;
+    }
+    if (askComposerMetaEl) {
+      askComposerMetaEl.textContent = copy.askComposerMetaActive(sess.remaining, mins);
+      askComposerMetaEl.classList.add("is-verified");
+    }
   }
 
   function appendAskMessage(role, text, opts = {}) {
@@ -837,6 +853,7 @@
             <input id="ask-input" class="cmd-ask-input" type="text" maxlength="200" autocomplete="off" />
             <button id="ask-send" class="cmd-ask-btn" type="button" disabled>Send</button>
           </div>
+          <div id="ask-composer-meta" class="ask-composer-meta"></div>
           <div id="ask-note" class="ask-note-box"></div>
         </div>
 
@@ -859,6 +876,7 @@
     askFaqRowEl = askBackdrop.querySelector("#ask-faq-row");
     askInputEl = askBackdrop.querySelector("#ask-input");
     askSendBtn = askBackdrop.querySelector("#ask-send");
+    askComposerMetaEl = askBackdrop.querySelector("#ask-composer-meta");
     askNoteEl = askBackdrop.querySelector("#ask-note");
     askVerifyHintEl = askBackdrop.querySelector("#ask-verify-hint");
     askVerifySlot = askBackdrop.querySelector("#ask-verify-slot");
@@ -931,11 +949,23 @@
       showAskStage("verify");
       if (askVerifyBackBtn) askVerifyBackBtn.textContent = copy.askVerifyBack;
       if (askVerifyHintEl) askVerifyHintEl.textContent = copy.askWaking;
-      if (askVerifySlot) askVerifySlot.innerHTML = "";
+      if (askVerifySlot) {
+        askVerifySlot.innerHTML = "";
+        const wakingCard = document.createElement("div");
+        wakingCard.className = "ask-waking-card";
+        const dot = document.createElement("span");
+        dot.className = "ask-waking-dot";
+        dot.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.textContent = copy.askWaking;
+        wakingCard.append(dot, label);
+        askVerifySlot.appendChild(wakingCard);
+      }
 
       preloadVerifyScript().then(() => {
         if (!askVerifySlot || askVerifyStage.hidden) return;
         if (askVerifyHintEl) askVerifyHintEl.textContent = copy.askVerifyHint;
+        askVerifySlot.innerHTML = "";
         const widget = document.createElement("awmc-verify");
         widget.setAttribute("api-base", VERIFY_BASE);
         widget.setAttribute("types", "wire,note,motion");
