@@ -3,7 +3,17 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const { COMMANDS, PRESET_FAQS, matchCommands } = require("../palette.js");
+const {
+  COMMANDS,
+  PRESET_FAQS,
+  matchCommands,
+  TERMINAL_COMMANDS,
+  TERMINAL_WORKS_FALLBACK,
+  parseTerminalLine,
+  suggestTerminalCommand,
+  execTerminalLine,
+  completeTerminalInput
+} = require("../palette.js");
 
 function loadBrowserData(filename, globalName) {
   const code = fs.readFileSync(path.join(__dirname, "..", filename), "utf8");
@@ -89,4 +99,162 @@ test("preset FAQ counts stay in sync with projects-data.js, arcade-data.js, and 
     assert.ok(byId.rhythm.answer[lang].includes(gamesCount), `rhythm FAQ (${lang}) out of sync with ${gamesCount}`);
     assert.ok(byId.angya.answer[lang].includes(visitedCount), `angya FAQ (${lang}) out of sync with ${visitedCount}`);
   }
+});
+
+test("terminal entry stays hidden in command palette until developer mode is unlocked", () => {
+  const locked = matchCommands(COMMANDS, "terminal", false);
+  const unlocked = matchCommands(COMMANDS, "terminal", true);
+
+  assert.equal(locked.some((c) => c.id === "dev-terminal"), false);
+  assert.equal(unlocked.some((c) => c.id === "dev-terminal"), true);
+});
+
+test("every terminal command defines name, trilingual help, and run handler", () => {
+  assert.equal(TERMINAL_COMMANDS.length, 7);
+  const expectedNames = ["help", "whoami", "ls", "status", "version", "clear", "exit"];
+  assert.deepEqual(TERMINAL_COMMANDS.map((c) => c.name), expectedNames);
+
+  for (const cmd of TERMINAL_COMMANDS) {
+    assert.ok(typeof cmd.name === "string" && cmd.name.length > 0);
+    assert.ok(cmd.help && cmd.help.en && cmd.help.zh && cmd.help.ja, `missing trilingual help for ${cmd.name}`);
+    assert.equal(typeof cmd.run, "function", `missing run handler for ${cmd.name}`);
+  }
+});
+
+test("parseTerminalLine handles empty input, extra whitespace, and uppercase commands", () => {
+  assert.deepEqual(parseTerminalLine(""), { name: "", args: [], raw: "" });
+  assert.deepEqual(parseTerminalLine("   \t  "), { name: "", args: [], raw: "" });
+  assert.deepEqual(parseTerminalLine("  LS   works  "), { name: "ls", args: ["works"], raw: "LS   works" });
+  assert.deepEqual(parseTerminalLine("WHOAMI"), { name: "whoami", args: [], raw: "WHOAMI" });
+});
+
+test("execTerminalLine handles empty, unknown, case-insensitive, and trilingual commands", async () => {
+  const emptyRes = await execTerminalLine("   ");
+  assert.equal(emptyRes.empty, true);
+  assert.deepEqual(emptyRes.lines, []);
+
+  for (const lang of ["en", "zh", "ja"]) {
+    const unknown = await execTerminalLine("nonexistent-cmd", { lang });
+    assert.equal(unknown.isError, true);
+    assert.equal(unknown.lines.length, 1);
+    assert.ok(unknown.lines[0].includes("nonexistent-cmd"));
+
+    const helpRes = await execTerminalLine("  HELP  ", { lang });
+    assert.equal(helpRes.isError, false);
+    assert.equal(helpRes.lines.length, TERMINAL_COMMANDS.length);
+    assert.ok(helpRes.lines.some((l) => l.startsWith("status")));
+  }
+
+  const aliasHelp = await execTerminalLine("?", { lang: "en" });
+  assert.equal(aliasHelp.isError, false);
+  assert.equal(aliasHelp.lines.length, TERMINAL_COMMANDS.length);
+
+  const whoamiZh = await execTerminalLine("whoami", { lang: "zh" });
+  assert.equal(whoamiZh.isError, false);
+  assert.ok(whoamiZh.lines.some((l) => l.includes("Saigyouji UUZ")));
+});
+
+test("ls command lists works and stays in sync with projects-data.js", async () => {
+  const projectsData = loadBrowserData("projects-data.js", "PROJECTS_DATA");
+  assert.deepEqual(
+    TERMINAL_WORKS_FALLBACK.map((w) => ({ id: w.id, name: w.name, language: w.language })),
+    Array.from(projectsData.projects, (p) => ({ id: p.id, name: p.name, language: p.language }))
+  );
+
+  const rootLs = await execTerminalLine("ls", { lang: "en" });
+  assert.equal(rootLs.isError, false);
+  assert.ok(rootLs.lines[0].includes("ls works"));
+
+  const worksLs = await execTerminalLine("ls WORKS", { lang: "en" });
+  assert.equal(worksLs.isError, false);
+  assert.equal(worksLs.lines.length, projectsData.projects.length);
+  assert.ok(worksLs.lines.some((l) => l.includes("vrchat-whisper-osc")));
+
+  const badLs = await execTerminalLine("ls /secret", { lang: "ja" });
+  assert.equal(badLs.isError, true);
+  assert.ok(badLs.lines[0].includes("/secret"));
+});
+
+test("clear and exit invoke context callbacks", async () => {
+  let cleared = false;
+  let closed = false;
+
+  const clearRes = await execTerminalLine("clear", { clear: () => { cleared = true; } });
+  assert.equal(cleared, true);
+  assert.deepEqual(clearRes.lines, []);
+
+  const exitRes = await execTerminalLine("quit", { close: () => { closed = true; } });
+  assert.equal(closed, true);
+  assert.deepEqual(exitRes.lines, []);
+});
+
+test("async status and version commands format success and handle timeout/HTTP/network errors", async () => {
+  const okStatus = await execTerminalLine("status", {
+    lang: "en",
+    fetch: async () => ({ ok: true, json: async () => ({ mode: "coding", online: true }) })
+  });
+  assert.equal(okStatus.isError, false);
+  assert.ok(okStatus.lines.join("\n").includes('"mode": "coding"'));
+
+  const okVersion = await execTerminalLine("version", {
+    lang: "en",
+    fetch: async () => ({ ok: true, json: async () => ({ commit: "abc1234", deployedAt: "2026-12-13" }) })
+  });
+  assert.equal(okVersion.isError, false);
+  assert.ok(okVersion.lines.some((l) => l.includes("commit") && l.includes("abc1234")));
+
+  const httpErr = await execTerminalLine("status", {
+    lang: "zh",
+    fetch: async () => ({ ok: false, status: 503 })
+  });
+  assert.equal(httpErr.isError, true);
+  assert.ok(httpErr.lines[0].includes("HTTP 503"));
+
+  const timeoutErr = await execTerminalLine("version", {
+    lang: "en",
+    fetch: async () => {
+      const err = new Error("aborted");
+      err.name = "AbortError";
+      throw err;
+    }
+  });
+  assert.equal(timeoutErr.isError, true);
+  assert.ok(timeoutErr.lines[0].toLowerCase().includes("timed out"));
+
+  const netErr = await execTerminalLine("status", {
+    lang: "ja",
+    fetch: async () => { throw new Error("network down"); }
+  });
+  assert.equal(netErr.isError, true);
+  assert.ok(netErr.lines[0].length > 0);
+});
+
+test("completeTerminalInput supports command and ls target completion", () => {
+  assert.equal(completeTerminalInput("wh").value, "whoami");
+  assert.equal(completeTerminalInput("ls").value, "ls ");
+  assert.equal(completeTerminalInput("ls w").value, "ls works");
+  assert.deepEqual(completeTerminalInput("zzz").candidates, []);
+});
+
+test("suggestTerminalCommand recommends close typos (Levenshtein distance <= 2) in all languages", async () => {
+  assert.equal(suggestTerminalCommand("hrlp"), "help");
+  assert.equal(suggestTerminalCommand("staus"), "status");
+  assert.equal(suggestTerminalCommand("verison"), "version");
+  assert.equal(suggestTerminalCommand("zzzzzz"), null);
+
+  const en = await execTerminalLine("hrlp", { lang: "en" });
+  const zh = await execTerminalLine("hrlp", { lang: "zh" });
+  const ja = await execTerminalLine("hrlp", { lang: "ja" });
+
+  assert.equal(en.isError, true);
+  assert.ok(en.lines[0].includes("Did you mean 'help'?"));
+  assert.ok(zh.lines[0].includes("你是想输入 'help' 吗？"));
+  assert.ok(ja.lines[0].includes("'help' の入力ミスですか？"));
+});
+
+test("execTerminalLine treats HTML-like input strictly as plain text", async () => {
+  const payload = "<img src=x onerror=alert(1)>";
+  const res = await execTerminalLine(payload, { lang: "en" });
+  assert.equal(res.isError, true);
+  assert.ok(res.lines[0].includes("<img"));
 });

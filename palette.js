@@ -49,7 +49,23 @@
       askWaking: "Waking up verification server… (~20s on first load)",
       askVerifyBack: "← Cancel",
       askNoteMain: "Experimental AI · Gemini Free Tier · May make mistakes · Do not enter personal info.",
-      askNoteMailPrefix: "Prefer skipping visual verification? Email "
+      askNoteMailPrefix: "Prefer skipping visual verification? Email ",
+      termTitle: "Hakugyokurou Terminal",
+      termWelcome: "Hakugyokurou Read-Only Shell v1.0 — Type 'help' to list commands, or press Esc to close.",
+      termPlaceholder: "Type a command (e.g. help, status, ls works)…",
+      termHint: "Enter Run · Tab Complete · ↑↓ History · Esc Close",
+      termCloseAria: "Close terminal",
+      termInputAria: "Terminal command input",
+      termNotFound: (name) => `${name}: command not found. Try 'help'.`,
+      termNotFoundSuggest: (name, suggestion) => `${name}: command not found. Did you mean '${suggestion}'? Try 'help'.`,
+      termLsUsage: "Available targets: works  (try 'ls works')",
+      termLsNotFound: (target) => `ls: cannot access '${target}': No such virtual path. Try 'ls works'.`,
+      termWhoami: [
+        "Saigyouji UUZ · saigyouji.me (Hakugyokurou)",
+        "Interests: Unity · VRChat · Photography · Touhou · Rhythm Games · Coffee & Cooking",
+        "Languages: EN · 中文 · 日本語",
+        `Contact:   ${EMAIL}`
+      ]
     },
     zh: {
       placeholder: "输入命令或关键词搜索…",
@@ -81,7 +97,23 @@
       askWaking: "正在唤醒验证服务…（首次冷启动约 20 秒）",
       askVerifyBack: "← 取消",
       askNoteMain: "实验性 AI · Gemini 免费层 · 可能出错 · 请勿输入个人隐私。",
-      askNoteMailPrefix: "不想做视觉验证？可直接发邮件联系："
+      askNoteMailPrefix: "不想做视觉验证？可直接发邮件联系：",
+      termTitle: "白玉楼终端",
+      termWelcome: "白玉楼只读终端 v1.0 — 输入 'help' 查看命令列表，按 Esc 随时退出。",
+      termPlaceholder: "输入命令（如 help、status、ls works）…",
+      termHint: "Enter 执行 · Tab 补全 · ↑↓ 历史 · Esc 退出",
+      termCloseAria: "关闭终端",
+      termInputAria: "终端命令输入框",
+      termNotFound: (name) => `${name}: 未找到该命令，请输入 'help' 查看可用命令。`,
+      termNotFoundSuggest: (name, suggestion) => `${name}: 未找到该命令。你是想输入 '${suggestion}' 吗？也可输入 'help' 查看全部。`,
+      termLsUsage: "可查看目录：works（输入 'ls works' 查看作品列表）",
+      termLsNotFound: (target) => `ls: 无法访问 '${target}'：虚拟路径不存在，试试 'ls works'。`,
+      termWhoami: [
+        "Saigyouji UUZ · saigyouji.me（幽幽子的白玉楼）",
+        "兴趣：Unity · VRChat · 拍照 · 东方 Project · 音游 · 咖啡与烹饪",
+        "语言：中文 · EN · 日本語",
+        `联系：${EMAIL}`
+      ]
     },
     ja: {
       placeholder: "コマンドやキーワードを検索…",
@@ -113,7 +145,23 @@
       askWaking: "認証サーバーを起動中…（初回は約20秒）",
       askVerifyBack: "← キャンセル",
       askNoteMain: "実験的 AI · Gemini 無料枠 · 誤りの可能性あり · 個人情報は入力しないでください。",
-      askNoteMailPrefix: "視覚認証が難しい場合はメールでご連絡ください："
+      askNoteMailPrefix: "視覚認証が難しい場合はメールでご連絡ください：",
+      termTitle: "白玉楼ターミナル",
+      termWelcome: "白玉楼 読み取り専用シェル v1.0 — 'help' でコマンド一覧、Esc で閉じます。",
+      termPlaceholder: "コマンドを入力（例: help, status, ls works）…",
+      termHint: "Enter 実行 · Tab 補完 · ↑↓ 履歴 · Esc 閉じる",
+      termCloseAria: "ターミナルを閉じる",
+      termInputAria: "ターミナルコマンド入力",
+      termNotFound: (name) => `${name}: コマンドが見つかりません。'help' で一覧を確認してください。`,
+      termNotFoundSuggest: (name, suggestion) => `${name}: コマンドが見つかりません。'${suggestion}' の入力ミスですか？ 'help' で一覧を確認できます。`,
+      termLsUsage: "利用可能な対象: works（'ls works' で制作物一覧を表示）",
+      termLsNotFound: (target) => `ls: '${target}' にアクセスできません。'ls works' をお試しください。`,
+      termWhoami: [
+        "Saigyouji UUZ · saigyouji.me（幽々子の白玉楼）",
+        "興味：Unity · VRChat · 写真撮影 · 東方Project · 音ゲー · コーヒー・料理",
+        "言語：日本語 · EN · 中文",
+        `連絡先：${EMAIL}`
+      ]
     }
   };
 
@@ -220,6 +268,7 @@
   }
 
   let openAskModalFn = () => {};
+  let openTerminalModalFn = () => {};
 
   // Data-driven command registry
   const COMMANDS = [
@@ -341,6 +390,13 @@
       title: { en: "Ask Site Assistant ✨", zh: "问问白玉楼小助手 ✨", ja: "サイトアシスタントに質問 ✨" },
       keywords: ["ask", "ai", "gemini", "assistant", "chat", "rag", "助手", "提问", "问答", "質問"],
       run: () => openAskModalFn()
+    },
+    {
+      id: "dev-terminal",
+      devOnly: true,
+      title: { en: "Open Terminal >_", zh: "打开命令行终端 >_", ja: "ターミナルを開く >_" },
+      keywords: ["terminal", "cli", "shell", "console", "bash", "cmd", "终端", "命令行", "ターミナル"],
+      run: () => openTerminalModalFn()
     },
     {
       id: "dev-sakura-storm",
@@ -483,8 +539,297 @@
     });
   }
 
+  // Fallback works summary for pages that do not load projects-data.js (synced by unit test)
+  const TERMINAL_WORKS_FALLBACK = [
+    { id: "vrchat-whisper-osc", name: "vrchat-whisper-osc", language: "Python", stack: ["Faster-Whisper", "CUDA", "VRChat OSC"] },
+    { id: "ArcSF", name: "ArcSF", language: "TypeScript", stack: ["TypeScript", "React", "WebAssembly"] },
+    { id: "cv-screen-trigger", name: "cv-screen-trigger", language: "Python", stack: ["Python", "OpenCV", "mss"] },
+    { id: "VRChatCaptureTranslator", name: "VRChatCaptureTranslator", language: "C#", stack: ["C#", ".NET 4.8", "SteamVR"] },
+    { id: "gemini-adk-labs", name: "gemini-adk-labs", language: "Python", stack: ["Gemini API", "Function Calling", "ADK"] },
+    { id: "saigyouji.me", name: "saigyouji.me Ecosystem", language: "JavaScript", stack: ["Cloudflare Workers", "Workers KV", "GitHub Pages"] }
+  ];
+
+  function getTerminalWorks(ctx) {
+    if (ctx && Array.isArray(ctx.works)) return ctx.works;
+    if (isBrowser && window.PROJECTS_DATA && Array.isArray(window.PROJECTS_DATA.projects)) {
+      return window.PROJECTS_DATA.projects;
+    }
+    return TERMINAL_WORKS_FALLBACK;
+  }
+
+  async function fetchTerminalJson(url, ctx) {
+    const lang = (ctx && ctx.lang) || getLang();
+    const copy = UI_COPY[lang] || UI_COPY.en;
+    const fetchFn = (ctx && ctx.fetch) || (typeof fetch === "function" ? fetch : null);
+    if (!fetchFn) {
+      return { ok: false, error: copy.apiError };
+    }
+    const timeoutMs = (ctx && typeof ctx.timeoutMs === "number") ? ctx.timeoutMs : 4000;
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const res = await fetchFn(url, controller ? { signal: controller.signal } : {});
+      if (!res || !res.ok) {
+        const status = res && typeof res.status === "number" ? res.status : "ERR";
+        return { ok: false, error: `${copy.apiError} (HTTP ${status})` };
+      }
+      const data = await res.json();
+      return { ok: true, data };
+    } catch (err) {
+      return { ok: false, error: err && err.name === "AbortError" ? copy.apiTimeout : copy.apiError };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  // Strictly read-only terminal command registry (v1)
+  const TERMINAL_COMMANDS = [
+    {
+      name: "help",
+      aliases: ["?"],
+      help: {
+        en: "List available commands",
+        zh: "列出所有可用命令",
+        ja: "利用可能なコマンド一覧を表示"
+      },
+      run: (_, ctx) => {
+        const lang = (ctx && ctx.lang) || getLang();
+        return TERMINAL_COMMANDS.map((cmd) => `${cmd.name.padEnd(10)}${cmd.help[lang] || cmd.help.en}`);
+      }
+    },
+    {
+      name: "whoami",
+      aliases: [],
+      help: {
+        en: "About the site owner",
+        zh: "关于站长",
+        ja: "管理人について"
+      },
+      run: (_, ctx) => {
+        const lang = (ctx && ctx.lang) || getLang();
+        const copy = UI_COPY[lang] || UI_COPY.en;
+        return copy.termWhoami.slice();
+      }
+    },
+    {
+      name: "ls",
+      aliases: [],
+      help: {
+        en: "List virtual directory (try: ls works)",
+        zh: "查看虚拟目录（例如：ls works）",
+        ja: "仮想ディレクトリを表示（例: ls works）"
+      },
+      run: (args, ctx) => {
+        const lang = (ctx && ctx.lang) || getLang();
+        const copy = UI_COPY[lang] || UI_COPY.en;
+        const target = (args[0] || "").trim().toLowerCase();
+        if (!target || target === "." || target === "~") {
+          return [copy.termLsUsage];
+        }
+        if (target === "works" || target === "works/" || target === "projects") {
+          const works = getTerminalWorks(ctx);
+          return works.map((item) => {
+            const label = String(item.name || item.id || "").padEnd(26);
+            const langTag = item.language ? `[${item.language}]`.padEnd(13) : "";
+            const stack = Array.isArray(item.stack) ? item.stack.slice(0, 3).join(", ") : "";
+            return `${label}${langTag}${stack}`.trimEnd();
+          });
+        }
+        return { lines: [copy.termLsNotFound(args[0])], isError: true };
+      }
+    },
+    {
+      name: "status",
+      aliases: [],
+      async: true,
+      help: {
+        en: "Fetch live /status from saigyouji-api",
+        zh: "获取线上实时状态 (/status)",
+        ja: "ライブステータス (/status) を取得"
+      },
+      run: async (_, ctx) => {
+        const apiBase = (ctx && ctx.apiBase) || API_BASE;
+        const res = await fetchTerminalJson(`${apiBase}/status`, ctx);
+        if (!res.ok) return { lines: [res.error], isError: true };
+        return JSON.stringify(res.data, null, 2).split("\n");
+      }
+    },
+    {
+      name: "version",
+      aliases: [],
+      async: true,
+      help: {
+        en: "Fetch backend /version info",
+        zh: "查看后端部署版本 (/version)",
+        ja: "バックエンドのバージョン (/version) を確認"
+      },
+      run: async (_, ctx) => {
+        const apiBase = (ctx && ctx.apiBase) || API_BASE;
+        const res = await fetchTerminalJson(`${apiBase}/version`, ctx);
+        if (!res.ok) return { lines: [res.error], isError: true };
+        const data = res.data;
+        if (data && typeof data === "object" && !Array.isArray(data)) {
+          return Object.entries(data).map(([k, v]) => `${String(k).padEnd(12)}${typeof v === "object" ? JSON.stringify(v) : String(v)}`);
+        }
+        return [String(data)];
+      }
+    },
+    {
+      name: "clear",
+      aliases: ["cls"],
+      help: {
+        en: "Clear terminal output",
+        zh: "清空终端输出",
+        ja: "ターミナル出力をクリア"
+      },
+      run: (_, ctx) => {
+        if (ctx && typeof ctx.clear === "function") ctx.clear();
+        return [];
+      }
+    },
+    {
+      name: "exit",
+      aliases: ["quit"],
+      help: {
+        en: "Close terminal window",
+        zh: "关闭终端窗口",
+        ja: "ターミナルを閉じる"
+      },
+      run: (_, ctx) => {
+        if (ctx && typeof ctx.close === "function") ctx.close();
+        return [];
+      }
+    }
+  ];
+
+  function parseTerminalLine(line) {
+    const trimmed = String(line || "").trim();
+    if (!trimmed) return { name: "", args: [], raw: "" };
+    const parts = trimmed.split(/\s+/);
+    return {
+      name: parts[0].toLowerCase(),
+      args: parts.slice(1),
+      raw: trimmed
+    };
+  }
+
+  function findTerminalCommand(name) {
+    const key = String(name || "").toLowerCase();
+    if (!key) return null;
+    return TERMINAL_COMMANDS.find(
+      (cmd) => cmd.name === key || (Array.isArray(cmd.aliases) && cmd.aliases.includes(key))
+    ) || null;
+  }
+
+  function levenshteinDistance(a, b) {
+    const s = String(a || "");
+    const t = String(b || "");
+    if (s === t) return 0;
+    if (!s.length) return t.length;
+    if (!t.length) return s.length;
+    let prev = Array.from({ length: t.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= s.length; i++) {
+      const curr = [i];
+      for (let j = 1; j <= t.length; j++) {
+        const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+        curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      }
+      prev = curr;
+    }
+    return prev[t.length];
+  }
+
+  function suggestTerminalCommand(input) {
+    const key = String(input || "").trim().toLowerCase();
+    if (!key) return null;
+    let bestName = null;
+    let bestDist = Infinity;
+    for (const cmd of TERMINAL_COMMANDS) {
+      const dist = levenshteinDistance(key, cmd.name);
+      if (dist <= 2 && dist < cmd.name.length && dist < bestDist) {
+        bestDist = dist;
+        bestName = cmd.name;
+      }
+    }
+    return bestName;
+  }
+
+  async function execTerminalLine(line, ctx = {}) {
+    const parsed = parseTerminalLine(line);
+    if (!parsed.name) {
+      return { lines: [], isError: false, empty: true };
+    }
+    const lang = ctx.lang || getLang();
+    const copy = UI_COPY[lang] || UI_COPY.en;
+    const cmd = findTerminalCommand(parsed.name);
+    if (!cmd) {
+      const suggestion = suggestTerminalCommand(parsed.name);
+      const msg = suggestion
+        ? copy.termNotFoundSuggest(parsed.name, suggestion)
+        : copy.termNotFound(parsed.name);
+      return { lines: [msg], isError: true, empty: false };
+    }
+    const result = await cmd.run(parsed.args, { ...ctx, lang });
+    if (result && !Array.isArray(result) && typeof result === "object") {
+      const lines = Array.isArray(result.lines) ? result.lines.map(String) : [];
+      return { lines, isError: Boolean(result.isError), empty: false };
+    }
+    if (Array.isArray(result)) {
+      return { lines: result.map(String), isError: false, empty: false };
+    }
+    return { lines: result ? [String(result)] : [], isError: false, empty: false };
+  }
+
+  function completeTerminalInput(input) {
+    const raw = String(input || "");
+    const trimmedStart = raw.replace(/^\s+/, "");
+    if (!trimmedStart) return { value: raw, candidates: TERMINAL_COMMANDS.map((c) => c.name) };
+
+    const endsWithSpace = /\s$/.test(trimmedStart);
+    const parts = trimmedStart.split(/\s+/);
+
+    if (parts.length === 1 && !endsWithSpace) {
+      const prefix = parts[0].toLowerCase();
+      const matches = TERMINAL_COMMANDS.map((c) => c.name).filter((n) => n.startsWith(prefix));
+      if (matches.length === 0) return { value: raw, candidates: [] };
+      if (matches.length === 1) {
+        const suffix = matches[0] === "ls" ? " " : "";
+        return { value: `${matches[0]}${suffix}`, candidates: matches };
+      }
+      let common = matches[0];
+      for (let i = 1; i < matches.length; i++) {
+        while (common && !matches[i].startsWith(common)) {
+          common = common.slice(0, -1);
+        }
+      }
+      return { value: common || raw, candidates: matches };
+    }
+
+    if (parts[0].toLowerCase() === "ls") {
+      const argPrefix = endsWithSpace ? "" : (parts[1] || "").toLowerCase();
+      const targets = ["works"];
+      const matches = targets.filter((t) => t.startsWith(argPrefix));
+      if (matches.length === 1) {
+        return { value: `ls ${matches[0]}`, candidates: matches };
+      }
+      return { value: raw, candidates: matches };
+    }
+
+    return { value: raw, candidates: [] };
+  }
+
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { COMMANDS, PRESET_FAQS, matchCommands };
+    module.exports = {
+      COMMANDS,
+      PRESET_FAQS,
+      matchCommands,
+      TERMINAL_COMMANDS,
+      TERMINAL_WORKS_FALLBACK,
+      parseTerminalLine,
+      suggestTerminalCommand,
+      execTerminalLine,
+      completeTerminalInput
+    };
   }
   if (!isBrowser) return;
 
@@ -1187,6 +1532,265 @@
 
   openAskModalFn = openAskModal;
 
+  // ==========================================================================
+  // 3. Developer Mode Read-Only Terminal Dialog
+  // ==========================================================================
+  let termBackdrop = null;
+  let termTitleEl = null;
+  let termCloseBtn = null;
+  let termLogEl = null;
+  let termInputEl = null;
+  let termQuickRowEl = null;
+  let termHintEl = null;
+  let termLastFocused = null;
+  let termHistory = [];
+  let termHistoryIndex = -1;
+  let termDraft = "";
+  let termBusy = false;
+
+  const TERM_PROMPT = "uuz@saigyouji:~$";
+  const TERM_QUICK_CMDS = ["help", "whoami", "ls works", "status", "version", "clear"];
+
+  function appendTermLine(text, variant = "") {
+    if (!termLogEl) return null;
+    const line = document.createElement("div");
+    line.className = variant ? `term-line term-line--${variant}` : "term-line";
+    line.textContent = text;
+    termLogEl.appendChild(line);
+    termLogEl.scrollTop = termLogEl.scrollHeight;
+    return line;
+  }
+
+  function appendTermCommandEcho(raw) {
+    if (!termLogEl) return;
+    const row = document.createElement("div");
+    row.className = "term-line term-line--cmd";
+    const promptSpan = document.createElement("span");
+    promptSpan.className = "term-prompt";
+    promptSpan.textContent = TERM_PROMPT;
+    const cmdSpan = document.createElement("span");
+    cmdSpan.className = "term-cmd-text";
+    cmdSpan.textContent = ` ${raw}`;
+    row.append(promptSpan, cmdSpan);
+    termLogEl.appendChild(row);
+    termLogEl.scrollTop = termLogEl.scrollHeight;
+  }
+
+  function clearTermLog() {
+    if (termLogEl) termLogEl.textContent = "";
+  }
+
+  async function runTermCommand(rawLine) {
+    if (termBusy) return;
+    const parsed = parseTerminalLine(rawLine);
+    if (!parsed.name) return;
+
+    appendTermCommandEcho(parsed.raw);
+    if (termHistory[termHistory.length - 1] !== parsed.raw) {
+      termHistory.push(parsed.raw);
+      if (termHistory.length > 50) termHistory.shift();
+    }
+    termHistoryIndex = -1;
+    termDraft = "";
+    if (termInputEl) termInputEl.value = "";
+
+    const cmd = findTerminalCommand(parsed.name);
+    const copy = UI_COPY[getLang()] || UI_COPY.en;
+    let loadingLine = null;
+    if (cmd && cmd.async) {
+      termBusy = true;
+      if (termInputEl) termInputEl.disabled = true;
+      loadingLine = appendTermLine(copy.loadingApi, "muted");
+    }
+
+    try {
+      const result = await execTerminalLine(parsed.raw, {
+        lang: getLang(),
+        clear: clearTermLog,
+        close: closeTerminalModal
+      });
+      if (loadingLine && loadingLine.parentNode) loadingLine.remove();
+      result.lines.forEach((l) => appendTermLine(l, result.isError ? "error" : ""));
+    } finally {
+      if (loadingLine && loadingLine.parentNode) loadingLine.remove();
+      termBusy = false;
+      if (termInputEl) {
+        termInputEl.disabled = false;
+        if (termBackdrop && !termBackdrop.hidden) termInputEl.focus();
+      }
+    }
+  }
+
+  function ensureTerminalDom() {
+    if (termBackdrop) return;
+    termBackdrop = document.createElement("div");
+    termBackdrop.className = "term-backdrop";
+    termBackdrop.hidden = true;
+    termBackdrop.innerHTML = `
+      <div class="card term-dialog" role="dialog" aria-modal="true" aria-labelledby="term-modal-title">
+        <div class="term-head">
+          <div class="term-head-left">
+            <span class="term-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <h2 id="term-modal-title" class="term-title">Hakugyokurou Terminal</h2>
+          </div>
+          <button id="term-close" class="icon-btn" type="button" aria-label="Close terminal">✕</button>
+        </div>
+        <div id="term-log" class="term-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
+        <div class="term-input-row">
+          <span class="term-prompt" aria-hidden="true">${TERM_PROMPT}</span>
+          <input id="term-input" class="term-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        </div>
+        <div id="term-quick-row" class="term-quick-row" aria-label="Quick commands"></div>
+        <div id="term-hint" class="term-hint"></div>
+      </div>
+    `;
+    document.body.appendChild(termBackdrop);
+
+    termTitleEl = termBackdrop.querySelector("#term-modal-title");
+    termCloseBtn = termBackdrop.querySelector("#term-close");
+    termLogEl = termBackdrop.querySelector("#term-log");
+    termInputEl = termBackdrop.querySelector("#term-input");
+    termQuickRowEl = termBackdrop.querySelector("#term-quick-row");
+    termHintEl = termBackdrop.querySelector("#term-hint");
+
+    if (termQuickRowEl) {
+      TERM_QUICK_CMDS.forEach((cmdText) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "term-quick-chip";
+        btn.textContent = cmdText;
+        btn.addEventListener("click", () => runTermCommand(cmdText));
+        termQuickRowEl.appendChild(btn);
+      });
+    }
+
+    if (termCloseBtn) termCloseBtn.addEventListener("click", closeTerminalModal);
+    termBackdrop.addEventListener("click", (e) => {
+      if (e.target === termBackdrop) closeTerminalModal();
+    });
+
+    if (termLogEl) {
+      termLogEl.addEventListener("click", () => {
+        const sel = window.getSelection ? String(window.getSelection()) : "";
+        if (!sel && termInputEl && !termInputEl.disabled) termInputEl.focus();
+      });
+    }
+
+    if (termInputEl) {
+      termInputEl.addEventListener("keydown", (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === "Enter") {
+          e.preventDefault();
+          runTermCommand(termInputEl.value);
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "l") {
+          e.preventDefault();
+          clearTermLog();
+          return;
+        }
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (!termHistory.length) return;
+          if (termHistoryIndex === -1) {
+            termDraft = termInputEl.value;
+            termHistoryIndex = termHistory.length - 1;
+          } else if (termHistoryIndex > 0) {
+            termHistoryIndex -= 1;
+          }
+          termInputEl.value = termHistory[termHistoryIndex];
+          return;
+        }
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (termHistoryIndex === -1) return;
+          if (termHistoryIndex < termHistory.length - 1) {
+            termHistoryIndex += 1;
+            termInputEl.value = termHistory[termHistoryIndex];
+          } else {
+            termHistoryIndex = -1;
+            termInputEl.value = termDraft;
+          }
+          return;
+        }
+        if (e.key === "Tab" && !e.shiftKey && termInputEl.value.trim().length > 0) {
+          const comp = completeTerminalInput(termInputEl.value);
+          if (comp.value !== termInputEl.value) {
+            e.preventDefault();
+            termInputEl.value = comp.value;
+          } else if (comp.candidates.length > 1) {
+            e.preventDefault();
+            appendTermLine(comp.candidates.join("   "), "muted");
+          }
+        }
+      });
+    }
+
+    termBackdrop.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeTerminalModal();
+        return;
+      }
+      if (e.key === "Tab") {
+        const dialog = termBackdrop.querySelector(".term-dialog");
+        if (!dialog) return;
+        const focusables = Array.from(
+          dialog.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+    });
+  }
+
+  function openTerminalModal() {
+    ensureTerminalDom();
+    termLastFocused = document.activeElement;
+    const copy = UI_COPY[getLang()] || UI_COPY.en;
+    if (termTitleEl) termTitleEl.textContent = copy.termTitle;
+    if (termCloseBtn) termCloseBtn.setAttribute("aria-label", copy.termCloseAria);
+    if (termInputEl) {
+      termInputEl.placeholder = copy.termPlaceholder;
+      termInputEl.setAttribute("aria-label", copy.termInputAria);
+    }
+    if (termHintEl) termHintEl.textContent = copy.termHint;
+
+    if (termLogEl) {
+      if (termLogEl.children.length === 0) {
+        appendTermLine(copy.termWelcome, "welcome");
+      } else {
+        const welcomeEl = termLogEl.querySelector(".term-line--welcome");
+        if (welcomeEl) welcomeEl.textContent = copy.termWelcome;
+      }
+    }
+
+    setModalOverlayState(termBackdrop);
+    termBackdrop.hidden = false;
+    requestAnimationFrame(() => termInputEl && !termInputEl.disabled && termInputEl.focus());
+  }
+
+  function closeTerminalModal() {
+    if (!termBackdrop || termBackdrop.hidden) return;
+    termBackdrop.hidden = true;
+    setModalOverlayState(null);
+    if (termLastFocused && document.contains(termLastFocused) && typeof termLastFocused.focus === "function") {
+      termLastFocused.focus();
+    }
+  }
+
+  openTerminalModalFn = openTerminalModal;
+
   // Direct #ask hash entry on any page (initial load + in-page links like Changelog)
   function checkAskHash() {
     if (window.location.hash === "#ask") {
@@ -1214,6 +1818,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.isComposing || e.keyCode === 229) return;
     if (askBackdrop && !askBackdrop.hidden) return;
+    if (termBackdrop && !termBackdrop.hidden) return;
 
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
