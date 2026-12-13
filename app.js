@@ -61,6 +61,7 @@
   let liveTrack = null;
   let liveArtist = null;
   let siteViews = null;
+  let bgmPlaying = false;
   let changelogExpanded = false;
 
   const getLocale = () => i18nMap[currentLang] || i18nMap.en || {};
@@ -99,7 +100,7 @@
       text = formatListeningTrack(liveTrack, liveArtist);
       isLive = true;
       ringMode = "music";
-    } else if (typeof bgmPlaying !== "undefined" && bgmPlaying) {
+    } else if (bgmPlaying) {
       ringMode = "music";
     }
 
@@ -636,7 +637,6 @@
     return `${mins}:${String(secs).padStart(2, "0")}`;
   }
 
-  let bgmPlaying = false;
   let isSeeking = false;
   let audioEl = null;
   let audioCtx = null;
