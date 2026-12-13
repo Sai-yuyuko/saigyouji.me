@@ -60,6 +60,12 @@
       termNotFoundSuggest: (name, suggestion) => `${name}: command not found. Did you mean '${suggestion}'? Try 'help'.`,
       termLsUsage: "Available targets: works  (try 'ls works')",
       termLsNotFound: (target) => `ls: cannot access '${target}': No such virtual path. Try 'ls works'.`,
+      termCatUsage: "Usage: cat <file>  (try 'cat now')",
+      termCatNotFound: (target) => `cat: ${target}: No such virtual file. Try 'cat now'.`,
+      termThemeUsage: "Usage: theme [dark|light|toggle]",
+      termThemeSwitched: (label) => `Theme → ${label}`,
+      termLangUsage: (cur) => `Current language: ${cur} · Usage: lang <en|zh|ja>`,
+      termLangSwitched: (label) => `Language → ${label}`,
       termWhoami: [
         "Saigyouji UUZ · saigyouji.me (Hakugyokurou)",
         "Interests: Unity · VRChat · Photography · Touhou · Rhythm Games · Coffee & Cooking",
@@ -108,6 +114,12 @@
       termNotFoundSuggest: (name, suggestion) => `${name}: 未找到该命令。你是想输入 '${suggestion}' 吗？也可输入 'help' 查看全部。`,
       termLsUsage: "可查看目录：works（输入 'ls works' 查看作品列表）",
       termLsNotFound: (target) => `ls: 无法访问 '${target}'：虚拟路径不存在，试试 'ls works'。`,
+      termCatUsage: "用法：cat <文件>（试试 'cat now'）",
+      termCatNotFound: (target) => `cat: ${target}: 虚拟文件不存在，试试 'cat now'。`,
+      termThemeUsage: "用法：theme [dark|light|toggle]",
+      termThemeSwitched: (label) => `主题已切换 → ${label}`,
+      termLangUsage: (cur) => `当前语言：${cur} · 用法：lang <en|zh|ja>`,
+      termLangSwitched: (label) => `语言已切换 → ${label}`,
       termWhoami: [
         "Saigyouji UUZ · saigyouji.me（幽幽子的白玉楼）",
         "兴趣：Unity · VRChat · 拍照 · 东方 Project · 音游 · 咖啡与烹饪",
@@ -156,6 +168,12 @@
       termNotFoundSuggest: (name, suggestion) => `${name}: コマンドが見つかりません。'${suggestion}' の入力ミスですか？ 'help' で一覧を確認できます。`,
       termLsUsage: "利用可能な対象: works（'ls works' で制作物一覧を表示）",
       termLsNotFound: (target) => `ls: '${target}' にアクセスできません。'ls works' をお試しください。`,
+      termCatUsage: "使い方: cat <ファイル>（'cat now' を試してください）",
+      termCatNotFound: (target) => `cat: ${target}: 仮想ファイルが見つかりません。'cat now' をお試しください。`,
+      termThemeUsage: "使い方: theme [dark|light|toggle]",
+      termThemeSwitched: (label) => `テーマ切替 → ${label}`,
+      termLangUsage: (cur) => `現在の言語: ${cur} · 使い方: lang <en|zh|ja>`,
+      termLangSwitched: (label) => `言語切替 → ${label}`,
       termWhoami: [
         "Saigyouji UUZ · saigyouji.me（幽々子の白玉楼）",
         "興味：Unity · VRChat · 写真撮影 · 東方Project · 音ゲー · コーヒー・料理",
@@ -675,6 +693,110 @@
     return TERMINAL_ANGYA_CLEARED_FALLBACK;
   }
 
+  const TERMINAL_VIRTUAL_FILES = {
+    now: {
+      en: [
+        "# now — What I'm tinkering with lately",
+        "- Polishing saigyouji.me (Dev Mode terminal, Angya Path2D share cards)",
+        "- Maintaining japan-angya-map open-source 47-prefecture template",
+        "- Exploring Unity / VRChat tools & rhythm game sessions",
+        "- Off-screen: brewing pour-over coffee & trying new recipes"
+      ],
+      zh: [
+        "# now — 最近在折腾什么",
+        "- 打磨 saigyouji.me（开发者模式终端、全国行脚 Path2D 分享图）",
+        "- 维护独立开源的日本 47 县行脚地图模板 japan-angya-map",
+        "- 折腾 Unity / VRChat 小工具与日常打音游",
+        "- 线下：手冲咖啡、研究新菜谱，计划下一次行脚"
+      ],
+      ja: [
+        "# now — 最近取り組んでいること",
+        "- saigyouji.me の機能拡張（開発者ターミナル・全国行脚シェア画像）",
+        "- 47都道府県マップ雛形 japan-angya-map のメンテナンス",
+        "- Unity / VRChat ツール制作と音ゲープレイ",
+        "- オフライン：ハンドドリップ珈琲と料理、次の行脚計画"
+      ]
+    },
+    "/etc/shiroyuki": {
+      hidden: true,
+      en: [
+        "# /etc/shiroyuki — Hakugyokurou Boundary Configuration",
+        "realm        = Netherworld · Hakugyokurou",
+        "saigyou_ayakashi = sealed",
+        "petals       = endless",
+        "tea_status   = always_warm",
+        "root_access  = denied (only sakura here)",
+        "",
+        "\"Flowers are beautiful because they fade, yet the moment they bloom is still my favorite.\""
+      ],
+      zh: [
+        "# /etc/shiroyuki — 白玉楼境界配置",
+        "realm        = 冥界 · 白玉楼",
+        "西行妖       = 封印中",
+        "樱吹雪       = 永不停歇",
+        "茶席温度     = 恒温微暖",
+        "root_access  = denied（此处只有樱花）",
+        "",
+        "「花因凋零而美，但我最喜欢的还是它绽放的瞬间。」"
+      ],
+      ja: [
+        "# /etc/shiroyuki — 白玉楼 境界設定",
+        "realm        = 冥界・白玉楼",
+        "西行妖       = 封印中",
+        "桜吹雪       = 止まない",
+        "お茶の温度   = いつも温かい",
+        "root_access  = denied（ここにあるのは桜だけ）",
+        "",
+        "「花は散るから美しい、でも咲く瞬間が一番好き。」"
+      ]
+    }
+  };
+
+  function applyThemeFromTerminal(target, ctx) {
+    const current = getThemeKey(ctx);
+    const next = target === "dark" || target === "light"
+      ? target
+      : (current === "dark" ? "light" : "dark");
+    if (ctx && typeof ctx.setTheme === "function") {
+      ctx.setTheme(next);
+      return next;
+    }
+    if (isBrowser) {
+      if (next !== current) {
+        const btn = document.getElementById("theme-toggle");
+        if (btn) btn.click();
+        else {
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch {}
+        }
+      }
+    }
+    return next;
+  }
+
+  function applyLangFromTerminal(nextLang, ctx) {
+    if (ctx && typeof ctx.setLang === "function") {
+      ctx.setLang(nextLang);
+      return;
+    }
+    triggerLangSwitch(nextLang);
+  }
+
+  function triggerSakuraFromTerminal(ctx) {
+    const reduced = (ctx && typeof ctx.reducedMotion === "boolean")
+      ? ctx.reducedMotion
+      : Boolean(isBrowser && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (reduced) return false;
+    if (ctx && typeof ctx.triggerSakura === "function") {
+      ctx.triggerSakura();
+      return true;
+    }
+    if (isBrowser) {
+      window.dispatchEvent(new CustomEvent("saigyouji:sakura-storm"));
+    }
+    return true;
+  }
+
   function getThemeKey(ctx) {
     if (ctx && (ctx.theme === "light" || ctx.theme === "dark")) return ctx.theme;
     if (isBrowser && document.documentElement.getAttribute("data-theme") === "light") return "light";
@@ -806,6 +928,129 @@
           return Object.entries(data).map(([k, v]) => `${String(k).padEnd(12)}${typeof v === "object" ? JSON.stringify(v) : String(v)}`);
         }
         return [String(data)];
+      }
+    },
+    {
+      name: "cat",
+      aliases: [],
+      help: {
+        en: "Read a virtual file (try: cat now)",
+        zh: "读取虚拟文件（例如：cat now）",
+        ja: "仮想ファイルを表示（例: cat now）"
+      },
+      run: (args, ctx) => {
+        const lang = (ctx && ctx.lang) || getLang();
+        const copy = UI_COPY[lang] || UI_COPY.en;
+        const rawArg = (args[0] || "").trim();
+        if (!rawArg) return [copy.termCatUsage];
+        const normalized = rawArg.replace(/^(\.\/|~\/)/, "").toLowerCase();
+        const file = TERMINAL_VIRTUAL_FILES[normalized];
+        if (!file) return { lines: [copy.termCatNotFound(rawArg)], isError: true };
+        return (file[lang] || file.en).slice();
+      }
+    },
+    {
+      name: "ping",
+      aliases: [],
+      async: true,
+      help: {
+        en: "Measure live RTT latency to saigyouji-api",
+        zh: "测试到 saigyouji-api 的实时延迟 (RTT ms)",
+        ja: "saigyouji-api への往復遅延 (RTT ms) を計測"
+      },
+      run: async (_, ctx) => {
+        const lang = (ctx && ctx.lang) || getLang();
+        const copy = UI_COPY[lang] || UI_COPY.en;
+        const apiBase = (ctx && ctx.apiBase) || API_BASE;
+        const fetchFn = (ctx && ctx.fetch) || (typeof fetch === "function" ? fetch : null);
+        if (!fetchFn) return { lines: [copy.apiError], isError: true };
+        const nowFn = (ctx && typeof ctx.perfNow === "function")
+          ? ctx.perfNow
+          : () => (typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now());
+        const timeoutMs = (ctx && typeof ctx.timeoutMs === "number") ? ctx.timeoutMs : 4000;
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        const hostLabel = apiBase.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+        const t0 = nowFn();
+        try {
+          const res = await fetchFn(`${apiBase}/version`, {
+            cache: "no-store",
+            ...(controller ? { signal: controller.signal } : {})
+          });
+          const rtt = Math.max(0, Math.round(nowFn() - t0));
+          if (!res || !res.ok) {
+            const status = res && typeof res.status === "number" ? res.status : "ERR";
+            return { lines: [`PING ${hostLabel}`, `${copy.apiError} (HTTP ${status}, ${rtt} ms)`], isError: true };
+          }
+          return [
+            `PING saigyouji-api (${hostLabel})`,
+            `HTTP ${res.status} OK · rtt=${rtt} ms`
+          ];
+        } catch (err) {
+          return {
+            lines: [err && err.name === "AbortError" ? copy.apiTimeout : copy.apiError],
+            isError: true
+          };
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+    },
+    {
+      name: "sakura",
+      aliases: [],
+      help: {
+        en: "Trigger Hakugyokurou sakura storm 🌸",
+        zh: "发动白玉楼樱吹雪 🌸",
+        ja: "白玉楼の桜吹雪を発動 🌸"
+      },
+      run: (_, ctx) => {
+        const lang = (ctx && ctx.lang) || getLang();
+        const copy = UI_COPY[lang] || UI_COPY.en;
+        const triggered = triggerSakuraFromTerminal(ctx);
+        return [triggered ? copy.stormStarted : copy.stormReduced];
+      }
+    },
+    {
+      name: "theme",
+      aliases: [],
+      help: {
+        en: "Switch theme (dark | light | toggle)",
+        zh: "切换夜樱 / 春樱主题 (dark | light)",
+        ja: "テーマ切替 (dark | light | toggle)"
+      },
+      run: (args, ctx) => {
+        const lang = (ctx && ctx.lang) || getLang();
+        const copy = UI_COPY[lang] || UI_COPY.en;
+        const labels = NEOFETCH_LABELS[lang] || NEOFETCH_LABELS.en;
+        const arg = (args[0] || "toggle").trim().toLowerCase();
+        if (arg !== "dark" && arg !== "light" && arg !== "toggle") {
+          return { lines: [copy.termThemeUsage], isError: true };
+        }
+        const next = applyThemeFromTerminal(arg, ctx);
+        const label = next === "light" ? labels.themeLight : labels.themeDark;
+        return [copy.termThemeSwitched(label)];
+      }
+    },
+    {
+      name: "lang",
+      aliases: [],
+      help: {
+        en: "Switch site language (en | zh | ja)",
+        zh: "切换站点语言 (en | zh | ja)",
+        ja: "表示言語を切替 (en | zh | ja)"
+      },
+      run: (args, ctx) => {
+        const curLang = (ctx && ctx.lang) || getLang();
+        const curCopy = UI_COPY[curLang] || UI_COPY.en;
+        const arg = (args[0] || "").trim().toLowerCase();
+        if (!arg) return [curCopy.termLangUsage(curLang)];
+        if (!UI_COPY[arg]) return { lines: [curCopy.termLangUsage(curLang)], isError: true };
+        applyLangFromTerminal(arg, ctx);
+        const nextCopy = UI_COPY[arg];
+        const nextLabels = NEOFETCH_LABELS[arg] || NEOFETCH_LABELS.en;
+        if (ctx && typeof ctx.refreshUi === "function") ctx.refreshUi(arg);
+        return [nextCopy.termLangSwitched(nextLabels.langName)];
       }
     },
     {
@@ -998,8 +1243,8 @@
       const matches = visibleNames.filter((n) => n.startsWith(prefix));
       if (matches.length === 0) return { value: raw, candidates: [] };
       if (matches.length === 1) {
-        const suffix = matches[0] === "ls" ? " " : "";
-        return { value: `${matches[0]}${suffix}`, candidates: matches };
+        const needsArg = ["ls", "cat", "theme", "lang"].includes(matches[0]);
+        return { value: `${matches[0]}${needsArg ? " " : ""}`, candidates: matches };
       }
       let common = matches[0];
       for (let i = 1; i < matches.length; i++) {
@@ -1010,12 +1255,18 @@
       return { value: common || raw, candidates: matches };
     }
 
-    if (parts[0].toLowerCase() === "ls") {
-      const argPrefix = endsWithSpace ? "" : (parts[1] || "").toLowerCase();
-      const targets = ["works"];
-      const matches = targets.filter((t) => t.startsWith(argPrefix));
+    const cmdKey = parts[0].toLowerCase();
+    const argPrefix = endsWithSpace ? "" : (parts[1] || "").toLowerCase();
+    const argTargets = {
+      ls: ["works"],
+      cat: ["now"],
+      theme: ["dark", "light", "toggle"],
+      lang: ["en", "zh", "ja"]
+    };
+    if (argTargets[cmdKey]) {
+      const matches = argTargets[cmdKey].filter((t) => t.startsWith(argPrefix));
       if (matches.length === 1) {
-        return { value: `ls ${matches[0]}`, candidates: matches };
+        return { value: `${cmdKey} ${matches[0]}`, candidates: matches };
       }
       return { value: raw, candidates: matches };
     }
@@ -1031,6 +1282,7 @@
       TERMINAL_COMMANDS,
       TERMINAL_WORKS_FALLBACK,
       TERMINAL_ANGYA_CLEARED_FALLBACK,
+      TERMINAL_VIRTUAL_FILES,
       SUDO_LINES,
       formatDeployedTime,
       formatSiteUptime,
@@ -1865,7 +2117,8 @@
       const result = await execTerminalLine(parsed.raw, {
         lang: getLang(),
         clear: clearTermLog,
-        close: closeTerminalModal
+        close: closeTerminalModal,
+        refreshUi: syncTerminalCopy
       });
       if (loadingLine && loadingLine.parentNode) loadingLine.remove();
       if (result.twoColumn) {
@@ -2017,10 +2270,9 @@
     });
   }
 
-  function openTerminalModal() {
-    ensureTerminalDom();
-    termLastFocused = document.activeElement;
-    const copy = UI_COPY[getLang()] || UI_COPY.en;
+  function syncTerminalCopy(langOverride) {
+    const lang = langOverride || getLang();
+    const copy = UI_COPY[lang] || UI_COPY.en;
     if (termTitleEl) termTitleEl.textContent = copy.termTitle;
     if (termCloseBtn) termCloseBtn.setAttribute("aria-label", copy.termCloseAria);
     if (termInputEl) {
@@ -2028,14 +2280,20 @@
       termInputEl.setAttribute("aria-label", copy.termInputAria);
     }
     if (termHintEl) termHintEl.textContent = copy.termHint;
-
     if (termLogEl) {
-      if (termLogEl.children.length === 0) {
-        appendTermLine(copy.termWelcome, "welcome");
-      } else {
-        const welcomeEl = termLogEl.querySelector(".term-line--welcome");
-        if (welcomeEl) welcomeEl.textContent = copy.termWelcome;
-      }
+      const welcomeEl = termLogEl.querySelector(".term-line--welcome");
+      if (welcomeEl) welcomeEl.textContent = copy.termWelcome;
+    }
+  }
+
+  function openTerminalModal() {
+    ensureTerminalDom();
+    termLastFocused = document.activeElement;
+    const copy = UI_COPY[getLang()] || UI_COPY.en;
+    syncTerminalCopy();
+
+    if (termLogEl && termLogEl.children.length === 0) {
+      appendTermLine(copy.termWelcome, "welcome");
     }
 
     setModalOverlayState(termBackdrop);

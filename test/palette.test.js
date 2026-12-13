@@ -10,6 +10,7 @@ const {
   TERMINAL_COMMANDS,
   TERMINAL_WORKS_FALLBACK,
   TERMINAL_ANGYA_CLEARED_FALLBACK,
+  TERMINAL_VIRTUAL_FILES,
   SUDO_LINES,
   formatDeployedTime,
   formatSiteUptime,
@@ -115,7 +116,7 @@ test("terminal entry stays hidden in command palette until developer mode is unl
 
 test("every terminal command defines name, trilingual help, and run handler", () => {
   const visible = TERMINAL_COMMANDS.filter((c) => !c.hidden);
-  const expectedVisible = ["help", "whoami", "ls", "status", "version", "clear", "exit", "neofetch"];
+  const expectedVisible = ["help", "whoami", "ls", "status", "version", "cat", "ping", "sakura", "theme", "lang", "clear", "exit", "neofetch"];
   assert.deepEqual(visible.map((c) => c.name), expectedVisible);
   assert.ok(TERMINAL_COMMANDS.some((c) => c.name === "sudo" && c.hidden === true));
   assert.ok(TERMINAL_COMMANDS.some((c) => c.name === "neofetch" && !c.hidden));
@@ -237,11 +238,103 @@ test("async status and version commands format success and handle timeout/HTTP/n
   assert.ok(netErr.lines[0].length > 0);
 });
 
-test("completeTerminalInput supports command and ls target completion", () => {
+test("completeTerminalInput supports command and argument completion", () => {
   assert.equal(completeTerminalInput("wh").value, "whoami");
   assert.equal(completeTerminalInput("ls").value, "ls ");
   assert.equal(completeTerminalInput("ls w").value, "ls works");
+  assert.equal(completeTerminalInput("cat n").value, "cat now");
+  assert.equal(completeTerminalInput("theme d").value, "theme dark");
+  assert.equal(completeTerminalInput("lang j").value, "lang ja");
   assert.deepEqual(completeTerminalInput("zzz").candidates, []);
+});
+
+test("cat reads virtual files (now and hidden /etc/shiroyuki) in all languages", async () => {
+  for (const key of ["now", "/etc/shiroyuki"]) {
+    const file = TERMINAL_VIRTUAL_FILES[key];
+    assert.ok(file && file.en.length && file.zh.length && file.ja.length, `missing trilingual virtual file: ${key}`);
+  }
+
+  const nowRes = await execTerminalLine("cat ./now", { lang: "zh" });
+  assert.equal(nowRes.isError, false);
+  assert.ok(nowRes.lines[0].includes("now"));
+
+  const secretRes = await execTerminalLine("cat /etc/shiroyuki", { lang: "ja" });
+  assert.equal(secretRes.isError, false);
+  assert.ok(secretRes.lines.some((l) => l.includes("/etc/shiroyuki")));
+
+  const missingRes = await execTerminalLine("cat /etc/passwd", { lang: "en" });
+  assert.equal(missingRes.isError, true);
+  assert.ok(missingRes.lines[0].includes("/etc/passwd"));
+});
+
+test("ping measures RTT latency and handles errors gracefully", async () => {
+  let tick = 100;
+  const okPing = await execTerminalLine("ping", {
+    lang: "en",
+    perfNow: () => { tick += 42; return tick; },
+    fetch: async () => ({ ok: true, status: 200 })
+  });
+  assert.equal(okPing.isError, false);
+  assert.ok(okPing.lines.some((l) => l.includes("rtt=42 ms")));
+
+  const failPing = await execTerminalLine("ping", {
+    lang: "zh",
+    fetch: async () => {
+      const err = new Error("aborted");
+      err.name = "AbortError";
+      throw err;
+    }
+  });
+  assert.equal(failPing.isError, true);
+  assert.ok(failPing.lines[0].includes("超时"));
+});
+
+test("sakura, theme, and lang commands reuse site actions and respect reduced motion", async () => {
+  let stormCount = 0;
+  const stormOk = await execTerminalLine("sakura", {
+    lang: "zh",
+    reducedMotion: false,
+    triggerSakura: () => { stormCount += 1; }
+  });
+  assert.equal(stormOk.isError, false);
+  assert.equal(stormCount, 1);
+
+  const stormSkipped = await execTerminalLine("sakura", {
+    lang: "en",
+    reducedMotion: true,
+    triggerSakura: () => { stormCount += 1; }
+  });
+  assert.equal(stormSkipped.isError, false);
+  assert.equal(stormCount, 1);
+  assert.ok(stormSkipped.lines[0].toLowerCase().includes("reduced motion"));
+
+  let activeTheme = "dark";
+  const themeRes = await execTerminalLine("theme light", {
+    lang: "en",
+    theme: activeTheme,
+    setTheme: (next) => { activeTheme = next; }
+  });
+  assert.equal(themeRes.isError, false);
+  assert.equal(activeTheme, "light");
+  assert.ok(themeRes.lines[0].includes("Spring Sakura"));
+
+  const badTheme = await execTerminalLine("theme neon", { lang: "en" });
+  assert.equal(badTheme.isError, true);
+
+  let activeLang = "en";
+  let refreshedLang = "";
+  const langRes = await execTerminalLine("lang ja", {
+    lang: activeLang,
+    setLang: (next) => { activeLang = next; },
+    refreshUi: (next) => { refreshedLang = next; }
+  });
+  assert.equal(langRes.isError, false);
+  assert.equal(activeLang, "ja");
+  assert.equal(refreshedLang, "ja");
+  assert.ok(langRes.lines[0].includes("日本語"));
+
+  const badLang = await execTerminalLine("lang fr", { lang: "en" });
+  assert.equal(badLang.isError, true);
 });
 
 test("suggestTerminalCommand recommends close typos (Levenshtein distance <= 2) in all languages", async () => {
