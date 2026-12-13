@@ -37,16 +37,17 @@
       apiError: "Service temporarily unavailable. Please try again shortly.",
       askTitle: "Site Assistant",
       askWelcome: "Pick a quick question below for an instant answer, or type your own to ask the AI assistant.",
-      askPlaceholder: "Other questions? Ask AI (1 quick check)…",
+      askPlaceholder: "Ask something else…",
       askSend: "Ask AI",
       askThinking: "Thinking…",
       askSourcePreset: "Owner Preset",
       askSourceAi: "AI Generated · May make mistakes",
-      askSessionBadge: (rem, mins) => `${rem} left · ~${mins}m`,
+      askSessionBadge: (rem, mins) => `${rem}/5 left · ~${mins}m`,
       askVerifyHint: "Complete one quick visual check to unlock 5 questions for 10 minutes.",
-      askWaking: "Waking up verification server (first load may take ~20s)…",
-      askVerifyBack: "← Back",
-      askNote: `Experimental AI assistant (Gemini Free Tier) · May make mistakes · Do not enter personal info · Prefer direct contact without visual CAPTCHA? Email ${EMAIL}.`
+      askWaking: "Waking up verification server… (~20s on first load)",
+      askVerifyBack: "← Cancel",
+      askNoteMain: "Experimental AI · Gemini Free Tier · May make mistakes · Do not enter personal info.",
+      askNoteMailPrefix: "Prefer skipping visual verification? Email "
     },
     zh: {
       placeholder: "输入命令或关键词搜索…",
@@ -66,16 +67,17 @@
       apiError: "服务暂时不可用，请稍后再试。",
       askTitle: "白玉楼小助手",
       askWelcome: "直接点击下方常见问题可秒出预设回答（免验证），或在下方自由提问让 AI 助手回答。",
-      askPlaceholder: "其他问题？问问 AI 助手（需 1 次验证）…",
+      askPlaceholder: "还有其他问题？直接输入…",
       askSend: "问 AI",
       askThinking: "正在思考…",
       askSourcePreset: "站长预设回答",
       askSourceAi: "AI 生成 · 仅供参考",
-      askSessionBadge: (rem, mins) => `还可提问 ${rem} 次 · 约 ${mins} 分钟`,
+      askSessionBadge: (rem, mins) => `剩余 ${rem}/5 次 · 约 ${mins} 分钟`,
       askVerifyHint: "完成一次视觉验证，即可解锁 10 分钟内连续提问 5 次。",
-      askWaking: "正在唤醒验证服务（免费容器首次唤醒可能需要约 20 秒）…",
-      askVerifyBack: "← 返回对话",
-      askNote: `实验性 AI 小助手（Gemini 免费层，提问可能用于改进产品）· 回答仅供参考，请勿输入个人隐私 · 不便完成视觉验证可直接发邮件至 ${EMAIL}。`
+      askWaking: "正在唤醒验证服务…（首次冷启动约 20 秒）",
+      askVerifyBack: "← 取消",
+      askNoteMain: "实验性 AI · Gemini 免费层 · 可能出错 · 请勿输入个人隐私。",
+      askNoteMailPrefix: "不想做视觉验证？可直接发邮件联系："
     },
     ja: {
       placeholder: "コマンドやキーワードを検索…",
@@ -95,16 +97,17 @@
       apiError: "一時的に接続できませんでした。しばらくしてお試しください。",
       askTitle: "白玉楼アシスタント",
       askWelcome: "下のよくある質問は認証なしで即答します。自由な質問は下の入力欄から AI に聞けます。",
-      askPlaceholder: "その他の質問を AI に聞く（初回のみ認証）…",
+      askPlaceholder: "他の質問を入力…",
       askSend: "AI に聞く",
       askThinking: "考え中…",
       askSourcePreset: "管理人の定型回答",
       askSourceAi: "AI 生成・誤りの可能性あり",
-      askSessionBadge: (rem, mins) => `残り ${rem} 回 · 約 ${mins} 分`,
+      askSessionBadge: (rem, mins) => `残り ${rem}/5 回 · 約 ${mins} 分`,
       askVerifyHint: "視覚認証を1回クリアすると、10分間最大5回まで質問できます。",
-      askWaking: "認証サーバーを起動中（初回は20秒ほどかかる場合があります）…",
-      askVerifyBack: "← 戻る",
-      askNote: `実験的 AI アシスタント（Gemini 無料枠）· 誤りがある場合があります。個人情報は入力しないでください · 視覚認証が難しい場合は ${EMAIL} までご連絡ください。`
+      askWaking: "認証サーバーを起動中…（初回は約20秒）",
+      askVerifyBack: "← キャンセル",
+      askNoteMain: "実験的 AI · Gemini 無料枠 · 誤りの可能性あり · 個人情報は入力しないでください。",
+      askNoteMailPrefix: "視覚認証が難しい場合はメールでご連絡ください："
     }
   };
 
@@ -403,7 +406,7 @@
     },
     {
       id: "flagship",
-      question: { en: "Show me your favorite project", zh: "最得意的作品是哪个？", ja: "一番のおすすめ制作物は？" },
+      question: { en: "Which project are you proudest of?", zh: "最得意的作品是哪个？", ja: "一番おすすめの制作物は？" },
       answer: {
         en: "Two highlights: vrchat-whisper-osc (100% offline GPU/CPU speech-to-text for VRChat OSC with CJK/emoji-safe UTF-16 trimming) and ArcSF (browser-local SQLite WebAssembly tracker for 760+ Arcaea charts with zero uploads).",
         zh: "最推荐看两个：一个是主推项目 vrchat-whisper-osc（100% 离线语音转 VRChat 字幕，严格兼容中日文与 Emoji 截断）；另一个是可以直接在线体验的 ArcSF（纯浏览器 Wasm 解析 st3 存档，不上传任何数据）。",
@@ -731,14 +734,29 @@
 
   function appendAskMessage(role, text, opts = {}) {
     if (!askMessagesEl) return null;
+    const copy = UI_COPY[getLang()] || UI_COPY.en;
     const bubble = document.createElement("div");
     bubble.className = `ask-msg ask-msg--${role}`;
 
-    if (opts.sourceBadge) {
-      const badge = document.createElement("div");
-      badge.className = `ask-msg-source${opts.isAi ? " ask-msg-source--ai" : ""}`;
-      badge.textContent = opts.sourceBadge;
-      bubble.appendChild(badge);
+    if (role === "bot") {
+      const head = document.createElement("div");
+      head.className = "ask-msg-head";
+      const avatarDot = document.createElement("span");
+      avatarDot.className = "ask-bot-avatar";
+      avatarDot.setAttribute("aria-hidden", "true");
+      avatarDot.textContent = "🌸";
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "ask-bot-name";
+      nameSpan.textContent = copy.askTitle;
+      head.append(avatarDot, nameSpan);
+
+      if (opts.sourceBadge) {
+        const badge = document.createElement("span");
+        badge.className = `ask-msg-source${opts.isAi ? " ask-msg-source--ai" : ""}`;
+        badge.textContent = opts.sourceBadge;
+        head.appendChild(badge);
+      }
+      bubble.appendChild(head);
     }
 
     const body = document.createElement("div");
@@ -781,6 +799,7 @@
           isAi: false,
           link: faq.link
         });
+        askFaqRowEl.classList.add("is-compact");
       });
       askFaqRowEl.appendChild(btn);
     });
@@ -816,9 +835,9 @@
           <div id="ask-faq-row" class="ask-faq-row" aria-label="Quick preset questions"></div>
           <div class="ask-composer">
             <input id="ask-input" class="cmd-ask-input" type="text" maxlength="200" autocomplete="off" />
-            <button id="ask-send" class="cmd-ask-btn" type="button">Send</button>
+            <button id="ask-send" class="cmd-ask-btn" type="button" disabled>Send</button>
           </div>
-          <p id="ask-note" class="cmd-ask-note"></p>
+          <div id="ask-note" class="ask-note-box"></div>
         </div>
 
         <div id="ask-stage-verify" class="ask-stage" hidden>
@@ -898,7 +917,11 @@
         }
       } finally {
         if (timer) clearTimeout(timer);
-        if (askSendBtn) askSendBtn.disabled = false;
+        if (askInputEl && askSendBtn) {
+          const hasText = askInputEl.value.trim().length > 0;
+          askSendBtn.disabled = !hasText;
+          askSendBtn.classList.toggle("is-ready", hasText);
+        }
         if (askMessagesEl) askMessagesEl.scrollTop = askMessagesEl.scrollHeight;
       }
     }
@@ -930,10 +953,18 @@
       });
     }
 
+    function syncSendButtonState() {
+      if (!askInputEl || !askSendBtn) return;
+      const hasText = askInputEl.value.trim().length > 0;
+      askSendBtn.disabled = !hasText;
+      askSendBtn.classList.toggle("is-ready", hasText);
+    }
+
     function handleAskSubmit() {
       if (!askInputEl || !askSendBtn || askSendBtn.disabled) return;
       const q = askInputEl.value.trim();
       if (!q) return;
+      if (askFaqRowEl) askFaqRowEl.classList.add("is-compact");
       const sess = readAskSession();
       if (sess) {
         callAskApi(q, { sessionToken: sess.token });
@@ -944,6 +975,7 @@
 
     if (askSendBtn) askSendBtn.addEventListener("click", handleAskSubmit);
     if (askInputEl) {
+      askInputEl.addEventListener("input", syncSendButtonState);
       askInputEl.addEventListener("keydown", (e) => {
         if (e.isComposing || e.keyCode === 229) return;
         if (e.key === "Enter") {
@@ -974,7 +1006,26 @@
     if (askTitleEl) askTitleEl.textContent = copy.askTitle;
     if (askInputEl) askInputEl.placeholder = copy.askPlaceholder;
     if (askSendBtn) askSendBtn.textContent = copy.askSend;
-    if (askNoteEl) askNoteEl.textContent = copy.askNote;
+    if (askNoteEl) {
+      askNoteEl.innerHTML = "";
+      const line1 = document.createElement("p");
+      line1.className = "ask-note-line";
+      line1.textContent = copy.askNoteMain;
+      const line2 = document.createElement("p");
+      line2.className = "ask-note-line ask-note-mail";
+      line2.appendChild(document.createTextNode(copy.askNoteMailPrefix));
+      const mailLink = document.createElement("a");
+      mailLink.href = `mailto:${EMAIL}`;
+      mailLink.textContent = EMAIL;
+      line2.appendChild(mailLink);
+      askNoteEl.append(line1, line2);
+    }
+
+    if (askSendBtn && askInputEl) {
+      const hasText = askInputEl.value.trim().length > 0;
+      askSendBtn.disabled = !hasText;
+      askSendBtn.classList.toggle("is-ready", hasText);
+    }
 
     if (askMessagesEl && askMessagesEl.children.length === 0) {
       appendAskMessage("bot", copy.askWelcome);
