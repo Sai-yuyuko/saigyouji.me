@@ -2210,7 +2210,7 @@ body.modal-open {
   max-height: 48vh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 14px 16px;
+  padding: 18px 16px 14px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2220,6 +2220,11 @@ body.modal-open {
   cursor: text;
   scrollbar-width: thin;
   scrollbar-color: rgba(245, 169, 199, 0.28) transparent;
+}
+
+.term-log.is-scrolled {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 100%);
 }
 
 .term-line {

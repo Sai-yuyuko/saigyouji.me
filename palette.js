@@ -557,19 +557,86 @@
     en: [
       ["[sudo] password for uuz:", "uuz is not in the sudoers file. This incident will be reported to Yuyuko."],
       ["No root here. Only sakura."],
-      ["Permission denied: this action requires Hakugyokurou admin approval."]
+      ["Permission denied: this action requires Hakugyokurou admin approval."],
+      ["sudo: unable to elevate — cherry blossoms do not obey root."],
+      ["Nice try! This shell is strictly read-only, even with sudo."],
+      ["[sudo] access denied. Have a cup of tea at Hakugyokurou instead."]
     ],
     zh: [
       ["[sudo] uuz 的密码：", "uuz 不在 sudoers 文件中。此事将被报告给幽幽子。"],
       ["这里是白玉楼，没有 root，只有樱花。"],
-      ["权限不足：此操作需要冥界管理员批准。"]
+      ["权限不足：此操作需要冥界管理员批准。"],
+      ["sudo: 提权失败——漫天樱吹雪可不听 root 指挥。"],
+      ["想得美！哪怕加上 sudo，这里也依然是只读终端。"],
+      ["[sudo] 拒绝访问。不如先在白玉楼喝杯热茶吧。"]
     ],
     ja: [
       ["[sudo] uuz のパスワード:", "uuz は sudoers に載っていません。この件は幽々子に報告されます。"],
       ["ここに root はありません。あるのは桜だけです。"],
-      ["権限がありません：白玉楼管理者の承認が必要です。"]
+      ["権限がありません：白玉楼管理者の承認が必要です。"],
+      ["sudo: 権限昇格に失敗しました——桜吹雪は root に従いません。"],
+      ["おしい！sudo を付けてもここは読み取り専用シェルです。"],
+      ["[sudo] アクセス拒否。白玉楼でお茶でもいかがですか？"]
     ]
   };
+
+  let lastSudoIndex = -1;
+  function pickSudoLine(pool, randomFn) {
+    if (!Array.isArray(pool) || pool.length === 0) return [];
+    if (pool.length === 1) return pool[0].slice();
+    const raw = typeof randomFn === "function" ? randomFn() : Math.random();
+    const clamped = Math.min(0.999999, Math.max(0, Number.isFinite(raw) ? raw : 0));
+    const hasPrev = lastSudoIndex >= 0 && lastSudoIndex < pool.length;
+    let idx = Math.floor(clamped * (hasPrev ? pool.length - 1 : pool.length));
+    if (hasPrev && idx >= lastSudoIndex) idx += 1;
+    lastSudoIndex = idx;
+    return pool[idx].slice();
+  }
+
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function formatDeployedTime(isoStr, lang = "en", nowMs = Date.now()) {
+    const ts = Date.parse(isoStr);
+    if (!Number.isFinite(ts)) return String(isoStr);
+    const d = new Date(ts);
+    const utcStr = `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())} UTC`;
+    const diffMs = Math.max(0, nowMs - ts);
+    const mins = Math.floor(diffMs / 60000);
+    const hours = Math.floor(diffMs / 3600000);
+    const days = Math.floor(diffMs / 86400000);
+
+    let rel;
+    if (lang === "zh") {
+      if (mins < 1) rel = "刚刚";
+      else if (mins < 60) rel = `约 ${mins} 分钟前`;
+      else if (hours < 48) rel = `约 ${hours} 小时前`;
+      else rel = `约 ${days} 天前`;
+      return `${utcStr}（${rel}）`;
+    }
+    if (lang === "ja") {
+      if (mins < 1) rel = "たった今";
+      else if (mins < 60) rel = `約 ${mins} 分前`;
+      else if (hours < 48) rel = `約 ${hours} 時間前`;
+      else rel = `約 ${days} 日前`;
+      return `${utcStr}（${rel}）`;
+    }
+    if (mins < 1) rel = "just now";
+    else if (mins < 60) rel = `~${mins}m ago`;
+    else if (hours < 48) rel = `~${hours}h ago`;
+    else rel = `~${days}d ago`;
+    return `${utcStr} (${rel})`;
+  }
+
+  function formatSiteUptime(sinceIso, lang = "en", nowMs = Date.now()) {
+    const startMs = Date.parse(`${sinceIso}T00:00:00Z`);
+    const days = Number.isFinite(startMs) ? Math.max(0, Math.floor((nowMs - startMs) / 86400000)) : 0;
+    if (lang === "zh") return days === 0 ? "不足 1 天" : `${days} 天`;
+    if (lang === "ja") return days === 0 ? "1 日未満" : `${days} 日`;
+    if (days === 0) return "< 1 day";
+    return days === 1 ? "1 day" : `${days} days`;
+  }
 
   const NEOFETCH_SAKURA_ART = [
     "      .  *  .",
@@ -779,15 +846,12 @@
       run: (_, ctx) => {
         const lang = (ctx && ctx.lang) || getLang();
         const pool = SUDO_LINES[lang] || SUDO_LINES.en;
-        const rand = (ctx && typeof ctx.random === "function") ? ctx.random() : Math.random();
-        const idx = Math.min(pool.length - 1, Math.max(0, Math.floor(rand * pool.length)));
-        return pool[idx].slice();
+        return pickSudoLine(pool, ctx && ctx.random);
       }
     },
     {
       name: "neofetch",
       aliases: [],
-      hidden: true,
       async: true,
       help: {
         en: "Display site info card",
@@ -801,13 +865,16 @@
         const themeKey = getThemeKey(ctx);
         const themeLabel = themeKey === "light" ? labels.themeLight : labels.themeDark;
         const apiBase = (ctx && ctx.apiBase) || API_BASE;
+        const nowMs = (ctx && typeof ctx.now === "number") ? ctx.now : Date.now();
 
         let apiCommit = "offline";
         let deployedAt = "—";
         const res = await fetchTerminalJson(`${apiBase}/version`, ctx);
         if (res.ok && res.data && typeof res.data === "object") {
           apiCommit = String(res.data.commit || res.data.version || "online");
-          if (res.data.deployedAt) deployedAt = String(res.data.deployedAt);
+          if (res.data.deployedAt) {
+            deployedAt = formatDeployedTime(res.data.deployedAt, lang, nowMs);
+          }
         }
 
         const rows = [
@@ -817,6 +884,7 @@
           ["API", apiCommit],
           ["Deployed", deployedAt],
           ["Angya", labels.angya(getAngyaClearedCount(ctx))],
+          ["Uptime", formatSiteUptime(TERMINAL_SITE_SINCE, lang, nowMs)],
           ["Since", TERMINAL_SITE_SINCE]
         ];
 
@@ -964,6 +1032,8 @@
       TERMINAL_WORKS_FALLBACK,
       TERMINAL_ANGYA_CLEARED_FALLBACK,
       SUDO_LINES,
+      formatDeployedTime,
+      formatSiteUptime,
       parseTerminalLine,
       suggestTerminalCommand,
       execTerminalLine,
@@ -1697,6 +1767,7 @@
     line.textContent = text;
     termLogEl.appendChild(line);
     termLogEl.scrollTop = termLogEl.scrollHeight;
+    syncTermScrollFade();
     return line;
   }
 
@@ -1752,10 +1823,19 @@
     card.append(artPre, info);
     termLogEl.appendChild(card);
     termLogEl.scrollTop = termLogEl.scrollHeight;
+    syncTermScrollFade();
+  }
+
+  function syncTermScrollFade() {
+    if (!termLogEl) return;
+    termLogEl.classList.toggle("is-scrolled", termLogEl.scrollTop > 4);
   }
 
   function clearTermLog() {
-    if (termLogEl) termLogEl.textContent = "";
+    if (termLogEl) {
+      termLogEl.textContent = "";
+      termLogEl.classList.remove("is-scrolled");
+    }
   }
 
   async function runTermCommand(rawLine) {
@@ -1852,6 +1932,7 @@
     });
 
     if (termLogEl) {
+      termLogEl.addEventListener("scroll", syncTermScrollFade, { passive: true });
       termLogEl.addEventListener("click", () => {
         const sel = window.getSelection ? String(window.getSelection()) : "";
         if (!sel && termInputEl && !termInputEl.disabled) termInputEl.focus();
