@@ -116,7 +116,7 @@ test("terminal entry stays hidden in command palette until developer mode is unl
 
 test("every terminal command defines name, trilingual help, and run handler", () => {
   const visible = TERMINAL_COMMANDS.filter((c) => !c.hidden);
-  const expectedVisible = ["help", "whoami", "ls", "status", "version", "cat", "ping", "sakura", "theme", "lang", "clear", "exit", "neofetch"];
+  const expectedVisible = ["help", "whoami", "ls", "status", "version", "cat", "ping", "sakura", "theme", "lang", "play", "clear", "exit", "neofetch"];
   assert.deepEqual(visible.map((c) => c.name), expectedVisible);
   assert.ok(TERMINAL_COMMANDS.some((c) => c.name === "sudo" && c.hidden === true));
   assert.ok(TERMINAL_COMMANDS.some((c) => c.name === "neofetch" && !c.hidden));
@@ -126,6 +126,22 @@ test("every terminal command defines name, trilingual help, and run handler", ()
     assert.ok(cmd.help && cmd.help.en && cmd.help.zh && cmd.help.ja, `missing trilingual help for ${cmd.name}`);
     assert.equal(typeof cmd.run, "function", `missing run handler for ${cmd.name}`);
   }
+});
+
+test("play completes and launches from the terminal in the current language", async () => {
+  assert.equal(completeTerminalInput("pl").value, "play");
+  const calls = [];
+  const ctx = { lang: "ja", play: lang => calls.push(lang) };
+  await execTerminalLine("help", ctx);
+  assert.deepEqual(calls, []);
+  const result = await execTerminalLine(" PLAY ", ctx);
+  assert.equal(result.isError, false);
+  assert.deepEqual(calls, ["ja"]);
+  const failure = await execTerminalLine("play", {
+    lang: "zh", play() { throw new Error("offline"); }
+  });
+  assert.equal(failure.isError, true);
+  assert.match(failure.lines[0], /加载失败/);
 });
 
 test("parseTerminalLine handles empty input, extra whitespace, and uppercase commands", () => {

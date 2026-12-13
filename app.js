@@ -809,7 +809,7 @@
     const bursts = [];
 
     function spawnBurst(x, y) {
-      if (!petalsEnabled) return;
+      if (!petalsEnabled || canvas.hidden) return;
       for (let i = 0; i < 8; i++) {
         const dir = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.5;
         const speed = 1.1 + Math.random() * 1.9;
@@ -899,7 +899,7 @@
     }
 
     function animate() {
-      if (petalsEnabled) {
+      if (petalsEnabled && !canvas.hidden) {
         ctx.clearRect(0, 0, width, height);
         const isDark = root.getAttribute("data-theme") !== "light";
 

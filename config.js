@@ -97,6 +97,25 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.10",
+      date: "2026.12.14",
+      type: "new",
+      items: {
+        en: [
+          "A 30-second tune called “Moonlit Steps” is hiding in the Hakugyokurou terminal. Which four-letter word starts both a song and a game?",
+          "Press D F J K or tap the four pads on your phone. Calibrate the timing, preview the note speed and see if you can hit all 71 notes in a row. Your best score and longest combo stay on this device."
+        ],
+        zh: [
+          "白玉楼的终端里藏着一首 30 秒的小曲《Moonlit Steps》。有个英文单词，既能让音乐响起，也能让游戏开始。猜猜是哪四个字母？",
+          "跟拍校准延迟，预览并调好流速，再用键盘上的 D F J K 或手机屏幕下方的四个按键挑战 71 连击。最高分和最大连击只保存在本机。"
+        ],
+        ja: [
+          "白玉楼のターミナルに、30秒の小曲「Moonlit Steps」が隠れています。曲を再生するときにも、ゲームで遊ぶときにも使う、英字4文字の言葉は？",
+          "音に合わせて遅延を補正し、プレビューでノーツ速度を調整したら、キーボードの D F J K やスマホ画面下の4つのボタンで71コンボに挑戦。ハイスコアと最大コンボはこの端末にだけ保存されます。"
+        ]
+      }
+    },
+    {
       version: "v1.9.1",
       date: "2026.12.13",
       type: "new",

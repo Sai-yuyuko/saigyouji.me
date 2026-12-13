@@ -16,6 +16,7 @@
   const EMAIL = "uuz@saigyouji.me";
 
   const isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
+  const paletteUrl = isBrowser && document.currentScript?.src;
   const navBase = () => (isBrowser && window.location.protocol === "file:" ? "./" : "/");
 
   const UI_COPY = {
@@ -33,6 +34,8 @@
       stormStarted: "Sakura storm unleashed 🌸",
       stormReduced: "Reduced motion is enabled — sakura storm skipped",
       loadingApi: "Fetching from saigyouji-api…",
+      loadingGame: "Loading rhythm game…",
+      gameError: "Could not load the game. Check the rhythm/ files and reload the page.",
       apiTimeout: "Request timed out. Please try again.",
       apiError: "Service temporarily unavailable. Please try again shortly.",
       askTitle: "Site Assistant",
@@ -87,6 +90,8 @@
       stormStarted: "白玉楼樱吹雪发动 🌸",
       stormReduced: "已开启减少动态效果，跳过樱花暴风雨",
       loadingApi: "正在请求 saigyouji-api…",
+      loadingGame: "正在加载音游…",
+      gameError: "音游加载失败，请检查 rhythm/ 目录中的文件并刷新页面。",
       apiTimeout: "请求超时，请稍后再试。",
       apiError: "服务暂时不可用，请稍后再试。",
       askTitle: "白玉楼小助手",
@@ -141,6 +146,8 @@
       stormStarted: "桜吹雪モード発動 🌸",
       stormReduced: "視差効果を減らす設定のためスキップしました",
       loadingApi: "saigyouji-api へ問い合わせ中…",
+      loadingGame: "音楽ゲームを読み込み中…",
+      gameError: "読み込みに失敗しました。rhythm/ 内のファイルを確認し、ページを再読み込みしてください。",
       apiTimeout: "タイムアウトしました。もう一度お試しください。",
       apiError: "一時的に接続できませんでした。しばらくしてお試しください。",
       askTitle: "白玉楼アシスタント",
@@ -836,7 +843,7 @@
     }
   }
 
-  // Strictly read-only terminal command registry (v1)
+  // Developer terminal command registry
   const TERMINAL_COMMANDS = [
     {
       name: "help",
@@ -1051,6 +1058,26 @@
         const nextLabels = NEOFETCH_LABELS[arg] || NEOFETCH_LABELS.en;
         if (ctx && typeof ctx.refreshUi === "function") ctx.refreshUi(arg);
         return [nextCopy.termLangSwitched(nextLabels.langName)];
+      }
+    },
+    {
+      name: "play",
+      aliases: [],
+      async: true,
+      help: {
+        en: "Play a 30-second rhythm game (D F J K)",
+        zh: "玩一局 30 秒音游（D F J K）",
+        ja: "30秒の音楽ゲームを遊ぶ（D F J K）"
+      },
+      run: async (_, ctx) => {
+        try {
+          await ctx.play(ctx.lang);
+          return [];
+        } catch (error) {
+          if (error.name === "AbortError") return [];
+          if (isBrowser) console.error("[rhythm] play", error);
+          return { lines: [UI_COPY[ctx.lang].gameError], isError: true };
+        }
       }
     },
     {
@@ -2008,9 +2035,51 @@
   let termHistoryIndex = -1;
   let termDraft = "";
   let termBusy = false;
+  let gameLoad = null;
+  let localGame = null;
+
+  // Local files can load classic sibling scripts without module imports or fetch.
+  function loadLocalGame(base, signal) {
+    if (localGame) return localGame;
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = new URL("local.js", base);
+      function cleanup() {
+        script.remove();
+        signal.removeEventListener("abort", abort);
+      }
+      function abort() {
+        cleanup();
+        reject(signal.reason);
+      }
+      script.onload = script.onerror = () => {
+        cleanup();
+        if (!script.game?.openGame) return reject(new Error("Cannot load rhythm/local.js"));
+        localGame = script.game;
+        resolve(localGame);
+      };
+      signal.addEventListener("abort", abort, { once: true });
+      document.head.append(script);
+    });
+  }
+
+  async function openRhythmGame(lang) {
+    gameLoad = new AbortController();
+    const { signal } = gameLoad;
+    try {
+      const base = new URL("./rhythm/", paletteUrl || document.baseURI);
+      const { openGame, chart } = base.protocol === "file:"
+        ? await loadLocalGame(base, signal)
+        : await import("./rhythm/game.js");
+      signal.throwIfAborted();
+      await openGame(lang, signal, () => termInputEl.focus(), base, chart);
+    } finally {
+      gameLoad = null;
+    }
+  }
 
   const TERM_PROMPT = "uuz@saigyouji:~$";
-  const TERM_QUICK_CMDS = ["help", "whoami", "ls works", "status", "version", "clear"];
+  const TERM_QUICK_CMDS = ["help", "play", "whoami", "ls works", "status", "version", "clear"];
 
   function appendTermLine(text, variant = "") {
     if (!termLogEl) return null;
@@ -2110,13 +2179,15 @@
     if (cmd && cmd.async) {
       termBusy = true;
       if (termInputEl) termInputEl.disabled = true;
-      loadingLine = appendTermLine(copy.loadingApi, "muted");
+      if (cmd.name === "play") termCloseBtn.focus();
+      loadingLine = appendTermLine(cmd.name === "play" ? copy.loadingGame : copy.loadingApi, "muted");
     }
 
     try {
       const result = await execTerminalLine(parsed.raw, {
         lang: getLang(),
         clear: clearTermLog,
+        play: openRhythmGame,
         close: closeTerminalModal,
         refreshUi: syncTerminalCopy
       });
@@ -2131,7 +2202,9 @@
       termBusy = false;
       if (termInputEl) {
         termInputEl.disabled = false;
-        if (termBackdrop && !termBackdrop.hidden) termInputEl.focus();
+        if (termBackdrop && !termBackdrop.hidden && !document.querySelector("dialog[open]")) {
+          termInputEl.focus();
+        }
       }
     }
   }
@@ -2303,6 +2376,7 @@
 
   function closeTerminalModal() {
     if (!termBackdrop || termBackdrop.hidden) return;
+    gameLoad?.abort();
     termBackdrop.hidden = true;
     setModalOverlayState(null);
     if (termLastFocused && document.contains(termLastFocused) && typeof termLastFocused.focus === "function") {
