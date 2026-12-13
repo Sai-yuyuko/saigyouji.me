@@ -454,10 +454,16 @@
       id: "contact",
       question: { en: "How can I reach you?", zh: "怎么联系你？", ja: "連絡先を教えてください" },
       answer: {
-        en: `You can email ${EMAIL} directly, or connect via VRChat, X (@uuz_arcadexr), Discord, LINE, Steam, and GitHub—all linked on the homepage. Languages: Chinese, English, and Japanese.`,
-        zh: `可以直接发邮件到 ${EMAIL}，也可以通过首页的 VRChat、X（@uuz_arcadexr）、Discord、LINE、Steam 或 GitHub 找到我。支持中文、英语和日语交流！`,
-        ja: `${EMAIL} 宛てのメール、またはトップページの VRChat・X（@uuz_arcadexr）・Discord・LINE・Steam・GitHub からお気軽にどうぞ。中国語・英語・日本語に対応しています。`
-      }
+        en: `You can email ${EMAIL} directly, or connect via VRChat, X (@uuz_arcadexr), Discord, LINE, Steam, and GitHub. Languages: Chinese, English, and Japanese.`,
+        zh: `可以直接发邮件到 ${EMAIL}，也可以通过 VRChat、X（@uuz_arcadexr）、Discord、LINE、Steam 或 GitHub 找到我。支持中文、英语和日语交流！`,
+        ja: `${EMAIL} 宛てのメール、または VRChat・X（@uuz_arcadexr）・Discord・LINE・Steam・GitHub からお気軽にどうぞ。中国語・英語・日本語に対応しています。`
+      },
+      links: [
+        { url: `mailto:${EMAIL}`, label: { en: `Email ${EMAIL}`, zh: `发邮件 (${EMAIL})`, ja: `メール (${EMAIL})` } },
+        { url: "https://x.com/uuz_arcadexr", external: true, label: { en: "X (@uuz_arcadexr) ↗", zh: "X (@uuz_arcadexr) ↗", ja: "X (@uuz_arcadexr) ↗" } },
+        { url: "https://github.com/Sai-yuyuko", external: true, label: { en: "GitHub ↗", zh: "GitHub ↗", ja: "GitHub ↗" } },
+        { path: "index.html", hash: "#links-title", label: { en: "All Links on Home →", zh: "查看主页全部联系方式 →", ja: "トップの全リンクへ →" } }
+      ]
     }
   ];
 
@@ -723,6 +729,8 @@
   let askVerifyBackBtn = null;
   let askLastFocused = null;
   let verifyScriptPromise = null;
+  const askedFaqIds = new Set();
+  let askHasConversation = false;
 
   function preloadVerifyScript() {
     if (typeof customElements !== "undefined" && customElements.get("awmc-verify")) {
@@ -766,6 +774,7 @@
       if (askComposerMetaEl) {
         askComposerMetaEl.textContent = copy.askComposerMetaPending;
         askComposerMetaEl.classList.remove("is-verified");
+        askComposerMetaEl.classList.toggle("is-dimmed", askHasConversation);
       }
       return;
     }
@@ -777,6 +786,7 @@
     if (askComposerMetaEl) {
       askComposerMetaEl.textContent = copy.askComposerMetaActive(sess.remaining, mins);
       askComposerMetaEl.classList.add("is-verified");
+      askComposerMetaEl.classList.remove("is-dimmed");
     }
   }
 
@@ -812,21 +822,35 @@
     body.textContent = text;
     bubble.appendChild(body);
 
-    if (opts.link) {
+    const linkItems = Array.isArray(opts.links) ? opts.links : (opts.link ? [opts.link] : []);
+    if (linkItems.length > 0) {
       const lang = getLang();
-      const a = document.createElement("a");
-      a.className = "ask-msg-link";
-      a.href = opts.link.url || `${navBase()}${opts.link.path}`;
-      if (opts.link.external) {
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-      }
-      a.textContent = opts.link.label[lang] || opts.link.label.en;
-      bubble.appendChild(a);
+      const linksWrap = document.createElement("div");
+      linksWrap.className = "ask-msg-links";
+      linkItems.forEach((item) => {
+        const a = document.createElement("a");
+        a.className = "ask-msg-link";
+        const suffix = item.hash || "";
+        a.href = item.url || `${navBase()}${item.path}${suffix}`;
+        if (item.external) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        if (item.hash) {
+          a.addEventListener("click", () => closeAskModal());
+        }
+        a.textContent = item.label[lang] || item.label.en;
+        linksWrap.appendChild(a);
+      });
+      bubble.appendChild(linksWrap);
     }
 
     askMessagesEl.appendChild(bubble);
-    askMessagesEl.scrollTop = askMessagesEl.scrollHeight;
+    if (role === "bot" && !opts.isWelcome) {
+      askMessagesEl.scrollTop = Math.max(0, bubble.offsetTop - askMessagesEl.offsetTop - 6);
+    } else {
+      askMessagesEl.scrollTop = askMessagesEl.scrollHeight;
+    }
     return body;
   }
 
@@ -835,19 +859,31 @@
     const lang = getLang();
     const copy = UI_COPY[lang] || UI_COPY.en;
     askFaqRowEl.innerHTML = "";
-    PRESET_FAQS.forEach((faq) => {
+    const ordered = askHasConversation
+      ? [...PRESET_FAQS.filter((f) => !askedFaqIds.has(f.id)), ...PRESET_FAQS.filter((f) => askedFaqIds.has(f.id))]
+      : PRESET_FAQS;
+    ordered.forEach((faq) => {
+      const isAsked = askedFaqIds.has(faq.id);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "ask-faq-chip";
-      btn.textContent = faq.question[lang] || faq.question.en;
+      btn.className = `ask-faq-chip${isAsked ? " is-asked" : ""}`;
+      if (isAsked) btn.setAttribute("aria-pressed", "true");
+      const qText = faq.question[lang] || faq.question.en;
+      btn.textContent = isAsked ? `✓ ${qText}` : qText;
       btn.addEventListener("click", () => {
-        appendAskMessage("user", faq.question[lang] || faq.question.en);
+        askedFaqIds.add(faq.id);
+        askHasConversation = true;
+        appendAskMessage("user", qText);
         appendAskMessage("bot", faq.answer[lang] || faq.answer.en, {
           sourceBadge: copy.askSourcePreset,
           isAi: false,
-          link: faq.link
+          link: faq.link,
+          links: faq.links
         });
         askFaqRowEl.classList.add("is-compact");
+        renderAskFaqs();
+        askFaqRowEl.scrollLeft = 0;
+        updateAskSessionBadge();
       });
       askFaqRowEl.appendChild(btn);
     });
@@ -879,7 +915,7 @@
         </div>
 
         <div id="ask-stage-chat" class="ask-stage">
-          <div id="ask-messages" class="ask-messages" aria-live="polite"></div>
+          <div id="ask-messages" class="ask-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
           <div id="ask-faq-row" class="ask-faq-row" aria-label="Quick preset questions"></div>
           <div class="ask-composer">
             <input id="ask-input" class="cmd-ask-input" type="text" maxlength="200" autocomplete="off" />
@@ -924,6 +960,16 @@
         showAskStage("chat");
         if (askInputEl) askInputEl.focus();
       });
+    }
+    if (askFaqRowEl) {
+      askFaqRowEl.addEventListener("wheel", (e) => {
+        if (!askFaqRowEl.classList.contains("is-compact")) return;
+        if (askFaqRowEl.scrollWidth <= askFaqRowEl.clientWidth) return;
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          askFaqRowEl.scrollLeft += e.deltaY;
+        }
+      }, { passive: false });
     }
 
     async function callAskApi(question, authPayload) {
@@ -1026,7 +1072,9 @@
       if (!askInputEl || !askSendBtn || askSendBtn.disabled) return;
       const q = askInputEl.value.trim();
       if (!q) return;
+      askHasConversation = true;
       if (askFaqRowEl) askFaqRowEl.classList.add("is-compact");
+      updateAskSessionBadge();
       const sess = readAskSession();
       if (sess) {
         callAskApi(q, { sessionToken: sess.token });
@@ -1110,7 +1158,7 @@
     }
 
     if (askMessagesEl && askMessagesEl.children.length === 0) {
-      appendAskMessage("bot", copy.askWelcome);
+      appendAskMessage("bot", copy.askWelcome, { isWelcome: true });
     }
 
     renderAskFaqs();

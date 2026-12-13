@@ -63,6 +63,14 @@ test("every preset FAQ defines id, trilingual question, and trilingual answer", 
     if (faq.link && faq.link.path) {
       assert.ok(fs.existsSync(path.join(__dirname, "..", faq.link.path)), `broken FAQ internal link: ${faq.link.path}`);
     }
+    if (Array.isArray(faq.links)) {
+      for (const item of faq.links) {
+        assert.ok(item.label && item.label.en && item.label.zh && item.label.ja, `missing FAQ link label for ${faq.id}`);
+        if (item.path) {
+          assert.ok(fs.existsSync(path.join(__dirname, "..", item.path)), `broken FAQ internal link: ${item.path}`);
+        }
+      }
+    }
   }
 });
 
