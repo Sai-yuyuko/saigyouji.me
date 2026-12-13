@@ -484,12 +484,44 @@
 
   window.__matchCommands = matchCommands;
 
-  function setBackgroundInert(inertFlag) {
-    document.querySelectorAll("body > header, body > main").forEach((el) => {
-      el.inert = inertFlag;
-      if (inertFlag) el.setAttribute("aria-hidden", "true");
-      else el.removeAttribute("aria-hidden");
+  let prevBodyPaddingRight = "";
+  let isScrollLocked = false;
+
+  function setModalOverlayState(activeOverlay) {
+    const isOpen = Boolean(activeOverlay);
+    Array.from(document.body.children).forEach((el) => {
+      const tag = (el.tagName || "").toLowerCase();
+      if (tag === "script" || tag === "style" || el.id === "toast") return;
+      if (isOpen && el !== activeOverlay) {
+        if (!el.hasAttribute("data-modal-inert")) {
+          el.setAttribute("data-modal-inert", el.getAttribute("aria-hidden") || "");
+        }
+        el.inert = true;
+        el.setAttribute("aria-hidden", "true");
+      } else if (el.hasAttribute("data-modal-inert")) {
+        const prevAria = el.getAttribute("data-modal-inert");
+        el.removeAttribute("data-modal-inert");
+        el.inert = false;
+        if (prevAria) el.setAttribute("aria-hidden", prevAria);
+        else el.removeAttribute("aria-hidden");
+      }
     });
+
+    if (isOpen) {
+      if (!isScrollLocked) {
+        const sbWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+        prevBodyPaddingRight = document.body.style.paddingRight;
+        if (sbWidth > 0) document.body.style.paddingRight = `${sbWidth}px`;
+        document.documentElement.classList.add("modal-open");
+        document.body.classList.add("modal-open");
+        isScrollLocked = true;
+      }
+    } else if (isScrollLocked) {
+      document.documentElement.classList.remove("modal-open");
+      document.body.classList.remove("modal-open");
+      document.body.style.paddingRight = prevBodyPaddingRight;
+      isScrollLocked = false;
+    }
   }
 
   // ==========================================================================
@@ -657,7 +689,7 @@
     inputEl.value = "";
     if (outputEl) outputEl.hidden = true;
     activeIndex = 0;
-    setBackgroundInert(true);
+    setModalOverlayState(backdrop);
     backdrop.hidden = false;
     renderList();
     requestAnimationFrame(() => inputEl.focus());
@@ -666,8 +698,8 @@
   function closePalette() {
     if (!backdrop || backdrop.hidden) return;
     backdrop.hidden = true;
-    setBackgroundInert(false);
-    if (lastFocused && typeof lastFocused.focus === "function") {
+    setModalOverlayState(null);
+    if (lastFocused && document.contains(lastFocused) && typeof lastFocused.focus === "function") {
       lastFocused.focus();
     }
   }
@@ -1017,6 +1049,26 @@
 
     askBackdrop.addEventListener("keydown", (e) => {
       if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Tab" && askVerifyStage && askVerifyStage.hidden) {
+        const dialog = askBackdrop.querySelector(".ask-dialog");
+        if (dialog) {
+          const focusables = Array.from(
+            dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')
+          ).filter((el) => el.offsetParent !== null);
+          if (focusables.length > 0) {
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
+        return;
+      }
       if (e.key === "Escape") {
         e.preventDefault();
         if (askVerifyStage && !askVerifyStage.hidden) {
@@ -1064,7 +1116,7 @@
     renderAskFaqs();
     showAskStage("chat");
     updateAskSessionBadge();
-    setBackgroundInert(true);
+    setModalOverlayState(askBackdrop);
     askBackdrop.hidden = false;
 
     // Quietly pre-warm Render verification server while user types
@@ -1079,8 +1131,8 @@
     if (!askBackdrop || askBackdrop.hidden) return;
     askBackdrop.hidden = true;
     showAskStage("chat");
-    setBackgroundInert(false);
-    if (askLastFocused && typeof askLastFocused.focus === "function") {
+    setModalOverlayState(null);
+    if (askLastFocused && document.contains(askLastFocused) && typeof askLastFocused.focus === "function") {
       askLastFocused.focus();
     }
   }

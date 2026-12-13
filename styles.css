@@ -1538,6 +1538,12 @@ button.footer-link:hover {
   display: none;
 }
 
+html.modal-open,
+body.modal-open {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 .cmd-ask-row {
   display: flex;
   gap: 8px;
@@ -1546,18 +1552,28 @@ button.footer-link:hover {
 .cmd-ask-input {
   flex: 1;
   min-width: 0;
-  padding: 7px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: rgba(10, 7, 18, 0.45);
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(244, 182, 208, 0.28);
+  background: rgba(10, 7, 18, 0.5);
   color: var(--text-primary);
   font-family: inherit;
   font-size: 0.86rem;
 }
 
+.cmd-ask-input::placeholder {
+  color: rgba(218, 208, 236, 0.72);
+  opacity: 1;
+}
+
 [data-theme="light"] .cmd-ask-input {
   background: rgba(255, 255, 255, 0.94);
-  border-color: rgba(164, 96, 146, 0.34);
+  border-color: rgba(164, 96, 146, 0.36);
+}
+
+[data-theme="light"] .cmd-ask-input::placeholder {
+  color: rgba(62, 50, 86, 0.62);
+  opacity: 1;
 }
 
 .cmd-ask-input:focus-visible {
@@ -1610,8 +1626,17 @@ button.footer-link:hover {
 }
 
 .cmd-ask-btn:disabled {
-  opacity: 0.45;
+  border-color: rgba(245, 169, 199, 0.38);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(235, 224, 245, 0.64);
+  opacity: 1;
   cursor: not-allowed;
+}
+
+[data-theme="light"] .cmd-ask-btn:disabled {
+  border-color: rgba(184, 60, 114, 0.38);
+  background: rgba(184, 60, 114, 0.04);
+  color: rgba(62, 50, 86, 0.64);
 }
 
 .cmd-ask-note {
@@ -1867,20 +1892,25 @@ button.footer-link:hover {
 }
 
 .ask-composer-meta {
-  margin-top: 7px;
-  font-size: 12px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
   line-height: 1.45;
-  color: var(--text-secondary);
+  color: rgba(238, 230, 248, 0.92);
+}
+
+[data-theme="light"] .ask-composer-meta {
+  color: #34274a;
 }
 
 .ask-composer-meta.is-verified {
   color: var(--cerulean);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .ask-note-box {
-  margin-top: 8px;
-  padding-top: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -1891,12 +1921,21 @@ button.footer-link:hover {
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
+  color: var(--text-muted);
+  opacity: 0.88;
+}
+
+.ask-note-mail {
   color: var(--text-secondary);
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 [data-theme="light"] .ask-note-line {
-  opacity: 0.95;
+  opacity: 0.9;
+}
+
+[data-theme="light"] .ask-note-mail {
+  opacity: 0.96;
 }
 
 .ask-note-mail a {
