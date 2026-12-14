@@ -587,9 +587,9 @@
       id: "rhythm",
       question: { en: "What rhythm games do you play?", zh: "你玩哪些音游？", ja: "どんな音ゲーを遊びますか？" },
       answer: {
-        en: "7 titles from 2020 to 2026: BanG Dream! (first game, Roselia fan), Arcaea (main game, #194 world rank emblem), maimai DX (CN 舞極 + JP), CHUNITHM (TASOLLER + JP Rainbow Rating), SOUND VOLTEX (FAUCETWO, VF 16.335), Beat Saber (6163.84pp), and In Falsus.",
-        zh: "从 2020 年入坑至今共 7 款：BanG Dream!（入坑作，推 Roselia）、Arcaea（主力，#194 徽章）、maimai DX（国服舞極 + 日服）、CHUNITHM（抬手乐 + 日服虹 RA）、SDVX（法务司 2，VF 16.335）、Beat Saber（6163.84pp）与 In Falsus。",
-        ja: "2020年から7タイトルをプレイ：バンドリ（入門・Roselia推し）、Arcaea（メイン・#194）、maimai DX、CHUNITHM（虹レート）、SDVX（VF 16.335）、Beat Saber（6163.84pp）、In Falsus。"
+        en: "7 titles from 2020 to 2026: BanG Dream! (first game, Roselia fan), Arcaea (main game, peak #193 world rank), maimai DX (CN 舞極 + JP), CHUNITHM (TASOLLER + JP Rainbow Rating), SOUND VOLTEX (FAUCETWO, VF 16.335), Beat Saber (6163.84pp), and In Falsus.",
+        zh: "从 2020 年入坑至今共 7 款：BanG Dream!（入坑作，推 Roselia）、Arcaea（主力，历史最高 #193）、maimai DX（国服舞極 + 日服）、CHUNITHM（抬手乐 + 日服虹 RA）、SDVX（法务司 2，VF 16.335）、Beat Saber（6163.84pp）与 In Falsus。",
+        ja: "2020年から7タイトルをプレイ：バンドリ（入門・Roselia推し）、Arcaea（メイン・自己ベスト #193）、maimai DX、CHUNITHM（虹レート）、SDVX（VF 16.335）、Beat Saber（6163.84pp）、In Falsus。"
       },
       link: { path: "arcade.html", label: { en: "View Rhythm Timeline →", zh: "查看音游之路 →", ja: "音ゲーページへ →" } }
     },

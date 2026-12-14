@@ -51,11 +51,12 @@ window.ARCADE_DATA = {
         { name: "Beyond",  color: "#e11d48" },
         { name: "Eternal", color: "#818cf8" }
       ],
-      rank: "#194",
+      rank: "#193",
       rankFrame: "./assets/arcaea-rank-frame.png",
-      rankLabel: { en: "WORLD RANK", zh: "世界排名", ja: "世界順位" },
+      rankLabel: { en: "PEAK WORLD RANK", zh: "历史最高排名", ja: "自己ベスト順位" },
       badges: [],
       servers: [
+        { label: { en: "Peak Rank", zh: "历史最高", ja: "自己ベスト" }, value: { en: "World #193", zh: "世界排名 #193", ja: "世界順位 #193" } },
         { label: { en: "Site Link", zh: "本站彩蛋", ja: "サイト連動" }, value: { en: "GeosansLight + Exo-Light typography", zh: "本站 GeosansLight + Exo-Light 双字体灵感来源", ja: "本サイトのフォントデザインの原点" } }
       ],
       toolLink: {

@@ -86,8 +86,9 @@
         ? `<span class="diff-dots" aria-hidden="true">${diffs.map((d) => `<span class="diff-dot" style="background:${d.color}"></span>`).join("")}</span>`
         : "";
 
+      const rankTitle = g.rankLabel ? (g.rankLabel[currentLang] || g.rankLabel.en) : "";
       const rightBadgeHtml = g.rank && g.rankFrame
-        ? `<div class="arcaea-rank-badge">
+        ? `<div class="arcaea-rank-badge" title="${rankTitle}">
              <img class="arcaea-rank-frame" src="${g.rankFrame}" alt="Arcaea Rank Frame" />
              <span class="arcaea-rank-num">${g.rank}</span>
            </div>`
