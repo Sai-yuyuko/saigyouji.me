@@ -1,26 +1,60 @@
 # saigyouji.me
 
-[![Site tests](https://github.com/Sai-yuyuko/saigyouji.me/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Sai-yuyuko/saigyouji.me/actions/workflows/test.yml)
+[![Unit Tests](https://github.com/Sai-yuyuko/saigyouji.me/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Sai-yuyuko/saigyouji.me/actions/workflows/test.yml) [![Live](https://img.shields.io/badge/Live-saigyouji.me-d889aa)](https://saigyouji.me/) [![License: MIT](https://img.shields.io/badge/License-MIT-89a9d8)](LICENSE)
 
-Run `npm ci --prefix test --ignore-scripts` and `node --test` with Node.js 22. See the [release checklist](docs/testing.md) for manual checks.
+**Saigyouji UUZ’s personal site** brings together my projects, rhythm game timeline, and travels across Japan, with a small serverless backend and a few hidden things.
 
-Personal homepage, project showcase, rhythm game timeline, and Japan Nationwide Angya (全国行脚) map for **Saigyouji UUZ** — live at [https://saigyouji.me](https://saigyouji.me).
+[![Saigyouji UUZ · Unity, VRChat tools, and rhythm games · EN / ZH / JA](assets/og-home.png)](https://saigyouji.me/)
 
-## Pages & Highlights
+## Pages
 
-- **Home ([index.html](https://saigyouji.me/))**: Yuyuko Midnight/Spring Sakura dual theme, Arcaea-inspired typography (`GeosansLight` + `Exo-Light`), EN / 中 / 日 switcher, clickable custom email (`uuz@saigyouji.me`), TAMUSIC mini BGM player, curated quotes, and footer changelog modal.
-- **Works ([projects.html](https://saigyouji.me/projects.html))**: Multi-tag filterable showcase of VRChat tools (`vrchat-whisper-osc`, `VRChatCaptureTranslator`), computer vision, Gemini AI labs, and web projects with direct Release links.
-- **Play ([arcade.html](https://saigyouji.me/arcade.html))**: Chronological 2020–2026 rhythm game journey across Mobile, Arcade, Home Controller, and PC/VR (`BanG Dream!`, `Arcaea`, `maimai DX`, `CHUNITHM`, `SOUND VOLTEX`, `Beat Saber`, `In Falsus`).
-- **Angya ([travel.html](https://saigyouji.me/travel.html))**: Interactive Japan 47-prefecture SVG map highlighting visited prefectures in gold with regional progress bars, travel notes, and photo albums.
+| Page | What you'll find |
+| --- | --- |
+| [Home](https://saigyouji.me/) | My profile, contact links, a mini music player, and the site changelog. |
+| [Works](https://saigyouji.me/projects.html) | VRChat tools, computer vision experiments, and web projects with tag filters and GitHub release links. |
+| [Play](https://saigyouji.me/arcade.html) | My rhythm game journey since 2020, from mobile and arcade games to home controllers and VR. |
+| [Angya 全国行脚](https://saigyouji.me/travel.html) | An interactive map of Japan’s 47 prefectures with regional progress, travel notes, and support for photo albums. |
+| [Colophon](https://saigyouji.me/colophon.html) | How the site works, its design influences, asset credits, and privacy notes. |
+
+## Features
+
+- **Command palette** — Press `Ctrl+K` or `/` to jump between pages.
+- **Site assistant** — Preset answers run locally in the browser. After verification, visitors can also ask Gemini a question in their own words.
+- **Live status** — The homepage shows a manual update, the game I’m playing on Steam, or the track I’m listening to via ListenBrainz.
+- **Share cards** — Turn the Angya map and travel progress into a square or landscape PNG to download or share.
+- **Languages and themes** — Switch between English, Chinese, and Japanese, and choose Midnight Sakura or Spring Sakura.
+
+## Architecture
+
+- [saigyouji.me](https://github.com/Sai-yuyuko/saigyouji.me) serves static HTML, CSS, and vanilla JavaScript through [GitHub Pages](https://pages.github.com/). No build step is required.
+- [saigyouji-api](https://github.com/Sai-yuyuko/saigyouji-api) uses Cloudflare Workers and KV to provide live status, sync GitHub releases, count visits anonymously, and handle AI questions.
+- [japan-angya-map](https://github.com/Sai-yuyuko/japan-angya-map) packages the Angya map as a standalone template for anyone who wants to track their own travels.
+
+## Development
+
+Run the tests from the repository root with Node.js 22. Only the tests need npm dependencies.
+
+```bash
+npm ci --prefix test --ignore-scripts
+node --test
+```
+
+GitHub Actions runs [unit tests](.github/workflows/test.yml) on every push and pull request and [checks links](.github/workflows/link-check.yml) weekly. For manual checks before release, see the [release checklist](docs/testing.md).
 
 ## Quick Updates
 
-- **Profile, Links, BGM, Quotes & Changelog**: `config.js`
-- **Works Showcase**: `projects-data.js`
-- **Rhythm Timeline**: `arcade-data.js`
-- **Travel Map & Photos**: `travel-data.js` (drop photos into `assets/travel/`)
+| To update | Edit |
+| --- | --- |
+| Profile, links, music, quotes, and changelog | [`config.js`](config.js) |
+| Works showcase | [`projects-data.js`](projects-data.js) |
+| Rhythm game timeline | [`arcade-data.js`](arcade-data.js) |
+| Travel map, notes, and albums | [`travel-data.js`](travel-data.js) — add photo paths to each visited prefecture’s `photos` array |
 
-## License & Disclaimer
+## Credits & License
 
-Source code is licensed under the [MIT License](./LICENSE). Personal content (text, avatar, travel photos) and third-party game screenshots, nameplates, music, and character assets remain the property of their respective copyright holders. Non-commercial personal site.
+- **Source code** is available under the [MIT License](LICENSE).
+- **Personal writing, travel notes, and photos** remain the author’s property. All rights reserved.
+- **Third-party artwork, game screenshots, music, and fonts** remain subject to their respective copyrights and licenses.
+
+I run saigyouji.me as a non-commercial personal site. See the [Colophon](https://saigyouji.me/colophon.html) for full credits and font licensing details.
 
