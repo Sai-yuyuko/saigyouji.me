@@ -63,8 +63,8 @@
       termNotFoundSuggest: (name, suggestion) => `${name}: command not found. Did you mean '${suggestion}'? Try 'help'.`,
       termLsUsage: "Available targets: works  (try 'ls works')",
       termLsNotFound: (target) => `ls: cannot access '${target}': No such virtual path. Try 'ls works'.`,
-      termCatUsage: "Usage: cat <file>  (try 'cat now')",
-      termCatNotFound: (target) => `cat: ${target}: No such virtual file. Try 'cat now'.`,
+      termCatUsage: "Usage: cat <file>  (try 'cat now' or 'cat blog')",
+      termCatNotFound: (target) => `cat: ${target}: No such virtual file. Try 'cat now' or 'cat blog'.`,
       termThemeUsage: "Usage: theme [dark|light|toggle]",
       termThemeSwitched: (label) => `Theme → ${label}`,
       termLangUsage: (cur) => `Current language: ${cur} · Usage: lang <en|zh|ja>`,
@@ -119,8 +119,8 @@
       termNotFoundSuggest: (name, suggestion) => `${name}: 未找到该命令。你是想输入 '${suggestion}' 吗？也可输入 'help' 查看全部。`,
       termLsUsage: "可查看目录：works（输入 'ls works' 查看作品列表）",
       termLsNotFound: (target) => `ls: 无法访问 '${target}'：虚拟路径不存在，试试 'ls works'。`,
-      termCatUsage: "用法：cat <文件>（试试 'cat now'）",
-      termCatNotFound: (target) => `cat: ${target}: 虚拟文件不存在，试试 'cat now'。`,
+      termCatUsage: "用法：cat <文件>（试试 'cat now' 或 'cat blog'）",
+      termCatNotFound: (target) => `cat: ${target}: 虚拟文件不存在，试试 'cat now' 或 'cat blog'。`,
       termThemeUsage: "用法：theme [dark|light|toggle]",
       termThemeSwitched: (label) => `主题已切换 → ${label}`,
       termLangUsage: (cur) => `当前语言：${cur} · 用法：lang <en|zh|ja>`,
@@ -175,8 +175,8 @@
       termNotFoundSuggest: (name, suggestion) => `${name}: コマンドが見つかりません。'${suggestion}' の入力ミスですか？ 'help' で一覧を確認できます。`,
       termLsUsage: "利用可能な対象: works（'ls works' で制作物一覧を表示）",
       termLsNotFound: (target) => `ls: '${target}' にアクセスできません。'ls works' をお試しください。`,
-      termCatUsage: "使い方: cat <ファイル>（'cat now' を試してください）",
-      termCatNotFound: (target) => `cat: ${target}: 仮想ファイルが見つかりません。'cat now' をお試しください。`,
+      termCatUsage: "使い方: cat <ファイル>（'cat now' や 'cat blog' を試してください）",
+      termCatNotFound: (target) => `cat: ${target}: 仮想ファイルが見つかりません。'cat now' や 'cat blog' をお試しください。`,
       termThemeUsage: "使い方: theme [dark|light|toggle]",
       termThemeSwitched: (label) => `テーマ切替 → ${label}`,
       termLangUsage: (cur) => `現在の言語: ${cur} · 使い方: lang <en|zh|ja>`,
@@ -557,9 +557,9 @@
       id: "works",
       question: { en: "What projects have you built?", zh: "你做过哪些项目？", ja: "どんな制作物がありますか？" },
       answer: {
-        en: "6 featured works across VRChat tools, computer vision, AI, and Web: vrchat-whisper-osc (offline Faster-Whisper OSC captions), ArcSF (TypeScript/Wasm Arcaea score tracker), cv-screen-trigger, VRChatCaptureTranslator, gemini-adk-labs, and the saigyouji.me ecosystem.",
-        zh: "共收录 6 组代表作品，涵盖 VRChat 工具、计算机视觉、AI 与 Web：vrchat-whisper-osc（本地离线语音转 OSC 字幕）、ArcSF（TypeScript + Wasm Arcaea 查分器）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs 以及 saigyouji.me 三仓库生态。",
-        ja: "VRChat ツール・画像処理・AI・Web にまたがる6作品を公開中：vrchat-whisper-osc、ArcSF（TypeScript/Wasm 製 Arcaea スコア管理）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、saigyouji.me エコシステム。"
+        en: "7 featured works across VRChat tools, computer vision, AI, and Web: vrchat-whisper-osc (offline Faster-Whisper OSC captions), ArcSF (TypeScript/Wasm Arcaea score tracker), cv-screen-trigger, VRChatCaptureTranslator, gemini-adk-labs, web-rhythm-sync (Web Audio sync & calibration note), and the saigyouji.me ecosystem.",
+        zh: "共收录 7 组代表作品，涵盖 VRChat 工具、计算机视觉、AI 与 Web：vrchat-whisper-osc（本地离线语音转 OSC 字幕）、ArcSF（TypeScript + Wasm Arcaea 查分器）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、web-rhythm-sync（Web Audio 时钟同步与延迟校准短文及演示）以及 saigyouji.me 三仓库生态。",
+        ja: "VRChat ツール・画像処理・AI・Web にまたがる7作品を公開中：vrchat-whisper-osc、ArcSF（TypeScript/Wasm 製 Arcaea スコア管理）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、web-rhythm-sync（Web Audio 同期・校正記事＆デモ）、saigyouji.me エコシステム。"
       },
       link: { path: "projects.html", label: { en: "Open Works →", zh: "逛逛作品页 →", ja: "制作物ページへ →" } }
     },
@@ -643,6 +643,7 @@
     { id: "cv-screen-trigger", name: "cv-screen-trigger", language: "Python", stack: ["Python", "OpenCV", "mss"] },
     { id: "VRChatCaptureTranslator", name: "VRChatCaptureTranslator", language: "C#", stack: ["C#", ".NET 4.8", "SteamVR"] },
     { id: "gemini-adk-labs", name: "gemini-adk-labs", language: "Python", stack: ["Gemini API", "Function Calling", "ADK"] },
+    { id: "web-rhythm-sync", name: "web-rhythm-sync", language: "JavaScript", stack: ["Web Audio API", "Canvas", "MAD Calibration"] },
     { id: "saigyouji.me", name: "saigyouji.me Ecosystem", language: "JavaScript", stack: ["Cloudflare Workers", "Workers KV", "GitHub Pages"] }
   ];
 
@@ -794,6 +795,32 @@
         "- 47都道府県マップ雛形 japan-angya-map のメンテナンス",
         "- Unity / VRChat ツール制作と音ゲープレイ",
         "- オフライン：ハンドドリップ珈琲と料理、次の行脚計画"
+      ]
+    },
+    blog: {
+      en: [
+        "# blog — Technical Notes",
+        "- Web Audio Clock Sync & Latency Calibration (from Moonlit Steps)",
+        "  Real measurements: PC USB (-47 ms) vs Android Speaker (-34 ms) vs Bluetooth (+212 ms)",
+        "  Article : https://github.com/Sai-yuyuko/web-rhythm-sync/blob/main/ARTICLE.md",
+        "  LiveDemo: https://sai-yuyuko.github.io/web-rhythm-sync/",
+        "  Repo    : https://github.com/Sai-yuyuko/web-rhythm-sync"
+      ],
+      zh: [
+        "# blog — 技术笔记",
+        "- 浏览器里的音频时钟同步与延迟校准（源自本站隐藏音游 Moonlit Steps）",
+        "  实测中位数：PC USB（-47 ms）· 手机外放（-34 ms）· 蓝牙耳机（+212 ms）",
+        "  短文地址：https://github.com/Sai-yuyuko/web-rhythm-sync/blob/main/ARTICLE.md",
+        "  在线演示：https://sai-yuyuko.github.io/web-rhythm-sync/",
+        "  代码仓库：https://github.com/Sai-yuyuko/web-rhythm-sync"
+      ],
+      ja: [
+        "# blog — 技術ノート",
+        "- Web Audio クロック同期とレイテンシ校正（隠し音ゲー Moonlit Steps より）",
+        "  実測中央値: PC USB (-47 ms) · スマホスピーカー (-34 ms) · Bluetooth (+212 ms)",
+        "  記事    : https://github.com/Sai-yuyuko/web-rhythm-sync/blob/main/ARTICLE.md",
+        "  デモ    : https://sai-yuyuko.github.io/web-rhythm-sync/",
+        "  リポジトリ: https://github.com/Sai-yuyuko/web-rhythm-sync"
       ]
     },
     "/etc/shiroyuki": {
@@ -1013,9 +1040,9 @@
       name: "cat",
       aliases: [],
       help: {
-        en: "Read a virtual file (try: cat now)",
-        zh: "读取虚拟文件（例如：cat now）",
-        ja: "仮想ファイルを表示（例: cat now）"
+        en: "Read a virtual file (try: cat now, cat blog)",
+        zh: "读取虚拟文件（例如：cat now、cat blog）",
+        ja: "仮想ファイルを表示（例: cat now, cat blog）"
       },
       run: (args, ctx) => {
         const lang = (ctx && ctx.lang) || getLang();
@@ -1358,7 +1385,7 @@
     const argPrefix = endsWithSpace ? "" : (parts[1] || "").toLowerCase();
     const argTargets = {
       ls: ["works"],
-      cat: ["now"],
+      cat: ["now", "blog"],
       theme: ["dark", "light", "toggle"],
       lang: ["en", "zh", "ja"]
     };

@@ -105,6 +105,31 @@ window.PROJECTS_DATA = {
       }
     },
     {
+      id: "web-rhythm-sync",
+      featured: false,
+      name: "web-rhythm-sync",
+      language: "JavaScript",
+      langColor: "#f6c758",
+      categories: ["web"],
+      stack: ["Web Audio API", "Canvas", "MAD Calibration", "node:test", "GitHub Pages"],
+      repoUrl: "https://github.com/Sai-yuyuko/web-rhythm-sync",
+      extraLinks: [
+        {
+          url: "https://sai-yuyuko.github.io/web-rhythm-sync/",
+          label: { en: "Live Calibration Demo ↗", zh: "在线校准演示 ↗", ja: "オンライン校正デモ ↗" }
+        },
+        {
+          url: "https://github.com/Sai-yuyuko/web-rhythm-sync/blob/main/ARTICLE.md",
+          label: { en: "Read Article ↗", zh: "阅读短文 ↗", ja: "技術記事を読む ↗" }
+        }
+      ],
+      summary: {
+        en: "Technical write-up, minimal zero-dependency GitHub Pages demo, and node:test suite on Web Audio clock synchronization and MAD-filtered latency calibration—backed by real measurements across USB, phone speaker, and Bluetooth (+246 ms jump).",
+        zh: "源自本站隐藏音游的 Web Audio 音频时钟同步与延迟校准短文、最小可运行演示页与单元测试：涵盖单一音频时钟、蓝牙非对称捕获窗口、MAD 离群点过滤以及三组真实设备延迟对照数据。",
+        ja: "本サイトの隠し音ゲーから切り出した Web Audio クロック同期＆レイテンシ校正の技術記事・最小デモ・テスト集。単一クロック設計、Bluetooth 向け非対称ウィンドウ、MAD 外れ値除去と実測データを収録。"
+      }
+    },
+    {
       id: "saigyouji.me",
       featured: false,
       name: "saigyouji.me Ecosystem",
