@@ -13,7 +13,7 @@
 | [Home](https://saigyouji.me/) | My profile, contact links, a mini music player, and the site changelog. |
 | [Works](https://saigyouji.me/projects.html) | VRChat tools, computer vision experiments, and web projects with tag filters and GitHub release links. |
 | [Play](https://saigyouji.me/arcade.html) | My rhythm game journey since 2020, from mobile and arcade games to home controllers and VR. |
-| [Angya](https://saigyouji.me/travel.html) | Follow my travels across Japan (全国行脚) on an interactive map of all 47 prefectures, with regional progress, travel notes, and support for photo albums. |
+| [Angya](https://saigyouji.me/travel.html) | Follow my travels across Japan (全国行脚) on an interactive map of all 47 prefectures, with regional progress, trilingual travel notes, and curated photo albums with a full-screen lightbox. |
 | [Colophon](https://saigyouji.me/colophon.html) | How the site works, its design influences, asset credits, and privacy notes. |
 
 ## Features
@@ -27,6 +27,7 @@
 ## Architecture
 
 - [saigyouji.me](https://github.com/Sai-yuyuko/saigyouji.me) serves static HTML, CSS, and vanilla JavaScript through [GitHub Pages](https://pages.github.com/). No build step is required.
+- [Cloudflare R2](https://developers.cloudflare.com/r2/) (`img.saigyouji.me`) hosts the travel photo albums (EXIF-stripped WebP images and thumbnails with immutable edge caching) so the Git repository stays lightweight.
 - [saigyouji-api](https://github.com/Sai-yuyuko/saigyouji-api) uses Cloudflare Workers and KV to provide live status, sync GitHub releases, count visits anonymously, and handle AI questions.
 - [japan-angya-map](https://github.com/Sai-yuyuko/japan-angya-map) packages the Angya map as a standalone template for anyone who wants to track their own travels.
 
@@ -50,12 +51,12 @@ GitHub Actions runs [unit tests](.github/workflows/test.yml) on every push and p
 | Profile, links, music, quotes, and changelog | [`config.js`](config.js) |
 | Works showcase | [`projects-data.js`](projects-data.js) |
 | Rhythm game timeline | [`arcade-data.js`](arcade-data.js) |
-| Travel map, notes, and albums | [`travel-data.js`](travel-data.js) — add photo paths to each visited prefecture’s `photos` array |
+| Travel map, notes, and albums | [`travel-data.js`](travel-data.js) — run [`scripts/sync-angya-photos.py`](scripts/sync-angya-photos.py) to strip EXIF/GPS metadata, export WebP pairs, upload to R2, and append entries |
 
 ## Credits & License
 
 - **Source code** is available under the [MIT License](LICENSE).
-- **Personal writing, travel notes, and photos** remain the author’s property. All rights reserved.
+- **Personal writing, travel notes, and photos** remain the author’s property. All rights reserved (see [`assets/travel/COPYRIGHT.md`](assets/travel/COPYRIGHT.md)).
 - **Third-party artwork, game screenshots, music, and fonts** remain subject to their respective copyrights and licenses.
 - **Map data** comes from [Geolonia’s japanese-prefectures](https://github.com/geolonia/japanese-prefectures) (MIT, © Geolonia Inc.).
 - **Touhou Project** © ZUN / Team Shanghai Alice (上海アリス幻樂団). TAMUSIC arranged the background music.
