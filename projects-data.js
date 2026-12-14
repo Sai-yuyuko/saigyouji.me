@@ -106,6 +106,25 @@ window.PROJECTS_DATA = {
       }
     },
     {
+      id: "angya-photo-sync",
+      featured: false,
+      name: "angya-photo-sync",
+      language: "Python",
+      langColor: "#7eaef0",
+      categories: ["ai", "web"],
+      stack: ["Python", "Pillow", "WebP", "dHash", "Cloudflare R2"],
+      repoUrl: "https://github.com/Sai-yuyuko/angya-photo-sync",
+      extraLink: {
+        url: "./travel.html",
+        label: { en: "Live Gallery →", zh: "查看实装相册 →", ja: "実装ギャラリー →" }
+      },
+      summary: {
+        en: "Privacy-first CLI pipeline for travel photos: applies EXIF orientation first, strips & RIFF-verifies zero EXIF/GPS/XMP metadata, skips burst duplicates via 64-bit dHash, exports WebP pairs, and uploads directly to Cloudflare R2.",
+        zh: "隐私优先的旅行照片自动化 CLI：先校正 EXIF 方向再彻底剥离并做 RIFF 字节级元数据校验、64-bit dHash 自动去重、导出双尺寸 WebP 并支持直传 Cloudflare R2 与自动更新行脚数据。",
+        ja: "プライバシー重視の旅写真処理 CLI。EXIF 回転を先に適用してからメタデータを完全削除・RIFF 検証し、64-bit dHash 重複除外・WebP 生成・Cloudflare R2 直アップロードまで自動化。"
+      }
+    },
+    {
       id: "web-rhythm-sync",
       type: "article",
       articleLang: "EN",
@@ -140,7 +159,7 @@ window.PROJECTS_DATA = {
       language: "JavaScript",
       langColor: "#f6c758",
       categories: ["web", "vrchat"],
-      stack: ["Cloudflare Workers", "Workers KV", "GitHub Actions CI", "SVG Map", "GitHub Pages"],
+      stack: ["Cloudflare Workers", "Cloudflare R2", "Workers KV", "GitHub Actions CI", "SVG Map", "GitHub Pages"],
       repoUrl: "https://github.com/Sai-yuyuko/saigyouji.me",
       repoLabel: { en: "Website Repo ↗", zh: "网站源码 ↗", ja: "サイト本体 ↗" },
       extraLinks: [
@@ -153,14 +172,18 @@ window.PROJECTS_DATA = {
           label: { en: "Angya Template ↗", zh: "行脚地图模板 ↗", ja: "行脚マップ雛形 ↗" }
         },
         {
+          url: "https://github.com/Sai-yuyuko/angya-photo-sync",
+          label: { en: "Photo Sync CLI ↗", zh: "照片同步 CLI ↗", ja: "写真同期 CLI ↗" }
+        },
+        {
           url: "./travel.html",
           label: { en: "Live Angya Map →", zh: "体验全国行脚 →", ja: "全国行脚マップ →" }
         }
       ],
       summary: {
-        en: "The full-stack system behind this site: a zero-build trilingual static site on GitHub Pages, a tested & auto-deployed Cloudflare Workers + KV API (live status, Steam/ListenBrainz sync, release feed, privacy-first views), and an open-source 47-prefecture Japan Angya map template.",
-        zh: "驱动本站的完整三仓库体系：GitHub Pages 纯静态三语前端、带自动化测试与部署的 Cloudflare Workers + KV 后端（实时状态、Steam/听歌同步、Release 同步与无 Cookie 访问计数），以及独立开源的日本 47 县行脚地图模板。",
-        ja: "本サイトを支える3リポジトリ構成のフルスタック基盤：GitHub Pages 静的フロントエンド、自動テスト・デプロイ付き Cloudflare Workers + KV バックエンド、そして独立公開した日本47都道府県行脚マップテンプレート。"
+        en: "The full-stack system behind this site: a zero-build trilingual static site on GitHub Pages, a tested & auto-deployed Cloudflare Workers + KV API, Cloudflare R2 photo hosting, an open-source 47-prefecture Japan Angya map template, and a privacy-first photo sync CLI.",
+        zh: "驱动本站的完整四仓库体系：GitHub Pages 纯静态三语前端、带自动化测试与部署的 Cloudflare Workers + KV 后端、Cloudflare R2 旅拍图床，以及独立开源的日本 47 县行脚地图模板与隐私优先照片同步 CLI。",
+        ja: "本サイトを支える4リポジトリ構成のフルスタック基盤：GitHub Pages 静的フロントエンド、自動テスト・デプロイ付き Cloudflare Workers + KV バックエンド、Cloudflare R2 写真配信、日本47都道府県行脚マップ雛形と写真同期 CLI。"
       }
     }
   ],

@@ -557,9 +557,9 @@
       id: "works",
       question: { en: "What projects have you built?", zh: "你做过哪些项目？", ja: "どんな制作物がありますか？" },
       answer: {
-        en: "7 featured works across VRChat tools, computer vision, AI, and Web: vrchat-whisper-osc (offline Faster-Whisper OSC captions), ArcSF (TypeScript/Wasm Arcaea score tracker), cv-screen-trigger, VRChatCaptureTranslator, gemini-adk-labs, web-rhythm-sync (Web Audio sync & calibration note), and the saigyouji.me ecosystem.",
-        zh: "共收录 7 组代表作品，涵盖 VRChat 工具、计算机视觉、AI 与 Web：vrchat-whisper-osc（本地离线语音转 OSC 字幕）、ArcSF（TypeScript + Wasm Arcaea 查分器）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、web-rhythm-sync（Web Audio 时钟同步与延迟校准短文及演示）以及 saigyouji.me 三仓库生态。",
-        ja: "VRChat ツール・画像処理・AI・Web にまたがる7作品を公開中：vrchat-whisper-osc、ArcSF（TypeScript/Wasm 製 Arcaea スコア管理）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、web-rhythm-sync（Web Audio 同期・校正記事＆デモ）、saigyouji.me エコシステム。"
+        en: "8 featured works across VRChat tools, computer vision, AI, and Web: vrchat-whisper-osc (offline Faster-Whisper OSC captions), ArcSF (TypeScript/Wasm Arcaea score tracker), cv-screen-trigger, VRChatCaptureTranslator, gemini-adk-labs, angya-photo-sync (privacy-first EXIF-stripping & R2 photo CLI), web-rhythm-sync (Web Audio sync & calibration note), and the saigyouji.me ecosystem.",
+        zh: "共收录 8 组代表作品，涵盖 VRChat 工具、计算机视觉、AI 与 Web：vrchat-whisper-osc（本地离线语音转 OSC 字幕）、ArcSF（TypeScript + Wasm Arcaea 查分器）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（隐私优先 EXIF 清理与 R2 照片同步 CLI）、web-rhythm-sync（Web Audio 时钟同步与延迟校准短文及演示）以及 saigyouji.me 四仓库生态。",
+        ja: "VRChat ツール・画像処理・AI・Web にまたがる8作品を公開中：vrchat-whisper-osc、ArcSF（TypeScript/Wasm 製 Arcaea スコア管理）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（EXIF 削除＆R2 同期 CLI）、web-rhythm-sync（Web Audio 同期・校正記事＆デモ）、saigyouji.me エコシステム。"
       },
       link: { path: "projects.html", label: { en: "Open Works →", zh: "逛逛作品页 →", ja: "制作物ページへ →" } }
     },
@@ -643,6 +643,7 @@
     { id: "cv-screen-trigger", name: "cv-screen-trigger", language: "Python", stack: ["Python", "OpenCV", "mss"] },
     { id: "VRChatCaptureTranslator", name: "VRChatCaptureTranslator", language: "C#", stack: ["C#", ".NET 4.8", "SteamVR"] },
     { id: "gemini-adk-labs", name: "gemini-adk-labs", language: "Python", stack: ["Gemini API", "Function Calling", "ADK"] },
+    { id: "angya-photo-sync", name: "angya-photo-sync", language: "Python", stack: ["Python", "Pillow", "Cloudflare R2"] },
     { id: "web-rhythm-sync", name: "Audio Clock Synchronization and Latency Calibration in the Browser", language: "Article", stack: ["Web Audio", "Rhythm Game", "Latency"] },
     { id: "saigyouji.me", name: "saigyouji.me Ecosystem", language: "JavaScript", stack: ["Cloudflare Workers", "Workers KV", "GitHub Pages"] }
   ];
