@@ -58,7 +58,6 @@ GitHub Actions runs [unit tests](.github/workflows/test.yml) on every push and p
 - **Personal writing, travel notes, and photos** remain the author’s property. All rights reserved.
 - **Third-party artwork, game screenshots, music, and fonts** remain subject to their respective copyrights and licenses.
 - **Map data** comes from [Geolonia’s japanese-prefectures](https://github.com/geolonia/japanese-prefectures) (MIT, © Geolonia Inc.).
-- **The profile avatar** is AI-generated.
 - **Touhou Project** © ZUN / Team Shanghai Alice (上海アリス幻樂団). TAMUSIC arranged the background music.
 
 I run saigyouji.me as an unofficial, non-commercial Touhou Project fan site. See the [Colophon](https://saigyouji.me/colophon.html) for full credits and font licensing details.
