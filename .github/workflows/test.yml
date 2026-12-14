@@ -2,7 +2,6 @@ name: Unit Tests
 
 on:
   push:
-    branches: [main]
   pull_request:
 
 permissions:
@@ -22,5 +21,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run palette unit tests
+      - name: Install test-only DOM dependencies
+        run: npm ci --prefix test --ignore-scripts --no-audit --no-fund
+
+      - name: Run site tests
         run: node --test

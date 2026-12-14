@@ -219,15 +219,87 @@
     } catch {}
   }
 
+  const ASK_ERRORS = {
+    en: {
+      verify: "Verification is unavailable. Try a preset question or email me.",
+      failed: "The answer was incorrect or the challenge expired. Try a new one.",
+      refresh: "New challenge",
+      timeout: "The AI request timed out. Try again later or choose a preset.",
+      daily: "Today's AI quota is used up. Try again tomorrow or choose a preset.",
+      exhausted: "You've used all 5 questions. Verify again to ask more.",
+      expired: "Verification expired. Verify again to continue.",
+      unavailable: "AI is temporarily unavailable. Try again later or choose a preset.",
+      offline: "You're offline. Check your connection or choose a preset."
+    },
+    zh: {
+      verify: "验证服务暂时不可用，请试试预设问题或发邮件联系我。",
+      failed: "答案不对或题目已过期，请换一题再试。",
+      refresh: "换一题",
+      timeout: "AI 响应超时，请稍后再试或选择预设问题。",
+      daily: "今天的 AI 提问额度已用完，明天再来，或试试预设问题。",
+      exhausted: "本次的 5 次提问已用完，请重新验证后继续。",
+      expired: "验证已过期，请重新验证后继续。",
+      unavailable: "AI 暂时不可用，请稍后再试或选择预设问题。",
+      offline: "网络不可用，请检查连接或选择预设问题。"
+    },
+    ja: {
+      verify: "現在、認証サービスを利用できません。定型質問かメールをご利用ください。",
+      failed: "回答が違うか、問題の期限が切れました。新しい問題でお試しください。",
+      refresh: "新しい問題",
+      timeout: "AI の応答がタイムアウトしました。後でもう一度試すか、定型質問をご利用ください。",
+      daily: "本日の AI 質問枠を使い切りました。明日またお試しいただくか、定型質問をご利用ください。",
+      exhausted: "5 回の質問枠を使い切りました。続けるには再認証してください。",
+      expired: "認証の有効期限が切れました。もう一度認証してください。",
+      unavailable: "現在 AI を利用できません。後でもう一度試すか、定型質問をご利用ください。",
+      offline: "オフラインです。接続を確認するか、定型質問をご利用ください。"
+    }
+  };
+
+  function sessionStatus(session, now = Date.now()) {
+    if (session?.remaining === 0) return "exhausted";
+    if (!session?.token || !(session.remaining > 0)) return "missing";
+    return session.expiresAt > now ? "active" : "expired";
+  }
+
+  async function requestAnswer(question, auth, {
+    send = fetch, controller = new AbortController(), timeout = 18000
+  } = {}) {
+    const { signal } = controller;
+    const timer = setTimeout(() => controller.abort(), timeout);
+    try {
+      const res = await send(`${API_BASE}/ask`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, ...auth }), signal
+      });
+      const data = await res.json();
+      // The Worker currently uses 429 for two different conditions.
+      if (res.status === 429) {
+        return { error: /rate.limit/i.test(data?.error) ? "unavailable" : "daily" };
+      }
+      if (res.status === 403 && data?.requireVerify) {
+        return { error: auth.sessionToken ? "expired" : "failed" };
+      }
+      if (res.status === 503 && /verification service/i.test(data?.error)) return { error: "verify" };
+      if (!res.ok || typeof data?.answer !== "string" || !data.answer.trim()) return { error: "unavailable" };
+      return { answer: data.answer, sessionToken: data.sessionToken, remaining: data.remaining, expiresAt: data.expiresAt };
+    } catch (err) {
+      if (signal.aborted || err?.name === "AbortError") return { error: "timeout" };
+      return { error: err instanceof TypeError ? "offline" : "unavailable" };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  let sessionNotice = "";
   function readAskSession() {
     if (!isBrowser) return null;
     try {
       const raw = sessionStorage.getItem(ASK_SESSION_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.token && parsed.remaining > 0 && parsed.expiresAt > Date.now()) {
-        return parsed;
-      }
+      const status = sessionStatus(parsed);
+      if (status === "active") return parsed;
+      if (status !== "missing") sessionNotice = status;
       sessionStorage.removeItem(ASK_SESSION_KEY);
     } catch {}
     return null;
@@ -1303,6 +1375,7 @@
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
+      ASK_ERRORS, sessionStatus, requestAnswer,
       COMMANDS,
       PRESET_FAQS,
       matchCommands,
@@ -1562,6 +1635,8 @@
   let askVerifyBackBtn = null;
   let askLastFocused = null;
   let verifyScriptPromise = null;
+  let verifyAttempt = null;
+  let askRequest = null;
   const askedFaqIds = new Set();
   let askHasConversation = false;
 
@@ -1605,9 +1680,9 @@
     if (!sess) {
       if (askBadgeEl) askBadgeEl.hidden = true;
       if (askComposerMetaEl) {
-        askComposerMetaEl.textContent = copy.askComposerMetaPending;
+        askComposerMetaEl.textContent = ASK_ERRORS[getLang()][sessionNotice] || copy.askComposerMetaPending;
         askComposerMetaEl.classList.remove("is-verified");
-        askComposerMetaEl.classList.toggle("is-dimmed", askHasConversation);
+        askComposerMetaEl.classList.toggle("is-dimmed", askHasConversation && !sessionNotice);
       }
       return;
     }
@@ -1723,6 +1798,8 @@
   }
 
   function showAskStage(stage) {
+    verifyAttempt?.abort();
+    verifyAttempt = null;
     if (!askChatStage || !askVerifyStage) return;
     const isVerify = stage === "verify";
     askChatStage.hidden = isVerify;
@@ -1761,7 +1838,7 @@
         <div id="ask-stage-verify" class="ask-stage" hidden>
           <div class="ask-verify-top">
             <button id="ask-verify-back" class="ask-back-btn" type="button">← Back</button>
-            <span id="ask-verify-hint" class="ask-verify-hint"></span>
+            <span id="ask-verify-hint" class="ask-verify-hint" role="status"></span>
           </div>
           <div id="ask-verify-slot" class="ask-verify-slot"></div>
         </div>
@@ -1806,6 +1883,8 @@
     }
 
     async function callAskApi(question, authPayload) {
+      if (askRequest) return;
+      askRequest = new AbortController();
       const copy = UI_COPY[getLang()] || UI_COPY.en;
       showAskStage("chat");
       appendAskMessage("user", question);
@@ -1816,50 +1895,68 @@
       if (askInputEl) askInputEl.value = "";
       if (askSendBtn) askSendBtn.disabled = true;
 
-      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = controller ? setTimeout(() => controller.abort(), 18000) : null;
+      const controller = askRequest;
       try {
-        const res = await fetch(`${API_BASE}/ask`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question, ...authPayload }),
-          ...(controller ? { signal: controller.signal } : {})
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.status === 403 && data.requireVerify) {
+        const data = await requestAnswer(question, authPayload, { controller });
+        if (askRequest !== controller) {
+          pendingBody.parentElement.remove();
+          return;
+        }
+        if (data.error === "expired" || data.error === "failed") {
+          sessionNotice = data.error === "expired" ? "expired" : "";
           writeAskSession(null, 0, 0);
           updateAskSessionBadge();
-          if (pendingBody && pendingBody.parentElement) pendingBody.parentElement.remove();
-          startVerifyStage(question);
+          pendingBody.parentElement.remove();
+          askInputEl.value = question;
+          startVerifyStage(question, data.error === "failed");
           return;
         }
-        if (!res.ok) {
-          if (pendingBody) pendingBody.textContent = data.error || `${copy.apiError} (HTTP ${res.status})`;
+        if (data.error) {
+          pendingBody.textContent = ASK_ERRORS[getLang()][data.error];
+          if (!askInputEl.value) askInputEl.value = question;
           return;
         }
-        if (pendingBody) pendingBody.textContent = data.answer || copy.apiError;
+        pendingBody.textContent = data.answer;
+        sessionNotice = data.remaining === 0 ? "exhausted" : "";
         writeAskSession(data.sessionToken, data.remaining, data.expiresAt);
         updateAskSessionBadge();
-      } catch (err) {
-        if (pendingBody) {
-          pendingBody.textContent = err && err.name === "AbortError" ? copy.apiTimeout : copy.apiError;
-        }
       } finally {
-        if (timer) clearTimeout(timer);
-        if (askInputEl && askSendBtn) {
-          const hasText = askInputEl.value.trim().length > 0;
-          askSendBtn.disabled = !hasText;
-          askSendBtn.classList.toggle("is-ready", hasText);
-        }
+        if (askRequest === controller) askRequest = null;
+        syncSendButtonState();
         if (askMessagesEl) askMessagesEl.scrollTop = askMessagesEl.scrollHeight;
       }
     }
 
-    function startVerifyStage(pendingQuestion) {
+    function startVerifyStage(pendingQuestion, failed = false) {
       const copy = UI_COPY[getLang()] || UI_COPY.en;
+      const errors = ASK_ERRORS[getLang()];
       showAskStage("verify");
+      verifyAttempt = new AbortController();
+      const { signal } = verifyAttempt;
+      let watchdog;
+      signal.addEventListener("abort", () => clearTimeout(watchdog));
+      function unavailable() {
+        if (signal.aborted) return;
+        showAskStage("chat");
+        appendAskMessage("bot", navigator.onLine === false ? errors.offline : errors.verify);
+        askInputEl.focus();
+      }
+      function retry() {
+        if (signal.aborted) return;
+        verifyAttempt.abort();
+        askVerifyHintEl.textContent = errors.failed;
+        const refresh = document.createElement("button");
+        refresh.type = "button";
+        refresh.className = "ask-back-btn";
+        refresh.textContent = errors.refresh;
+        refresh.onclick = () => startVerifyStage(pendingQuestion);
+        askVerifySlot.replaceChildren(refresh);
+        refresh.focus();
+      }
       if (askVerifyBackBtn) askVerifyBackBtn.textContent = copy.askVerifyBack;
-      if (askVerifyHintEl) askVerifyHintEl.textContent = copy.askWaking;
+      askVerifyBackBtn.focus();
+      if (failed) return retry();
+      askVerifyHintEl.textContent = errors[sessionNotice] || copy.askVerifyHint;
       if (askVerifySlot) {
         askVerifySlot.innerHTML = "";
         const wakingCard = document.createElement("div");
@@ -1874,8 +1971,11 @@
       }
 
       preloadVerifyScript().then(() => {
-        if (!askVerifySlot || askVerifyStage.hidden) return;
-        if (askVerifyHintEl) askVerifyHintEl.textContent = copy.askVerifyHint;
+        if (signal.aborted) return;
+        if (!customElements.get("awmc-verify")) {
+          verifyScriptPromise = null;
+          return unavailable();
+        }
         askVerifySlot.innerHTML = "";
         const widget = document.createElement("awmc-verify");
         widget.setAttribute("api-base", VERIFY_BASE);
@@ -1883,20 +1983,27 @@
         widget.setAttribute("difficulty", "easy");
         const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
         widget.setAttribute("theme", theme);
-        widget.addEventListener("verified", (e) => {
-          const token = e && e.detail ? e.detail.passToken : null;
-          if (token) callAskApi(pendingQuestion, { passToken: token });
-        });
+        watchdog = setTimeout(unavailable, 25000);
+        widget.addEventListener("loaded", () => {
+          clearTimeout(watchdog);
+          watchdog = setTimeout(retry, 180000);
+        }, { signal });
+        widget.addEventListener("failed", e => {
+          if (e.detail?.status === "network_error") unavailable();
+          else retry();
+        }, { signal });
+        widget.addEventListener("expired", retry, { signal });
+        widget.addEventListener("verified", e => {
+          if (!e.detail?.passToken) return retry();
+          callAskApi(pendingQuestion, { passToken: e.detail.passToken });
+        }, { signal });
         askVerifySlot.appendChild(widget);
-      }).catch(() => {
-        showAskStage("chat");
-        appendAskMessage("bot", copy.apiError);
-      });
+      }).catch(unavailable);
     }
 
     function syncSendButtonState() {
       if (!askInputEl || !askSendBtn) return;
-      const hasText = askInputEl.value.trim().length > 0;
+      const hasText = !askRequest && askInputEl.value.trim().length > 0;
       askSendBtn.disabled = !hasText;
       askSendBtn.classList.toggle("is-ready", hasText);
     }
@@ -1905,6 +2012,10 @@
       if (!askInputEl || !askSendBtn || askSendBtn.disabled) return;
       const q = askInputEl.value.trim();
       if (!q) return;
+      if (navigator.onLine === false) {
+        appendAskMessage("bot", ASK_ERRORS[getLang()].offline);
+        return;
+      }
       askHasConversation = true;
       if (askFaqRowEl) askFaqRowEl.classList.add("is-compact");
       updateAskSessionBadge();
@@ -2010,6 +2121,8 @@
 
   function closeAskModal() {
     if (!askBackdrop || askBackdrop.hidden) return;
+    askRequest?.abort();
+    askRequest = null;
     askBackdrop.hidden = true;
     showAskStage("chat");
     setModalOverlayState(null);

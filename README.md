@@ -1,5 +1,9 @@
 # saigyouji.me
 
+[![Site tests](https://github.com/Sai-yuyuko/saigyouji.me/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Sai-yuyuko/saigyouji.me/actions/workflows/test.yml)
+
+Run `npm ci --prefix test --ignore-scripts` and `node --test` with Node.js 22. See the [release checklist](docs/testing.md) for manual checks.
+
 Personal homepage, project showcase, rhythm game timeline, and Japan Nationwide Angya (全国行脚) map for **Saigyouji UUZ** — live at [https://saigyouji.me](https://saigyouji.me).
 
 ## Pages & Highlights
