@@ -97,6 +97,26 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.12",
+      date: "2026.12.15",
+      type: "new",
+      link: { url: "./travel.html", label: { en: "Open Angya →", zh: "逛逛全国行脚 →", ja: "全国行脚へ →" } },
+      items: {
+        en: [
+          "Added curated travel photo albums across all 14 visited prefectures on the Angya page (102 photos), hosted as EXIF-stripped WebP images on Cloudflare R2 (img.saigyouji.me).",
+          "Redesigned the Angya card with an adaptive 1–6+ photo grid, refreshed trilingual notes, and a full-screen lightbox supporting keyboard navigation, mobile swipe, and adjacent preloading."
+        ],
+        zh: [
+          "全国行脚页 14 个已点亮都道府县全面上线旅行照片合集（共 102 张），清除 EXIF/GPS 后托管至 Cloudflare R2（img.saigyouji.me）。",
+          "升级行脚卡片为自适应 1–6+ 网格排版与三语随笔，补齐全屏灯箱（支持键盘方向键、Esc 关闭、手机左右滑动与大图预加载）。"
+        ],
+        ja: [
+          "全国行脚ページの訪問済み14都道府県すべてに旅の写真アルバム（全102枚）を公開。EXIF/GPS を削除した WebP 画像を Cloudflare R2（img.saigyouji.me）から配信。",
+          "1〜6+枚の可変アルバムグリッドと三言語メモへ刷新し、キーボード操作・スワイプ・先読み対応のライトボックスを実装。"
+        ]
+      }
+    },
+    {
       version: "v1.11",
       date: "2026.12.14",
       type: "new",
