@@ -4,7 +4,7 @@
 
 **Saigyouji UUZ’s personal site** brings together my projects, rhythm game timeline, and travels across Japan, with a small serverless backend and a few hidden things.
 
-[![Saigyouji UUZ · Unity, VRChat tools, and rhythm games · EN / ZH / JA](assets/og-home.png)](https://saigyouji.me/)
+[![saigyouji.me banner featuring Saigyouji UUZ’s avatar and interests in Unity, VRChat tools, and rhythm games](assets/og-home.png)](https://saigyouji.me/)
 
 ## Pages
 
@@ -13,7 +13,7 @@
 | [Home](https://saigyouji.me/) | My profile, contact links, a mini music player, and the site changelog. |
 | [Works](https://saigyouji.me/projects.html) | VRChat tools, computer vision experiments, and web projects with tag filters and GitHub release links. |
 | [Play](https://saigyouji.me/arcade.html) | My rhythm game journey since 2020, from mobile and arcade games to home controllers and VR. |
-| [Angya 全国行脚](https://saigyouji.me/travel.html) | An interactive map of Japan’s 47 prefectures with regional progress, travel notes, and support for photo albums. |
+| [Angya](https://saigyouji.me/travel.html) | Follow my travels across Japan (全国行脚) on an interactive map of all 47 prefectures, with regional progress, travel notes, and support for photo albums. |
 | [Colophon](https://saigyouji.me/colophon.html) | How the site works, its design influences, asset credits, and privacy notes. |
 
 ## Features
@@ -31,6 +31,8 @@
 - [japan-angya-map](https://github.com/Sai-yuyuko/japan-angya-map) packages the Angya map as a standalone template for anyone who wants to track their own travels.
 
 ## Development
+
+For a local preview, run `npx serve .` from the repository root and open the local URL printed in the terminal.
 
 Run the tests from the repository root with Node.js 22. Only the tests need npm dependencies.
 
@@ -55,6 +57,9 @@ GitHub Actions runs [unit tests](.github/workflows/test.yml) on every push and p
 - **Source code** is available under the [MIT License](LICENSE).
 - **Personal writing, travel notes, and photos** remain the author’s property. All rights reserved.
 - **Third-party artwork, game screenshots, music, and fonts** remain subject to their respective copyrights and licenses.
+- **Map data** comes from [Geolonia’s japanese-prefectures](https://github.com/geolonia/japanese-prefectures) (MIT, © Geolonia Inc.).
+- **The profile avatar** is AI-generated.
+- **Touhou Project** © ZUN / Team Shanghai Alice (上海アリス幻樂団). TAMUSIC arranged the background music.
 
-I run saigyouji.me as a non-commercial personal site. See the [Colophon](https://saigyouji.me/colophon.html) for full credits and font licensing details.
+I run saigyouji.me as an unofficial, non-commercial Touhou Project fan site. See the [Colophon](https://saigyouji.me/colophon.html) for full credits and font licensing details.
 
