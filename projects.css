@@ -176,6 +176,18 @@
   color: #a86c05;
 }
 
+.article-lang-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--cerulean);
+  background: var(--cerulean-soft);
+  border: 1px solid rgba(158, 197, 248, 0.35);
+}
+
 .lang-badge {
   display: inline-flex;
   align-items: center;

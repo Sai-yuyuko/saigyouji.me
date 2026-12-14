@@ -643,7 +643,7 @@
     { id: "cv-screen-trigger", name: "cv-screen-trigger", language: "Python", stack: ["Python", "OpenCV", "mss"] },
     { id: "VRChatCaptureTranslator", name: "VRChatCaptureTranslator", language: "C#", stack: ["C#", ".NET 4.8", "SteamVR"] },
     { id: "gemini-adk-labs", name: "gemini-adk-labs", language: "Python", stack: ["Gemini API", "Function Calling", "ADK"] },
-    { id: "web-rhythm-sync", name: "web-rhythm-sync", language: "JavaScript", stack: ["Web Audio API", "Canvas", "MAD Calibration"] },
+    { id: "web-rhythm-sync", name: "Audio Clock Synchronization and Latency Calibration in the Browser", language: "Article", stack: ["Web Audio", "Rhythm Game", "Latency"] },
     { id: "saigyouji.me", name: "saigyouji.me Ecosystem", language: "JavaScript", stack: ["Cloudflare Workers", "Workers KV", "GitHub Pages"] }
   ];
 

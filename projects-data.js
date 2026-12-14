@@ -7,8 +7,9 @@ window.PROJECTS_DATA = {
   filters: [
     { id: "all",    label: { en: "All",         zh: "全部",       ja: "すべて" } },
     { id: "vrchat", label: { en: "VRChat",      zh: "VRChat",     ja: "VRChat" } },
-    { id: "ai",     label: { en: "AI & Vision", zh: "AI & 视觉",  ja: "AI・画像処理" } },
-    { id: "web",    label: { en: "Web",         zh: "Web",        ja: "Web" } }
+    { id: "ai",      label: { en: "AI & Vision", zh: "AI & 视觉",  ja: "AI・画像処理" } },
+    { id: "web",     label: { en: "Web",         zh: "Web",        ja: "Web" } },
+    { id: "article", label: { en: "Articles",    zh: "文章",       ja: "記事" } }
   ],
 
   projects: [
@@ -106,27 +107,30 @@ window.PROJECTS_DATA = {
     },
     {
       id: "web-rhythm-sync",
+      type: "article",
+      articleLang: "EN",
       featured: false,
-      name: "web-rhythm-sync",
-      language: "JavaScript",
-      langColor: "#f6c758",
-      categories: ["web"],
-      stack: ["Web Audio API", "Canvas", "MAD Calibration", "node:test", "GitHub Pages"],
-      repoUrl: "https://github.com/Sai-yuyuko/web-rhythm-sync",
+      name: "Audio Clock Synchronization and Latency Calibration in the Browser",
+      language: "Article",
+      langColor: "#9ec5f8",
+      categories: ["article", "web"],
+      stack: ["Web Audio", "Rhythm Game", "Latency"],
+      repoUrl: "https://github.com/Sai-yuyuko/web-rhythm-sync/blob/main/ARTICLE.md",
+      repoLabel: { en: "Read article ↗", zh: "阅读文章 ↗", ja: "記事を読む ↗" },
       extraLinks: [
         {
           url: "https://sai-yuyuko.github.io/web-rhythm-sync/",
-          label: { en: "Live Calibration Demo ↗", zh: "在线校准演示 ↗", ja: "オンライン校正デモ ↗" }
+          label: { en: "Live demo ↗", zh: "在线演示 ↗", ja: "ライブデモ ↗" }
         },
         {
-          url: "https://github.com/Sai-yuyuko/web-rhythm-sync/blob/main/ARTICLE.md",
-          label: { en: "Read Article ↗", zh: "阅读短文 ↗", ja: "技術記事を読む ↗" }
+          url: "https://github.com/Sai-yuyuko/web-rhythm-sync",
+          label: { en: "Source ↗", zh: "源码 ↗", ja: "ソース ↗" }
         }
       ],
       summary: {
-        en: "Technical write-up, minimal zero-dependency GitHub Pages demo, and node:test suite on Web Audio clock synchronization and MAD-filtered latency calibration—backed by real measurements across USB, phone speaker, and Bluetooth (+246 ms jump).",
-        zh: "源自本站隐藏音游的 Web Audio 音频时钟同步与延迟校准短文、最小可运行演示页与单元测试：涵盖单一音频时钟、蓝牙非对称捕获窗口、MAD 离群点过滤以及三组真实设备延迟对照数据。",
-        ja: "本サイトの隠し音ゲーから切り出した Web Audio クロック同期＆レイテンシ校正の技術記事・最小デモ・テスト集。単一クロック設計、Bluetooth 向け非対称ウィンドウ、MAD 外れ値除去と実測データを収録。"
+        en: "Driving browser rhythm-game judgement with a single Web Audio clock and measuring real-world latency calibration across desktop and mobile devices.",
+        zh: "用 Web Audio 时钟做网页音游判定，并在多种设备上实测延迟校准。",
+        ja: "単一の Web Audio クロックでブラウザ音ゲーの判定を駆動し、複数端末でレイテンシ校正を実測した技術記事。"
       }
     },
     {

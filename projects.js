@@ -100,11 +100,16 @@
       ? (proj.repoLabel[currentLang] || proj.repoLabel.en || loc.viewRepo)
       : loc.viewRepo;
 
+    const articleLangBadge = proj.articleLang
+      ? `<span class="article-lang-badge" title="Written in ${proj.articleLang}">${proj.articleLang}</span>`
+      : "";
+
     card.innerHTML = `
       <div class="project-head">
         <div class="project-title-group">
           <h2 class="project-name">${proj.name}</h2>
           ${isFeatured ? `<span class="featured-badge">${loc.featuredBadge}</span>` : ""}
+          ${articleLangBadge}
         </div>
         <span class="lang-badge">
           <span class="lang-dot" style="background:${proj.langColor || "#f5a9c7"}"></span>
@@ -171,7 +176,7 @@
 
     const filtered = activeFilter === "all"
       ? projects
-      : projects.filter((p) => Array.isArray(p.categories) && p.categories.includes(activeFilter));
+      : projects.filter((p) => (Array.isArray(p.categories) && p.categories.includes(activeFilter)) || p.type === activeFilter);
 
     setText("works-count", `${filtered.length} ${loc.countSuffix}`);
 

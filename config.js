@@ -97,6 +97,22 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.11",
+      date: "2026.12.14",
+      type: "new",
+      items: {
+        en: [
+          "Added an Articles filter to the Works page, featuring a technical write-up on Web Audio clock synchronization and latency calibration."
+        ],
+        zh: [
+          "Works 页新增「文章」分类筛选，收录英文技术短文《Audio Clock Synchronization and Latency Calibration in the Browser》。"
+        ],
+        ja: [
+          "Works ページに「記事」フィルターを追加し、Web Audio クロック同期とレイテンシ校正に関する英語技術記事を掲載しました。"
+        ]
+      }
+    },
+    {
       version: "v1.10",
       date: "2026.12.14",
       type: "new",
