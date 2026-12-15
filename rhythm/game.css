@@ -77,31 +77,41 @@
   color: #fff2f4;
   text-shadow: 0 1px 3px #26213c;
 }
-.rhythm .accept-arcaea {
+.rhythm .fate-choice {
   justify-self: center;
   margin-top: -2px;
-  padding: 6px 14px;
-  border: 1px solid color-mix(in srgb, #e8e4f2 30%, transparent);
+  padding: 6px 15px;
+  border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
-  color: color-mix(in srgb, #e8e4f2 72%, var(--text-muted));
   font: 400 12px/1.4 var(--display);
   letter-spacing: .16em;
   opacity: 0;
-  transition: opacity 1.2s ease, color 0.25s ease, border-color 0.25s ease;
+  transition: opacity 0.9s ease, color 0.35s ease, border-color 0.35s ease;
 }
-.rhythm .accept-arcaea.is-visible {
-  opacity: 0.68;
+.rhythm .fate-choice.is-moment {
+  color: color-mix(in srgb, #f2b8d0 80%, var(--text-muted));
+  border-color: color-mix(in srgb, #f2b8d0 34%, transparent);
 }
-.rhythm .accept-arcaea:hover,
-.rhythm .accept-arcaea:focus-visible {
+.rhythm .fate-choice.is-eternity {
+  color: color-mix(in srgb, #ddd9f5 80%, var(--text-muted));
+  border-color: color-mix(in srgb, #ddd9f5 34%, transparent);
+}
+.rhythm .fate-choice.is-visible {
+  opacity: 0.74;
+}
+.rhythm .fate-choice:hover,
+.rhythm .fate-choice:focus-visible {
   opacity: 1;
   color: var(--text-primary);
-  border-color: color-mix(in srgb, #e8e4f2 70%, transparent);
 }
-[data-theme="light"] .rhythm .accept-arcaea {
+[data-theme="light"] .rhythm .fate-choice.is-moment {
+  color: #b84b7a;
+  border-color: rgba(184, 75, 122, 0.36);
+}
+[data-theme="light"] .rhythm .fate-choice.is-eternity {
   color: #6f6a8a;
-  border-color: rgba(111, 106, 138, 0.35);
+  border-color: rgba(111, 106, 138, 0.36);
 }
 .rhythm .key-guide { justify-content: center; margin-top: 4px; }
 .rhythm .key-guide kbd, .rhythm .pads button {

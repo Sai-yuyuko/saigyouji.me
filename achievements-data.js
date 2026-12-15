@@ -258,11 +258,15 @@
       '<polygon points="9.5 4 15.5 12 9.5 20 3.5 12"/>',
       '<polygon points="14.5 4 20.5 12 14.5 20 8.5 12"/>'
     ].join(""),
+    converging_crystal: [
+      '<polygon points="8.5 5 12.2 12 8.5 19 4.8 12"/>',
+      '<polygon points="15.5 5 19.2 12 15.5 19 11.8 12"/>',
+      '<path d="M10.5 12h3"/>'
+    ].join(""),
     fading_crystal: [
-      '<polygon points="10.5 4.5 15 11.5 10.5 19.5 6 11.5"/>',
-      '<polygon points="17.5 6 19.5 8.5 17.5 11 15.8 8.5"/>',
-      '<polygon points="18 14 19.5 16 18 18 16.7 16"/>',
-      '<circle cx="20.5" cy="12" r="0.8" fill="currentColor"/>'
+      '<polygon points="8 5 11.5 12 8 19 4.5 12"/>',
+      '<polygon points="16.5 4.5 19.5 9.5 16.5 14.5 13.5 9.5"/>',
+      '<polygon points="17.5 15.5 19.5 18 17.5 20.5 15.5 18"/>'
     ].join("")
   };
 
@@ -796,17 +800,31 @@
       }
     },
     {
+      id: "last_moment", series: "secret", secretSeries: "rhythm", icon: "converging_crystal",
+      title: { en: "Last | Moment", zh: "Last | Moment", ja: "Last | Moment" },
+      desc: {
+        en: "After unlocking Grievous Lady and Fracture Ray, finish Moonlit Steps, wait on the results screen, and choose Refuse Fate.",
+        zh: "解锁 Grievous Lady 与 Fracture Ray 后，完成一局《Moonlit Steps》，在结算页静候并选择 Refuse Fate。",
+        ja: "Grievous Lady と Fracture Ray を解除後、Moonlit Steps をクリアし、リザルト画面で待って Refuse Fate を選ぶ。"
+      },
+      flavor: {
+        en: "Even if only for a fleeting moment, I still want to meet you once more.",
+        zh: "即使只有一瞬，我也想再次与你相遇。",
+        ja: "たとえ一瞬だけでも、もう一度あなたに会いたい。"
+      }
+    },
+    {
       id: "last_eternity", series: "secret", secretSeries: "rhythm", icon: "fading_crystal",
       title: { en: "Last | Eternity", zh: "Last | Eternity", ja: "Last | Eternity" },
       desc: {
-        en: "Finish Moonlit Steps with 0 score and 71 Miss, wait on the results screen, and accept.",
-        zh: "在《Moonlit Steps》中以 0 分、71 Miss 结束，在结算页静候并接受隐藏选项。",
-        ja: "Moonlit Steps を 0 点・71 Miss で終え、リザルト画面で待って隠された選択を受け入れる。"
+        en: "After unlocking Last | Moment, finish Moonlit Steps with 0 score and 71 Miss, wait past Refuse Fate, and choose Accept Arcaea.",
+        zh: "解锁 Last | Moment 后，以 0 分、71 Miss 完成《Moonlit Steps》，静候 Refuse Fate 褪变并选择 Accept Arcaea。",
+        ja: "Last | Moment を解除後、0 点・71 Miss で Moonlit Steps を終え、Refuse Fate が変わるのを待って Accept Arcaea を選ぶ。"
       },
       flavor: {
-        en: "This time, you chose to do nothing.",
-        zh: "这一次，你选择了什么都不做。",
-        ja: "今回、あなたは何もしないことを選んだ。"
+        en: "If time could stand still, let this moment become eternity.",
+        zh: "如果时间能够停留，就让这一刻成为永恒。",
+        ja: "もし時が止められるのなら、この瞬間を永遠にしてしまおう。"
       }
     },
     {

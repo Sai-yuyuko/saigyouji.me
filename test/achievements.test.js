@@ -793,9 +793,9 @@ test("all main HTML pages include #journal-open footer entry and auto-localize i
   assert.equal(btn.textContent, "Traveler's Journal");
 });
 
-test("all 21 secrets (20 + UUZ) have valid trilingual copy, icons, and distinct series", () => {
+test("all 22 secrets (21 + UUZ) have valid trilingual copy, icons, and distinct series", () => {
   assert.equal(DATA.ACHIEVEMENTS.length, 20);
-  assert.equal(DATA.SECRETS.length, 21);
+  assert.equal(DATA.SECRETS.length, 22);
   const bySeries = { rhythm: 0, vrchat: 0, touhou: 0, zombies: 0, ultimate: 0 };
   for (const s of DATA.SECRETS) {
     assert.equal(s.series, "secret");
@@ -805,7 +805,7 @@ test("all 21 secrets (20 + UUZ) have valid trilingual copy, icons, and distinct 
     assert.ok(s.flavor.en && s.flavor.zh && s.flavor.ja, `Missing trilingual flavor for ${s.id}`);
     bySeries[s.secretSeries] += 1;
   }
-  assert.deepEqual(bySeries, { rhythm: 8, vrchat: 4, touhou: 4, zombies: 4, ultimate: 1 });
+  assert.deepEqual(bySeries, { rhythm: 9, vrchat: 4, touhou: 4, zombies: 4, ultimate: 1 });
 });
 
 test("all 13 new secrets and UUZ ultimate unlock only under exact conditions", () => {
@@ -989,7 +989,18 @@ test("hidden terminal commands performance and kronorium work outside help and a
   assert.ok(testifyAfter.lines.some((l) => l.includes("> Testify")));
   assert.equal(engine.isUnlocked("testify"), true);
 
-  // Last | Eternity unlocks on accept_arcaea
+  // Last | Moment -> Last | Eternity prerequisite chain
+  const fresh = ACH.createEngine({ storage: ACH.createMemoryStorage(), data: DATA });
+  fresh.track("refuse_fate");
+  assert.equal(fresh.isUnlocked("last_moment"), false);
+  fresh.track("accept_arcaea");
+  assert.equal(fresh.isUnlocked("last_eternity"), false);
+
+  // engine already has both Grievous Lady and Fracture Ray unlocked
+  engine.track("accept_arcaea");
+  assert.equal(engine.isUnlocked("last_eternity"), false, "Last | Eternity requires Last | Moment first");
+  engine.track("refuse_fate");
+  assert.equal(engine.isUnlocked("last_moment"), true);
   engine.track("accept_arcaea");
   assert.equal(engine.isUnlocked("last_eternity"), true);
 

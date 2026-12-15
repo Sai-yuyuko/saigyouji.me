@@ -568,7 +568,8 @@
 [data-secret="grievous_lady"] { --ach-accent: #c05c9d; }
 [data-secret="fracture_ray"] { --ach-accent: #8edcff; }
 [data-secret="testify"] { --ach-accent: #e5e7eb; }
-[data-secret="last_eternity"] { --ach-accent: #e8e4f2; }
+[data-secret="last_moment"] { --ach-accent: #f2b8d0; }
+[data-secret="last_eternity"] { --ach-accent: #ddd9f5; }
 
 [data-secret="mirror_dweller"] { --ach-accent: #5eead4; }
 [data-secret="youre_on_mute"] { --ach-accent: #38bdf8; }
@@ -594,6 +595,7 @@
 [data-theme="light"] [data-secret="grievous_lady"] { --ach-accent: #8f2d6d; }
 [data-theme="light"] [data-secret="fracture_ray"] { --ach-accent: #0284c7; }
 [data-theme="light"] [data-secret="testify"] { --ach-accent: #374151; }
+[data-theme="light"] [data-secret="last_moment"] { --ach-accent: #b84b7a; }
 [data-theme="light"] [data-secret="last_eternity"] { --ach-accent: #6f6a8a; }
 
 [data-theme="light"] [data-secret="mirror_dweller"] { --ach-accent: #0f766e; }
@@ -631,6 +633,22 @@
   background:
     linear-gradient(145deg, color-mix(in srgb, #1f2937 6%, var(--surface-strong)), var(--surface-strong)) padding-box,
     linear-gradient(135deg, #111827, #cbd5e1) border-box;
+}
+
+.ach-card.is-unlocked[data-secret="last_moment"],
+.ach-toast[data-secret="last_moment"] {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, #f2b8d0 12%, var(--surface-strong)), var(--surface-strong)) padding-box,
+    linear-gradient(135deg, #f9d5e5, #f2b8d0, #d982aa) border-box;
+}
+
+.ach-card.is-unlocked[data-secret="last_eternity"],
+.ach-toast[data-secret="last_eternity"] {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, #ddd9f5 11%, var(--surface-strong)), var(--surface-strong)) padding-box,
+    linear-gradient(135deg, #f8f7ff, #ddd9f5, #a9b2d4) border-box;
 }
 
 .ach-card--ultimate.is-unlocked,

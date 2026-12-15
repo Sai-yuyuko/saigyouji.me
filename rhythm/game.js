@@ -134,23 +134,33 @@ function mount(chart, lang, onExit) {
     if (gain) gain.gain.setTargetAtTime(outputGain(level), ctx.currentTime, 0.01);
   }
 
-  let eternityTimer = null;
+  let fateTimer1 = null;
+  let fateTimer2 = null;
+  let fateSwapTimer = null;
 
-  function resetAcceptArcaea() {
-    if (eternityTimer) {
-      clearTimeout(eternityTimer);
-      eternityTimer = null;
+  function hasSecret(id) {
+    return Boolean(window.SaigyoujiAchievements &&
+      typeof window.SaigyoujiAchievements.isUnlocked === "function" &&
+      window.SaigyoujiAchievements.isUnlocked(id));
+  }
+
+  function resetFateChoice() {
+    for (const timer of [fateTimer1, fateTimer2, fateSwapTimer]) {
+      if (timer) clearTimeout(timer);
     }
-    const btn = find("#accept-arcaea");
+    fateTimer1 = fateTimer2 = fateSwapTimer = null;
+    const btn = find("#fate-choice");
     if (btn) {
       btn.hidden = true;
       btn.disabled = false;
-      btn.classList.remove("is-visible");
+      btn.textContent = "";
+      delete btn.dataset.choice;
+      btn.classList.remove("is-visible", "is-moment", "is-eternity");
     }
   }
 
   function show(section, focus) {
-    if (section !== "results") resetAcceptArcaea();
+    if (section !== "results") resetFateChoice();
     for (const el of dialog.querySelectorAll("section")) el.hidden = el.id !== section;
     dialog.dataset.stage = String(section === "stage");
     dialog.scrollTop = 0;
@@ -203,7 +213,7 @@ function mount(chart, lang, onExit) {
   }
 
   function exit() {
-    resetAcceptArcaea();
+    resetFateChoice();
     lifetime.abort();
     stop();
     dialog.close();
@@ -237,18 +247,43 @@ function mount(chart, lang, onExit) {
     find("#total").textContent = stats.score.toLocaleString();
     find("#best").textContent = stats.maxCombo;
     for (const grade of ["Perfect", "Good", "Miss"]) find("#" + grade).textContent = stats[grade];
-    resetAcceptArcaea();
+    resetFateChoice();
     show("results", "#retry");
-    if (stats.score === 0 && stats.Perfect === 0 && stats.Good === 0 && stats.Miss === chart.notes.length) {
-      eternityTimer = setTimeout(() => {
-        eternityTimer = null;
+    if (hasSecret("grievous_lady") && hasSecret("fracture_ray")) {
+      const canEternity = hasSecret("last_moment") &&
+        stats.score === 0 && stats.Perfect === 0 && stats.Good === 0 && stats.Miss === chart.notes.length;
+      fateTimer1 = setTimeout(() => {
+        fateTimer1 = null;
         if (phase !== "results") return;
-        const btn = find("#accept-arcaea");
+        const btn = find("#fate-choice");
         if (!btn) return;
+        btn.textContent = "Refuse Fate";
+        btn.dataset.choice = "moment";
+        btn.classList.remove("is-eternity");
+        btn.classList.add("is-moment");
         btn.hidden = false;
         requestAnimationFrame(() => btn.classList.add("is-visible"));
-      }, 3500);
-      if (eternityTimer && typeof eternityTimer.unref === "function") eternityTimer.unref();
+
+        if (canEternity) {
+          fateTimer2 = setTimeout(() => {
+            fateTimer2 = null;
+            if (phase !== "results" || btn.disabled || btn.hidden) return;
+            btn.classList.remove("is-visible");
+            fateSwapTimer = setTimeout(() => {
+              fateSwapTimer = null;
+              if (phase !== "results" || btn.disabled || btn.hidden) return;
+              btn.textContent = "Accept Arcaea";
+              btn.dataset.choice = "eternity";
+              btn.classList.remove("is-moment");
+              btn.classList.add("is-eternity");
+              requestAnimationFrame(() => btn.classList.add("is-visible"));
+            }, 400);
+            if (fateSwapTimer && typeof fateSwapTimer.unref === "function") fateSwapTimer.unref();
+          }, 10000);
+          if (fateTimer2 && typeof fateTimer2.unref === "function") fateTimer2.unref();
+        }
+      }, 5000);
+      if (fateTimer1 && typeof fateTimer1.unref === "function") fateTimer1.unref();
     }
   }
 
@@ -447,14 +482,12 @@ function mount(chart, lang, onExit) {
   find("#back").onclick = () => menu();
   find("#start").onclick = find("#retry").onclick = () => begin(false);
   find("#setup").onclick = () => menu();
-  find("#accept-arcaea").onclick = () => {
-    const btn = find("#accept-arcaea");
-    if (btn) {
-      btn.disabled = true;
-      btn.classList.remove("is-visible");
-      btn.hidden = true;
-    }
-    dispatchAchievement("accept_arcaea");
+  find("#fate-choice").onclick = () => {
+    const btn = find("#fate-choice");
+    const choice = btn && btn.dataset.choice;
+    resetFateChoice();
+    if (choice === "moment") dispatchAchievement("refuse_fate");
+    else if (choice === "eternity") dispatchAchievement("accept_arcaea");
   };
   find("#pause").onclick = () => pause(false);
   find("#resume").onclick = countdown;

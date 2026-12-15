@@ -224,7 +224,7 @@ export function createDialog(lang, chart) {
       <div class="counts">${["Perfect", "Good", "Miss"].map(g => `<span data-grade="${g}">${g}<b id="${g}"></b></span>`).join("")}</div>
       <button class="main-action" id="retry">${c.retry}</button>
       <button id="setup">${c.setup}</button>
-      <button id="accept-arcaea" class="accept-arcaea" hidden>Accept Arcaea</button>
+      <button id="fate-choice" class="fate-choice" hidden></button>
     </section>`;
   dialog.querySelector("#rhythm-title").textContent = chart.title;
   return { dialog, c };

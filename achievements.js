@@ -647,8 +647,14 @@
         deferring = false;
       } else if (eventName === "game_exit") {
         deferring = false;
+      } else if (eventName === "refuse_fate") {
+        if (isUnlocked("grievous_lady") && isUnlocked("fracture_ray")) {
+          addUnlock("last_moment");
+        }
       } else if (eventName === "accept_arcaea") {
-        addUnlock("last_eternity");
+        if (isUnlocked("last_moment")) {
+          addUnlock("last_eternity");
+        }
       } else if (eventName === "avatar_rhythm") {
         addUnlock("xterfusion");
       } else if (eventName === "dev_unlock") {
