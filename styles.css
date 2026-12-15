@@ -1266,9 +1266,30 @@ body {
 .modal-card {
   width: min(100%, 480px);
   max-height: 78vh;
+  max-height: 78dvh;
   overflow-y: auto;
   padding: 22px 24px;
   background: var(--surface-strong);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hover) transparent;
+  scrollbar-gutter: stable;
+}
+
+.modal-card::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-card::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modal-card::-webkit-scrollbar-thumb {
+  background: var(--border-hover);
+  border-radius: 999px;
+}
+
+.modal-card::-webkit-scrollbar-thumb:hover {
+  background: var(--sakura);
 }
 
 .modal-head {
