@@ -6,11 +6,14 @@
   "use strict";
 
   const STORAGE_KEY = "saigyouji-achievements-v1";
+  const RECOLLECTION_CRED_KEY = "saigyouji-recollection-cred-v1";
+  const RECOLLECTION_API_BASE = "https://saigyouji-status.saigyouji.workers.dev";
   const RHYTHM_RECORD_KEY = "saigyouji-rhythm-best";
   const VALID_PAGES = ["home", "works", "play", "angya", "colophon"];
   const VALID_LANGS = ["en", "zh", "ja"];
   const VALID_SEASONS = ["spring", "summer", "autumn", "winter"];
   const VALID_SHARDS = ["home", "works", "angya"];
+  const VALID_MEMORIES = ["origin", "creation", "melody", "journey", "time"];
   const CYCLE_TARGET = ["summer", "autumn", "spring", "winter"];
   const BUS_ROUTE_B_TARGET = ["colophon", "angya", "play", "works", "home"];
   const MIRROR_DWELLER_MS = 5 * 60 * 1000;
@@ -126,7 +129,11 @@
         photos: [],
         shards: [],
         pageSeq: [],
-        seasonSeq: []
+        seasonSeq: [],
+        memoryFragments: [],
+        memoryReady: [],
+        worksViewed: [],
+        photoPrefectures: []
       }
     };
   }
@@ -195,6 +202,10 @@
       base.progress.shards = uniqStrings(raw.progress.shards, (p) => VALID_SHARDS.includes(p));
       base.progress.pageSeq = sanitizeSeq(raw.progress.pageSeq, (p) => VALID_PAGES.includes(p), 5);
       base.progress.seasonSeq = sanitizeSeq(raw.progress.seasonSeq, (s) => VALID_SEASONS.includes(s), 4);
+      base.progress.memoryFragments = uniqStrings(raw.progress.memoryFragments, (m) => VALID_MEMORIES.includes(m));
+      base.progress.memoryReady = uniqStrings(raw.progress.memoryReady, (m) => VALID_MEMORIES.includes(m) && !base.progress.memoryFragments.includes(m));
+      base.progress.worksViewed = uniqStrings(raw.progress.worksViewed, (w) => w.length > 0);
+      base.progress.photoPrefectures = uniqNumbers(raw.progress.photoPrefectures);
     }
 
     return base;
@@ -271,7 +282,12 @@
           : (Array.isArray(localState.progress?.pageSeq) && localState.progress.pageSeq.length ? [...localState.progress.pageSeq] : [...(remoteState.progress?.pageSeq || [])]),
         seasonSeq: preferRemotePrefs
           ? (Array.isArray(remoteState.progress?.seasonSeq) && remoteState.progress.seasonSeq.length ? [...remoteState.progress.seasonSeq] : [...(localState.progress?.seasonSeq || [])])
-          : (Array.isArray(localState.progress?.seasonSeq) && localState.progress.seasonSeq.length ? [...localState.progress.seasonSeq] : [...(remoteState.progress?.seasonSeq || [])])
+          : (Array.isArray(localState.progress?.seasonSeq) && localState.progress.seasonSeq.length ? [...localState.progress.seasonSeq] : [...(remoteState.progress?.seasonSeq || [])]),
+        memoryFragments: mergeUnique(localState.progress?.memoryFragments, remoteState.progress?.memoryFragments),
+        memoryReady: mergeUnique(localState.progress?.memoryReady, remoteState.progress?.memoryReady)
+          .filter((m) => !mergeUnique(localState.progress?.memoryFragments, remoteState.progress?.memoryFragments).includes(m)),
+        worksViewed: mergeUnique(localState.progress?.worksViewed, remoteState.progress?.worksViewed),
+        photoPrefectures: mergeUnique(localState.progress?.photoPrefectures, remoteState.progress?.photoPrefectures)
       }
     };
   }
@@ -597,6 +613,49 @@
         if (state.progress.photos.length >= 10) {
           addUnlock("scenery_collector");
         }
+        const prefRaw = dataObj.prefecture !== undefined ? dataObj.prefecture : String(dataObj.id || "").split(":")[0];
+        const prefCode = Number(prefRaw);
+        if (Number.isInteger(prefCode) && prefCode >= 1 && prefCode <= 47 && !state.progress.photoPrefectures.includes(prefCode)) {
+          state.progress.photoPrefectures.push(prefCode);
+          dirty = true;
+        }
+        if (state.progress.photoPrefectures.length >= 3 && !state.progress.memoryFragments.includes("journey")) {
+          if (pushUniqueString(state.progress.memoryReady, "journey", (m) => VALID_MEMORIES.includes(m))) {
+            dirty = true;
+          }
+        }
+      } else if (eventName === "work_dwell") {
+        if (pushUniqueString(state.progress.worksViewed, dataObj.id, (w) => w.length > 0)) {
+          dirty = true;
+        }
+        if (state.progress.worksViewed.length >= 3 && !state.progress.memoryFragments.includes("creation")) {
+          if (pushUniqueString(state.progress.memoryReady, "creation", (m) => VALID_MEMORIES.includes(m))) {
+            dirty = true;
+          }
+        }
+      } else if (eventName === "memory_ready") {
+        const fid = String(dataObj.id || "").trim();
+        if (VALID_MEMORIES.includes(fid) && !state.progress.memoryFragments.includes(fid)) {
+          if (pushUniqueString(state.progress.memoryReady, fid, (m) => VALID_MEMORIES.includes(m))) {
+            dirty = true;
+          }
+        }
+      } else if (eventName === "memory_collect") {
+        const fid = String(dataObj.id || "").trim();
+        if (VALID_MEMORIES.includes(fid)) {
+          if (pushUniqueString(state.progress.memoryFragments, fid, (m) => VALID_MEMORIES.includes(m))) {
+            dirty = true;
+          }
+          const rIdx = state.progress.memoryReady.indexOf(fid);
+          if (rIdx !== -1) {
+            state.progress.memoryReady.splice(rIdx, 1);
+            dirty = true;
+          }
+        }
+      } else if (eventName === "recollection_complete") {
+        if (state.progress.memoryFragments.length >= VALID_MEMORIES.length) {
+          addUnlock("recollection_hakugyokurou");
+        }
       } else if (eventName === "random_prefecture") {
         addUnlock("with_the_wind");
         if (Number(dataObj.streak) >= 10) {
@@ -782,11 +841,24 @@
       const percent = total > 0 ? Math.round((unlockedCount / total) * 100) : 0;
       return {
         unlockedCount,
-        unlockedSecrets: secrets.filter((def) => isUnlocked(def.id)),
+        unlockedSecrets: secrets
+          .filter((def) => isUnlocked(def.id))
+          .sort((a, b) => (b.memorySpecial ? 1 : 0) - (a.memorySpecial ? 1 : 0)),
         total,
         percent,
         counts,
         latest
+      };
+    }
+
+    function getMemoryState() {
+      const collected = Array.isArray(state.progress.memoryFragments) ? [...state.progress.memoryFragments] : [];
+      const ready = Array.isArray(state.progress.memoryReady) ? [...state.progress.memoryReady] : [];
+      return {
+        collected,
+        ready,
+        total: VALID_MEMORIES.length,
+        complete: collected.length >= VALID_MEMORIES.length
       };
     }
 
@@ -867,6 +939,7 @@
       syncFromStorage,
       getProgressFor,
       getSummary,
+      getMemoryState,
       formatTerminalSummary,
       formatTerminalList
     };
@@ -1282,7 +1355,11 @@
         if (!isSecretLocked) {
           const pill = document.createElement("span");
           pill.className = "ach-rarity-pill";
-          pill.textContent = def.series === "secret" ? data.SECRET_LABEL[lang] : rarity.label[lang] || rarity.label.en;
+          pill.textContent = def.memorySpecial
+            ? ((data.MEMORY_LABEL && data.MEMORY_LABEL[lang]) || "Memory")
+            : def.series === "secret"
+              ? data.SECRET_LABEL[lang]
+              : rarity.label[lang] || rarity.label.en;
           top.appendChild(pill);
         }
 
@@ -1309,11 +1386,23 @@
           dateSpan.className = "ach-card-date";
           dateSpan.textContent = !earned ? copy.previewLabel : dt ? formatDisplayDate(dt) : copy.earlierRecord;
 
-          const checkSpan = document.createElement("span");
-          checkSpan.className = "ach-card-check";
-          checkSpan.setAttribute("aria-hidden", "true");
-          checkSpan.textContent = "✓";
-          foot.append(dateSpan, checkSpan);
+          if (def.memorySpecial) {
+            const rereadBtn = document.createElement("button");
+            rereadBtn.type = "button";
+            rereadBtn.className = "ach-reread-btn";
+            rereadBtn.textContent = copy.memoryReadAgain || "Read letter again →";
+            rereadBtn.addEventListener("click", () => {
+              closeModal();
+              openRecollection({ preview: previewAll });
+            });
+            foot.append(dateSpan, rereadBtn);
+          } else {
+            const checkSpan = document.createElement("span");
+            checkSpan.className = "ach-card-check";
+            checkSpan.setAttribute("aria-hidden", "true");
+            checkSpan.textContent = "✓";
+            foot.append(dateSpan, checkSpan);
+          }
         } else if (isSecretLocked) {
           const waitSpan = document.createElement("span");
           waitSpan.textContent = copy.hiddenStatus;
@@ -1393,6 +1482,89 @@
           secWrap.append(secHead, secGrid);
           body.appendChild(secWrap);
         }
+      }
+
+      // Memory Fragments section (hidden when 0 collected and not in previewAll)
+      const memState = previewAll
+        ? { collected: [...VALID_MEMORIES], ready: [], total: VALID_MEMORIES.length, complete: true }
+        : engine.getMemoryState();
+      if ((activeSeries === "all" || activeSeries === "secret") && memState.collected.length > 0) {
+        const memWrap = document.createElement("section");
+        memWrap.className = "ach-memory-section";
+
+        const memHead = document.createElement("div");
+        memHead.className = "ach-secrets-head";
+        const memTitle = document.createElement("span");
+        memTitle.className = "ach-secrets-title ach-memory-title";
+        memTitle.textContent = `✦ ${copy.memorySection || "Fragments of Memory"}`;
+        const memCount = document.createElement("span");
+        memCount.className = "ach-secrets-count";
+        memCount.textContent = `${memState.collected.length} / ${memState.total}`;
+        memHead.append(memTitle, memCount);
+
+        const diamondsRow = document.createElement("div");
+        diamondsRow.className = "ach-memory-diamonds";
+        const quoteBox = document.createElement("p");
+        quoteBox.className = "ach-memory-quote";
+        quoteBox.hidden = true;
+
+        const fragments = data.MEMORY_FRAGMENTS || [];
+        let activeQuoteId = null;
+        for (const frag of fragments) {
+          const has = memState.collected.includes(frag.id);
+          const dBtn = document.createElement("button");
+          dBtn.type = "button";
+          dBtn.className = `ach-memory-gem${has ? " is-collected" : " is-missing"}`;
+          dBtn.dataset.fragmentId = frag.id;
+          dBtn.style.setProperty("--mem-color", frag.color);
+          dBtn.textContent = has ? "◆" : "◇";
+          if (has) {
+            const label = (frag.label && (frag.label[lang] || frag.label.en)) || frag.id;
+            const quote = (frag.quote && (frag.quote[lang] || frag.quote.en)) || "";
+            dBtn.setAttribute("aria-label", label);
+            dBtn.title = label;
+            dBtn.addEventListener("click", () => {
+              if (activeQuoteId === frag.id) {
+                activeQuoteId = null;
+                quoteBox.hidden = true;
+                quoteBox.textContent = "";
+                dBtn.classList.remove("is-selected");
+              } else {
+                activeQuoteId = frag.id;
+                diamondsRow.querySelectorAll(".ach-memory-gem").forEach((el) => el.classList.remove("is-selected"));
+                dBtn.classList.add("is-selected");
+                quoteBox.textContent = `${label} — 「${quote}」`;
+                quoteBox.hidden = false;
+              }
+            });
+          } else {
+            dBtn.disabled = true;
+            dBtn.setAttribute("aria-hidden", "true");
+          }
+          diamondsRow.appendChild(dBtn);
+        }
+
+        const memStatus = document.createElement("p");
+        memStatus.className = "ach-memory-status";
+        memStatus.textContent = memState.complete
+          ? (copy.memoryComplete || "All memories have been restored.")
+          : (copy.memoryScattered || "Some memories still lie scattered somewhere in the courtyard.");
+
+        memWrap.append(memHead, diamondsRow, quoteBox, memStatus);
+
+        if (memState.complete) {
+          const launchBtn = document.createElement("button");
+          launchBtn.type = "button";
+          launchBtn.className = "ach-memory-launch";
+          launchBtn.textContent = "> recollection";
+          launchBtn.addEventListener("click", () => {
+            closeModal();
+            openRecollection({ preview: previewAll });
+          });
+          memWrap.appendChild(launchBtn);
+        }
+
+        body.appendChild(memWrap);
       }
 
       card.appendChild(body);
@@ -1721,6 +1893,316 @@
       }
     }
 
+    // Lazy loader for Recollection of Hakugyokurou night sakura ending
+    let recollectionLoading = null;
+
+    function assetPrefix() {
+      const p = (window.location && window.location.pathname) || "";
+      return p.endsWith("/404.html") || detectPageId() === "404" ? "/" : "./";
+    }
+
+    function loadRecollectionAssets() {
+      if (window.SaigyoujiRecollection && typeof window.SaigyoujiRecollection.open === "function") {
+        return Promise.resolve(window.SaigyoujiRecollection);
+      }
+      if (recollectionLoading) return recollectionLoading;
+      recollectionLoading = new Promise((resolve, reject) => {
+        const base = assetPrefix();
+        if (!document.querySelector('link[data-recollection-css]')) {
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = `${base}recollection.css?v=1`;
+          link.setAttribute("data-recollection-css", "1");
+          document.head.appendChild(link);
+        }
+        const script = document.createElement("script");
+        script.src = `${base}recollection.js?v=1`;
+        script.onload = () => {
+          if (window.SaigyoujiRecollection && typeof window.SaigyoujiRecollection.open === "function") {
+            resolve(window.SaigyoujiRecollection);
+          } else {
+            recollectionLoading = null;
+            reject(new Error("Recollection module failed to initialize"));
+          }
+        };
+        script.onerror = () => {
+          recollectionLoading = null;
+          reject(new Error("Failed to load recollection.js"));
+        };
+        document.body.appendChild(script);
+      });
+      return recollectionLoading;
+    }
+
+    // Signed Recollection credentials (visitorId + HMAC receipts + cached letter after legitimate unlock)
+    function loadRecollectionCreds() {
+      let parsed = null;
+      try {
+        const raw = window.localStorage.getItem(RECOLLECTION_CRED_KEY);
+        if (raw) parsed = JSON.parse(raw);
+      } catch { /* ignore */ }
+      if (!parsed || typeof parsed !== "object") parsed = {};
+      if (typeof parsed.visitorId !== "string" || !/^[a-zA-Z0-9_-]{8,64}$/.test(parsed.visitorId)) {
+        const bytes = new Uint8Array(12);
+        if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+          window.crypto.getRandomValues(bytes);
+        } else {
+          for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        parsed.visitorId = "v_" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      if (!parsed.receipts || typeof parsed.receipts !== "object") parsed.receipts = {};
+      if (!parsed.cachedLetters || typeof parsed.cachedLetters !== "object") parsed.cachedLetters = {};
+      try {
+        window.localStorage.setItem(RECOLLECTION_CRED_KEY, JSON.stringify(parsed));
+      } catch { /* ignore */ }
+      return parsed;
+    }
+
+    function saveRecollectionCreds(creds) {
+      try {
+        window.localStorage.setItem(RECOLLECTION_CRED_KEY, JSON.stringify(creds));
+      } catch { /* ignore */ }
+    }
+
+    async function mintFragmentReceipt(fragmentId) {
+      if (typeof fetch !== "function" || !VALID_MEMORIES.includes(fragmentId)) return null;
+      const creds = loadRecollectionCreds();
+      if (creds.receipts[fragmentId]) return creds.receipts[fragmentId];
+      try {
+        const res = await fetch(`${RECOLLECTION_API_BASE}/recollection/fragment`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ visitorId: creds.visitorId, fragment: fragmentId })
+        });
+        if (!res.ok) return null;
+        const payload = await res.json();
+        if (payload && payload.ok && payload.receipt) {
+          creds.receipts[fragmentId] = payload.receipt;
+          saveRecollectionCreds(creds);
+          return payload.receipt;
+        }
+      } catch { /* offline; will retry when opening recollection */ }
+      return null;
+    }
+
+    async function ensureAllFragmentReceipts() {
+      const collected = engine.getMemoryState().collected;
+      const creds = loadRecollectionCreds();
+      const missing = collected.filter((id) => !creds.receipts[id]);
+      if (missing.length > 0) {
+        await Promise.all(missing.map((id) => mintFragmentReceipt(id)));
+      }
+      const updated = loadRecollectionCreds();
+      return {
+        visitorId: updated.visitorId,
+        receipts: Object.values(updated.receipts)
+      };
+    }
+
+    function openRecollection({ preview = false } = {}) {
+      const isPreview = Boolean(preview || previewAll);
+      const lang = getDocLang();
+      const creds = loadRecollectionCreds();
+      return loadRecollectionAssets().then((mod) => {
+        mod.open({
+          lang,
+          preview: isPreview,
+          apiBase: RECOLLECTION_API_BASE,
+          assetBase: assetPrefix(),
+          cachedLetter: !isPreview ? (creds.cachedLetters[lang] || null) : null,
+          onEnsureReceipts: ensureAllFragmentReceipts,
+          onCacheLetter: (l, letterObj) => {
+            if (isPreview || !letterObj) return;
+            const latest = loadRecollectionCreds();
+            latest.cachedLetters[l] = letterObj;
+            saveRecollectionCreds(latest);
+          },
+          onComplete: () => {
+            if (!isPreview) {
+              engine.track("recollection_complete");
+              syncUnreadDot();
+              try {
+                window.sessionStorage.setItem("saigyouji-recollection-just-read", "1");
+              } catch { /* ignore */ }
+            }
+          },
+          onClose: () => {
+            window.dispatchEvent(new CustomEvent("saigyouji:recollection-closed"));
+          }
+        });
+      }).catch(() => {});
+    }
+
+    // Floating Memory Crystal helper & 5-page watchers
+    const memoryByPage = new Map((data.MEMORY_FRAGMENTS || []).map((f) => [f.page, f]));
+    const memoryById = new Map((data.MEMORY_FRAGMENTS || []).map((f) => [f.id, f]));
+
+    function maybeShowMemoryCrystal(fragmentId) {
+      const frag = memoryById.get(fragmentId);
+      if (!frag) return;
+      const ms = engine.getMemoryState();
+      if (ms.collected.includes(fragmentId) || !ms.ready.includes(fragmentId)) return;
+      if (document.querySelector(`.mem-crystal-float[data-fragment="${fragmentId}"]`)) return;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mem-crystal-float";
+      btn.dataset.fragment = fragmentId;
+      btn.style.setProperty("--mem-color", frag.color);
+      const lang = getDocLang();
+      const copy = data.UI_COPY[lang] || data.UI_COPY.en;
+      const label = (frag.label && (frag.label[lang] || frag.label.en)) || fragmentId;
+      btn.setAttribute("aria-label", `${copy.memoryCrystalLabel || "Memory fragment"}: ${label}`);
+      btn.title = label;
+      btn.textContent = "◆";
+      btn.addEventListener("click", () => {
+        engine.track("memory_collect", { id: fragmentId });
+        mintFragmentReceipt(fragmentId);
+        syncUnreadDot();
+        btn.classList.add("is-collected");
+        const removeTimer = setTimeout(() => btn.remove(), 340);
+        if (removeTimer && typeof removeTimer.unref === "function") removeTimer.unref();
+        const liveLang = getDocLang();
+        const liveLabel = (frag.label && (frag.label[liveLang] || frag.label.en)) || fragmentId;
+        const liveQuote = (frag.quote && (frag.quote[liveLang] || frag.quote.en)) || "";
+        if (window.SaiUtil && typeof window.SaiUtil.showToast === "function") {
+          window.SaiUtil.showToast(`◆ ${liveLabel} — ${liveQuote}`);
+        }
+        if (modalBackdrop && !modalBackdrop.hidden) {
+          renderModal({ preserveScroll: true });
+        }
+      }, { once: true });
+      document.body.appendChild(btn);
+    }
+
+    const pageFragment = memoryByPage.get(currentPageId);
+    if (pageFragment) {
+      const initialMem = engine.getMemoryState();
+      if (initialMem.ready.includes(pageFragment.id) && !initialMem.collected.includes(pageFragment.id)) {
+        maybeShowMemoryCrystal(pageFragment.id);
+      } else if (!initialMem.collected.includes(pageFragment.id)) {
+        if (pageFragment.id === "origin") {
+          // Home: foreground 15s AND scrolled near page bottom
+          let dwellDone = false;
+          let scrollDone = false;
+          let dwellTimer = null;
+
+          const checkOriginReady = () => {
+            if (!dwellDone || !scrollDone) return;
+            engine.track("memory_ready", { id: "origin" });
+            maybeShowMemoryCrystal("origin");
+            cleanupOrigin();
+          };
+
+          const checkScroll = () => {
+            const docEl = document.documentElement;
+            const scrollable = docEl.scrollHeight - window.innerHeight;
+            if (scrollable <= 80 || window.scrollY >= scrollable - 140) {
+              scrollDone = true;
+              checkOriginReady();
+            }
+          };
+
+          const armOriginDwell = () => {
+            if (dwellDone || dwellTimer || document.visibilityState === "hidden") return;
+            dwellTimer = setTimeout(() => {
+              dwellTimer = null;
+              dwellDone = true;
+              checkScroll();
+              checkOriginReady();
+            }, 15000);
+            if (dwellTimer && typeof dwellTimer.unref === "function") dwellTimer.unref();
+          };
+
+          const onVis = () => {
+            if (document.visibilityState === "hidden") {
+              if (dwellTimer) { clearTimeout(dwellTimer); dwellTimer = null; }
+            } else {
+              armOriginDwell();
+            }
+          };
+
+          function cleanupOrigin() {
+            if (dwellTimer) { clearTimeout(dwellTimer); dwellTimer = null; }
+            window.removeEventListener("scroll", checkScroll);
+            document.removeEventListener("visibilitychange", onVis);
+            window.removeEventListener("pagehide", cleanupOrigin);
+          }
+
+          window.addEventListener("scroll", checkScroll, { passive: true });
+          document.addEventListener("visibilitychange", onVis);
+          window.addEventListener("pagehide", cleanupOrigin);
+          armOriginDwell();
+        } else if (pageFragment.id === "creation") {
+          // Works: 3 distinct project cards visible for >= 3s each
+          const cardTimers = new Map();
+          let cardIO = null;
+          let cardMO = null;
+
+          const cleanupWorks = () => {
+            for (const t of cardTimers.values()) clearTimeout(t);
+            cardTimers.clear();
+            if (cardIO) cardIO.disconnect();
+            if (cardMO) cardMO.disconnect();
+            window.removeEventListener("pagehide", cleanupWorks);
+          };
+
+          if (typeof IntersectionObserver === "function") {
+            cardIO = new IntersectionObserver((entries) => {
+              for (const entry of entries) {
+                const el = entry.target;
+                const key = el.dataset.projectId || el.querySelector("h2, h3, .project-title")?.textContent?.trim() || "";
+                if (!key) continue;
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+                  if (!cardTimers.has(key)) {
+                    const t = setTimeout(() => {
+                      cardTimers.delete(key);
+                      engine.track("work_dwell", { id: key });
+                      if (engine.getMemoryState().ready.includes("creation")) {
+                        maybeShowMemoryCrystal("creation");
+                        cleanupWorks();
+                      }
+                    }, 3000);
+                    if (t && typeof t.unref === "function") t.unref();
+                    cardTimers.set(key, t);
+                  }
+                } else if (cardTimers.has(key)) {
+                  clearTimeout(cardTimers.get(key));
+                  cardTimers.delete(key);
+                }
+              }
+            }, { threshold: [0.35] });
+
+            const observeCards = () => {
+              document.querySelectorAll(".project-card").forEach((el) => cardIO.observe(el));
+            };
+            observeCards();
+            if (typeof MutationObserver === "function") {
+              cardMO = new MutationObserver(observeCards);
+              const grid = document.getElementById("projects-grid") || document.body;
+              cardMO.observe(grid, { childList: true, subtree: true });
+            }
+            window.addEventListener("pagehide", cleanupWorks);
+          }
+        } else if (pageFragment.id === "melody" || pageFragment.id === "time") {
+          // Play & Colophon: reach footer / bottom of page
+          const targetId = pageFragment.id;
+          const footerEl = document.querySelector("footer");
+          if (footerEl && typeof IntersectionObserver === "function") {
+            const endIO = new IntersectionObserver((entries) => {
+              if (entries.some((e) => e.isIntersecting)) {
+                engine.track("memory_ready", { id: targetId });
+                maybeShowMemoryCrystal(targetId);
+                endIO.disconnect();
+              }
+            }, { threshold: 0.1 });
+            endIO.observe(footerEl);
+          }
+        }
+      }
+    }
+
     const api = {
       STORAGE_KEY,
       RHYTHM_RECORD_KEY,
@@ -1729,12 +2211,20 @@
           ? { ...getLiveStormContext(), ...(payload && typeof payload === "object" ? payload : {}) }
           : payload;
         const res = engine.track(eventName, enriched);
+        if (eventName === "photo_view" && engine.getMemoryState().ready.includes("journey")) {
+          maybeShowMemoryCrystal("journey");
+        }
         syncUnreadDot();
         return res;
       },
       openModal,
       closeModal,
+      openRecollection,
       getSummary: () => engine.getSummary(),
+      getMemoryState: () => (previewAll
+        ? { collected: [...VALID_MEMORIES], ready: [], total: VALID_MEMORIES.length, complete: true }
+        : engine.getMemoryState()),
+      isPreview: () => previewAll,
       getState: () => engine.getState(),
       isUnlocked: (id) => engine.isUnlocked(id),
       hasUnseen: () => engine.hasUnseen(),

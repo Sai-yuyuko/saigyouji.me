@@ -1,3 +1,5 @@
 # Travel photo WebP assets are hosted on Cloudflare R2 (https://img.saigyouji.me/travel/)
 assets/travel/*/*.webp
 .wrangler/
+recollection-preview.local.js
+recollection-letter.local.json

@@ -315,6 +315,53 @@
     }
   }
 
+  const recollectionReturnRoll = Math.random() < 0.5;
+  let recollectionJustRead = false;
+  try {
+    if (window.sessionStorage && window.sessionStorage.getItem("saigyouji-recollection-just-read") === "1") {
+      recollectionJustRead = true;
+      window.sessionStorage.removeItem("saigyouji-recollection-just-read");
+    }
+  } catch { /* ignore */ }
+
+  function getRecollectionGreeting() {
+    const lang = currentLang || "en";
+    if (recollectionJustRead) {
+      return lang === "zh"
+        ? "谢谢你读完我的信。"
+        : lang === "ja"
+          ? "手紙を最後まで読んでくれてありがとう。"
+          : "Thank you for reading my letter.";
+    }
+    const ach = window.SaigyoujiAchievements;
+    if (!ach || typeof ach.getState !== "function") return "";
+    const unlockedAt = ach.getState()?.unlocked?.recollection_hakugyokurou;
+    if (!unlockedAt || typeof unlockedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(unlockedAt)) return "";
+    const now = new Date();
+    const ty = now.getFullYear();
+    const tm = String(now.getMonth() + 1).padStart(2, "0");
+    const td = String(now.getDate()).padStart(2, "0");
+    const today = `${ty}-${tm}-${td}`;
+    if (today === unlockedAt) return "";
+    const [uy, um, ud] = unlockedAt.split("-");
+    const yearDiff = ty - Number(uy);
+    if (yearDiff >= 1 && tm === um && td === ud) {
+      if (lang === "zh") return yearDiff === 1 ? "一年前的今天，你曾在这里收集过五片记忆。" : `${yearDiff} 年前的今天，你曾在这里收集过五片记忆。`;
+      if (lang === "ja") return `${yearDiff}年前の今日、あなたはここで五つの記憶を集めた。`;
+      return yearDiff === 1
+        ? "One year ago today, you gathered five fragments of memory here."
+        : `${yearDiff} years ago today, you gathered five fragments of memory here.`;
+    }
+    if (recollectionReturnRoll) {
+      return lang === "zh"
+        ? "欢迎回来，旅人。"
+        : lang === "ja"
+          ? "おかえりなさい、旅人。"
+          : "Welcome back, traveler.";
+    }
+    return "";
+  }
+
   function renderBio(loc) {
     const base = (loc && loc.bio) || "";
     setText("profile-bio", base);
@@ -322,9 +369,10 @@
     const welcomeEl = document.getElementById("profile-season-welcome");
     if (!welcomeEl) return;
 
+    const specialGreeting = getRecollectionGreeting();
     const welcomes = (loc && loc.seasonWelcomes) || null;
     const season = getActiveSeason();
-    const welcome = welcomes && (welcomes[season] || welcomes.spring || "");
+    const welcome = specialGreeting || (welcomes && (welcomes[season] || welcomes.spring || ""));
 
     if (!welcome) {
       welcomeEl.hidden = true;
@@ -674,6 +722,15 @@
     };
     changelogOpen.addEventListener("click", () => openChangelogModal());
     window.addEventListener("saigyouji:open-kronorium", () => openChangelogModal({ kronorium: true }));
+    window.addEventListener("saigyouji:recollection-closed", () => {
+      try {
+        if (window.sessionStorage && window.sessionStorage.getItem("saigyouji-recollection-just-read") === "1") {
+          recollectionJustRead = true;
+          window.sessionStorage.removeItem("saigyouji-recollection-just-read");
+        }
+      } catch { /* ignore */ }
+      renderBio(getLocale());
+    });
     if (window.location.hash === "#changelog") {
       openChangelogModal();
       if (history.replaceState) {

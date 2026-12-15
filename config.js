@@ -97,6 +97,22 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.0.0",
+      date: "2026.12.16",
+      type: "new",
+      items: {
+        en: [
+          "Five fragments of memory lie scattered throughout Hakugyokurou."
+        ],
+        zh: [
+          "有五片记忆，散落在白玉楼的某处。"
+        ],
+        ja: [
+          "五つの記憶のかけらが、白玉楼のどこかに散らばっている。"
+        ]
+      }
+    },
+    {
       version: "v1.18",
       date: "2026.12.16",
       type: "new",

@@ -267,6 +267,16 @@
       '<polygon points="8 5 11.5 12 8 19 4.5 12"/>',
       '<polygon points="16.5 4.5 19.5 9.5 16.5 14.5 13.5 9.5"/>',
       '<polygon points="17.5 15.5 19.5 18 17.5 20.5 15.5 18"/>'
+    ].join(""),
+    memory_moon: [
+      '<circle cx="12" cy="11.5" r="5.5"/>',
+      '<path d="M12 10.5c-1.5-2.2-4.8-2.5-5 0-.2 1.8 1.8 2.6 3.8 2.2"/>',
+      '<path d="M12 10.5c1.5-2.2 4.8-2.5 5 0 .2 1.8-1.8 2.6-3.8 2.2"/>',
+      '<circle cx="12" cy="3" r="0.9" fill="currentColor"/>',
+      '<circle cx="4.5" cy="7.5" r="0.8" fill="currentColor"/>',
+      '<circle cx="19.5" cy="7.5" r="0.8" fill="currentColor"/>',
+      '<circle cx="7" cy="19.5" r="0.8" fill="currentColor"/>',
+      '<circle cx="17" cy="19.5" r="0.8" fill="currentColor"/>'
     ].join("")
   };
 
@@ -737,7 +747,70 @@
 
   // Separate from the public collection so totals and locked entries never reveal bonuses.
   const SECRET_LABEL = { en: "Secret", zh: "秘藏", ja: "秘蔵" };
+  const MEMORY_LABEL = { en: "Memory", zh: "追忆", ja: "追憶" };
   const SECRET_SERIES = ["rhythm", "vrchat", "touhou", "zombies"];
+  const MEMORY_FRAGMENTS = [
+    {
+      id: "origin",
+      page: "home",
+      color: "#f5a9c7",
+      lightColor: "#c4457b",
+      label: { en: "Origin", zh: "初遇之忆", ja: "初遇の記憶" },
+      quote: {
+        en: "Through countless coincidences, you found your way here.",
+        zh: "在无数次偶然之中，你来到了这里。",
+        ja: "数えきれない偶然の果てに、あなたはここへ辿り着いた。"
+      }
+    },
+    {
+      id: "creation",
+      page: "works",
+      color: "#7ec8f2",
+      lightColor: "#2575a8",
+      label: { en: "Creation", zh: "创造之忆", ja: "創造の記憶" },
+      quote: {
+        en: "Some ideas only reveal how far they can go once you build them yourself.",
+        zh: "有些想法，只有亲手实现之后，才知道它们能走多远。",
+        ja: "いくつかの想いは、自分の手で形にして初めて、どこまで届くかを知ることができる。"
+      }
+    },
+    {
+      id: "melody",
+      page: "play",
+      color: "#c3a1ee",
+      lightColor: "#7546b3",
+      label: { en: "Melody", zh: "音律之忆", ja: "音律の記憶" },
+      quote: {
+        en: "Those melodies practiced over and over have long become part of my youth.",
+        zh: "那些反复练习的旋律，早已成为青春的一部分。",
+        ja: "何度も練習を重ねた旋律は、いつしか青春の一部になっていた。"
+      }
+    },
+    {
+      id: "journey",
+      page: "angya",
+      color: "#f0be6e",
+      lightColor: "#a66d12",
+      label: { en: "Journey", zh: "远行之忆", ja: "遠行の記憶" },
+      quote: {
+        en: "Some landscapes would never be met if you never set out.",
+        zh: "有些风景，如果没有出发，就永远不会遇见。",
+        ja: "旅立たなければ、決して出会うことのなかった景色がある。"
+      }
+    },
+    {
+      id: "time",
+      page: "colophon",
+      color: "#e2e0f7",
+      lightColor: "#5e5a85",
+      label: { en: "Time", zh: "岁月之忆", ja: "歳月の記憶" },
+      quote: {
+        en: "In the beginning, even this place was nothing more than a blank page.",
+        zh: "最初的这里，也只是一张空白的网页。",
+        ja: "最初、この場所もただ一枚の空白のページにすぎなかった。"
+      }
+    }
+  ];
   const sample = "Only feels like nothing could be better…";
   const SECRETS = [
     // Rhythm
@@ -1026,6 +1099,30 @@
       }
     },
 
+    // Memory (independent from regular 20 and UUZ 4-series)
+    {
+      id: "recollection_hakugyokurou",
+      series: "secret",
+      secretSeries: "memory",
+      memorySpecial: true,
+      icon: "memory_moon",
+      title: {
+        en: "Recollection of Hakugyokurou",
+        zh: "白玉楼的记忆",
+        ja: "白玉楼の記憶"
+      },
+      desc: {
+        en: "Gather all five fragments of memory and read the letter to the end.",
+        zh: "收集全部五片记忆碎片，并读完白玉楼的来信。",
+        ja: "五つの記憶のかけらをすべて集め、手紙を最後まで読む。"
+      },
+      flavor: {
+        en: "Thank you for taking the time to know the person on the other side of the screen.",
+        zh: "谢谢你愿意花时间，了解屏幕另一端的我。",
+        ja: "画面の向こう側にいる私を知ろうとしてくれて、ありがとう。"
+      }
+    },
+
     // Ultimate
     {
       id: "uuz", series: "secret", secretSeries: "ultimate", ultimate: true, icon: "uuz_star",
@@ -1080,7 +1177,12 @@
       termHidden: "????? (Hidden)",
       secretsSection: "Secrets",
       shardFound: (n) => `Element 115 shard resonated (${n}/3)`,
-      shardLabel: "Glowing meteorite shard"
+      shardLabel: "Glowing meteorite shard",
+      memorySection: "Fragments of Memory",
+      memoryScattered: "Some memories still lie scattered somewhere in the courtyard.",
+      memoryComplete: "All memories have been restored.",
+      memoryReadAgain: "Read letter again →",
+      memoryCrystalLabel: "Floating fragment of memory"
     },
     zh: {
       eyebrow: "TRAVELER'S JOURNAL",
@@ -1118,7 +1220,12 @@
       termHidden: "?????（隐藏成就）",
       secretsSection: "秘藏 · Secrets",
       shardFound: (n) => `发现 115 号元素陨石碎片 (${n}/3)`,
-      shardLabel: "微光陨石碎片"
+      shardLabel: "微光陨石碎片",
+      memorySection: "记忆碎片 · Fragments of Memory",
+      memoryScattered: "有些记忆，仍散落在庭院的某处。",
+      memoryComplete: "记忆已经完整。",
+      memoryReadAgain: "重读来信 →",
+      memoryCrystalLabel: "漂浮的记忆碎片"
     },
     ja: {
       eyebrow: "TRAVELER'S JOURNAL",
@@ -1156,7 +1263,12 @@
       termHidden: "?????（隠し実績）",
       secretsSection: "秘蔵 · Secrets",
       shardFound: (n) => `エレメント 115 の欠片が共鳴した (${n}/3)`,
-      shardLabel: "微かに光る隕石のかけら"
+      shardLabel: "微かに光る隕石のかけら",
+      memorySection: "記憶のかけら · Fragments of Memory",
+      memoryScattered: "いくつかの記憶が、まだ庭園のどこかに散らばっている。",
+      memoryComplete: "すべての記憶が揃った。",
+      memoryReadAgain: "手紙を読み返す →",
+      memoryCrystalLabel: "宙に漂う記憶のかけら"
     }
   };
 
@@ -1170,6 +1282,8 @@
     SECRETS,
     SECRET_SERIES,
     SECRET_LABEL,
+    MEMORY_LABEL,
+    MEMORY_FRAGMENTS,
     UI_COPY
   };
 

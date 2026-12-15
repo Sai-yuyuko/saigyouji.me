@@ -587,6 +587,7 @@
 [data-secret="the_kronorium"] { --ach-accent: #d97706; }
 
 [data-secret="uuz"] { --ach-accent: #f3cf7a; }
+[data-secret="recollection_hakugyokurou"] { --ach-accent: #f5a9c7; }
 
 [data-theme="light"] [data-secret="xterfusion"] { --ach-accent: #6934ae; }
 [data-theme="light"] [data-secret="one_good"] { --ach-accent: #8b5100; }
@@ -614,6 +615,7 @@
 [data-theme="light"] [data-secret="the_kronorium"] { --ach-accent: #92400e; }
 
 [data-theme="light"] [data-secret="uuz"] { --ach-accent: #a16207; }
+[data-theme="light"] [data-secret="recollection_hakugyokurou"] { --ach-accent: #a84276; }
 
 .ach-card.is-unlocked[data-secret],
 .ach-toast[data-secret] {
@@ -658,6 +660,172 @@
     linear-gradient(145deg, color-mix(in srgb, #f3cf7a 14%, var(--surface-strong)), var(--surface-strong)) padding-box,
     linear-gradient(135deg, #f3cf7a, #f9a8d4, #8dbdf7) border-box;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24), 0 0 16px rgba(243, 207, 122, 0.18);
+}
+
+/* Recollection of Hakugyokurou — 5-fragment gradient fine border */
+.ach-card.is-unlocked[data-secret="recollection_hakugyokurou"],
+.ach-toast[data-secret="recollection_hakugyokurou"] {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, #c3a1ee 11%, var(--surface-strong)), var(--surface-strong)) padding-box,
+    linear-gradient(135deg, #f5a9c7, #7ec8f2, #c3a1ee, #f0be6e, #e2e0f7) border-box;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), 0 0 16px rgba(195, 161, 238, 0.18);
+}
+
+.ach-reread-btn {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ach-accent, var(--sakura)) 52%, transparent);
+  background: color-mix(in srgb, var(--ach-accent, var(--sakura)) 12%, transparent);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.71rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ach-reread-btn:hover,
+.ach-reread-btn:focus-visible {
+  background: color-mix(in srgb, var(--ach-accent, var(--sakura)) 24%, transparent);
+  border-color: var(--ach-accent, var(--sakura));
+}
+
+/* Journal Memory Fragments Section */
+.ach-memory-section {
+  margin-top: 18px;
+  padding: 15px 16px 14px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--border-hover) 58%, transparent);
+  background: linear-gradient(155deg, color-mix(in srgb, #c3a1ee 7%, var(--surface)), var(--surface));
+  text-align: center;
+}
+
+.ach-memory-title {
+  color: var(--text-primary);
+}
+
+.ach-memory-diamonds {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 10px 0 8px;
+}
+
+.ach-memory-gem {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, border-color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.ach-memory-gem.is-collected {
+  color: var(--mem-color, var(--sakura));
+  cursor: pointer;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--mem-color, var(--sakura)) 65%, transparent);
+}
+
+.ach-memory-gem.is-collected:hover,
+.ach-memory-gem.is-collected.is-selected {
+  transform: scale(1.18);
+  border-color: color-mix(in srgb, var(--mem-color, var(--sakura)) 55%, transparent);
+  background: color-mix(in srgb, var(--mem-color, var(--sakura)) 12%, transparent);
+}
+
+.ach-memory-gem.is-missing {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.ach-memory-quote {
+  margin: 6px auto 8px;
+  max-width: 520px;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.ach-memory-status {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.ach-memory-launch {
+  margin-top: 10px;
+  padding: 5px 15px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--sakura) 62%, transparent);
+  background: color-mix(in srgb, var(--sakura) 14%, transparent);
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", "Consolas", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ach-memory-launch:hover,
+.ach-memory-launch:focus-visible {
+  background: color-mix(in srgb, var(--sakura) 24%, transparent);
+  border-color: var(--sakura);
+  transform: translateY(-1px);
+}
+
+/* Floating Memory Fragment Crystal (lower-left, distinct from footer Element 115) */
+.mem-crystal-float {
+  position: fixed;
+  left: 22px;
+  bottom: 26px;
+  z-index: 42;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--mem-color, var(--sakura)) 58%, transparent);
+  background: color-mix(in srgb, var(--surface-strong) 82%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--mem-color, var(--sakura));
+  font-size: 1.12rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26), 0 0 16px color-mix(in srgb, var(--mem-color, var(--sakura)) 36%, transparent);
+  animation: mem-crystal-bob 3.2s ease-in-out infinite;
+  transition: transform 0.25s ease, opacity 0.3s ease;
+}
+
+.mem-crystal-float:hover,
+.mem-crystal-float:focus-visible {
+  transform: scale(1.14);
+}
+
+.mem-crystal-float.is-collected {
+  opacity: 0;
+  transform: scale(1.7);
+  pointer-events: none;
+}
+
+@keyframes mem-crystal-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mem-crystal-float {
+    animation: none;
+  }
 }
 
 /* Element 115 subtle hidden meteorite shard in footer */

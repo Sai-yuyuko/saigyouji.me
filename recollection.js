@@ -1,0 +1,608 @@
+// ============================================================================
+// Recollection of Hakugyokurou — Lazy-Loaded Night Sakura Ending & Music Box
+// Letter body is delivered at runtime by Cloudflare Worker (saigyouji-api)
+// after verifying 5 signed fragment receipts. Zero plaintext letter in repo.
+// ============================================================================
+
+(function (rootScope) {
+  "use strict";
+
+  const GEM_COLORS = ["#f5a9c7", "#7ec8f2", "#c3a1ee", "#f0be6e", "#e2e0f7"];
+
+  const UI_CHROME = {
+    zh: {
+      introSub: "五片记忆碎片",
+      titleLoc: "白玉楼的记忆",
+      skip: "跳过动画",
+      mute: "静音",
+      unmute: "开启音乐",
+      returnBtn: "返回庭院",
+      closeLabel: "关闭白玉楼的记忆",
+      loadingMsg: "正在唤醒沉睡的记忆……",
+      offlineMsg: "暂时无法连接记忆档案库，请检查网络后重试。",
+      retryBtn: "重新连接",
+      previewFallback: {
+        salutation: "本地预览模式",
+        paragraphs: [
+          "正式信件保存在非公开的 Cloudflare KV 中，公开仓库不包含正文。",
+          "在本地创建 recollection-preview.local.js（已加入 .gitignore）即可预览完整信件。"
+        ],
+        signature: "—— UUZ"
+      }
+    },
+    en: {
+      introSub: "Recollection of Hakugyokurou",
+      titleLoc: "Memories of the Courtyard",
+      skip: "Skip",
+      mute: "Mute",
+      unmute: "Unmute",
+      returnBtn: "Return to Courtyard",
+      closeLabel: "Close Recollection of Hakugyokurou",
+      loadingMsg: "Restoring scattered memories…",
+      offlineMsg: "Unable to reach the Memory Archive right now. Please check your connection and try again.",
+      retryBtn: "Try again",
+      previewFallback: {
+        salutation: "Local Preview Mode",
+        paragraphs: [
+          "The letter body is stored privately in Cloudflare KV and omitted from the public repository.",
+          "Place a gitignored recollection-preview.local.js in the root folder to preview the full text locally."
+        ],
+        signature: "— UUZ"
+      }
+    },
+    ja: {
+      introSub: "五つの記憶のかけら",
+      titleLoc: "白玉楼の記憶",
+      skip: "スキップ",
+      mute: "ミュート",
+      unmute: "音楽を再生",
+      returnBtn: "庭園へ戻る",
+      closeLabel: "白玉楼の記憶を閉じる",
+      loadingMsg: "眠っていた記憶を呼び起こしています……",
+      offlineMsg: "現在、記憶アーカイブに接続できません。通信環境をご確認のうえ再度お試しください。",
+      retryBtn: "再試行",
+      previewFallback: {
+        salutation: "ローカルプレビューモード",
+        paragraphs: [
+          "手紙の本文は非公開の Cloudflare KV に保管されており、公開リポジトリには含まれません。",
+          ".gitignore 対象の recollection-preview.local.js を配置するとローカルで全文をプレビューできます。"
+        ],
+        signature: "—— UUZ"
+      }
+    }
+  };
+
+  // Gentle 72 BPM original music-box & felt-piano arrangement echoing Moonlit Steps
+  function createRecollectionAudio() {
+    const AudioCtx = rootScope.AudioContext || rootScope.webkitAudioContext;
+    if (!AudioCtx) return null;
+
+    let ctx = null;
+    let master = null;
+    let stepTimer = null;
+    let muted = false;
+    let step = 0;
+
+    const MELODY = [
+      69, 0, 72, 0, 74, 0, 72, 69,   67, 0, 69, 0, 65, 0, 0, 0,
+      62, 0, 65, 0, 69, 0, 67, 65,   64, 0, 67, 0, 69, 0, 0, 0,
+      74, 0, 76, 0, 77, 0, 76, 74,   72, 0, 69, 0, 67, 0, 0, 0,
+      65, 0, 67, 0, 69, 0, 67, 64,   62, 0, 0, 0, 69, 0, 0, 0
+    ];
+    const CHORDS = {
+      0: [50, 57, 62],
+      8: [48, 55, 60],
+      16: [46, 53, 58],
+      24: [45, 52, 57],
+      32: [46, 53, 62],
+      40: [48, 55, 64],
+      48: [45, 52, 60],
+      56: [50, 57, 62]
+    };
+
+    const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+    function playChime(midi, now) {
+      if (!ctx || !master) return;
+      const freq = midiToFreq(midi);
+      const osc = ctx.createOscillator();
+      const over = ctx.createOscillator();
+      const env = ctx.createGain();
+      const overGain = ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      over.type = "triangle";
+      over.frequency.setValueAtTime(freq * 2, now);
+
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(0.16, now + 0.035);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+
+      overGain.gain.setValueAtTime(0.025, now);
+      overGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+
+      osc.connect(env);
+      over.connect(overGain);
+      overGain.connect(env);
+      env.connect(master);
+
+      osc.start(now);
+      over.start(now);
+      osc.stop(now + 2.5);
+      over.stop(now + 0.75);
+    }
+
+    function playPadChord(notes, now) {
+      if (!ctx || !master) return;
+      for (const midi of notes) {
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(midiToFreq(midi), now);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(0.032, now + 0.65);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+        osc.connect(env);
+        env.connect(master);
+        osc.start(now);
+        osc.stop(now + 3.5);
+      }
+    }
+
+    function tick() {
+      if (!ctx || !master || muted) return;
+      const now = ctx.currentTime + 0.02;
+      const idx = step % MELODY.length;
+      if (CHORDS[idx]) playPadChord(CHORDS[idx], now);
+      if (MELODY[idx]) playChime(MELODY[idx], now);
+      step += 1;
+    }
+
+    return {
+      start() {
+        try {
+          ctx = new AudioCtx();
+          master = ctx.createGain();
+          master.gain.setValueAtTime(0.55, ctx.currentTime);
+          master.connect(ctx.destination);
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          step = 0;
+          tick();
+          stepTimer = setInterval(tick, 417);
+          if (stepTimer && typeof stepTimer.unref === "function") stepTimer.unref();
+        } catch { /* ignore audio block */ }
+      },
+      setMuted(flag) {
+        muted = Boolean(flag);
+        if (master && ctx) {
+          master.gain.setTargetAtTime(muted ? 0.0001 : 0.55, ctx.currentTime, 0.08);
+        }
+      },
+      isMuted() { return muted; },
+      stop() {
+        if (stepTimer) { clearInterval(stepTimer); stepTimer = null; }
+        if (ctx) { ctx.close().catch(() => {}); ctx = null; master = null; }
+      }
+    };
+  }
+
+  function loadLocalPreviewLetter(assetBase, lang, fallback) {
+    if (rootScope.RECOLLECTION_PREVIEW_LETTER && rootScope.RECOLLECTION_PREVIEW_LETTER[lang]) {
+      return Promise.resolve(rootScope.RECOLLECTION_PREVIEW_LETTER[lang]);
+    }
+    return new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = `${assetBase || "./"}recollection-preview.local.js`;
+      script.onload = () => {
+        const map = rootScope.RECOLLECTION_PREVIEW_LETTER;
+        resolve((map && (map[lang] || map.en)) || fallback);
+      };
+      script.onerror = () => resolve(fallback);
+      document.body.appendChild(script);
+    });
+  }
+
+  async function resolveLetter(options, lang, chrome) {
+    if (options.cachedLetter && Array.isArray(options.cachedLetter.paragraphs)) {
+      return options.cachedLetter;
+    }
+    if (options.preview) {
+      return loadLocalPreviewLetter(options.assetBase, lang, chrome.previewFallback);
+    }
+    const apiBase = options.apiBase || "https://saigyouji-status.saigyouji.workers.dev";
+    const ensured = typeof options.onEnsureReceipts === "function"
+      ? await options.onEnsureReceipts()
+      : { visitorId: options.visitorId || "", receipts: options.receipts || [] };
+    const fetchFn = options.fetch || rootScope.fetch;
+    if (typeof fetchFn !== "function") {
+      throw new Error("Fetch unavailable");
+    }
+    const res = await fetchFn(`${apiBase}/recollection/letter`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        visitorId: ensured.visitorId,
+        lang,
+        receipts: ensured.receipts
+      })
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const payload = await res.json();
+    if (!payload || !payload.letter || !Array.isArray(payload.letter.paragraphs)) {
+      throw new Error("Invalid letter payload");
+    }
+    if (typeof options.onCacheLetter === "function") {
+      options.onCacheLetter(lang, payload.letter);
+    }
+    return payload.letter;
+  }
+
+  let activeCleanup = null;
+
+  function close() {
+    if (typeof activeCleanup === "function") {
+      const fn = activeCleanup;
+      activeCleanup = null;
+      fn();
+    }
+  }
+
+  function open(options = {}) {
+    if (typeof document === "undefined") return;
+    close();
+
+    const lang = UI_CHROME[options.lang] ? options.lang : "en";
+    const chrome = UI_CHROME[lang];
+    const reduced = Boolean(rootScope.matchMedia && rootScope.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const timers = [];
+    const addTimer = (fn, ms) => {
+      const t = setTimeout(fn, ms);
+      if (t && typeof t.unref === "function") t.unref();
+      timers.push(t);
+      return t;
+    };
+
+    const bgmToggle = document.getElementById("bgm-toggle");
+    const resumeBgm = Boolean(bgmToggle && bgmToggle.classList.contains("is-playing"));
+    if (resumeBgm) bgmToggle.click();
+
+    const prevFocus = document.activeElement;
+    let closed = false;
+    let completed = false;
+    let introFinished = reduced;
+    let skipped = reduced;
+    let letterData = null;
+    let letterRevealed = false;
+
+    const markComplete = () => {
+      if (completed || closed) return;
+      completed = true;
+      if (typeof options.onComplete === "function") options.onComplete();
+    };
+
+    const overlay = document.createElement("div");
+    overlay.id = "recollection-overlay";
+    overlay.className = "rec-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Recollection of Hakugyokurou");
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "rec-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+
+    const mountains = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    mountains.setAttribute("class", "rec-mountains");
+    mountains.setAttribute("viewBox", "0 0 1440 220");
+    mountains.setAttribute("preserveAspectRatio", "none");
+    mountains.setAttribute("aria-hidden", "true");
+    mountains.innerHTML = [
+      '<path d="M0 165 Q220 92 480 140 T980 112 T1440 148 L1440 220 L0 220 Z" fill="rgba(20, 22, 52, 0.72)"/>',
+      '<path d="M0 190 Q310 135 660 172 T1240 146 L1440 164 L1440 220 L0 220 Z" fill="rgba(11, 13, 30, 0.92)"/>'
+    ].join("");
+
+    const controls = document.createElement("div");
+    controls.className = "rec-controls";
+
+    const skipBtn = document.createElement("button");
+    skipBtn.type = "button";
+    skipBtn.className = "rec-ctrl-btn";
+    skipBtn.textContent = chrome.skip;
+
+    const muteBtn = document.createElement("button");
+    muteBtn.type = "button";
+    muteBtn.className = "rec-ctrl-btn";
+    muteBtn.textContent = chrome.mute;
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "rec-ctrl-btn";
+    closeBtn.setAttribute("aria-label", chrome.closeLabel);
+    closeBtn.textContent = "×";
+
+    controls.append(skipBtn, muteBtn, closeBtn);
+
+    const intro = document.createElement("div");
+    intro.className = "rec-intro";
+
+    const constellation = document.createElement("div");
+    constellation.className = "rec-constellation";
+    const gemEls = GEM_COLORS.map((color) => {
+      const span = document.createElement("span");
+      span.className = "rec-intro-gem";
+      span.style.setProperty("--gem-color", color);
+      span.textContent = "◇";
+      constellation.appendChild(span);
+      return span;
+    });
+
+    const introCaption = document.createElement("div");
+    introCaption.className = "rec-intro-caption";
+    const introEn = document.createElement("p");
+    introEn.className = "rec-intro-en";
+    introEn.textContent = "Five fragments of memory.";
+    const introSub = document.createElement("p");
+    introSub.className = "rec-intro-sub";
+    introSub.textContent = chrome.introSub;
+    introCaption.append(introEn, introSub);
+    intro.append(constellation, introCaption);
+
+    const scroll = document.createElement("div");
+    scroll.className = "rec-scroll";
+
+    const main = document.createElement("div");
+    main.className = "rec-main";
+
+    const header = document.createElement("header");
+    header.className = "rec-header";
+    const moonWrap = document.createElement("div");
+    moonWrap.className = "rec-moon-wrap";
+    moonWrap.setAttribute("aria-hidden", "true");
+    moonWrap.innerHTML = '<span class="rec-star rec-star--left">✧</span><div class="rec-moon"></div><span class="rec-star rec-star--right">✧</span>';
+
+    const titleEn = document.createElement("h1");
+    titleEn.className = "rec-title-en";
+    titleEn.textContent = "Recollection of Hakugyokurou";
+
+    const titleLoc = document.createElement("p");
+    titleLoc.className = "rec-title-loc";
+    titleLoc.textContent = chrome.titleLoc;
+
+    const fiveGems = document.createElement("div");
+    fiveGems.className = "rec-five-gems";
+    fiveGems.setAttribute("aria-hidden", "true");
+    for (const color of GEM_COLORS) {
+      const s = document.createElement("span");
+      s.style.setProperty("--gem-color", color);
+      s.textContent = "◆";
+      fiveGems.appendChild(s);
+    }
+    header.append(moonWrap, titleEn, titleLoc, fiveGems);
+
+    const letter = document.createElement("article");
+    letter.className = "rec-letter";
+    const loadingP = document.createElement("p");
+    loadingP.className = "rec-para is-shown";
+    loadingP.textContent = chrome.loadingMsg;
+    letter.appendChild(loadingP);
+
+    const footer = document.createElement("div");
+    footer.className = "rec-footer";
+    const returnBtn = document.createElement("button");
+    returnBtn.type = "button";
+    returnBtn.className = "rec-return-btn";
+    returnBtn.textContent = chrome.returnBtn;
+    footer.appendChild(returnBtn);
+
+    main.append(header, letter, footer);
+    scroll.appendChild(main);
+
+    overlay.append(canvas, mountains, controls, intro, scroll);
+    document.body.appendChild(overlay);
+    document.documentElement.classList.add("modal-open");
+    document.body.classList.add("modal-open");
+    requestAnimationFrame(() => overlay.classList.add("is-open"));
+
+    const audio = createRecollectionAudio();
+    if (audio) audio.start();
+
+    let rafId = 0;
+    const ctx2d = !reduced && canvas.getContext ? canvas.getContext("2d") : null;
+    const petals = [];
+    const resizeCanvas = () => {
+      if (!ctx2d) return;
+      canvas.width = rootScope.innerWidth || 1280;
+      canvas.height = rootScope.innerHeight || 720;
+    };
+    if (ctx2d) {
+      resizeCanvas();
+      for (let i = 0; i < 28; i += 1) {
+        petals.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 2.2 + Math.random() * 2.8,
+          vy: 0.35 + Math.random() * 0.55,
+          vx: -0.25 - Math.random() * 0.35,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.02,
+          alpha: 0.32 + Math.random() * 0.45
+        });
+      }
+      const draw = () => {
+        ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of petals) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > canvas.height + 12) { p.y = -12; p.x = Math.random() * canvas.width; }
+          if (p.x < -12) p.x = canvas.width + 12;
+          ctx2d.save();
+          ctx2d.translate(p.x, p.y);
+          ctx2d.rotate(p.rot);
+          ctx2d.fillStyle = `rgba(245, 169, 199, ${p.alpha})`;
+          ctx2d.beginPath();
+          ctx2d.ellipse(0, 0, p.r * 1.4, p.r * 0.72, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.restore();
+        }
+        rafId = requestAnimationFrame(draw);
+      };
+      rafId = requestAnimationFrame(draw);
+      rootScope.addEventListener("resize", resizeCanvas);
+    }
+
+    function renderLetter(instant) {
+      if (!letterData || closed) return;
+      letterRevealed = true;
+      letter.innerHTML = "";
+      const sal = document.createElement("h2");
+      sal.className = "rec-salutation";
+      sal.textContent = letterData.salutation || "";
+      letter.appendChild(sal);
+
+      const paraEls = (letterData.paragraphs || []).map((text) => {
+        const p = document.createElement("p");
+        p.className = "rec-para";
+        p.textContent = text;
+        letter.appendChild(p);
+        return p;
+      });
+
+      const sig = document.createElement("p");
+      sig.className = "rec-signature";
+      sig.textContent = letterData.signature || "— UUZ";
+      letter.appendChild(sig);
+
+      if (instant) {
+        for (const p of paraEls) p.classList.add("is-shown");
+        sig.classList.add("is-shown");
+        footer.classList.add("is-shown");
+        skipBtn.hidden = true;
+        markComplete();
+      } else {
+        paraEls.forEach((p, idx) => {
+          addTimer(() => p.classList.add("is-shown"), 450 + idx * 820);
+        });
+        addTimer(() => {
+          sig.classList.add("is-shown");
+          footer.classList.add("is-shown");
+          skipBtn.hidden = true;
+          markComplete();
+        }, 450 + paraEls.length * 820 + 450);
+      }
+    }
+
+    function renderFetchError() {
+      if (closed) return;
+      letter.innerHTML = "";
+      const errP = document.createElement("p");
+      errP.className = "rec-para is-shown";
+      errP.textContent = chrome.offlineMsg;
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "rec-ctrl-btn";
+      retry.textContent = chrome.retryBtn;
+      retry.addEventListener("click", () => {
+        letter.innerHTML = "";
+        const lp = document.createElement("p");
+        lp.className = "rec-para is-shown";
+        lp.textContent = chrome.loadingMsg;
+        letter.appendChild(lp);
+        fetchLetterNow();
+      });
+      letter.append(errP, retry);
+      footer.classList.add("is-shown");
+    }
+
+    function fetchLetterNow() {
+      resolveLetter(options, lang, chrome).then((data) => {
+        if (closed) return;
+        letterData = data;
+        if (introFinished) renderLetter(skipped);
+      }).catch(() => {
+        if (closed) return;
+        if (introFinished) renderFetchError();
+        else addTimer(() => { if (!letterData && !closed) renderFetchError(); }, 5400);
+      });
+    }
+
+    function skipAll() {
+      skipped = true;
+      introFinished = true;
+      for (const t of timers) clearTimeout(t);
+      timers.length = 0;
+      intro.classList.add("is-done");
+      intro.hidden = true;
+      main.classList.add("is-visible");
+      skipBtn.hidden = true;
+      if (letterData) renderLetter(true);
+    }
+
+    fetchLetterNow();
+
+    if (reduced) {
+      skipAll();
+    } else {
+      gemEls.forEach((el, idx) => {
+        addTimer(() => el.classList.add("is-lit"), 350 + idx * 520);
+      });
+      addTimer(() => introCaption.classList.add("is-lit"), 2200);
+      addTimer(() => constellation.classList.add("is-converging"), 4300);
+      addTimer(() => {
+        introFinished = true;
+        intro.classList.add("is-done");
+        main.classList.add("is-visible");
+        if (letterData && !letterRevealed) renderLetter(skipped);
+      }, 5300);
+      addTimer(() => { intro.hidden = true; }, 6200);
+    }
+
+    skipBtn.addEventListener("click", skipAll);
+    muteBtn.addEventListener("click", () => {
+      if (!audio) return;
+      const nextMuted = !audio.isMuted();
+      audio.setMuted(nextMuted);
+      muteBtn.textContent = nextMuted ? chrome.unmute : chrome.mute;
+    });
+    closeBtn.addEventListener("click", close);
+    returnBtn.addEventListener("click", close);
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    closeBtn.focus();
+
+    activeCleanup = () => {
+      closed = true;
+      for (const t of timers) clearTimeout(t);
+      timers.length = 0;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (ctx2d) rootScope.removeEventListener("resize", resizeCanvas);
+      document.removeEventListener("keydown", onKeyDown);
+      if (audio) audio.stop();
+      overlay.remove();
+      document.documentElement.classList.remove("modal-open");
+      document.body.classList.remove("modal-open");
+      if (resumeBgm && bgmToggle && !bgmToggle.classList.contains("is-playing")) {
+        bgmToggle.click();
+      }
+      if (prevFocus && typeof prevFocus.focus === "function") {
+        prevFocus.focus();
+      }
+      if (typeof options.onClose === "function") options.onClose();
+    };
+  }
+
+  const api = { open, close, UI_CHROME };
+  rootScope.SaigyoujiRecollection = api;
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== "undefined" ? window : globalThis);

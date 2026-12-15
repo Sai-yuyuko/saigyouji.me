@@ -793,10 +793,11 @@ test("all main HTML pages include #journal-open footer entry and auto-localize i
   assert.equal(btn.textContent, "Traveler's Journal");
 });
 
-test("all 22 secrets (21 + UUZ) have valid trilingual copy, icons, and distinct series", () => {
+test("all 23 secrets (21 + Memory + UUZ) and 5 memory fragments have valid trilingual copy and icons", () => {
   assert.equal(DATA.ACHIEVEMENTS.length, 20);
-  assert.equal(DATA.SECRETS.length, 22);
-  const bySeries = { rhythm: 0, vrchat: 0, touhou: 0, zombies: 0, ultimate: 0 };
+  assert.equal(DATA.SECRETS.length, 23);
+  assert.equal(DATA.MEMORY_FRAGMENTS.length, 5);
+  const bySeries = { rhythm: 0, vrchat: 0, touhou: 0, zombies: 0, memory: 0, ultimate: 0 };
   for (const s of DATA.SECRETS) {
     assert.equal(s.series, "secret");
     assert.ok(DATA.ICONS[s.icon], `Missing icon ${s.icon} for secret ${s.id}`);
@@ -805,7 +806,11 @@ test("all 22 secrets (21 + UUZ) have valid trilingual copy, icons, and distinct 
     assert.ok(s.flavor.en && s.flavor.zh && s.flavor.ja, `Missing trilingual flavor for ${s.id}`);
     bySeries[s.secretSeries] += 1;
   }
-  assert.deepEqual(bySeries, { rhythm: 9, vrchat: 4, touhou: 4, zombies: 4, ultimate: 1 });
+  assert.deepEqual(bySeries, { rhythm: 9, vrchat: 4, touhou: 4, zombies: 4, memory: 1, ultimate: 1 });
+  for (const f of DATA.MEMORY_FRAGMENTS) {
+    assert.ok(f.label.en && f.label.zh && f.label.ja);
+    assert.ok(f.quote.en && f.quote.zh && f.quote.ja);
+  }
 });
 
 test("all 13 new secrets and UUZ ultimate unlock only under exact conditions", () => {
@@ -1009,4 +1014,78 @@ test("hidden terminal commands performance and kronorium work outside help and a
   assert.equal(paletteMod.completeTerminalInput("kron").candidates.length, 0);
   assert.equal(paletteMod.completeTerminalInput("anom").candidates.length, 0);
   assert.equal(paletteMod.completeTerminalInput("test").candidates.length, 0);
+  assert.equal(paletteMod.completeTerminalInput("recol").candidates.length, 0);
+});
+
+test("Recollection of Hakugyokurou fragments, terminal command, Memory card, and ending overlay", async (t) => {
+  const paletteMod = require(path.join(rootDir, "palette.js"));
+  const engine = ACH.createEngine({ storage: ACH.createMemoryStorage(), data: DATA });
+
+  // Works dwell (3 distinct cards -> creation ready)
+  engine.track("work_dwell", { id: "arcsf" });
+  engine.track("work_dwell", { id: "cv-screen-trigger" });
+  assert.equal(engine.getMemoryState().ready.includes("creation"), false);
+  engine.track("work_dwell", { id: "saigyouji-api" });
+  assert.equal(engine.getMemoryState().ready.includes("creation"), true);
+
+  // Angya photos from 3 distinct prefectures -> journey ready
+  engine.track("photo_view", { id: "13:a.jpg" });
+  engine.track("photo_view", { id: "13:b.jpg" });
+  engine.track("photo_view", { id: "26:c.jpg" });
+  assert.equal(engine.getMemoryState().ready.includes("journey"), false);
+  engine.track("photo_view", { id: "27:d.jpg" });
+  assert.equal(engine.getMemoryState().ready.includes("journey"), true);
+
+  // Partial collection -> recollection terminal shows FOUND/MISSING and refuses complete
+  engine.track("memory_collect", { id: "origin" });
+  engine.track("memory_collect", { id: "creation" });
+  engine.track("memory_collect", { id: "journey" });
+  engine.track("recollection_complete");
+  assert.equal(engine.isUnlocked("recollection_hakugyokurou"), false);
+
+  const partialRes = await paletteMod.execTerminalLine("recollection", { lang: "zh", achievements: engine });
+  assert.ok(partialRes.lines.some((l) => l.includes("Fragments recovered: 3/5")));
+  assert.ok(partialRes.lines.some((l) => l.includes("Origin") && l.includes("FOUND")));
+  assert.ok(partialRes.lines.some((l) => l.includes("Time") && l.includes("MISSING")));
+
+  // Collect remaining 2 fragments -> 5/5
+  engine.track("memory_collect", { id: "melody" });
+  engine.track("memory_collect", { id: "time" });
+  const fullRes = await paletteMod.execTerminalLine("recollection", { lang: "zh", achievements: engine });
+  assert.ok(fullRes.lines.some((l) => l.includes("Fragments recovered: 5/5")));
+  assert.ok(fullRes.lines.some((l) => l.includes("Welcome back, traveler.")));
+
+  // Complete letter unlocks recollection_hakugyokurou, sorted at top of secrets, independent of UUZ
+  engine.track("terminal_command", { command: "727" });
+  engine.track("recollection_complete");
+  assert.equal(engine.isUnlocked("recollection_hakugyokurou"), true);
+  assert.equal(engine.isUnlocked("uuz"), false);
+  assert.equal(engine.getSummary().unlockedSecrets[0].id, "recollection_hakugyokurou");
+
+  // Ending overlay renders cleanly in reduced-motion mode using provided letter and invokes onComplete
+  const recSrc = fs.readFileSync(path.join(rootDir, "recollection.js"), "utf8");
+  // Ensure public recollection.js contains zero plaintext letter paragraphs
+  assert.doesNotMatch(recSrc, /偶尔煮坏的咖啡|burnt coffee|焦がしてしまうコーヒー/);
+  const win = new Window({ url: "https://saigyouji.me/index.html" });
+  t.after(() => win.close());
+  win.matchMedia = () => ({ matches: true });
+  vm.runInNewContext(recSrc, {
+    window: win,
+    document: win.document,
+    requestAnimationFrame: (fn) => { fn(); return 1; },
+    cancelAnimationFrame: () => {},
+    setTimeout,
+    clearTimeout
+  });
+  let completed = false;
+  win.SaigyoujiRecollection.open({
+    lang: "zh",
+    cachedLetter: { salutation: "致旅人", paragraphs: ["测试来信。"], signature: "—— UUZ" },
+    onComplete: () => { completed = true; }
+  });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.ok(win.document.getElementById("recollection-overlay"));
+  assert.equal(completed, true);
+  win.SaigyoujiRecollection.close();
+  assert.equal(win.document.getElementById("recollection-overlay"), null);
 });

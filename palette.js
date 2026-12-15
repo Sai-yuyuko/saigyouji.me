@@ -1757,6 +1757,53 @@
         empty: false
       };
     }
+    if (parsed.name === "recollection" && parsed.args.length === 0) {
+      const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
+      const mem = journal && typeof journal.getMemoryState === "function"
+        ? journal.getMemoryState()
+        : { collected: [], total: 5, complete: false };
+      const set = new Set(mem.collected || []);
+      const count = set.size;
+      if (count >= 5) {
+        if (isBrowser && journal && typeof journal.openRecollection === "function") {
+          const t = setTimeout(() => {
+            if (typeof ctx.closeTerminal === "function") ctx.closeTerminal();
+            else if (typeof closeTerminal === "function") closeTerminal();
+            journal.openRecollection();
+          }, 900);
+          if (t && typeof t.unref === "function") t.unref();
+        }
+        return {
+          lines: [
+            "[ Memory Archive ]",
+            "",
+            "Fragments recovered: 5/5",
+            "Restoring memories...",
+            "",
+            "Welcome back, traveler."
+          ],
+          isError: false,
+          empty: false
+        };
+      }
+      return {
+        lines: [
+          "[ Memory Archive ]",
+          "",
+          `Origin ............ ${set.has("origin") ? "FOUND" : "MISSING"}`,
+          `Creation .......... ${set.has("creation") ? "FOUND" : "MISSING"}`,
+          `Melody ............ ${set.has("melody") ? "FOUND" : "MISSING"}`,
+          `Journey ........... ${set.has("journey") ? "FOUND" : "MISSING"}`,
+          `Time .............. ${set.has("time") ? "FOUND" : "MISSING"}`,
+          "",
+          `Fragments recovered: ${count}/5`,
+          "",
+          "Some memories are still scattered."
+        ],
+        isError: false,
+        empty: false
+      };
+    }
     if (parsed.name === "testify" && parsed.args.length === 0) {
       const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
       const hasLight = Boolean(journal && typeof journal.isUnlocked === "function" && journal.isUnlocked("fracture_ray"));

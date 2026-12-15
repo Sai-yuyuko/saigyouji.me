@@ -1,0 +1,382 @@
+/* ============================================================================
+   Recollection of Hakugyokurou — Night Sakura Ending Overlay (Lazy-Loaded)
+   Fixed classic Hakugyokurou night sakura aesthetic, independent of theme/season
+   ============================================================================ */
+
+.rec-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: radial-gradient(circle at 50% 18%, #22234a 0%, #121530 42%, #090b1a 100%);
+  color: #f3effa;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+  font-family: "Inter", "Noto Serif SC", var(--font-sans-cjk, sans-serif);
+}
+
+.rec-overlay.is-open {
+  opacity: 1;
+}
+
+.rec-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rec-mountains {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(110px, 22vh, 220px);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.72;
+}
+
+/* Minimal top controls */
+.rec-controls {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rec-ctrl-btn {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 239, 250, 0.22);
+  background: rgba(14, 17, 38, 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(243, 239, 250, 0.86);
+  font-family: inherit;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.rec-ctrl-btn:hover,
+.rec-ctrl-btn:focus-visible {
+  border-color: rgba(245, 169, 199, 0.7);
+  background: rgba(245, 169, 199, 0.14);
+  color: #ffffff;
+}
+
+.rec-ctrl-btn[hidden] {
+  display: none;
+}
+
+/* Opening constellation stage */
+.rec-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  transition: opacity 0.9s ease;
+}
+
+.rec-intro.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rec-constellation {
+  position: relative;
+  width: 240px;
+  height: 170px;
+}
+
+.rec-intro-gem {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 1.55rem;
+  line-height: 1;
+  color: var(--gem-color, #f5a9c7);
+  text-shadow: 0 0 18px var(--gem-color, #f5a9c7);
+  opacity: 0;
+  transform: translate(calc(-50% + var(--gx, 0px)), calc(-50% + var(--gy, 0px))) scale(0.5);
+  transition: opacity 0.75s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rec-intro-gem:nth-child(1) { --gx: 0px; --gy: -66px; }
+.rec-intro-gem:nth-child(2) { --gx: -84px; --gy: -10px; }
+.rec-intro-gem:nth-child(3) { --gx: 84px; --gy: -10px; }
+.rec-intro-gem:nth-child(4) { --gx: -52px; --gy: 62px; }
+.rec-intro-gem:nth-child(5) { --gx: 52px; --gy: 62px; }
+
+.rec-intro-gem.is-lit {
+  opacity: 1;
+  transform: translate(calc(-50% + var(--gx, 0px)), calc(-50% + var(--gy, 0px))) scale(1);
+}
+
+.rec-constellation.is-converging .rec-intro-gem {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.25);
+}
+
+.rec-intro-caption {
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.85s ease, transform 0.85s ease;
+}
+
+.rec-intro-caption.is-lit {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.rec-intro-en {
+  margin: 0;
+  font-family: "GeosansLight", "Inter", sans-serif;
+  font-size: 1.12rem;
+  letter-spacing: 0.16em;
+  color: rgba(243, 239, 250, 0.92);
+}
+
+.rec-intro-sub {
+  margin: 8px 0 0;
+  font-family: "Noto Serif SC", Georgia, serif;
+  font-size: 0.94rem;
+  letter-spacing: 0.18em;
+  color: rgba(245, 169, 199, 0.88);
+}
+
+/* Main Ending scroll area */
+.rec-scroll {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  overflow-y: auto;
+  padding: 64px 20px 104px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 169, 199, 0.35) transparent;
+}
+
+.rec-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rec-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.rec-scroll::-webkit-scrollbar-thumb {
+  background: rgba(245, 169, 199, 0.35);
+  border-radius: 999px;
+}
+
+.rec-main {
+  max-width: 620px;
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+.rec-main.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Moon & header */
+.rec-header {
+  text-align: center;
+  margin-bottom: 42px;
+}
+
+.rec-moon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  height: 92px;
+  margin-bottom: 14px;
+}
+
+.rec-moon {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fffdf6 0%, #f7ebff 62%, #d8cdf0 100%);
+  box-shadow: 0 0 32px rgba(245, 226, 255, 0.52), 0 0 80px rgba(245, 169, 199, 0.24);
+}
+
+.rec-star {
+  position: absolute;
+  font-size: 0.95rem;
+  color: rgba(245, 214, 232, 0.85);
+}
+
+.rec-star--left {
+  left: 12px;
+  bottom: 10px;
+}
+
+.rec-star--right {
+  right: 12px;
+  bottom: 10px;
+}
+
+.rec-title-en {
+  margin: 0;
+  font-family: "GeosansLight", "Inter", sans-serif;
+  font-size: clamp(1.38rem, 3.6vw, 1.95rem);
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+}
+
+.rec-title-loc {
+  margin: 10px 0 0;
+  font-family: "Noto Serif SC", Georgia, serif;
+  font-size: clamp(1.05rem, 2.4vw, 1.24rem);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  color: rgba(245, 169, 199, 0.92);
+}
+
+.rec-five-gems {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 0.92rem;
+}
+
+.rec-five-gems span {
+  color: var(--gem-color, #f5a9c7);
+  text-shadow: 0 0 12px var(--gem-color, #f5a9c7);
+}
+
+/* Letter body */
+.rec-letter {
+  padding: 34px 32px 30px;
+  border-radius: 22px;
+  background: rgba(15, 18, 40, 0.62);
+  border: 1px solid rgba(243, 239, 250, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px rgba(4, 5, 16, 0.45);
+}
+
+.rec-salutation {
+  margin: 0 0 24px;
+  text-align: center;
+  font-family: "Noto Serif SC", Georgia, serif;
+  font-size: 1.08rem;
+  letter-spacing: 0.12em;
+  color: #f8d7e6;
+}
+
+.rec-para {
+  margin: 0 0 18px;
+  font-family: "Noto Serif SC", "Inter", serif;
+  font-size: 0.95rem;
+  line-height: 1.95;
+  color: rgba(243, 239, 250, 0.9);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.85s ease, transform 0.85s ease;
+}
+
+.rec-para.is-shown {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.rec-signature {
+  margin: 26px 0 0;
+  text-align: right;
+  font-family: "GeosansLight", "Noto Serif SC", serif;
+  font-size: 1rem;
+  letter-spacing: 0.14em;
+  color: rgba(245, 169, 199, 0.95);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.85s ease, transform 0.85s ease;
+}
+
+.rec-signature.is-shown {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.rec-footer {
+  margin-top: 34px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.rec-footer.is-shown {
+  opacity: 1;
+}
+
+.rec-return-btn {
+  padding: 10px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 169, 199, 0.55);
+  background: rgba(245, 169, 199, 0.12);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.88rem;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.rec-return-btn:hover,
+.rec-return-btn:focus-visible {
+  background: rgba(245, 169, 199, 0.24);
+  border-color: #f5a9c7;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .rec-scroll {
+    padding: 60px 14px 86px;
+  }
+
+  .rec-letter {
+    padding: 24px 20px 22px;
+    border-radius: 18px;
+  }
+
+  .rec-para {
+    font-size: 0.9rem;
+    line-height: 1.88;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-overlay,
+  .rec-intro,
+  .rec-intro-gem,
+  .rec-intro-caption,
+  .rec-main,
+  .rec-para,
+  .rec-signature,
+  .rec-footer {
+    transition: none;
+  }
+}
