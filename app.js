@@ -328,7 +328,6 @@
     renderVisitCounter();
     renderChangelog();
 
-    if (petalsBtn && ui.petalsTitle) petalsBtn.title = ui.petalsTitle;
     if (themeToggle && ui.themeTitle) themeToggle.title = ui.themeTitle;
 
     // Update active language pill
@@ -813,10 +812,10 @@
     });
   }
 
-  // Lightweight Falling Sakura Petals & Spirit Motes Canvas
+  // Lightweight Seasonal Particles & Spirit Motes Canvas
   if (window.SiteCore && window.SiteCore.initSakura) {
     window.SiteCore.initSakura({
-      petalCount: 22,
+      petalCount: 18,
       ignoreSelector: "button, a, input",
       onToggle: (enabled) => {
         const ui = getLocale().ui || {};

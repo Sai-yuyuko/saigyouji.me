@@ -1,11 +1,99 @@
 // ============================================================================
 // Shared Site Core Utilities for saigyouji.me
 // - Safe localStorage wrappers
-// - Unified Sakura Petals & Spirit Motes Canvas (respects reduced motion,
-//   pauses rAF when disabled or hidden, and supports saigyouji:sakura-storm)
+// - Orthogonal Four Seasons manager (data-season / data-season-mode)
+// - Unified Seasonal Particles Canvas & Season/Effects Popover
+//   (respects reduced motion, pauses rAF when disabled or hidden,
+//    and supports saigyouji:sakura-storm)
 // ============================================================================
 
 (function (rootScope) {
+  const SEASONS = ["spring", "summer", "autumn", "winter"];
+  const SEASON_STORAGE_KEY = "saigyouji-season";
+  const PETALS_STORAGE_KEY = "saigyouji-petals";
+
+  const SEASON_META = {
+    spring: {
+      en: "Eternal Sakura",
+      zh: "西行春樱",
+      ja: "西行春桜",
+      short: { en: "Spring", zh: "春", ja: "春" },
+      flavor: {
+        en: "Midnight sakura drift across Hakugyokurou.",
+        zh: "白玉楼的樱花再次随风飘落。",
+        ja: "白玉楼に桜の花びらが舞い降ります。"
+      },
+      dark: { primary: "#f5a9c7", secondary: "#8dbdf7" },
+      light: { primary: "#b83c72", secondary: "#2c62b0" }
+    },
+    summer: {
+      en: "Firefly Garden",
+      zh: "幽庭流萤",
+      ja: "幽庭の蛍",
+      short: { en: "Summer", zh: "夏", ja: "夏" },
+      flavor: {
+        en: "Quiet fireflies rise above the cool summer garden.",
+        zh: "夏夜微凉，流萤在幽庭间缓缓升起。",
+        ja: "夏の夜庭に、淡い蛍の光がゆらりと浮かびます。"
+      },
+      dark: { primary: "#82e4cb", secondary: "#91c8ff" },
+      light: { primary: "#087661", secondary: "#1e62a8" }
+    },
+    autumn: {
+      en: "Autumn Reverie",
+      zh: "冥界红叶",
+      ja: "冥界の紅葉",
+      short: { en: "Autumn", zh: "秋", ja: "秋" },
+      flavor: {
+        en: "Crimson maple and golden ginkgo leaves fill the courtyard.",
+        zh: "红叶与银杏叶落满了白玉楼的庭院。",
+        ja: "紅葉と銀杏が白玉楼の庭を染め上げます。"
+      },
+      dark: { primary: "#f2ab81", secondary: "#f2c977" },
+      light: { primary: "#a24726", secondary: "#9a6510" }
+    },
+    winter: {
+      en: "Silent Snow",
+      zh: "白玉初雪",
+      ja: "白玉の初雪",
+      short: { en: "Winter", zh: "冬", ja: "冬" },
+      flavor: {
+        en: "Fine snow settles softly upon silent Hakugyokurou.",
+        zh: "细雪无声地落在了安静的白玉楼。",
+        ja: "静かな白玉楼に、柔らかな初雪が降り積もります。"
+      },
+      dark: { primary: "#addaff", secondary: "#c7bef8" },
+      light: { primary: "#3266a0", secondary: "#594e9e" }
+    }
+  };
+
+  const POPOVER_COPY = {
+    en: {
+      title: "Seasons",
+      auto: "Auto",
+      effects: "Background effects",
+      on: "ON",
+      off: "OFF",
+      buttonLabel: "Seasons & background effects"
+    },
+    zh: {
+      title: "四季 · Seasons",
+      auto: "自动",
+      effects: "背景动效",
+      on: "开",
+      off: "关",
+      buttonLabel: "切换四季与背景动效"
+    },
+    ja: {
+      title: "四季 · Seasons",
+      auto: "自動",
+      effects: "背景エフェクト",
+      on: "ON",
+      off: "OFF",
+      buttonLabel: "季節と背景エフェクト設定"
+    }
+  };
+
   function getStorage(key) {
     try {
       return localStorage.getItem(key);
@@ -23,7 +111,138 @@
     }
   }
 
-  function initSakura({ petalCount = 18, ignoreSelector = "button, a, input", onToggle } = {}) {
+  function isValidSeason(val) {
+    return SEASONS.indexOf(val) !== -1;
+  }
+
+  function getAutoSeason(dateOrMs) {
+    let ts;
+    if (dateOrMs instanceof Date) {
+      ts = dateOrMs.getTime();
+    } else if (typeof dateOrMs === "number" && Number.isFinite(dateOrMs)) {
+      ts = dateOrMs;
+    } else {
+      ts = Date.now();
+    }
+    const jstMonth = new Date(ts + 9 * 3600000).getUTCMonth() + 1;
+    if (jstMonth >= 3 && jstMonth <= 5) return "spring";
+    if (jstMonth >= 6 && jstMonth <= 8) return "summer";
+    if (jstMonth >= 9 && jstMonth <= 11) return "autumn";
+    return "winter";
+  }
+
+  function getDocLang() {
+    if (typeof document === "undefined" || !document.documentElement) return "en";
+    const lang = String(document.documentElement.lang || "").toLowerCase();
+    if (lang.startsWith("zh")) return "zh";
+    if (lang.startsWith("ja")) return "ja";
+    return "en";
+  }
+
+  function getSeasonState() {
+    if (typeof document !== "undefined" && document.documentElement) {
+      const attrSeason = document.documentElement.getAttribute("data-season");
+      const attrMode = document.documentElement.getAttribute("data-season-mode");
+      if (isValidSeason(attrSeason)) {
+        return {
+          season: attrSeason,
+          mode: attrMode === "manual" ? "manual" : "auto"
+        };
+      }
+    }
+    const saved = getStorage(SEASON_STORAGE_KEY);
+    if (isValidSeason(saved)) {
+      return { season: saved, mode: "manual" };
+    }
+    return { season: getAutoSeason(), mode: "auto" };
+  }
+
+  function updateThemeColorMeta(season) {
+    if (typeof document === "undefined") return;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    const isLight = document.documentElement && document.documentElement.getAttribute("data-theme") === "light";
+    const entry = SEASON_META[season] || SEASON_META.spring;
+    meta.setAttribute("content", isLight ? entry.light.primary : entry.dark.primary);
+  }
+
+  function setSeason(target, { silent = false } = {}) {
+    const normalized = String(target || "").trim().toLowerCase();
+    const isManual = isValidSeason(normalized);
+    const mode = isManual ? "manual" : "auto";
+    const season = isManual ? normalized : getAutoSeason();
+
+    setStorage(SEASON_STORAGE_KEY, isManual ? season : "auto");
+
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.setAttribute("data-season", season);
+      document.documentElement.setAttribute("data-season-mode", mode);
+      updateThemeColorMeta(season);
+    }
+
+    if (!silent && typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+      try {
+        const EventCtor = window.CustomEvent || (typeof CustomEvent === "function" ? CustomEvent : null);
+        if (EventCtor) {
+          window.dispatchEvent(new EventCtor("saigyouji:season-change", { detail: { season, mode } }));
+        }
+      } catch {}
+    }
+
+    return { season, mode };
+  }
+
+  function getSeasonIconPaths(kind) {
+    if (kind === "auto") {
+      return [
+        '<circle cx="12" cy="12" r="8"/>',
+        '<path d="M12 8v4l2.5 2.5"/>'
+      ].join("");
+    }
+    if (kind === "summer") {
+      return [
+        '<circle cx="12" cy="12" r="3.2"/>',
+        '<path d="M12 3.5v2.5M12 18v2.5M3.5 12H6M18 12h2.5M6.2 6.2l1.8 1.8M16 16l1.8 1.8M17.8 6.2L16 8M8 16l-1.8 1.8"/>'
+      ].join("");
+    }
+    if (kind === "autumn") {
+      return [
+        '<path d="M12 3l2.2 4.5 4.8-.8-2.8 4 3.3 2.8-4.5 1.2L12 20l-3-5.3-4.5-1.2 3.3-2.8-2.8-4 4.8.8z"/>',
+        '<path d="M12 15v6"/>'
+      ].join("");
+    }
+    if (kind === "winter") {
+      return [
+        '<path d="M12 2.5v19M3.8 7.25l16.4 9.5M20.2 7.25l-16.4 9.5"/>',
+        '<path d="M9.8 5l2.2 2 2.2-2M9.8 19l2.2-2 2.2 2"/>'
+      ].join("");
+    }
+    // spring (sakura)
+    return [
+      '<path d="M12 3c2 2.5 3.5 5 2 8-1.2 2.4-2 3-2 3s-.8-.6-2-3c-1.5-3 0-5.5 2-8z"/>',
+      '<path d="M12 14c3-1.2 6-1 8 1-2.5 2-5.5 2.5-8 1"/>',
+      '<path d="M12 14c-3-1.2-6-1-8 1 2.5 2 5.5 2.5 8 1"/>',
+      '<path d="M12 14c1.8 2.4 2 5.2.5 7-2-1.5-2.5-4.3-.5-7"/>'
+    ].join("");
+  }
+
+  function createIconSvg(kind, size = 18) {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", String(size));
+    svg.setAttribute("height", String(size));
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.8");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = getSeasonIconPaths(kind);
+    return svg;
+  }
+
+  function initSakura({ petalCount = 18, ignoreSelector = "button, a, input", onToggle, onSeasonChange } = {}) {
     if (typeof document === "undefined" || typeof window === "undefined") return null;
 
     const canvas = document.getElementById("sakura-canvas");
@@ -36,8 +255,11 @@
     const root = document.documentElement;
     const isReducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-    const saved = getStorage("saigyouji-petals");
+    const saved = getStorage(PETALS_STORAGE_KEY);
     let petalsEnabled = saved === "off" ? false : (saved === "on" ? true : !isReducedMotion());
+
+    let activeState = getSeasonState();
+    let activeSeason = activeState.season;
 
     let width = 0;
     let height = 0;
@@ -52,9 +274,61 @@
     resize();
     window.addEventListener("resize", resize);
 
-    function createPetal(initial = false) {
+    function createParticle(season, initial = false) {
+      if (season === "summer") {
+        const isWarm = Math.random() < 0.72;
+        return {
+          season: "summer",
+          x: Math.random() * width,
+          y: initial ? Math.random() * height : height + 16 + Math.random() * 40,
+          size: 2 + Math.random() * 2.2,
+          speedY: -(0.18 + Math.random() * 0.36),
+          speedX: -0.25 + Math.random() * 0.5,
+          angle: 0,
+          spin: 0,
+          sway: Math.random() * Math.PI * 2,
+          pulse: Math.random() * Math.PI * 2,
+          pulseSpeed: 0.02 + Math.random() * 0.025,
+          opacity: 0.45 + Math.random() * 0.4,
+          isAlt: !isWarm
+        };
+      }
+      if (season === "autumn") {
+        const isGinkgo = Math.random() < 0.42;
+        return {
+          season: "autumn",
+          x: Math.random() * width,
+          y: initial ? Math.random() * height : -24,
+          size: isGinkgo ? 5.2 + Math.random() * 4 : 5.6 + Math.random() * 4.5,
+          speedY: 0.65 + Math.random() * 0.85,
+          speedX: -0.45 + Math.random() * 0.9,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.035,
+          sway: Math.random() * Math.PI * 2,
+          opacity: 0.38 + Math.random() * 0.34,
+          isAlt: isGinkgo
+        };
+      }
+      if (season === "winter") {
+        const isCrystal = Math.random() < 0.22;
+        return {
+          season: "winter",
+          x: Math.random() * width,
+          y: initial ? Math.random() * height : -20,
+          size: isCrystal ? 4.5 + Math.random() * 3.2 : 1.8 + Math.random() * 2.6,
+          speedY: isCrystal ? 0.32 + Math.random() * 0.45 : 0.36 + Math.random() * 0.55,
+          speedX: -0.2 + Math.random() * 0.4,
+          angle: Math.random() * Math.PI * 2,
+          spin: isCrystal ? (Math.random() - 0.5) * 0.015 : 0,
+          sway: Math.random() * Math.PI * 2,
+          opacity: isCrystal ? 0.4 + Math.random() * 0.32 : 0.34 + Math.random() * 0.4,
+          isAlt: isCrystal
+        };
+      }
+      // spring (default)
       const isSpirit = Math.random() < 0.22;
       return {
+        season: "spring",
         x: Math.random() * width,
         y: initial ? Math.random() * height : -20,
         size: isSpirit ? 2.2 + Math.random() * 2.2 : 4.8 + Math.random() * 5.2,
@@ -68,9 +342,13 @@
       };
     }
 
-    for (let i = 0; i < petalCount; i++) {
-      petals.push(createPetal(true));
+    function seedParticles(season) {
+      petals.length = 0;
+      for (let i = 0; i < petalCount; i++) {
+        petals.push(createParticle(season, true));
+      }
     }
+    seedParticles(activeSeason);
 
     function spawnBurst(x, y) {
       if (!petalsEnabled || canvas.hidden) return;
@@ -78,6 +356,7 @@
         const dir = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.5;
         const speed = 1.1 + Math.random() * 1.9;
         bursts.push({
+          season: activeSeason,
           x,
           y,
           vx: Math.cos(dir) * speed,
@@ -87,9 +366,129 @@
           spin: (Math.random() - 0.5) * 0.12,
           life: 1,
           decay: 0.018 + Math.random() * 0.014,
-          isSpirit: i % 3 === 0
+          isSpirit: i % 3 === 0,
+          isAlt: i % 2 === 0
         });
       }
+    }
+
+    function drawMapleLeaf(size) {
+      ctx.beginPath();
+      ctx.moveTo(0, -size);
+      ctx.lineTo(size * 0.28, -size * 0.38);
+      ctx.lineTo(size * 0.92, -size * 0.42);
+      ctx.lineTo(size * 0.45, size * 0.05);
+      ctx.lineTo(size * 0.72, size * 0.62);
+      ctx.lineTo(0, size * 0.36);
+      ctx.lineTo(-size * 0.72, size * 0.62);
+      ctx.lineTo(-size * 0.45, size * 0.05);
+      ctx.lineTo(-size * 0.92, -size * 0.42);
+      ctx.lineTo(-size * 0.28, -size * 0.38);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawGinkgoLeaf(size) {
+      ctx.beginPath();
+      ctx.moveTo(0, size * 0.85);
+      ctx.quadraticCurveTo(size * 0.95, 0, size * 0.68, -size * 0.72);
+      ctx.quadraticCurveTo(size * 0.22, -size * 0.52, 0, -size * 0.82);
+      ctx.quadraticCurveTo(-size * 0.22, -size * 0.52, -size * 0.68, -size * 0.72);
+      ctx.quadraticCurveTo(-size * 0.95, 0, 0, size * 0.85);
+      ctx.fill();
+    }
+
+    function drawCrystal(size) {
+      if (typeof ctx.stroke !== "function" || typeof ctx.lineTo !== "function") {
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (let k = 0; k < 3; k++) {
+        const a = (Math.PI / 3) * k;
+        const dx = Math.cos(a) * size;
+        const dy = Math.sin(a) * size;
+        ctx.moveTo(-dx, -dy);
+        ctx.lineTo(dx, dy);
+      }
+      ctx.stroke();
+    }
+
+    function drawParticle(p, isDark, alphaOverride) {
+      const season = p.season || activeSeason;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle || 0);
+
+      if (season === "summer") {
+        const pulse = typeof p.pulse === "number" ? 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(p.pulse)) : 1;
+        const baseAlpha = alphaOverride !== undefined ? alphaOverride : p.opacity * pulse;
+        const coreColor = p.isAlt
+          ? (isDark ? "#82e4cb" : "#18967c")
+          : (isDark ? "#d9ff7a" : "#73b828");
+        ctx.globalAlpha = Math.max(0, baseAlpha * 0.26);
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = coreColor;
+        ctx.fill();
+        ctx.globalAlpha = Math.max(0, baseAlpha);
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = coreColor;
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      ctx.globalAlpha = alphaOverride !== undefined ? alphaOverride : p.opacity;
+
+      if (season === "autumn") {
+        if (p.isAlt) {
+          ctx.fillStyle = isDark ? "#f2c15a" : "#c9881c";
+          drawGinkgoLeaf(p.size);
+        } else {
+          ctx.fillStyle = isDark ? "#e86f51" : "#c9462b";
+          drawMapleLeaf(p.size);
+        }
+        ctx.restore();
+        return;
+      }
+
+      if (season === "winter") {
+        const snowColor = p.isAlt
+          ? (isDark ? "#addaff" : "#4b86c4")
+          : (isDark ? "#eef6ff" : "#6ca2d8");
+        ctx.fillStyle = snowColor;
+        ctx.strokeStyle = snowColor;
+        if (p.isAlt) {
+          drawCrystal(p.size);
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        return;
+      }
+
+      // spring
+      if (p.isSpirit) {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = isDark ? "#9ec5f8" : "#5e92db";
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size);
+        ctx.bezierCurveTo(p.size * 0.85, -p.size * 0.5, p.size * 0.7, p.size * 0.8, 0, p.size);
+        ctx.bezierCurveTo(-p.size * 0.7, p.size * 0.8, -p.size * 0.85, -p.size * 0.5, 0, -p.size);
+        ctx.fillStyle = isDark ? "#f6b2ce" : "#e57aa6";
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     function stopLoop() {
@@ -113,41 +512,32 @@
 
       for (let i = 0; i < petals.length; i++) {
         const p = petals[i];
-        p.sway += 0.015;
+        p.sway += p.season === "autumn" ? 0.024 : 0.015;
+        if (typeof p.pulse === "number") {
+          p.pulse += p.pulseSpeed || 0.025;
+        }
+        const swayAmp = p.season === "autumn" ? 0.65 : (p.season === "summer" ? 0.45 : 0.35);
         p.y += p.speedY;
-        p.x += p.speedX + Math.sin(p.sway) * 0.35;
+        p.x += p.speedX + Math.sin(p.sway) * swayAmp;
         p.angle += p.spin;
 
-        if (p.y > height + 24 || p.x < -30 || p.x > width + 30) {
-          petals[i] = createPetal(false);
+        const outOfBounds = p.season === "summer"
+          ? (p.y < -28 || p.x < -30 || p.x > width + 30)
+          : (p.y > height + 28 || p.x < -30 || p.x > width + 30);
+
+        if (outOfBounds) {
+          petals[i] = createParticle(activeSeason, false);
           continue;
         }
 
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.angle);
-        ctx.globalAlpha = p.opacity;
-        if (p.isSpirit) {
-          ctx.beginPath();
-          ctx.arc(0, 0, p.size, 0, Math.PI * 2);
-          ctx.fillStyle = isDark ? "#9ec5f8" : "#5e92db";
-          ctx.fill();
-        } else {
-          ctx.beginPath();
-          ctx.moveTo(0, -p.size);
-          ctx.bezierCurveTo(p.size * 0.85, -p.size * 0.5, p.size * 0.7, p.size * 0.8, 0, p.size);
-          ctx.bezierCurveTo(-p.size * 0.7, p.size * 0.8, -p.size * 0.85, -p.size * 0.5, 0, -p.size);
-          ctx.fillStyle = isDark ? "#f6b2ce" : "#e57aa6";
-          ctx.fill();
-        }
-        ctx.restore();
+        drawParticle(p, isDark);
       }
 
       for (let i = bursts.length - 1; i >= 0; i--) {
         const b = bursts[i];
         b.x += b.vx;
         b.y += b.vy;
-        b.vy += 0.035;
+        b.vy += b.season === "summer" ? -0.015 : 0.035;
         b.vx *= 0.985;
         b.angle += b.spin;
         b.life -= b.decay;
@@ -155,25 +545,7 @@
           bursts.splice(i, 1);
           continue;
         }
-
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.rotate(b.angle);
-        ctx.globalAlpha = Math.max(0, b.life * 0.85);
-        if (b.isSpirit) {
-          ctx.beginPath();
-          ctx.arc(0, 0, b.size, 0, Math.PI * 2);
-          ctx.fillStyle = isDark ? "#a9ceff" : "#5a8fd9";
-          ctx.fill();
-        } else {
-          ctx.beginPath();
-          ctx.moveTo(0, -b.size);
-          ctx.bezierCurveTo(b.size * 0.85, -b.size * 0.5, b.size * 0.7, b.size * 0.8, 0, b.size);
-          ctx.bezierCurveTo(-b.size * 0.7, b.size * 0.8, -b.size * 0.85, -b.size * 0.5, 0, -b.size);
-          ctx.fillStyle = isDark ? "#f9bdd6" : "#e372a1";
-          ctx.fill();
-        }
-        ctx.restore();
+        drawParticle(b, isDark, Math.max(0, b.life * 0.85));
       }
 
       rafId = requestAnimationFrame(animate);
@@ -184,19 +556,196 @@
       rafId = requestAnimationFrame(animate);
     }
 
+    // Popover & Button UI
+    let popoverEl = null;
+    let effectsSwitchEl = null;
+    let menuWrapEl = null;
+
+    function updateButtonIcon() {
+      if (!petalsBtn) return;
+      petalsBtn.classList.toggle("is-off", !petalsEnabled);
+      petalsBtn.setAttribute("aria-pressed", String(petalsEnabled));
+      const lang = getDocLang();
+      const copy = POPOVER_COPY[lang] || POPOVER_COPY.en;
+      petalsBtn.setAttribute("aria-label", copy.buttonLabel);
+      petalsBtn.title = copy.buttonLabel;
+      petalsBtn.textContent = "";
+      petalsBtn.appendChild(createIconSvg(activeSeason, 18));
+    }
+
+    function renderPopoverContent() {
+      if (!popoverEl) return;
+      const lang = getDocLang();
+      const copy = POPOVER_COPY[lang] || POPOVER_COPY.en;
+      const state = getSeasonState();
+      const autoSeason = getAutoSeason();
+      const autoLabel = (SEASON_META[autoSeason] && SEASON_META[autoSeason].short[lang]) || autoSeason;
+
+      popoverEl.textContent = "";
+
+      const title = document.createElement("div");
+      title.className = "season-popover-title";
+      title.textContent = copy.title;
+      popoverEl.appendChild(title);
+
+      const list = document.createElement("div");
+      list.className = "season-option-list";
+      list.setAttribute("role", "radiogroup");
+      list.setAttribute("aria-label", copy.title);
+
+      const options = ["auto", ...SEASONS];
+      for (const opt of options) {
+        const isActive = opt === "auto"
+          ? state.mode === "auto"
+          : (state.mode === "manual" && state.season === opt);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `season-option${isActive ? " is-active" : ""}`;
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", String(isActive));
+        btn.dataset.seasonOption = opt;
+
+        const main = document.createElement("span");
+        main.className = "season-option-main";
+
+        const iconWrap = document.createElement("span");
+        iconWrap.className = "season-option-icon";
+        iconWrap.appendChild(createIconSvg(opt, 15));
+
+        const label = document.createElement("span");
+        label.textContent = opt === "auto" ? copy.auto : ((SEASON_META[opt] && SEASON_META[opt][lang]) || opt);
+
+        main.append(iconWrap, label);
+        btn.appendChild(main);
+
+        if (opt === "auto") {
+          const tag = document.createElement("span");
+          tag.className = "season-auto-tag";
+          tag.textContent = autoLabel;
+          btn.appendChild(tag);
+        }
+
+        btn.addEventListener("click", () => {
+          setSeason(opt);
+        });
+
+        list.appendChild(btn);
+      }
+      popoverEl.appendChild(list);
+
+      const divider = document.createElement("div");
+      divider.className = "season-divider";
+      popoverEl.appendChild(divider);
+
+      const row = document.createElement("div");
+      row.className = "season-effects-row";
+
+      const rowLabel = document.createElement("span");
+      rowLabel.textContent = copy.effects;
+
+      effectsSwitchEl = document.createElement("button");
+      effectsSwitchEl.id = "effects-toggle";
+      effectsSwitchEl.type = "button";
+      effectsSwitchEl.className = "season-switch";
+      effectsSwitchEl.setAttribute("role", "switch");
+      effectsSwitchEl.setAttribute("aria-checked", String(petalsEnabled));
+      effectsSwitchEl.textContent = petalsEnabled ? copy.on : copy.off;
+      effectsSwitchEl.addEventListener("click", () => {
+        petalsEnabled = !petalsEnabled;
+        setStorage(PETALS_STORAGE_KEY, petalsEnabled ? "on" : "off");
+        syncPetalState();
+        if (typeof onToggle === "function") onToggle(petalsEnabled);
+      });
+
+      row.append(rowLabel, effectsSwitchEl);
+      popoverEl.appendChild(row);
+    }
+
+    function openPopover() {
+      if (!popoverEl || !petalsBtn) return;
+      renderPopoverContent();
+      popoverEl.hidden = false;
+      petalsBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function closePopover() {
+      if (!popoverEl || !petalsBtn) return;
+      popoverEl.hidden = true;
+      petalsBtn.setAttribute("aria-expanded", "false");
+    }
+
     function syncPetalState() {
       canvas.classList.toggle("is-hidden", !petalsEnabled);
-      if (petalsBtn) {
-        petalsBtn.classList.toggle("is-off", !petalsEnabled);
-        petalsBtn.setAttribute("aria-pressed", String(petalsEnabled));
+      updateButtonIcon();
+      if (effectsSwitchEl) {
+        const copy = POPOVER_COPY[getDocLang()] || POPOVER_COPY.en;
+        effectsSwitchEl.setAttribute("aria-checked", String(petalsEnabled));
+        effectsSwitchEl.textContent = petalsEnabled ? copy.on : copy.off;
       }
       if (petalsEnabled) startLoop();
       else stopLoop();
     }
 
+    if (petalsBtn && petalsBtn.parentNode) {
+      if (petalsBtn.parentNode.classList && petalsBtn.parentNode.classList.contains("season-menu-wrap")) {
+        menuWrapEl = petalsBtn.parentNode;
+      } else {
+        menuWrapEl = document.createElement("div");
+        menuWrapEl.className = "season-menu-wrap";
+        petalsBtn.parentNode.insertBefore(menuWrapEl, petalsBtn);
+        menuWrapEl.appendChild(petalsBtn);
+      }
+
+      petalsBtn.setAttribute("aria-haspopup", "dialog");
+      petalsBtn.setAttribute("aria-expanded", "false");
+
+      popoverEl = document.getElementById("season-popover");
+      if (!popoverEl) {
+        popoverEl = document.createElement("div");
+        popoverEl.id = "season-popover";
+        popoverEl.className = "season-popover";
+        popoverEl.setAttribute("role", "dialog");
+        popoverEl.hidden = true;
+        menuWrapEl.appendChild(popoverEl);
+      }
+
+      petalsBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (popoverEl.hidden) openPopover();
+        else closePopover();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!popoverEl || popoverEl.hidden) return;
+        if (menuWrapEl && menuWrapEl.contains(e.target)) return;
+        closePopover();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && popoverEl && !popoverEl.hidden) {
+          closePopover();
+          petalsBtn.focus();
+        }
+      });
+
+      if (typeof MutationObserver === "function") {
+        const obs = new MutationObserver(() => {
+          updateButtonIcon();
+          if (popoverEl && !popoverEl.hidden) {
+            renderPopoverContent();
+          }
+        });
+        obs.observe(root, { attributes: true, attributeFilter: ["lang", "data-theme"] });
+      }
+    }
+
     document.addEventListener("pointerdown", (e) => {
       if (!petalsEnabled || canvas.hidden) return;
-      if (e.target && e.target.closest && e.target.closest(ignoreSelector)) return;
+      if (e.target && e.target.closest) {
+        if (e.target.closest("#season-popover, .season-menu-wrap")) return;
+        if (e.target.closest(ignoreSelector)) return;
+      }
       spawnBurst(e.clientX, e.clientY);
     });
 
@@ -205,49 +754,72 @@
       else startLoop();
     });
 
+    window.addEventListener("saigyouji:season-change", (e) => {
+      const detail = (e && e.detail) || getSeasonState();
+      const nextSeason = isValidSeason(detail.season) ? detail.season : getSeasonState().season;
+      activeState = { season: nextSeason, mode: detail.mode === "manual" ? "manual" : "auto" };
+      activeSeason = nextSeason;
+      seedParticles(activeSeason);
+      updateButtonIcon();
+      if (popoverEl && !popoverEl.hidden) {
+        renderPopoverContent();
+      }
+      if (typeof onSeasonChange === "function") {
+        onSeasonChange(activeState);
+      }
+    });
+
     window.addEventListener("saigyouji:sakura-storm", () => {
       if (isReducedMotion()) return;
       if (!petalsEnabled) {
         petalsEnabled = true;
-        setStorage("saigyouji-petals", "on");
+        setStorage(PETALS_STORAGE_KEY, "on");
         syncPetalState();
       }
       for (let i = 0; i < 42; i++) {
         bursts.push({
+          season: activeSeason,
           x: Math.random() * width,
-          y: -10 - Math.random() * 140,
+          y: activeSeason === "summer" ? height + 10 + Math.random() * 80 : -10 - Math.random() * 140,
           vx: -1.4 + Math.random() * 2.8,
-          vy: 1.6 + Math.random() * 2.4,
+          vy: activeSeason === "summer" ? -(1.4 + Math.random() * 2.0) : (1.6 + Math.random() * 2.4),
           size: i % 4 === 0 ? 2.6 + Math.random() * 2 : 5.2 + Math.random() * 4.2,
           angle: Math.random() * Math.PI * 2,
           spin: (Math.random() - 0.5) * 0.14,
           life: 1.45,
           decay: 0.006 + Math.random() * 0.005,
-          isSpirit: i % 4 === 0
+          isSpirit: i % 4 === 0,
+          isAlt: i % 2 === 0
         });
       }
       startLoop();
     });
-
-    if (petalsBtn) {
-      petalsBtn.addEventListener("click", () => {
-        petalsEnabled = !petalsEnabled;
-        setStorage("saigyouji-petals", petalsEnabled ? "on" : "off");
-        syncPetalState();
-        if (typeof onToggle === "function") onToggle(petalsEnabled);
-      });
-    }
 
     syncPetalState();
 
     return {
       isEnabled: () => petalsEnabled,
       isRunning: () => rafId !== null,
+      getSeason: () => activeSeason,
+      setEnabled: (next) => {
+        petalsEnabled = Boolean(next);
+        setStorage(PETALS_STORAGE_KEY, petalsEnabled ? "on" : "off");
+        syncPetalState();
+      },
       stop: stopLoop
     };
   }
 
-  const api = { getStorage, setStorage, initSakura };
+  const api = {
+    SEASONS,
+    SEASON_META,
+    getStorage,
+    setStorage,
+    getAutoSeason,
+    getSeasonState,
+    setSeason,
+    initSakura
+  };
   if (rootScope && typeof rootScope === "object") {
     rootScope.SiteCore = api;
   }

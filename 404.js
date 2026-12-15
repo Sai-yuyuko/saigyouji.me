@@ -17,6 +17,12 @@
       inputPlaceholder: "Type 'help' or 'cd works'…",
       tryHint: "Try 'help' or press Ctrl+K",
       tryHintTouch: "Tap a button below or type 'help'",
+      seasonQuotes: {
+        spring: "Cherry blossoms veiled the path home; the traveler seems lost.",
+        summer: "Fireflies drifted deep into the garden, where no path remains.",
+        autumn: "Crimson leaves buried the trail, and the page you sought has blown away.",
+        winter: "Fresh snow covered every footprint; this path leads only to quietude."
+      },
       sudoReply: "No root here. Only sakura.",
       helpLines: [
         "Available commands:",
@@ -49,6 +55,12 @@
       inputPlaceholder: "输入 help 或 cd works…",
       tryHint: "试试 help 或按 Ctrl+K",
       tryHintTouch: "点下方按钮或输入 help",
+      seasonQuotes: {
+        spring: "樱花遮住了归途，旅人似乎迷路了。",
+        summer: "流萤飞向了庭院深处，这里却没有路。",
+        autumn: "红叶掩埋了小径，你寻找的页面已随风而去。",
+        winter: "白雪覆盖了足迹，这条路通往一片寂静。"
+      },
       sudoReply: "这里是白玉楼，没有 root，只有樱花。",
       helpLines: [
         "可用命令：",
@@ -81,6 +93,12 @@
       inputPlaceholder: "help または cd works を入力…",
       tryHint: "help を入力するか、Ctrl+K を押してみてください",
       tryHintTouch: "下のボタンをタップするか、help を入力してみてください",
+      seasonQuotes: {
+        spring: "桜の花びらが帰り道を隠し、旅人は迷ってしまったようです。",
+        summer: "蛍は庭の奥へと飛び去り、その先に道はありませんでした。",
+        autumn: "紅葉が小道を埋め尽くし、お探しのページは風と共に消えました。",
+        winter: "降り積もる雪が足跡を隠し、この道は静寂へと続いています。"
+      },
       sudoReply: "ここに root はありません。あるのは桜だけです。",
       helpLines: [
         "使用可能なコマンド：",
@@ -244,6 +262,20 @@
     scrollLog();
   }
 
+  function getActiveSeason() {
+    if (window.SiteCore && typeof window.SiteCore.getSeasonState === "function") {
+      return window.SiteCore.getSeasonState().season;
+    }
+    const attr = root.getAttribute("data-season");
+    return (attr === "spring" || attr === "summer" || attr === "autumn" || attr === "winter") ? attr : "spring";
+  }
+
+  function getSeasonQuote(loc) {
+    const quotes = (loc && loc.seasonQuotes) || COPY.en.seasonQuotes;
+    const season = getActiveSeason();
+    return quotes[season] || quotes.spring;
+  }
+
   function renderBanner() {
     if (!logEl) return;
     logEl.textContent = "";
@@ -264,6 +296,8 @@
     }
 
     const loc = COPY[currentLang] || COPY.en;
+    const seasonQuoteEl = appendLine(getSeasonQuote(loc), "muted");
+    if (seasonQuoteEl) seasonQuoteEl.id = "nf-season-quote";
     const hintEl = appendLine(getTryHint(loc), "muted");
     if (hintEl) hintEl.id = "nf-try-hint";
     scrollLog();
@@ -363,6 +397,9 @@
     set("nf-arcade", loc.navArcade);
     set("nf-travel", loc.navTravel);
 
+    const seasonQuoteEl = document.getElementById("nf-season-quote");
+    if (seasonQuoteEl) seasonQuoteEl.textContent = getSeasonQuote(loc);
+
     const tryHintEl = document.getElementById("nf-try-hint");
     if (tryHintEl) tryHintEl.textContent = getTryHint(loc);
 
@@ -426,6 +463,19 @@
       applyLang();
     });
   });
+
+  window.addEventListener("saigyouji:season-change", () => {
+    const loc = COPY[currentLang] || COPY.en;
+    const seasonQuoteEl = document.getElementById("nf-season-quote");
+    if (seasonQuoteEl) seasonQuoteEl.textContent = getSeasonQuote(loc);
+  });
+
+  if (window.SiteCore && window.SiteCore.initSakura) {
+    window.SiteCore.initSakura({
+      petalCount: 12,
+      ignoreSelector: "button, a, input, .nf-terminal"
+    });
+  }
 
   renderBanner();
   applyLang();

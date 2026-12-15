@@ -67,6 +67,8 @@
       termCatNotFound: (target) => `cat: ${target}: No such virtual file. Try 'cat now' or 'cat blog'.`,
       termThemeUsage: "Usage: theme [dark|light|toggle]",
       termThemeSwitched: (label) => `Theme → ${label}`,
+      termSeasonUsage: "Usage: season [auto|spring|summer|autumn|winter]",
+      termSeasonSwitched: (label) => `Season → ${label}`,
       termLangUsage: (cur) => `Current language: ${cur} · Usage: lang <en|zh|ja>`,
       termLangSwitched: (label) => `Language → ${label}`,
       termWhoami: [
@@ -123,6 +125,8 @@
       termCatNotFound: (target) => `cat: ${target}: 虚拟文件不存在，试试 'cat now' 或 'cat blog'。`,
       termThemeUsage: "用法：theme [dark|light|toggle]",
       termThemeSwitched: (label) => `主题已切换 → ${label}`,
+      termSeasonUsage: "用法：season [auto|spring|summer|autumn|winter]",
+      termSeasonSwitched: (label) => `季节已切换 → ${label}`,
       termLangUsage: (cur) => `当前语言：${cur} · 用法：lang <en|zh|ja>`,
       termLangSwitched: (label) => `语言已切换 → ${label}`,
       termWhoami: [
@@ -179,6 +183,8 @@
       termCatNotFound: (target) => `cat: ${target}: 仮想ファイルが見つかりません。'cat now' や 'cat blog' をお試しください。`,
       termThemeUsage: "使い方: theme [dark|light|toggle]",
       termThemeSwitched: (label) => `テーマ切替 → ${label}`,
+      termSeasonUsage: "使い方: season [auto|spring|summer|autumn|winter]",
+      termSeasonSwitched: (label) => `季節切替 → ${label}`,
       termLangUsage: (cur) => `現在の言語: ${cur} · 使い方: lang <en|zh|ja>`,
       termLangSwitched: (label) => `言語切替 → ${label}`,
       termWhoami: [
@@ -418,6 +424,67 @@
           root.setAttribute("data-theme", next);
           try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch {}
         }
+      }
+    },
+    {
+      id: "season-auto",
+      devOnly: false,
+      title: { en: "Season → Auto (JST)", zh: "季节 → 自动（日本时间）", ja: "季節 → 自動（日本時間）" },
+      keywords: ["season", "auto", "jst", "季节", "自动", "四季", "季節", "自動"],
+      run: () => {
+        const res = applySeasonTarget("auto");
+        const lang = getLang();
+        const meta = getSeasonMeta(res.season);
+        const label = (meta && meta[lang]) || res.season;
+        notify(lang === "zh" ? `季节：自动 (${label})` : lang === "ja" ? `季節：自動 (${label})` : `Season: Auto (${label})`);
+      }
+    },
+    {
+      id: "season-spring",
+      devOnly: false,
+      title: { en: "Season → Eternal Sakura (Spring)", zh: "季节 → 西行春樱（春）", ja: "季節 → 西行春桜（春）" },
+      keywords: ["season", "spring", "sakura", "春", "樱花", "西行春樱", "春桜"],
+      run: () => {
+        applySeasonTarget("spring");
+        const lang = getLang();
+        const meta = getSeasonMeta("spring");
+        notify((meta && meta[lang]) || "Spring");
+      }
+    },
+    {
+      id: "season-summer",
+      devOnly: false,
+      title: { en: "Season → Firefly Garden (Summer)", zh: "季节 → 幽庭流萤（夏）", ja: "季節 → 幽庭の蛍（夏）" },
+      keywords: ["season", "summer", "firefly", "夏", "萤火虫", "幽庭流萤", "蛍"],
+      run: () => {
+        applySeasonTarget("summer");
+        const lang = getLang();
+        const meta = getSeasonMeta("summer");
+        notify((meta && meta[lang]) || "Summer");
+      }
+    },
+    {
+      id: "season-autumn",
+      devOnly: false,
+      title: { en: "Season → Autumn Reverie (Autumn)", zh: "季节 → 冥界红叶（秋）", ja: "季節 → 冥界の紅葉（秋）" },
+      keywords: ["season", "autumn", "fall", "maple", "秋", "红叶", "银杏", "冥界红叶", "紅葉"],
+      run: () => {
+        applySeasonTarget("autumn");
+        const lang = getLang();
+        const meta = getSeasonMeta("autumn");
+        notify((meta && meta[lang]) || "Autumn");
+      }
+    },
+    {
+      id: "season-winter",
+      devOnly: false,
+      title: { en: "Season → Silent Snow (Winter)", zh: "季节 → 白玉初雪（冬）", ja: "季節 → 白玉の初雪（冬）" },
+      keywords: ["season", "winter", "snow", "冬", "雪", "白玉初雪", "初雪"],
+      run: () => {
+        applySeasonTarget("winter");
+        const lang = getLang();
+        const meta = getSeasonMeta("winter");
+        notify((meta && meta[lang]) || "Winter");
       }
     },
     {
@@ -929,6 +996,119 @@
     return true;
   }
 
+  const SEASON_STORAGE_KEY = "saigyouji-season";
+  const VALID_SEASONS = ["spring", "summer", "autumn", "winter"];
+  const SEASON_INFO = {
+    spring: {
+      en: "Eternal Sakura",
+      zh: "西行春樱",
+      ja: "西行春桜",
+      short: { en: "Spring", zh: "春", ja: "春" },
+      flavor: {
+        en: "Midnight sakura drift across Hakugyokurou.",
+        zh: "白玉楼的樱花再次随风飘落。",
+        ja: "白玉楼に桜の花びらが舞い降ります。"
+      }
+    },
+    summer: {
+      en: "Firefly Garden",
+      zh: "幽庭流萤",
+      ja: "幽庭の蛍",
+      short: { en: "Summer", zh: "夏", ja: "夏" },
+      flavor: {
+        en: "Quiet fireflies rise above the cool summer garden.",
+        zh: "夏夜微凉，流萤在幽庭间缓缓升起。",
+        ja: "夏の夜庭に、淡い蛍の光がゆらりと浮かびます。"
+      }
+    },
+    autumn: {
+      en: "Autumn Reverie",
+      zh: "冥界红叶",
+      ja: "冥界の紅葉",
+      short: { en: "Autumn", zh: "秋", ja: "秋" },
+      flavor: {
+        en: "Crimson maple and golden ginkgo leaves fill the courtyard.",
+        zh: "红叶与银杏叶落满了白玉楼的庭院。",
+        ja: "紅葉と銀杏が白玉楼の庭を染め上げます。"
+      }
+    },
+    winter: {
+      en: "Silent Snow",
+      zh: "白玉初雪",
+      ja: "白玉の初雪",
+      short: { en: "Winter", zh: "冬", ja: "冬" },
+      flavor: {
+        en: "Fine snow settles softly upon silent Hakugyokurou.",
+        zh: "细雪无声地落在了安静的白玉楼。",
+        ja: "静かな白玉楼に、柔らかな初雪が降り積もります。"
+      }
+    }
+  };
+
+  function getAutoSeasonJst(nowMs = Date.now()) {
+    const jstMonth = new Date(nowMs + 9 * 3600000).getUTCMonth() + 1;
+    if (jstMonth >= 3 && jstMonth <= 5) return "spring";
+    if (jstMonth >= 6 && jstMonth <= 8) return "summer";
+    if (jstMonth >= 9 && jstMonth <= 11) return "autumn";
+    return "winter";
+  }
+
+  function getSeasonMeta(season) {
+    if (isBrowser && window.SiteCore && window.SiteCore.SEASON_META && window.SiteCore.SEASON_META[season]) {
+      return window.SiteCore.SEASON_META[season];
+    }
+    return SEASON_INFO[season] || SEASON_INFO.spring;
+  }
+
+  function applySeasonTarget(target) {
+    if (isBrowser && window.SiteCore && typeof window.SiteCore.setSeason === "function") {
+      return window.SiteCore.setSeason(target);
+    }
+    const isManual = VALID_SEASONS.includes(target);
+    const mode = isManual ? "manual" : "auto";
+    const season = isManual ? target : getAutoSeasonJst();
+    if (isBrowser) {
+      try { localStorage.setItem(SEASON_STORAGE_KEY, isManual ? season : "auto"); } catch {}
+      document.documentElement.setAttribute("data-season", season);
+      document.documentElement.setAttribute("data-season-mode", mode);
+      try { window.dispatchEvent(new CustomEvent("saigyouji:season-change", { detail: { season, mode } })); } catch {}
+    }
+    return { season, mode };
+  }
+
+  function getSeasonStateForTerminal(ctx) {
+    if (ctx && VALID_SEASONS.includes(ctx.season)) {
+      return {
+        season: ctx.season,
+        mode: ctx.seasonMode === "manual" ? "manual" : "auto"
+      };
+    }
+    if (isBrowser && window.SiteCore && typeof window.SiteCore.getSeasonState === "function") {
+      return window.SiteCore.getSeasonState();
+    }
+    if (isBrowser && document.documentElement) {
+      const attr = document.documentElement.getAttribute("data-season");
+      const modeAttr = document.documentElement.getAttribute("data-season-mode");
+      if (VALID_SEASONS.includes(attr)) {
+        return { season: attr, mode: modeAttr === "manual" ? "manual" : "auto" };
+      }
+    }
+    return { season: getAutoSeasonJst(ctx && typeof ctx.now === "number" ? ctx.now : Date.now()), mode: "auto" };
+  }
+
+  function applySeasonFromTerminal(target, ctx) {
+    if (ctx && typeof ctx.setSeason === "function") {
+      const res = ctx.setSeason(target);
+      if (res && VALID_SEASONS.includes(res.season)) return res;
+      const isManual = VALID_SEASONS.includes(target);
+      return {
+        season: isManual ? target : getAutoSeasonJst(ctx && typeof ctx.now === "number" ? ctx.now : Date.now()),
+        mode: isManual ? "manual" : "auto"
+      };
+    }
+    return applySeasonTarget(target);
+  }
+
   function getThemeKey(ctx) {
     if (ctx && (ctx.theme === "light" || ctx.theme === "dark")) return ctx.theme;
     if (isBrowser && document.documentElement.getAttribute("data-theme") === "light") return "light";
@@ -1165,6 +1345,79 @@
       }
     },
     {
+      name: "season",
+      aliases: [],
+      help: {
+        en: "Inspect or switch season (auto | spring | summer | autumn | winter)",
+        zh: "查看或切换四季主题 (auto | spring | summer | autumn | winter)",
+        ja: "季節の確認・切替 (auto | spring | summer | autumn | winter)"
+      },
+      run: (args, ctx) => {
+        const lang = (ctx && ctx.lang) || getLang();
+        const copy = UI_COPY[lang] || UI_COPY.en;
+        const arg = (args[0] || "").trim().toLowerCase();
+
+        if (!arg) {
+          const state = getSeasonStateForTerminal(ctx);
+          const meta = getSeasonMeta(state.season);
+          const themeKey = getThemeKey(ctx);
+          const seasonName = `${meta.short[lang] || state.season} · ${meta[lang] || state.season}`;
+          const modeLabel = state.mode === "auto"
+            ? (lang === "zh" ? "自动 (JST)" : lang === "ja" ? "自動 (JST)" : "Automatic (JST)")
+            : (lang === "zh" ? "手动" : lang === "ja" ? "手動" : "Manual");
+          const themeLabel = themeKey === "light"
+            ? (lang === "zh" ? "浅色" : lang === "ja" ? "ライト" : "Light")
+            : (lang === "zh" ? "深色" : lang === "ja" ? "ダーク" : "Dark");
+          let effectsOn = true;
+          if (ctx && typeof ctx.effectsEnabled === "boolean") {
+            effectsOn = ctx.effectsEnabled;
+          } else if (isBrowser) {
+            try { effectsOn = localStorage.getItem("saigyouji-petals") !== "off"; } catch {}
+          }
+          const effectsLabel = effectsOn
+            ? (lang === "zh" ? "开启" : lang === "ja" ? "オン" : "Enabled")
+            : (lang === "zh" ? "关闭" : lang === "ja" ? "オフ" : "Disabled");
+
+          if (lang === "zh") {
+            return [
+              `当前季节：${seasonName}`,
+              `模式：${modeLabel}`,
+              `明暗：${themeLabel}`,
+              `背景动效：${effectsLabel}`
+            ];
+          }
+          if (lang === "ja") {
+            return [
+              `現在の季節: ${seasonName}`,
+              `モード: ${modeLabel}`,
+              `テーマ: ${themeLabel}`,
+              `背景エフェクト: ${effectsLabel}`
+            ];
+          }
+          return [
+            `Current season: ${seasonName}`,
+            `Mode: ${modeLabel}`,
+            `Theme: ${themeLabel}`,
+            `Effects: ${effectsLabel}`
+          ];
+        }
+
+        if (arg !== "auto" && !VALID_SEASONS.includes(arg)) {
+          return { lines: [copy.termSeasonUsage], isError: true };
+        }
+
+        const next = applySeasonFromTerminal(arg, ctx);
+        const meta = getSeasonMeta(next.season);
+        const label = arg === "auto"
+          ? `${lang === "zh" ? "自动" : lang === "ja" ? "自動" : "Auto"} (${meta[lang] || next.season})`
+          : (meta[lang] || next.season);
+        return [
+          copy.termSeasonSwitched(label),
+          (meta.flavor && meta.flavor[lang]) || ""
+        ].filter(Boolean);
+      }
+    },
+    {
       name: "lang",
       aliases: [],
       help: {
@@ -1261,6 +1514,9 @@
         const host = (ctx && ctx.host) || (isBrowser && window.location && window.location.host) || "saigyouji.me";
         const themeKey = getThemeKey(ctx);
         const themeLabel = themeKey === "light" ? labels.themeLight : labels.themeDark;
+        const seasonState = getSeasonStateForTerminal(ctx);
+        const seasonMeta = getSeasonMeta(seasonState.season);
+        const seasonLabel = `${seasonMeta[lang] || seasonState.season}${seasonState.mode === "auto" ? (lang === "zh" ? "（自动）" : lang === "ja" ? "（自動）" : " (auto)") : ""}`;
         const apiBase = (ctx && ctx.apiBase) || API_BASE;
         const nowMs = (ctx && typeof ctx.now === "number") ? ctx.now : Date.now();
 
@@ -1276,6 +1532,7 @@
 
         const rows = [
           ["Site", host],
+          ["Season", seasonLabel],
           ["Theme", themeLabel],
           ["Lang", labels.langName],
           ["API", apiCommit],
@@ -1395,7 +1652,7 @@
       const matches = visibleNames.filter((n) => n.startsWith(prefix));
       if (matches.length === 0) return { value: raw, candidates: [] };
       if (matches.length === 1) {
-        const needsArg = ["ls", "cat", "theme", "lang"].includes(matches[0]);
+        const needsArg = ["ls", "cat", "theme", "season", "lang"].includes(matches[0]);
         return { value: `${matches[0]}${needsArg ? " " : ""}`, candidates: matches };
       }
       let common = matches[0];
@@ -1413,6 +1670,7 @@
       ls: ["works"],
       cat: ["now", "blog"],
       theme: ["dark", "light", "toggle"],
+      season: ["auto", "spring", "summer", "autumn", "winter"],
       lang: ["en", "zh", "ja"]
     };
     if (argTargets[cmdKey]) {

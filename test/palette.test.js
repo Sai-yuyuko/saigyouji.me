@@ -116,7 +116,7 @@ test("terminal entry stays hidden in command palette until developer mode is unl
 
 test("every terminal command defines name, trilingual help, and run handler", () => {
   const visible = TERMINAL_COMMANDS.filter((c) => !c.hidden);
-  const expectedVisible = ["help", "whoami", "ls", "status", "version", "cat", "ping", "sakura", "theme", "lang", "play", "clear", "exit", "neofetch"];
+  const expectedVisible = ["help", "whoami", "ls", "status", "version", "cat", "ping", "sakura", "theme", "season", "lang", "play", "clear", "exit", "neofetch"];
   assert.deepEqual(visible.map((c) => c.name), expectedVisible);
   assert.ok(TERMINAL_COMMANDS.some((c) => c.name === "sudo" && c.hidden === true));
   assert.ok(TERMINAL_COMMANDS.some((c) => c.name === "neofetch" && !c.hidden));
@@ -351,6 +351,44 @@ test("sakura, theme, and lang commands reuse site actions and respect reduced mo
 
   const badLang = await execTerminalLine("lang fr", { lang: "en" });
   assert.equal(badLang.isError, true);
+
+  // Season terminal command & completion
+  assert.equal(completeTerminalInput("sea").value, "season ");
+  assert.deepEqual(completeTerminalInput("season a").candidates, ["auto", "autumn"]);
+  assert.equal(completeTerminalInput("season autu").value, "season autumn");
+
+  let activeSeason = "winter";
+  let activeSeasonMode = "auto";
+  const seasonStatus = await execTerminalLine("season", {
+    lang: "en",
+    season: activeSeason,
+    seasonMode: activeSeasonMode,
+    theme: "dark"
+  });
+  assert.equal(seasonStatus.isError, false);
+  assert.ok(seasonStatus.lines.some((l) => l.includes("Silent Snow")));
+  assert.ok(seasonStatus.lines.some((l) => l.includes("Automatic (JST)")));
+
+  const seasonSwitch = await execTerminalLine("season autumn", {
+    lang: "zh",
+    setSeason: (target) => {
+      activeSeason = target === "auto" ? "winter" : target;
+      activeSeasonMode = target === "auto" ? "auto" : "manual";
+      return { season: activeSeason, mode: activeSeasonMode };
+    }
+  });
+  assert.equal(seasonSwitch.isError, false);
+  assert.equal(activeSeason, "autumn");
+  assert.equal(activeSeasonMode, "manual");
+  assert.ok(seasonSwitch.lines[0].includes("冥界红叶"));
+
+  const badSeason = await execTerminalLine("season monsoon", { lang: "en" });
+  assert.equal(badSeason.isError, true);
+
+  // Command palette season commands exist in EN/ZH/JA
+  assert.equal(matchCommands(COMMANDS, "firefly", false).some((c) => c.id === "season-summer"), true);
+  assert.equal(matchCommands(COMMANDS, "红叶", false).some((c) => c.id === "season-autumn"), true);
+  assert.equal(matchCommands(COMMANDS, "初雪", false).some((c) => c.id === "season-winter"), true);
 });
 
 test("suggestTerminalCommand recommends close typos (Levenshtein distance <= 2) in all languages", async () => {

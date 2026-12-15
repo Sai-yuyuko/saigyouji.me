@@ -754,10 +754,10 @@
     });
   }
 
-  // Lightweight Sakura Petals Canvas
+  // Lightweight Seasonal Particles Canvas
   if (window.SiteCore && window.SiteCore.initSakura) {
     window.SiteCore.initSakura({
-      petalCount: 18,
+      petalCount: 12,
       ignoreSelector: "button, a, input, .prefecture, .album-thumb"
     });
   }

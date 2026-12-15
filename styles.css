@@ -59,6 +59,7 @@
                  radial-gradient(circle at 52% 88%, rgba(188, 128, 214, 0.12), transparent 50%),
                  linear-gradient(165deg, #121020 0%, #1a1630 52%, #141428 100%);
 
+  --topbar-bg: rgba(20, 15, 34, 0.92);
   --surface: rgba(28, 24, 48, 0.64);
   --surface-hover: rgba(38, 32, 64, 0.8);
   --surface-strong: rgba(24, 20, 42, 0.82);
@@ -85,6 +86,7 @@
                  radial-gradient(circle at 85% 20%, rgba(145, 189, 246, 0.26), transparent 46%),
                  linear-gradient(165deg, #fdf6fa 0%, #f5f2fc 54%, #eef4fc 100%);
 
+  --topbar-bg: rgba(255, 255, 255, 0.94);
   --surface: rgba(255, 255, 255, 0.78);
   --surface-hover: rgba(255, 255, 255, 0.94);
   --surface-strong: rgba(255, 255, 255, 0.9);
@@ -103,6 +105,177 @@
 
   --orb-sakura: rgba(244, 166, 194, 0.24);
   --orb-cerulean: rgba(133, 180, 245, 0.22);
+}
+
+/* Summer: Firefly Garden */
+[data-season="summer"][data-theme="dark"],
+:root[data-season="summer"]:not([data-theme="light"]) {
+  --bg-base: #091b23;
+  --bg-gradient: radial-gradient(circle at 18% 12%, rgba(108, 224, 192, 0.16), transparent 46%),
+                 radial-gradient(circle at 84% 22%, rgba(120, 186, 248, 0.16), transparent 44%),
+                 radial-gradient(circle at 52% 88%, rgba(64, 168, 148, 0.12), transparent 50%),
+                 linear-gradient(165deg, #091b23 0%, #0d2530 52%, #0a1f2b 100%);
+
+  --topbar-bg: rgba(9, 27, 35, 0.92);
+  --surface: rgba(12, 34, 44, 0.68);
+  --surface-hover: rgba(18, 48, 60, 0.84);
+  --surface-strong: rgba(10, 28, 38, 0.86);
+  --border: rgba(130, 228, 203, 0.2);
+  --border-hover: rgba(130, 228, 203, 0.45);
+  --shadow: 0 18px 42px rgba(2, 10, 14, 0.48);
+
+  --text-primary: #eefaf6;
+  --text-secondary: #b6d4cd;
+  --text-muted: #84aba2;
+
+  --sakura: #82e4cb;
+  --sakura-soft: rgba(130, 228, 203, 0.14);
+  --cerulean: #91c8ff;
+  --cerulean-soft: rgba(145, 200, 255, 0.15);
+
+  --orb-sakura: rgba(108, 224, 192, 0.18);
+  --orb-cerulean: rgba(120, 186, 248, 0.18);
+}
+
+[data-season="summer"][data-theme="light"] {
+  --bg-base: #effaf6;
+  --bg-gradient: radial-gradient(circle at 16% 10%, rgba(110, 218, 188, 0.26), transparent 48%),
+                 radial-gradient(circle at 85% 20%, rgba(130, 194, 248, 0.24), transparent 46%),
+                 linear-gradient(165deg, #f3fcf8 0%, #ebf7f4 54%, #eaf3fc 100%);
+
+  --topbar-bg: rgba(247, 253, 250, 0.94);
+  --surface: rgba(255, 255, 255, 0.8);
+  --surface-hover: rgba(255, 255, 255, 0.95);
+  --surface-strong: rgba(255, 255, 255, 0.92);
+  --border: rgba(18, 128, 108, 0.22);
+  --border-hover: rgba(8, 118, 97, 0.46);
+  --shadow: 0 14px 36px rgba(12, 68, 58, 0.09);
+
+  --text-primary: #102a27;
+  --text-secondary: #284b46;
+  --text-muted: #466963;
+
+  --sakura: #087661;
+  --sakura-soft: rgba(8, 118, 97, 0.12);
+  --cerulean: #1e62a8;
+  --cerulean-soft: rgba(30, 98, 168, 0.12);
+
+  --orb-sakura: rgba(110, 218, 188, 0.24);
+  --orb-cerulean: rgba(130, 194, 248, 0.2);
+}
+
+/* Autumn: Autumn Reverie */
+[data-season="autumn"][data-theme="dark"],
+:root[data-season="autumn"]:not([data-theme="light"]) {
+  --bg-base: #21151c;
+  --bg-gradient: radial-gradient(circle at 18% 12%, rgba(235, 118, 86, 0.18), transparent 46%),
+                 radial-gradient(circle at 84% 22%, rgba(240, 188, 92, 0.15), transparent 44%),
+                 radial-gradient(circle at 52% 88%, rgba(180, 86, 98, 0.12), transparent 50%),
+                 linear-gradient(165deg, #21151c 0%, #2c1b22 52%, #1d141a 100%);
+
+  --topbar-bg: rgba(33, 21, 28, 0.92);
+  --surface: rgba(44, 27, 34, 0.68);
+  --surface-hover: rgba(58, 36, 44, 0.84);
+  --surface-strong: rgba(36, 22, 28, 0.86);
+  --border: rgba(242, 171, 129, 0.2);
+  --border-hover: rgba(242, 171, 129, 0.46);
+  --shadow: 0 18px 42px rgba(12, 4, 6, 0.48);
+
+  --text-primary: #fbf3ee;
+  --text-secondary: #d8c0b4;
+  --text-muted: #ac8e82;
+
+  --sakura: #f2ab81;
+  --sakura-soft: rgba(242, 171, 129, 0.15);
+  --cerulean: #f2c977;
+  --cerulean-soft: rgba(242, 201, 119, 0.14);
+
+  --orb-sakura: rgba(235, 118, 86, 0.2);
+  --orb-cerulean: rgba(240, 188, 92, 0.16);
+}
+
+[data-season="autumn"][data-theme="light"] {
+  --bg-base: #fff6eb;
+  --bg-gradient: radial-gradient(circle at 16% 10%, rgba(240, 154, 112, 0.26), transparent 48%),
+                 radial-gradient(circle at 85% 20%, rgba(244, 198, 116, 0.24), transparent 46%),
+                 linear-gradient(165deg, #fff9f2 0%, #fbf1e6 54%, #f8ede2 100%);
+
+  --topbar-bg: rgba(255, 250, 244, 0.94);
+  --surface: rgba(255, 252, 248, 0.82);
+  --surface-hover: rgba(255, 255, 255, 0.96);
+  --surface-strong: rgba(255, 252, 248, 0.92);
+  --border: rgba(176, 92, 56, 0.22);
+  --border-hover: rgba(162, 71, 38, 0.48);
+  --shadow: 0 14px 36px rgba(96, 52, 32, 0.09);
+
+  --text-primary: #301c16;
+  --text-secondary: #54372d;
+  --text-muted: #765549;
+
+  --sakura: #a24726;
+  --sakura-soft: rgba(162, 71, 38, 0.12);
+  --cerulean: #9a6510;
+  --cerulean-soft: rgba(154, 101, 16, 0.12);
+
+  --orb-sakura: rgba(240, 154, 112, 0.24);
+  --orb-cerulean: rgba(244, 198, 116, 0.2);
+}
+
+/* Winter: Silent Snow */
+[data-season="winter"][data-theme="dark"],
+:root[data-season="winter"]:not([data-theme="light"]) {
+  --bg-base: #10182c;
+  --bg-gradient: radial-gradient(circle at 18% 12%, rgba(154, 206, 255, 0.17), transparent 46%),
+                 radial-gradient(circle at 84% 22%, rgba(188, 178, 244, 0.16), transparent 44%),
+                 radial-gradient(circle at 52% 88%, rgba(120, 160, 224, 0.12), transparent 50%),
+                 linear-gradient(165deg, #10182c 0%, #16213b 52%, #111a30 100%);
+
+  --topbar-bg: rgba(16, 24, 44, 0.92);
+  --surface: rgba(22, 32, 56, 0.68);
+  --surface-hover: rgba(30, 44, 74, 0.84);
+  --surface-strong: rgba(18, 26, 46, 0.86);
+  --border: rgba(173, 218, 255, 0.2);
+  --border-hover: rgba(173, 218, 255, 0.46);
+  --shadow: 0 18px 42px rgba(4, 8, 18, 0.48);
+
+  --text-primary: #f2f7fd;
+  --text-secondary: #c0cfe4;
+  --text-muted: #8ea2bf;
+
+  --sakura: #addaff;
+  --sakura-soft: rgba(173, 218, 255, 0.15);
+  --cerulean: #c7bef8;
+  --cerulean-soft: rgba(199, 190, 248, 0.15);
+
+  --orb-sakura: rgba(154, 206, 255, 0.2);
+  --orb-cerulean: rgba(188, 178, 244, 0.18);
+}
+
+[data-season="winter"][data-theme="light"] {
+  --bg-base: #f2f7fd;
+  --bg-gradient: radial-gradient(circle at 16% 10%, rgba(158, 204, 248, 0.28), transparent 48%),
+                 radial-gradient(circle at 85% 20%, rgba(184, 176, 240, 0.24), transparent 46%),
+                 linear-gradient(165deg, #f7fbff 0%, #eef5fc 54%, #eff2fc 100%);
+
+  --topbar-bg: rgba(248, 251, 255, 0.94);
+  --surface: rgba(255, 255, 255, 0.82);
+  --surface-hover: rgba(255, 255, 255, 0.96);
+  --surface-strong: rgba(255, 255, 255, 0.92);
+  --border: rgba(68, 114, 168, 0.22);
+  --border-hover: rgba(50, 102, 160, 0.48);
+  --shadow: 0 14px 36px rgba(34, 58, 96, 0.09);
+
+  --text-primary: #17243a;
+  --text-secondary: #324666;
+  --text-muted: #52688a;
+
+  --sakura: #3266a0;
+  --sakura-soft: rgba(50, 102, 160, 0.12);
+  --cerulean: #594e9e;
+  --cerulean-soft: rgba(89, 78, 158, 0.12);
+
+  --orb-sakura: rgba(158, 204, 248, 0.26);
+  --orb-cerulean: rgba(184, 176, 240, 0.2);
 }
 
 *,
@@ -179,16 +352,12 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(20, 15, 34, 0.92);
+  background: var(--topbar-bg);
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
   border: 1px solid var(--border);
   border-radius: 999px;
   box-shadow: var(--shadow);
-}
-
-[data-theme="light"] .topbar {
-  background: rgba(255, 255, 255, 0.94);
 }
 
 .brand {
@@ -1264,7 +1433,7 @@ body {
   max-width: min(92vw, 960px);
   max-height: 78vh;
   border-radius: 16px;
-  border: 1px solid rgba(244, 182, 208, 0.3);
+  border: 1px solid var(--border-hover);
 }
 
 .lightbox-caption {
@@ -1280,7 +1449,7 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid rgba(244, 182, 208, 0.35);
+  border: 1px solid var(--border-hover);
   background: rgba(24, 20, 42, 0.75);
   color: #fff;
   font-size: 1rem;
@@ -2197,7 +2366,7 @@ body.modal-open {
 }
 
 [data-theme="light"] .term-head {
-  background: rgba(184, 60, 114, 0.045);
+  background: var(--sakura-soft);
 }
 
 .term-head-left {
@@ -2220,9 +2389,9 @@ body.modal-open {
   display: inline-block;
 }
 
-.term-dots span:nth-child(1) { background: rgba(245, 169, 199, 0.85); }
+.term-dots span:nth-child(1) { background: var(--sakura); opacity: 0.85; }
 .term-dots span:nth-child(2) { background: rgba(196, 165, 247, 0.85); }
-.term-dots span:nth-child(3) { background: rgba(158, 197, 248, 0.85); }
+.term-dots span:nth-child(3) { background: var(--cerulean); opacity: 0.85; }
 
 .term-title {
   margin: 0;
@@ -2468,6 +2637,220 @@ body.modal-open {
   font-size: 0.74rem;
   color: var(--text-muted);
   text-align: right;
+}
+
+/* Season & Effects Popover Menu */
+.season-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.season-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  min-width: 228px;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid var(--border-hover);
+  background: var(--topbar-bg);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: var(--shadow);
+  color: var(--text-primary);
+}
+
+.season-popover[hidden] {
+  display: none;
+}
+
+.season-popover-title {
+  padding: 2px 6px 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.season-option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.season-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.season-option:hover,
+.season-option:focus-visible {
+  outline: none;
+  color: var(--text-primary);
+  background: var(--sakura-soft);
+}
+
+.season-option.is-active {
+  color: var(--sakura);
+  background: var(--sakura-soft);
+  border-color: var(--border);
+}
+
+.season-option-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.season-option-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.season-auto-tag {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.season-option.is-active .season-auto-tag {
+  color: var(--sakura);
+}
+
+.season-divider {
+  height: 1px;
+  margin: 8px 2px;
+  background: var(--border);
+}
+
+.season-effects-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 6px 2px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.season-switch {
+  min-width: 44px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.season-switch[aria-checked="true"] {
+  color: var(--sakura);
+  background: var(--sakura-soft);
+  border-color: var(--border-hover);
+}
+
+/* Colophon Interactive Four-Seasons Swatches */
+.season-swatches {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 540px) {
+  .season-swatches {
+    grid-template-columns: 1fr;
+  }
+}
+
+.season-swatch-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.season-swatch-card:hover,
+.season-swatch-card:focus-visible {
+  outline: none;
+  transform: translateY(-1px);
+  border-color: var(--border-hover);
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.season-swatch-card.is-active {
+  border-color: var(--sakura);
+  background: var(--sakura-soft);
+  color: var(--text-primary);
+}
+
+.season-swatch-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.season-swatch-name {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.season-swatch-desc {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.season-swatch-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.season-swatch-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 /* Cross-Document View Transitions (progressive enhancement: Chrome 126+, Edge 126+, Safari 18.2+) */

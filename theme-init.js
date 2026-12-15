@@ -1,11 +1,20 @@
 // ============================================================================
-// Synchronous Theme & Language Pre-initializer for saigyouji.me
+// Synchronous Theme, Season & Language Pre-initializer for saigyouji.me
 // Runs in <head> before styles.css to prevent FOUC and wrong CJK font stacks.
 // ============================================================================
 
 (function () {
   var root = document.documentElement;
   if (!root) return;
+
+  function getAutoSeason(nowMs) {
+    var ts = typeof nowMs === "number" && isFinite(nowMs) ? nowMs : Date.now();
+    var jstMonth = new Date(ts + 9 * 3600000).getUTCMonth() + 1;
+    if (jstMonth >= 3 && jstMonth <= 5) return "spring";
+    if (jstMonth >= 6 && jstMonth <= 8) return "summer";
+    if (jstMonth >= 9 && jstMonth <= 11) return "autumn";
+    return "winter";
+  }
 
   try {
     var savedTheme = localStorage.getItem("saigyouji-theme");
@@ -14,6 +23,26 @@
     }
   } catch {
     // Ignore storage errors in sandboxed or restricted environments
+  }
+
+  var savedSeason = null;
+  try {
+    savedSeason = localStorage.getItem("saigyouji-season");
+  } catch {
+    savedSeason = null;
+  }
+
+  if (
+    savedSeason === "spring" ||
+    savedSeason === "summer" ||
+    savedSeason === "autumn" ||
+    savedSeason === "winter"
+  ) {
+    root.setAttribute("data-season", savedSeason);
+    root.setAttribute("data-season-mode", "manual");
+  } else {
+    root.setAttribute("data-season", getAutoSeason());
+    root.setAttribute("data-season-mode", "auto");
   }
 
   var lang = "en";

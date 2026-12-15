@@ -294,7 +294,7 @@ test("theme-init.js loads synchronously before styles.css and safely applies the
     assert.ok(cssIndex > initMatch.index, `${file} must load theme-init.js before styles.css`);
   }
 
-  const runThemeInit = ({ url = "https://saigyouji.me/", storage = {}, throwOnStorage = false, navLang = "en-US" } = {}) => {
+  const runThemeInit = ({ url = "https://saigyouji.me/", storage = {}, throwOnStorage = false, navLang = "en-US", nowIso = null } = {}) => {
     const win = new Window({
       url,
       settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
@@ -310,29 +310,56 @@ test("theme-init.js loads synchronously before styles.css and safely applies the
       }
     };
 
+    const FixedDate = nowIso ? class extends Date {
+      constructor(...args) {
+        if (args.length === 0) super(nowIso);
+        else super(...args);
+      }
+      static now() {
+        return Date.parse(nowIso);
+      }
+    } : Date;
+
     vm.runInNewContext(themeInitJs, {
       window: win,
       document: win.document,
       localStorage: fakeStorage,
       navigator: { language: navLang },
-      URLSearchParams: win.URLSearchParams
+      URLSearchParams: win.URLSearchParams,
+      Date: FixedDate
     });
     return win.document.documentElement;
   };
 
-  const lightRoot = runThemeInit({ storage: { "saigyouji-theme": "light", "saigyouji-lang": "zh" } });
+  const lightRoot = runThemeInit({ storage: { "saigyouji-theme": "light", "saigyouji-lang": "zh", "saigyouji-season": "autumn" } });
   assert.equal(lightRoot.getAttribute("data-theme"), "light");
+  assert.equal(lightRoot.getAttribute("data-season"), "autumn");
+  assert.equal(lightRoot.getAttribute("data-season-mode"), "manual");
   assert.equal(lightRoot.lang, "zh-CN");
 
-  const invalidRoot = runThemeInit({ storage: { "saigyouji-theme": "neon", "saigyouji-lang": "zh" }, url: "https://saigyouji.me/?lang=ja" });
+  const invalidRoot = runThemeInit({ storage: { "saigyouji-theme": "neon", "saigyouji-lang": "zh", "saigyouji-season": "monsoon" }, url: "https://saigyouji.me/?lang=ja", nowIso: "2026-04-15T03:00:00Z" });
   assert.equal(invalidRoot.getAttribute("data-theme"), "dark");
+  assert.equal(invalidRoot.getAttribute("data-season"), "spring");
+  assert.equal(invalidRoot.getAttribute("data-season-mode"), "auto");
   assert.equal(invalidRoot.lang, "ja");
+
+  // JST UTC+9 month boundary checks
+  assert.equal(runThemeInit({ nowIso: "2026-02-28T15:00:00Z" }).getAttribute("data-season"), "spring");
+  assert.equal(runThemeInit({ nowIso: "2026-05-31T15:00:00Z" }).getAttribute("data-season"), "summer");
+  assert.equal(runThemeInit({ nowIso: "2026-08-31T15:00:00Z" }).getAttribute("data-season"), "autumn");
+  assert.equal(runThemeInit({ nowIso: "2026-11-30T15:00:00Z" }).getAttribute("data-season"), "winter");
+
+  const autoStoredRoot = runThemeInit({ storage: { "saigyouji-season": "auto" }, nowIso: "2026-07-10T00:00:00Z" });
+  assert.equal(autoStoredRoot.getAttribute("data-season"), "summer");
+  assert.equal(autoStoredRoot.getAttribute("data-season-mode"), "auto");
 
   const navRoot = runThemeInit({ navLang: "ja-JP" });
   assert.equal(navRoot.lang, "ja");
 
-  const errRoot = runThemeInit({ throwOnStorage: true, navLang: "zh-CN" });
+  const errRoot = runThemeInit({ throwOnStorage: true, navLang: "zh-CN", nowIso: "2026-12-15T12:00:00Z" });
   assert.equal(errRoot.getAttribute("data-theme"), "dark");
+  assert.equal(errRoot.getAttribute("data-season"), "winter");
+  assert.equal(errRoot.getAttribute("data-season-mode"), "auto");
   assert.equal(errRoot.lang, "zh-CN");
 });
 
@@ -358,13 +385,18 @@ test("site-core.js initSakura respects reduced motion, pauses rAF when off, and 
       translate: noop,
       rotate: noop,
       beginPath: noop,
+      closePath: noop,
       arc: noop,
       moveTo: noop,
+      lineTo: noop,
+      quadraticCurveTo: noop,
       bezierCurveTo: noop,
-      fill: noop
+      fill: noop,
+      stroke: noop
     });
 
     let nextRafId = 1;
+    let rafCalls = 0;
     let canceledIds = [];
     const storageMap = new Map();
     if (savedPetals !== null) storageMap.set("saigyouji-petals", savedPetals);
@@ -389,12 +421,12 @@ test("site-core.js initSakura respects reduced motion, pauses rAF when off, and 
       window: win,
       document: win.document,
       localStorage: fakeStorage,
-      requestAnimationFrame: () => nextRafId++,
+      requestAnimationFrame: () => { rafCalls += 1; return nextRafId++; },
       cancelAnimationFrame: (id) => { canceledIds.push(id); }
     });
 
     const handle = win.SiteCore.initSakura({ petalCount: 4 });
-    return { win, handle, canceledIds, storageMap };
+    return { win, handle, canceledIds, storageMap, getRafCalls: () => rafCalls };
   };
 
   // Reduced motion defaults petals to off and blocks sakura-storm
@@ -405,7 +437,7 @@ test("site-core.js initSakura respects reduced motion, pauses rAF when off, and 
   assert.equal(reduced.handle.isEnabled(), false);
   assert.equal(reduced.handle.isRunning(), false);
 
-  // Normal mode starts rAF, toggle pauses and cancels rAF, storm re-enables
+  // Normal mode starts rAF, popover opens, effects switch pauses & cancels rAF, storm re-enables
   const normal = mountSakura({ reducedMotion: false });
   assert.equal(normal.handle.isEnabled(), true);
   assert.equal(normal.handle.isRunning(), true);
@@ -413,18 +445,67 @@ test("site-core.js initSakura respects reduced motion, pauses rAF when off, and 
   assert.equal(toggleBtn.getAttribute("aria-pressed"), "true");
 
   toggleBtn.click();
+  const popover = normal.win.document.getElementById("season-popover");
+  assert.equal(popover.hidden, false);
+
+  const effectsSwitch = normal.win.document.getElementById("effects-toggle");
+  assert.ok(effectsSwitch);
+  effectsSwitch.click();
   assert.equal(normal.handle.isEnabled(), false);
   assert.equal(normal.handle.isRunning(), false);
   assert.equal(toggleBtn.getAttribute("aria-pressed"), "false");
+  assert.equal(effectsSwitch.getAttribute("aria-checked"), "false");
   assert.ok(normal.canceledIds.length >= 1);
 
   normal.win.dispatchEvent(new normal.win.CustomEvent("saigyouji:sakura-storm"));
   assert.equal(normal.handle.isEnabled(), true);
   assert.equal(normal.handle.isRunning(), true);
 
+  // Switching season preserves data-theme and does not start duplicate rAF loops
+  normal.win.document.documentElement.setAttribute("data-theme", "light");
+  const rafBeforeSeason = normal.getRafCalls();
+  const autumnOption = popover.querySelector('[data-season-option="autumn"]');
+  assert.ok(autumnOption);
+  autumnOption.click();
+  assert.equal(normal.win.document.documentElement.getAttribute("data-season"), "autumn");
+  assert.equal(normal.win.document.documentElement.getAttribute("data-season-mode"), "manual");
+  assert.equal(normal.win.document.documentElement.getAttribute("data-theme"), "light");
+  assert.equal(normal.handle.getSeason(), "autumn");
+  assert.equal(normal.getRafCalls(), rafBeforeSeason);
+
   // Storage errors never throw
   const errCase = mountSakura({ throwStorage: true });
   assert.equal(errCase.handle.isEnabled(), true);
+});
+
+test("all 6 HTML pages wire seasonal canvas/popover, and 404 & colophon support seasons", (t) => {
+  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "colophon.html", "404.html"];
+  for (const file of htmlFiles) {
+    const html = fs.readFileSync(path.join(rootDir, file), "utf8");
+    assert.match(html, /id="sakura-canvas"/, `${file} missing #sakura-canvas`);
+    assert.match(html, /id="petals-toggle"/, `${file} missing #petals-toggle`);
+    assert.match(html, /site-core\.js\?v=\d+/, `${file} missing site-core.js`);
+  }
+
+  // 404 seasonal quotes update across seasons and languages
+  const nfWin = mount404(t, { url: "https://saigyouji.me/lost", lang: "zh" });
+  nfWin.document.documentElement.setAttribute("data-season", "winter");
+  nfWin.dispatchEvent(new nfWin.CustomEvent("saigyouji:season-change", { detail: { season: "winter", mode: "manual" } }));
+  const quoteEl = nfWin.document.getElementById("nf-season-quote");
+  assert.ok(quoteEl && quoteEl.textContent.includes("白雪覆盖了足迹"));
+  nfWin.document.querySelector('.lang-btn[data-lang="en"]').click();
+  assert.ok(quoteEl.textContent.includes("Fresh snow covered every footprint"));
+
+  // Colophon season swatches render and switch data-season without altering data-theme
+  const colWin = mountColophon(t, { lang: "en" });
+  colWin.document.documentElement.setAttribute("data-theme", "light");
+  const swatches = colWin.document.querySelectorAll("#season-swatches .season-swatch-card");
+  assert.equal(swatches.length, 4);
+  const summerCard = colWin.document.querySelector('#season-swatches [data-season="summer"]');
+  assert.ok(summerCard);
+  summerCard.click();
+  assert.equal(colWin.document.documentElement.getAttribute("data-season"), "summer");
+  assert.equal(colWin.document.documentElement.getAttribute("data-theme"), "light");
 });
 
 test("projects.js sanitizes live release links, uses button previews, sets aria-pressed, and manages lightbox focus", async (t) => {

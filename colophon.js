@@ -20,7 +20,7 @@
       ],
       designTitle: "Palette & Typography",
       design: [
-        "Color palette inspired by Saigyouji Yuyuko (Touhou Project): Midnight Sakura dark mode and Spring Sakura light mode, paired with Angya Gold accents.",
+        "Four Seasons of Hakugyokurou (Spring · Eternal Sakura, Summer · Firefly Garden, Autumn · Autumn Reverie, Winter · Silent Snow), each paired independently with Dark and Light modes and fixed Angya Gold accents.",
         "Typography: Self-hosted Inter Variable & subsetted Noto Serif SC (SIL Open Font License 1.1; license texts in LICENSES/), Exo-Light (by Natanael Gama, SIL OFL 1.1), and GeosansLight (by Manfred Klein, free for personal non-commercial use), paired with language-specific system sans-serif and Mincho stacks."
       ],
       creditsTitle: "Data Sources, Music & Rights",
@@ -56,7 +56,7 @@
       ],
       designTitle: "配色与字体",
       design: [
-        "视觉灵感源自《东方 Project》西行寺幽幽子，提供「冥界夜樱」暗色与「白玉楼春樱」亮色两套主题，行脚地图点缀金色高光。",
+        "视觉灵感源自《东方 Project》西行寺幽幽子，推出「白玉楼的四季」（春·西行春樱、夏·幽庭流萤、秋·冥界红叶、冬·白玉初雪），并与暗色 / 亮色模式正交组合。",
         "字体与许可：全站采用自托管字体——Inter 可变字体、按需子集化的思源宋体 Noto Serif SC（SIL Open Font License 1.1，许可全文见仓库 LICENSES/ 目录）与 Exo-Light（Natanael Gama，SIL OFL 1.1），以及 GeosansLight（Manfred Klein，仅供个人非商业用途使用），并按页面语言匹配系统无衬线与明朝体回退栈。"
       ],
       creditsTitle: "素材来源、音乐与版权声明",
@@ -92,7 +92,7 @@
       ],
       designTitle: "配色とタイポグラフィ",
       design: [
-        "東方Project・西行寺幽々子をイメージした「夜桜（ダーク）」と「春桜（ライト）」の2テーマに、全国行脚のゴールドアクセントを組み合わせています。",
+        "東方Project・西行寺幽々子をイメージした「白玉楼の四季」（春・西行春桜／夏・幽庭の蛍／秋・冥界の紅葉／冬・白玉の初雪）の4季節を、ダーク／ライトの両モードと独立して切り替えられます。",
         "フォントとライセンス：Inter 可変フォント・サブセット化 Noto Serif SC（SIL OFL 1.1、ライセンス全文は LICENSES/ に収録）・Exo-Light（Natanael Gama、SIL OFL 1.1）をセルフホストし、GeosansLight（Manfred Klein、個人・非商用利用向け）および言語別のシステムゴシック・明朝フォントスタックと組み合わせています。"
       ],
       creditsTitle: "クレジット・ライセンス・権利表記",
@@ -127,7 +127,92 @@
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       localStorage.setItem("saigyouji-theme", next);
+      renderSeasonSwatches();
     });
+  }
+
+  const SEASON_CARDS = [
+    {
+      id: "spring",
+      name: { en: "Eternal Sakura", zh: "春 · 西行春樱", ja: "春 · 西行春桜" },
+      desc: { en: "Sakura Pink · Cerulean", zh: "樱花粉 · 天青蓝", ja: "桜ピンク · 天青" },
+      dark: ["#f5a9c7", "#8dbdf7"],
+      light: ["#b83c72", "#2c62b0"]
+    },
+    {
+      id: "summer",
+      name: { en: "Firefly Garden", zh: "夏 · 幽庭流萤", ja: "夏 · 幽庭の蛍" },
+      desc: { en: "Emerald Teal · Moonlight", zh: "翡翠青 · 月光蓝", ja: "翡翠青 · 月光" },
+      dark: ["#82e4cb", "#91c8ff"],
+      light: ["#087661", "#1e62a8"]
+    },
+    {
+      id: "autumn",
+      name: { en: "Autumn Reverie", zh: "秋 · 冥界红叶", ja: "秋 · 冥界の紅葉" },
+      desc: { en: "Maple Red · Amber Gold", zh: "枫叶红 · 琥珀金", ja: "紅葉 · 琥珀金" },
+      dark: ["#f2ab81", "#f2c977"],
+      light: ["#a24726", "#9a6510"]
+    },
+    {
+      id: "winter",
+      name: { en: "Silent Snow", zh: "冬 · 白玉初雪", ja: "冬 · 白玉の初雪" },
+      desc: { en: "Ice Blue · Frost Violet", zh: "冰晶蓝 · 淡雪紫", ja: "氷晶青 · 淡雪紫" },
+      dark: ["#addaff", "#c7bef8"],
+      light: ["#3266a0", "#594e9e"]
+    }
+  ];
+
+  function renderSeasonSwatches() {
+    const grid = document.getElementById("season-swatches");
+    if (!grid) return;
+    const isLight = root.getAttribute("data-theme") === "light";
+    const activeSeason = (window.SiteCore && typeof window.SiteCore.getSeasonState === "function")
+      ? window.SiteCore.getSeasonState().season
+      : (root.getAttribute("data-season") || "spring");
+
+    grid.textContent = "";
+    for (const card of SEASON_CARDS) {
+      const isActive = card.id === activeSeason;
+      const colors = isLight ? card.light : card.dark;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `season-swatch-card${isActive ? " is-active" : ""}`;
+      btn.dataset.season = card.id;
+      btn.setAttribute("aria-pressed", String(isActive));
+
+      const info = document.createElement("span");
+      info.className = "season-swatch-info";
+      const nameEl = document.createElement("span");
+      nameEl.className = "season-swatch-name";
+      nameEl.textContent = card.name[currentLang] || card.name.en;
+      const descEl = document.createElement("span");
+      descEl.className = "season-swatch-desc";
+      descEl.textContent = card.desc[currentLang] || card.desc.en;
+      info.append(nameEl, descEl);
+
+      const dots = document.createElement("span");
+      dots.className = "season-swatch-dots";
+      for (const hex of colors) {
+        const dot = document.createElement("span");
+        dot.className = "season-swatch-dot";
+        dot.style.background = hex;
+        dots.appendChild(dot);
+      }
+
+      btn.append(info, dots);
+      btn.addEventListener("click", () => {
+        if (window.SiteCore && typeof window.SiteCore.setSeason === "function") {
+          window.SiteCore.setSeason(card.id);
+        } else {
+          root.setAttribute("data-season", card.id);
+          root.setAttribute("data-season-mode", "manual");
+          try { localStorage.setItem("saigyouji-season", card.id); } catch {}
+          renderSeasonSwatches();
+        }
+      });
+      grid.appendChild(btn);
+    }
   }
 
   function detectLang() {
@@ -174,6 +259,7 @@
     fillList("sec-design-list", loc.design);
     fillList("sec-credits-list", loc.credits);
     fillList("sec-privacy-list", loc.privacy);
+    renderSeasonSwatches();
     renderBuildInfo();
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -276,6 +362,17 @@
       render();
     });
   });
+
+  window.addEventListener("saigyouji:season-change", () => {
+    renderSeasonSwatches();
+  });
+
+  if (window.SiteCore && window.SiteCore.initSakura) {
+    window.SiteCore.initSakura({
+      petalCount: 8,
+      ignoreSelector: "button, a, input"
+    });
+  }
 
   render();
   fetchApiBuildInfo();

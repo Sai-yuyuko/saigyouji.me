@@ -97,6 +97,26 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.16",
+      date: "2026.12.15",
+      type: "new",
+      link: { url: "./colophon.html", label: { en: "Open Colophon →", zh: "查看关于本站 →", ja: "サイトについて →" } },
+      items: {
+        en: [
+          "Launched Four Seasons of Hakugyokurou (Eternal Sakura, Firefly Garden, Autumn Reverie, Silent Snow) — 4 orthogonal seasonal palettes × Dark/Light modes with JST-based automatic detection in theme-init.js.",
+          "Upgraded the topbar petals button into a seasonal & background-effects popover across all 6 pages with custom seasonal Canvas particles (petals, rising fireflies, maple/ginkgo leaves, snow & ice crystals), added Ctrl+K & terminal `season` commands, interactive Colophon swatches, and seasonal 404 quotes."
+        ],
+        zh: [
+          "上线「白玉楼的四季」（春·西行春樱、夏·幽庭流萤、秋·冥界红叶、冬·白玉初雪）：四季配色与暗色/亮色模式正交组合，并在 theme-init.js 中按日本时间自动匹配当前季节。",
+          "全站 6 个页面同步升级顶栏四季与动效设置面板及专属粒子特效（春樱、夏夜流萤上浮、秋枫银杏、冬雪冰晶），补齐命令面板与终端 `season` 命令、Colophon 可点击四季色板以及 404 季节限定迷途文案。"
+        ],
+        ja: [
+          "「白玉楼の四季」（春・西行春桜／夏・幽庭の蛍／秋・冥界の紅葉／冬・白玉の初雪）を公開。4季節×ダーク／ライトの8パターンと、theme-init.js による日本時間ベースの自動季節判定を実装。",
+          "全6ページのトップバーに季節・背景エフェクト設定ポップオーバーと季節別パーティクル（桜・上へ舞う蛍・紅葉と銀杏・雪と氷晶）を導入し、コマンドパレット・ターミナル `season` コマンド、Colophon インタラクティブ色見本、404 季節限定メッセージを追加。"
+        ]
+      }
+    },
+    {
       version: "v1.15",
       date: "2026.12.15",
       type: "improve",
@@ -561,15 +581,15 @@ window.SITE_CONFIG = {
         { title: "Quiet Stroll", caption: "Late-night world hopping snapshot" }
       ],
       ui: {
-        petalsTitle: "Toggle sakura petals",
+        petalsTitle: "Seasons & background effects",
         themeTitle: "Toggle theme",
         copied: "Copied",
         quoteRefreshed: "Quote refreshed ✦",
         galleryHint: "Drop screenshots into assets/ and set their paths in config.js",
-        themeDark: "Midnight Sakura theme",
-        themeLight: "Spring Sakura theme",
-        petalsOn: "Sakura petals enabled",
-        petalsOff: "Sakura petals paused",
+        themeDark: "Dark theme",
+        themeLight: "Light theme",
+        petalsOn: "Background effects enabled",
+        petalsOff: "Background effects paused",
         bgmPlay: "BGM playing ♪",
         bgmPause: "BGM paused",
         langSwitched: "Language: English"
@@ -660,15 +680,15 @@ window.SITE_CONFIG = {
         { title: "微光 · 漫游", caption: "某个安静夜晚的闲逛记录" }
       ],
       ui: {
-        petalsTitle: "开关樱花飘落",
+        petalsTitle: "切换四季与背景动效",
         themeTitle: "切换明暗主题",
         copied: "已复制",
         quoteRefreshed: "已切换一句漫语 ✦",
         galleryHint: "把 VRC 截图放到 assets 文件夹并在 config.js 里填写路径即可展示",
-        themeDark: "已切换到冥界夜樱模式",
-        themeLight: "已切换到白玉楼春樱模式",
-        petalsOn: "已开启樱花飘落",
-        petalsOff: "已暂停樱花飘落",
+        themeDark: "已切换到暗色模式",
+        themeLight: "已切换到亮色模式",
+        petalsOn: "已开启背景动效",
+        petalsOff: "已暂停背景动效",
         bgmPlay: "正在播放氛围音乐 ♪",
         bgmPause: "已暂停音乐",
         langSwitched: "已切换为简体中文"
@@ -759,15 +779,15 @@ window.SITE_CONFIG = {
         { title: "微光・散策", caption: "静かな夜のワールド巡り記録" }
       ],
       ui: {
-        petalsTitle: "桜吹雪のオン / オフ",
+        petalsTitle: "季節と背景エフェクト",
         themeTitle: "ライト / ダーク切替",
         copied: "コピーしました",
         quoteRefreshed: "ことばを更新しました ✦",
         galleryHint: "assets フォルダに画像を入れて config.js にパスを設定してください",
-        themeDark: "冥界夜桜テーマに切替",
-        themeLight: "白玉楼春桜テーマに切替",
-        petalsOn: "桜吹雪をオンにしました",
-        petalsOff: "桜吹雪を一時停止しました",
+        themeDark: "ダークテーマに切替",
+        themeLight: "ライトテーマに切替",
+        petalsOn: "背景エフェクトをオンにしました",
+        petalsOff: "背景エフェクトを一時停止しました",
         bgmPlay: "BGM 再生中 ♪",
         bgmPause: "BGM を一時停止しました",
         langSwitched: "日本語に切り替えました"

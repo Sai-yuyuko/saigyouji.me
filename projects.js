@@ -371,10 +371,10 @@
     });
   }
 
-  // Sakura Petals Canvas
+  // Seasonal Particles Canvas
   if (window.SiteCore && window.SiteCore.initSakura) {
     window.SiteCore.initSakura({
-      petalCount: 18,
+      petalCount: 14,
       ignoreSelector: "button, a, input, .project-preview"
     });
   }
