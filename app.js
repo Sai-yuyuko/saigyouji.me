@@ -62,7 +62,9 @@
   let liveArtist = null;
   let siteViews = null;
   let bgmPlaying = false;
+  let mutedPlayStreak = 0;
   let changelogExpanded = false;
+  let kronoriumMode = false;
 
   const getLocale = () => i18nMap[currentLang] || i18nMap.en || {};
 
@@ -560,7 +562,27 @@
     if (!list || !Array.isArray(cfg.changelog)) return;
 
     const VISIBLE_LIMIT = 3;
-    const entries = changelogExpanded ? cfg.changelog : cfg.changelog.slice(0, VISIBLE_LIMIT);
+    const baseEntries = changelogExpanded ? cfg.changelog : cfg.changelog.slice(0, VISIBLE_LIMIT);
+    const kronoriumEntry = kronoriumMode ? {
+      version: "v1.15",
+      date: "1945.01.15",
+      type: "new",
+      items: {
+        en: [
+          "The Kronorium has been unsealed. Every timeline converges at Hakugyokurou.",
+          "Note: Do not touch the glowing fragments near the courtyard edge."
+        ],
+        zh: [
+          "《克罗诺里姆》已解封——所有时间线最终都收束于白玉楼。",
+          "附注：请勿随意触碰庭院边缘泛着微光的陨石碎片。"
+        ],
+        ja: [
+          "クロノリウムが開かれた——すべての時間線は白玉楼へと収束する。",
+          "注記：庭園の隅で微かに光る欠片には不用意に触れないこと。"
+        ]
+      }
+    } : null;
+    const entries = kronoriumEntry ? [kronoriumEntry, ...baseEntries] : baseEntries;
     const typeLabels = loc.changelogTypes || { new: "NEW", improve: "IMPROVE", fix: "FIX" };
 
     list.innerHTML = "";
@@ -635,16 +657,23 @@
     lastLightboxTrigger = null;
   }
   function closeChangelog() {
-    if (changelogModal) changelogModal.hidden = true;
+    if (changelogModal) {
+      changelogModal.hidden = true;
+      changelogModal.classList.remove("is-kronorium");
+    }
+    kronoriumMode = false;
   }
 
   if (changelogOpen && changelogModal) {
-    const openChangelogModal = () => {
+    const openChangelogModal = ({ kronorium = false } = {}) => {
       changelogExpanded = false;
+      kronoriumMode = Boolean(kronorium);
+      changelogModal.classList.toggle("is-kronorium", kronoriumMode);
       renderChangelog();
       changelogModal.hidden = false;
     };
-    changelogOpen.addEventListener("click", openChangelogModal);
+    changelogOpen.addEventListener("click", () => openChangelogModal());
+    window.addEventListener("saigyouji:open-kronorium", () => openChangelogModal({ kronorium: true }));
     if (window.location.hash === "#changelog") {
       openChangelogModal();
       if (history.replaceState) {
@@ -819,6 +848,16 @@
 
   function startBgm() {
     const vol = bgmVolume ? parseFloat(bgmVolume.value) : 0.45;
+    if (vol <= 0.001) {
+      mutedPlayStreak += 1;
+      window.SaigyoujiAchievements?.track("bgm_muted_play", { count: mutedPlayStreak });
+    } else {
+      mutedPlayStreak = 0;
+    }
+    const bgmCtx = {
+      theme: document.documentElement.getAttribute("data-theme") || "dark",
+      localHour: new Date().getHours()
+    };
     if (bgmCfg.audioUrl) {
       const el = ensureAudioEl();
       if (!el) return;
@@ -826,7 +865,7 @@
       el.play().then(() => {
         setBgmVisual(true);
         showToast((getLocale().ui || {}).bgmPlay);
-        window.SaigyoujiAchievements?.track("bgm_play");
+        window.SaigyoujiAchievements?.track("bgm_play", bgmCtx);
       }).catch(() => {
         showToast("Audio playback blocked by browser");
       });
@@ -851,7 +890,7 @@
 
       setBgmVisual(true);
       showToast((getLocale().ui || {}).bgmPlay);
-      window.SaigyoujiAchievements?.track("bgm_play");
+      window.SaigyoujiAchievements?.track("bgm_play", bgmCtx);
     }
   }
 
@@ -873,6 +912,7 @@
   if (bgmVolume) {
     bgmVolume.addEventListener("input", () => {
       const vol = parseFloat(bgmVolume.value);
+      if (vol > 0.001) mutedPlayStreak = 0;
       if (audioEl) audioEl.volume = vol;
       if (masterGain && audioCtx) {
         masterGain.gain.setValueAtTime(vol * 0.6, audioCtx.currentTime);
@@ -893,7 +933,11 @@
       localStorage.setItem("saigyouji-theme", next);
       const ui = getLocale().ui || {};
       showToast(next === "dark" ? ui.themeDark : ui.themeLight);
-      window.SaigyoujiAchievements?.track("theme_change", { theme: next });
+      window.SaigyoujiAchievements?.track("theme_change", {
+        theme: next,
+        bgmPlaying,
+        localHour: new Date().getHours()
+      });
     });
   }
 

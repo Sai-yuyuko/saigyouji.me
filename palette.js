@@ -1684,6 +1684,78 @@
     }
     const lang = ctx.lang || getLang();
     const copy = UI_COPY[lang] || UI_COPY.en;
+    // Deliberately outside the command registry, including help and autocomplete.
+    if (parsed.raw === "727") {
+      const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
+      journal?.track?.("terminal_command", { command: "727" });
+      return { lines: ["WYSI!"], isError: false, empty: false };
+    }
+    if (parsed.name === "performance" && parsed.args.length === 0) {
+      const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
+      journal?.track?.("terminal_command", { command: "performance" });
+      const lines = lang === "zh"
+        ? [
+          "VRChat Avatar 性能评级报告",
+          "──────────────────────────────",
+          "综合评级     : Very Poor",
+          "多边形数     : 184,727 tris (上限 70,000)",
+          "材质槽       : 42 slots",
+          "PhysBones    : 64 components / 312 transforms",
+          "灯光组件     : 4 active lights",
+          "备注         : 「但是我的 Avatar 真的很好看。」"
+        ]
+        : lang === "ja"
+          ? [
+            "VRChat アバターパフォーマンス評価",
+            "──────────────────────────────",
+            "総合ランク   : Very Poor",
+            "ポリゴン数   : 184,727 tris (上限 70,000)",
+            "マテリアル   : 42 slots",
+            "PhysBones    : 64 components / 312 transforms",
+            "ライト数     : 4 active lights",
+            "メモ         : 「でも、私のアバター本当にかわいいから。」"
+          ]
+          : [
+            "VRChat Avatar Performance Report",
+            "──────────────────────────────",
+            "Overall Rank : Very Poor",
+            "Polygons     : 184,727 tris (limit 70,000)",
+            "Materials    : 42 slots",
+            "PhysBones    : 64 components / 312 transforms",
+            "Light Sources: 4 active lights",
+            "Note         : \"But my avatar really does look great.\""
+          ];
+      return { lines, isError: false, empty: false };
+    }
+    if (parsed.name === "kronorium" && parsed.args.length === 0) {
+      const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
+      journal?.track?.("terminal_command", { command: "kronorium" });
+      if (isBrowser) {
+        window.dispatchEvent(new CustomEvent("saigyouji:open-kronorium"));
+      }
+      const hasChangelog = isBrowser && Boolean(document.getElementById("changelog-modal"));
+      const lines = lang === "zh"
+        ? [
+          "THE KRONORIUM // 档案已解封",
+          "──────────────────────────────",
+          "「一本记载过去与未来的书——里面怎么全是更新日志？」",
+          hasChangelog ? "已翻开白玉楼特殊更新日志。" : "提示：在首页终端输入 kronorium 可直接翻开特殊更新日志。"
+        ]
+        : lang === "ja"
+          ? [
+            "THE KRONORIUM // 封印解除",
+            "──────────────────────────────",
+            "「過去と未来を記す書物——中身が全部更新履歴なのはなぜ？」",
+            hasChangelog ? "特別な更新履歴を開きました。" : "ヒント：トップページの端末で実行すると特別な更新履歴が開きます。"
+          ]
+          : [
+            "THE KRONORIUM // ARCHIVE UNSEALED",
+            "──────────────────────────────",
+            "\"A tome recording past and future—why is it full of changelogs?\"",
+            hasChangelog ? "Opened the forbidden changelog." : "Tip: run kronorium on the Home page to open the forbidden changelog."
+          ];
+      return { lines, isError: false, empty: false };
+    }
     const cmd = findTerminalCommand(parsed.name);
     if (!cmd) {
       const suggestion = suggestTerminalCommand(parsed.name);
@@ -2947,33 +3019,71 @@
     avatar.setAttribute("role", "button");
     avatar.style.cursor = "pointer";
 
+    // Xterfusion, ~1:17.27 in the label's recording. Two beats, then two half beats.
+    const taps = [];
+    const maxBeatMs = 560;
+    const tolerance = 0.2;
+
+    function matchesAvatarRhythm() {
+      // Estimate the beat from the two long gaps. The fourth tap already
+      // tells us whether to suppress the developer-mode countdown.
+      if (taps.length < 4) return false;
+      const beat = (taps[2] - taps[0]) / 2;
+      if (beat < 180 || beat > maxBeatMs) return false;
+      for (let i = 1; i < taps.length; i++) {
+        const expected = i <= 2 ? beat : beat / 2;
+        if (Math.abs(taps[i] - taps[i - 1] - expected) > expected * tolerance) return false;
+      }
+      return true;
+    }
+
     let tapCount = 0;
     let tapResetTimer = null;
+    let devHintTimer = null;
+
+    function resetTaps() {
+      clearTimeout(tapResetTimer);
+      clearTimeout(devHintTimer);
+      tapCount = 0;
+      taps.length = 0;
+    }
 
     function handleAvatarTap() {
       const copy = UI_COPY[getLang()] || UI_COPY.en;
+      const now = performance.now();
+      if (taps.length && now - taps[taps.length - 1] >= 2000) resetTaps();
+      taps.push(now);
+      if (taps.length > 5) taps.shift();
+      clearTimeout(tapResetTimer);
+      tapResetTimer = setTimeout(resetTaps, 2000);
+
+      // Match only the avatar gesture, even after Developer Mode has been enabled.
+      const matchesRhythm = matchesAvatarRhythm();
+      if (taps.length === 5 && matchesRhythm && window.SaigyoujiAchievements) {
+        resetTaps();
+        window.SaigyoujiAchievements.track("avatar_rhythm");
+        return;
+      }
       if (isDevUnlocked()) {
-        notify(copy.devAlready);
+        // Wait through the longest valid gap so a rhythm never flashes the dev hint.
+        clearTimeout(devHintTimer);
+        devHintTimer = setTimeout(() => notify(copy.devAlready), maxBeatMs * (1 + tolerance) + 50);
         return;
       }
 
       tapCount += 1;
-      clearTimeout(tapResetTimer);
-      tapResetTimer = setTimeout(() => { tapCount = 0; }, 2000);
-
       if (tapCount >= 7) {
-        tapCount = 0;
-        clearTimeout(tapResetTimer);
+        resetTaps();
         setDevUnlocked(true);
         notify(copy.devOn);
-      } else if (tapCount >= 4) {
+      } else if (tapCount >= 4 && !matchesRhythm) {
         notify(copy.tapRemaining(7 - tapCount));
       }
     }
 
     avatar.addEventListener("click", handleAvatarTap);
     avatar.addEventListener("keydown", (e) => {
-      if (e.isComposing || e.keyCode === 229) return;
+      if (e.repeat || e.isComposing || e.keyCode === 229) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         handleAvatarTap();

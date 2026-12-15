@@ -260,6 +260,8 @@
     };
   }
 
+  let randomStreak = 0;
+
   function pickAndFocusRandom() {
     const nextCode = pickRandom(allPrefCodes, visited, selectedCode);
     if (nextCode === null) {
@@ -267,14 +269,16 @@
       showToast(loc.randomAllCleared || "All 47 prefectures cleared!");
       return;
     }
-    window.SaigyoujiAchievements?.track("random_prefecture");
-    renderDetail(nextCode, { track: true });
+    randomStreak += 1;
+    window.SaigyoujiAchievements?.track("random_prefecture", { streak: randomStreak });
+    renderDetail(nextCode, { track: true, fromRandom: true });
     if (mapStage && typeof mapStage.scrollIntoView === "function") {
       const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       mapStage.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
     }
   }
-  function renderDetail(code, { track = false } = {}) {
+  function renderDetail(code, { track = false, fromRandom = false } = {}) {
+    if (!fromRandom) randomStreak = 0;
     selectedCode = code;
     const loc = getLoc();
     const record = visited[code];

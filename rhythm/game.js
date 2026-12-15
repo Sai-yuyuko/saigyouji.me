@@ -213,7 +213,9 @@ function mount(chart, lang, onExit) {
       perfect: stats.Perfect,
       good: stats.Good,
       miss: stats.Miss,
-      total: chart.notes.length
+      total: chart.notes.length,
+      lastNoteGrade: run.lastNoteGrade,
+      season: document.documentElement?.getAttribute("data-season") || null
     });
     find("#total").textContent = stats.score.toLocaleString();
     find("#best").textContent = stats.maxCombo;

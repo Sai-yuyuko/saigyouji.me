@@ -10,6 +10,10 @@
   const VALID_PAGES = ["home", "works", "play", "angya", "colophon"];
   const VALID_LANGS = ["en", "zh", "ja"];
   const VALID_SEASONS = ["spring", "summer", "autumn", "winter"];
+  const VALID_SHARDS = ["home", "works", "angya"];
+  const CYCLE_TARGET = ["summer", "autumn", "spring", "winter"];
+  const BUS_ROUTE_B_TARGET = ["colophon", "angya", "play", "works", "home"];
+  const MIRROR_DWELLER_MS = 5 * 60 * 1000;
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
   function getData(customData) {
@@ -119,9 +123,23 @@
         seasons: [],
         naturalSeasons: [],
         prefectures: [],
-        photos: []
+        photos: [],
+        shards: [],
+        pageSeq: [],
+        seasonSeq: []
       }
     };
+  }
+
+  function sanitizeSeq(arr, allowFn, maxLen) {
+    if (!Array.isArray(arr)) return [];
+    const out = [];
+    for (const item of arr) {
+      const s = String(item);
+      if (allowFn && !allowFn(s)) continue;
+      out.push(s);
+    }
+    return out.slice(-maxLen);
   }
 
   function sanitizeState(raw, today, validIds) {
@@ -174,6 +192,9 @@
       base.progress.naturalSeasons = uniqStrings(raw.progress.naturalSeasons, (s) => VALID_SEASONS.includes(s));
       base.progress.prefectures = uniqNumbers(raw.progress.prefectures);
       base.progress.photos = uniqStrings(raw.progress.photos, (p) => p.length > 0);
+      base.progress.shards = uniqStrings(raw.progress.shards, (p) => VALID_SHARDS.includes(p));
+      base.progress.pageSeq = sanitizeSeq(raw.progress.pageSeq, (p) => VALID_PAGES.includes(p), 5);
+      base.progress.seasonSeq = sanitizeSeq(raw.progress.seasonSeq, (s) => VALID_SEASONS.includes(s), 4);
     }
 
     return base;
@@ -243,7 +264,14 @@
         seasons: mergeUnique(localState.progress?.seasons, remoteState.progress?.seasons),
         naturalSeasons: mergeUnique(localState.progress?.naturalSeasons, remoteState.progress?.naturalSeasons),
         prefectures: mergeUnique(localState.progress?.prefectures, remoteState.progress?.prefectures),
-        photos: mergeUnique(localState.progress?.photos, remoteState.progress?.photos)
+        photos: mergeUnique(localState.progress?.photos, remoteState.progress?.photos),
+        shards: mergeUnique(localState.progress?.shards, remoteState.progress?.shards),
+        pageSeq: preferRemotePrefs
+          ? (Array.isArray(remoteState.progress?.pageSeq) && remoteState.progress.pageSeq.length ? [...remoteState.progress.pageSeq] : [...(localState.progress?.pageSeq || [])])
+          : (Array.isArray(localState.progress?.pageSeq) && localState.progress.pageSeq.length ? [...localState.progress.pageSeq] : [...(remoteState.progress?.pageSeq || [])]),
+        seasonSeq: preferRemotePrefs
+          ? (Array.isArray(remoteState.progress?.seasonSeq) && remoteState.progress.seasonSeq.length ? [...remoteState.progress.seasonSeq] : [...(localState.progress?.seasonSeq || [])])
+          : (Array.isArray(localState.progress?.seasonSeq) && localState.progress.seasonSeq.length ? [...localState.progress.seasonSeq] : [...(remoteState.progress?.seasonSeq || [])])
       }
     };
   }
@@ -280,7 +308,8 @@
       ? options.onReset
       : null;
 
-    const byId = new Map(data.ACHIEVEMENTS.map((a) => [a.id, a]));
+    const secrets = data.SECRETS || [];
+    const byId = new Map([...data.ACHIEVEMENTS, ...secrets].map((a) => [a.id, a]));
     const validIds = new Set(byId.keys());
 
     let state = null;
@@ -366,6 +395,39 @@
       return true;
     }
 
+    function pushSeq(arr, val, allowFn, maxLen) {
+      const s = String(val || "").trim();
+      if (!s || (allowFn && !allowFn(s))) return false;
+      if (arr.length > 0 && arr[arr.length - 1] === s) return false;
+      arr.push(s);
+      if (arr.length > maxLen) arr.splice(0, arr.length - maxLen);
+      return true;
+    }
+
+    function seqMatches(arr, target) {
+      if (!Array.isArray(arr) || arr.length < target.length) return false;
+      const offset = arr.length - target.length;
+      for (let i = 0; i < target.length; i += 1) {
+        if (arr[offset + i] !== target[i]) return false;
+      }
+      return true;
+    }
+
+    function qualifiesForUltimate() {
+      const requiredSeries = Array.isArray(data.SECRET_SERIES) && data.SECRET_SERIES.length
+        ? data.SECRET_SERIES
+        : ["rhythm", "vrchat", "touhou", "zombies"];
+      const counts = {};
+      for (const s of requiredSeries) counts[s] = 0;
+      for (const def of secrets) {
+        if (def.ultimate || !def.secretSeries) continue;
+        if (isUnlocked(def.id) && Object.prototype.hasOwnProperty.call(counts, def.secretSeries)) {
+          counts[def.secretSeries] += 1;
+        }
+      }
+      return requiredSeries.every((s) => counts[s] >= 3);
+    }
+
     function enqueueToast(item) {
       if (!item || item.silent || !state.prefs.toasts) return;
       toastQueue.push(item);
@@ -427,6 +489,10 @@
         if (item) {
           newlyUnlocked.push(item);
           dirty = true;
+          if (item.series === "secret" && !item.ultimate && !isUnlocked("uuz") && qualifiesForUltimate()) {
+            const ult = unlock("uuz");
+            if (ult) newlyUnlocked.push(ult);
+          }
         }
       };
 
@@ -442,6 +508,13 @@
           addUnlock("courtyard_stroll");
         }
 
+        if (pushSeq(state.progress.pageSeq, dataObj.page, (p) => VALID_PAGES.includes(p), 5)) {
+          dirty = true;
+          if (seqMatches(state.progress.pageSeq, BUS_ROUTE_B_TARGET)) {
+            addUnlock("bus_route_b");
+          }
+        }
+
         if (pushUniqueString(state.progress.languages, dataObj.lang, (l) => VALID_LANGS.includes(l))) {
           dirty = true;
           if (state.progress.languages.length >= 3) addUnlock("trilingual_traveler");
@@ -450,6 +523,9 @@
         if (pushUniqueString(state.progress.seasons, dataObj.season, (s) => VALID_SEASONS.includes(s))) {
           dirty = true;
           if (state.progress.seasons.length >= 4) addUnlock("four_seasons_tour");
+        }
+        if (state.progress.seasonSeq.length === 0 && pushSeq(state.progress.seasonSeq, dataObj.season, (s) => VALID_SEASONS.includes(s), 4)) {
+          dirty = true;
         }
 
         const natSeason = dataObj.naturalSeason || (getNaturalSeason ? getNaturalSeason(nowFn()) : null);
@@ -468,14 +544,29 @@
         }
       } else if (eventName === "theme_change") {
         addUnlock("day_and_night");
+        const hour = Number.isInteger(dataObj.localHour) ? dataObj.localHour : new Date(nowFn()).getHours();
+        if (dataObj.theme === "dark" && dataObj.bgmPlaying === true && hour >= 0 && hour < 5) {
+          addUnlock("imperishable_night");
+        }
       } else if (eventName === "lang_change") {
         if (pushUniqueString(state.progress.languages, dataObj.lang, (l) => VALID_LANGS.includes(l))) {
           dirty = true;
         }
         if (state.progress.languages.length >= 3) addUnlock("trilingual_traveler");
       } else if (eventName === "season_change") {
-        if (pushUniqueString(state.progress.seasons, dataObj.season, (s) => VALID_SEASONS.includes(s))) {
+        const nextSeason = String(dataObj.season || "").trim();
+        const prevSeason = String(dataObj.prevSeason || state.progress.seasonSeq[state.progress.seasonSeq.length - 1] || "").trim();
+        if (prevSeason === "winter" && nextSeason === "spring") {
+          addUnlock("spring_snow_incident");
+        }
+        if (pushUniqueString(state.progress.seasons, nextSeason, (s) => VALID_SEASONS.includes(s))) {
           dirty = true;
+        }
+        if (pushSeq(state.progress.seasonSeq, nextSeason, (s) => VALID_SEASONS.includes(s), 4)) {
+          dirty = true;
+          if (seqMatches(state.progress.seasonSeq, CYCLE_TARGET)) {
+            addUnlock("cycle_continues");
+          }
         }
         if (state.progress.seasons.length >= 4) addUnlock("four_seasons_tour");
       } else if (eventName === "prefecture_view") {
@@ -508,33 +599,72 @@
         }
       } else if (eventName === "random_prefecture") {
         addUnlock("with_the_wind");
+        if (Number(dataObj.streak) >= 10) {
+          addUnlock("just_one_more_world");
+        }
       } else if (eventName === "bgm_play") {
         addUnlock("courtyard_echo");
+        const hour = Number.isInteger(dataObj.localHour) ? dataObj.localHour : new Date(nowFn()).getHours();
+        if (dataObj.theme === "dark" && hour >= 0 && hour < 5) {
+          addUnlock("imperishable_night");
+        }
+      } else if (eventName === "bgm_muted_play") {
+        if (Number(dataObj.count) >= 3) {
+          addUnlock("youre_on_mute");
+        }
+      } else if (eventName === "mirror_dweller") {
+        addUnlock("mirror_dweller");
+      } else if (eventName === "element_115_shard") {
+        if (pushUniqueString(state.progress.shards, dataObj.page, (p) => VALID_SHARDS.includes(p))) {
+          dirty = true;
+        }
+        if (state.progress.shards.length >= VALID_SHARDS.length) {
+          addUnlock("element_115");
+        }
       } else if (eventName === "game_start") {
         deferring = true;
       } else if (eventName === "game_complete") {
         const total = Number(dataObj.total) || 0;
+        const perfect = Number(dataObj.perfect) || 0;
         const miss = Number(dataObj.miss) || 0;
         const good = Number(dataObj.good) || 0;
         addUnlock("first_moonlit_dance");
+        if (total === 71 && perfect === 70 && good === 1 && miss === 0) {
+          addUnlock("one_good");
+        }
+        if (total === 71 && perfect === 70 && good === 0 && miss === 1 && dataObj.lastNoteGrade === "Miss") {
+          addUnlock("max_minus_one");
+        }
         if (total > 0 && miss === 0) {
           addUnlock("full_combo");
           if (good === 0) {
             addUnlock("all_perfect");
+            if (dataObj.season === "spring") {
+              addUnlock("perfect_cherry_blossom");
+            }
           }
         }
         deferring = false;
       } else if (eventName === "game_exit") {
         deferring = false;
+      } else if (eventName === "avatar_rhythm") {
+        addUnlock("xterfusion");
       } else if (eventName === "dev_unlock") {
         addUnlock("behind_the_gate");
       } else if (eventName === "terminal_command") {
+        const cmd = String(dataObj.command || "").toLowerCase();
         addUnlock("netherworld_terminal");
-        if (String(dataObj.command || "").toLowerCase() === "sudo") {
+        if (cmd === "727") addUnlock("wysi");
+        if (cmd === "performance") addUnlock("very_poor");
+        if (cmd === "kronorium") addUnlock("the_kronorium");
+        if (cmd === "sudo") {
           addUnlock("no_root_here");
         }
       } else if (eventName === "sakura_storm") {
         addUnlock("sakura_storm");
+        if (dataObj.season === "spring" && dataObj.theme === "dark" && dataObj.bgmPlaying === true) {
+          addUnlock("saigyou_ayakashi");
+        }
       }
 
       if (dirty) {
@@ -637,6 +767,7 @@
       const percent = total > 0 ? Math.round((unlockedCount / total) * 100) : 0;
       return {
         unlockedCount,
+        unlockedSecrets: secrets.filter((def) => isUnlocked(def.id)),
         total,
         percent,
         counts,
@@ -662,6 +793,9 @@
         `  ${(data.RARITIES.legendary.label[lang] || "Legendary").padEnd(13, " ")}${summary.counts.legendary}`
       ];
 
+      if (summary.unlockedSecrets.length) {
+        lines.push(`  ✦ ${data.SECRET_LABEL[lang] || data.SECRET_LABEL.en} +${summary.unlockedSecrets.length}`);
+      }
       if (summary.latest) {
         const title = summary.latest.title[lang] || summary.latest.title.en;
         const dateLabel = summary.latest.unlockedAt
@@ -677,13 +811,15 @@
     function formatTerminalList(lang = "en") {
       const copy = data.UI_COPY[lang] || data.UI_COPY.en;
       const lines = [`  ${copy.termHeader}`, ""];
-      for (const def of data.ACHIEVEMENTS) {
+      const { unlockedSecrets } = getSummary();
+      for (const def of [...data.ACHIEVEMENTS, ...unlockedSecrets]) {
         const unlocked = isUnlocked(def.id);
         if (unlocked) {
           const dt = state.unlocked[def.id];
           const dateLabel = dt ? formatDisplayDate(dt) : copy.earlierRecord;
           const title = def.title[lang] || def.title.en;
-          const rarityLabel = (data.RARITIES[def.rarity] && data.RARITIES[def.rarity].label[lang]) || def.rarity;
+          const rarityLabel = def.series === "secret" ? data.SECRET_LABEL[lang] || data.SECRET_LABEL.en
+            : (data.RARITIES[def.rarity] && data.RARITIES[def.rarity].label[lang]) || def.rarity;
           lines.push(`  ✦ [${rarityLabel}] ${title} · ${dateLabel}`);
         } else if (def.hidden) {
           lines.push(`  · ${copy.termHidden}`);
@@ -835,11 +971,13 @@
 
       const card = document.createElement("div");
       card.className = `ach-toast${item.rarity === "legendary" ? " ach-toast--legendary" : ""}`;
-      card.style.setProperty("--ach-accent", rarity.color);
+      if (item.series === "secret") card.dataset.secret = item.id;
+      else card.style.setProperty("--ach-accent", rarity.color);
 
       const eyebrow = document.createElement("div");
       eyebrow.className = "ach-toast-eyebrow";
-      eyebrow.textContent = item.rarity === "legendary"
+      eyebrow.textContent = item.series === "secret" ? `✦ ${data.SECRET_LABEL[lang]}`
+        : item.rarity === "legendary"
         ? `✦ ${copy.toastLegendary}`
         : `✦ ${copy.toastTitle}`;
 
@@ -1020,6 +1158,8 @@
       const countSpan = document.createElement("span");
       countSpan.className = "ach-progress-count";
       countSpan.textContent = `${copy.collected} ${summary.unlockedCount} / ${summary.total}`;
+      const extras = summary.unlockedSecrets;
+      if (extras.length) countSpan.textContent += ` · ✦ ${data.SECRET_LABEL[lang]} +${extras.length}`;
 
       const pctSpan = document.createElement("span");
       pctSpan.className = "ach-progress-pct";
@@ -1047,6 +1187,8 @@
         label: s.label[lang] || s.label.en
       }))];
 
+      if (extras.length) tabItems.push({ id: "secret", label: `✦ ${data.SECRET_LABEL[lang]}` });
+      else if (activeSeries === "secret") activeSeries = "all";
       for (const t of tabItems) {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1081,22 +1223,19 @@
       // Grid
       const body = document.createElement("div");
       body.className = "ach-body";
-      const grid = document.createElement("div");
-      grid.className = "ach-grid";
 
-      const filtered = activeSeries === "all"
-        ? data.ACHIEVEMENTS
-        : data.ACHIEVEMENTS.filter((a) => a.series === activeSeries);
-
-      for (const def of filtered) {
+      function buildCard(def) {
         const unlocked = engine.isUnlocked(def.id);
         const isSecretLocked = Boolean(def.hidden && !unlocked);
         const rarity = data.RARITIES[def.rarity] || data.RARITIES.common;
 
         const item = document.createElement("article");
-        item.className = `ach-card${unlocked ? " is-unlocked" : " is-locked"}${isSecretLocked ? " is-secret-locked" : ""}${unlocked && def.rarity === "legendary" ? " ach-card--legendary" : ""}`;
+        item.className = `ach-card${unlocked ? " is-unlocked" : " is-locked"}${isSecretLocked ? " is-secret-locked" : ""}${unlocked && def.rarity === "legendary" ? " ach-card--legendary" : ""}${def.ultimate ? " ach-card--ultimate" : ""}`;
         item.dataset.achievementId = def.id;
-        if (!isSecretLocked) {
+        if (def.series === "secret") {
+          item.dataset.secret = def.id;
+          if (def.secretSeries) item.dataset.secretSeries = def.secretSeries;
+        } else if (!isSecretLocked) {
           item.style.setProperty("--ach-accent", rarity.color);
         }
 
@@ -1120,7 +1259,7 @@
         if (!isSecretLocked) {
           const pill = document.createElement("span");
           pill.className = "ach-rarity-pill";
-          pill.textContent = rarity.label[lang] || rarity.label.en;
+          pill.textContent = def.series === "secret" ? data.SECRET_LABEL[lang] : rarity.label[lang] || rarity.label.en;
           top.appendChild(pill);
         }
 
@@ -1184,10 +1323,55 @@
         }
 
         item.appendChild(foot);
-        grid.appendChild(item);
+        return item;
       }
 
-      body.appendChild(grid);
+      if (activeSeries === "secret") {
+        const secWrap = document.createElement("section");
+        secWrap.className = "ach-secrets-section ach-secrets-section--solo";
+        const secHead = document.createElement("div");
+        secHead.className = "ach-secrets-head";
+        const secTitle = document.createElement("span");
+        secTitle.className = "ach-secrets-title";
+        secTitle.textContent = `✦ ${copy.secretsSection || data.SECRET_LABEL[lang]}`;
+        const secCount = document.createElement("span");
+        secCount.className = "ach-secrets-count";
+        secCount.textContent = String(extras.length);
+        secHead.append(secTitle, secCount);
+        const secGrid = document.createElement("div");
+        secGrid.className = "ach-grid ach-grid--secrets";
+        for (const def of extras) secGrid.appendChild(buildCard(def));
+        secWrap.append(secHead, secGrid);
+        body.appendChild(secWrap);
+      } else {
+        const regularList = activeSeries === "all"
+          ? data.ACHIEVEMENTS
+          : data.ACHIEVEMENTS.filter((a) => a.series === activeSeries);
+        const grid = document.createElement("div");
+        grid.className = "ach-grid";
+        for (const def of regularList) grid.appendChild(buildCard(def));
+        body.appendChild(grid);
+
+        if (activeSeries === "all" && extras.length > 0) {
+          const secWrap = document.createElement("section");
+          secWrap.className = "ach-secrets-section";
+          const secHead = document.createElement("div");
+          secHead.className = "ach-secrets-head";
+          const secTitle = document.createElement("span");
+          secTitle.className = "ach-secrets-title";
+          secTitle.textContent = `✦ ${copy.secretsSection || data.SECRET_LABEL[lang]}`;
+          const secCount = document.createElement("span");
+          secCount.className = "ach-secrets-count";
+          secCount.textContent = String(extras.length);
+          secHead.append(secTitle, secCount);
+          const secGrid = document.createElement("div");
+          secGrid.className = "ach-grid ach-grid--secrets";
+          for (const def of extras) secGrid.appendChild(buildCard(def));
+          secWrap.append(secHead, secGrid);
+          body.appendChild(secWrap);
+        }
+      }
+
       card.appendChild(body);
 
       // Footer
@@ -1367,16 +1551,30 @@
     }
 
     // Track site events
+    let lastKnownSeason = document.documentElement
+      ? document.documentElement.getAttribute("data-season")
+      : null;
+
+    function getLiveStormContext() {
+      const season = document.documentElement ? document.documentElement.getAttribute("data-season") : null;
+      const theme = document.documentElement ? document.documentElement.getAttribute("data-theme") : null;
+      const bgmToggleEl = document.getElementById("bgm-toggle");
+      const bgmPlaying = Boolean(bgmToggleEl && bgmToggleEl.classList.contains("is-playing"));
+      return { season, theme, bgmPlaying };
+    }
+
     window.addEventListener("saigyouji:season-change", (e) => {
       const season = e && e.detail && e.detail.season;
       if (season) {
-        engine.track("season_change", { season });
+        const prevSeason = lastKnownSeason;
+        lastKnownSeason = season;
+        engine.track("season_change", { season, prevSeason });
         syncUnreadDot();
       }
     });
 
     window.addEventListener("saigyouji:sakura-storm", () => {
-      engine.track("sakura_storm");
+      engine.track("sakura_storm", getLiveStormContext());
       syncUnreadDot();
     });
 
@@ -1388,12 +1586,11 @@
     });
 
     // Initial page visit tracking
-    const currentSeason = document.documentElement
-      ? document.documentElement.getAttribute("data-season")
-      : null;
+    const currentPageId = detectPageId();
+    const currentSeason = lastKnownSeason;
 
     engine.track("page_visit", {
-      page: detectPageId(),
+      page: currentPageId,
       lang: getDocLang(),
       season: currentSeason,
       naturalSeason: getNaturalSeason(Date.now()),
@@ -1401,11 +1598,112 @@
     });
     syncUnreadDot();
 
+    // Mirror Dweller: Home avatar visible and idle for 5 minutes
+    const avatarTarget = document.querySelector(".avatar-ring") || document.getElementById("profile-avatar");
+    if (currentPageId === "home" && avatarTarget && !engine.isUnlocked("mirror_dweller")) {
+      let avatarVisible = true;
+      let mirrorTimer = null;
+
+      const clearMirrorTimer = () => {
+        if (mirrorTimer) {
+          clearTimeout(mirrorTimer);
+          mirrorTimer = null;
+        }
+      };
+
+      const armMirrorTimer = () => {
+        clearMirrorTimer();
+        if (engine.isUnlocked("mirror_dweller")) return;
+        if (!avatarVisible || document.visibilityState === "hidden") return;
+        mirrorTimer = setTimeout(() => {
+          if (!avatarVisible || document.visibilityState === "hidden") return;
+          engine.track("mirror_dweller");
+          syncUnreadDot();
+          cleanupMirrorObserver();
+        }, MIRROR_DWELLER_MS);
+        if (mirrorTimer && typeof mirrorTimer.unref === "function") {
+          mirrorTimer.unref();
+        }
+      };
+
+      const onMirrorActivity = () => {
+        if (engine.isUnlocked("mirror_dweller")) {
+          cleanupMirrorObserver();
+          return;
+        }
+        armMirrorTimer();
+      };
+
+      let io = null;
+      if (typeof IntersectionObserver === "function") {
+        io = new IntersectionObserver((entries) => {
+          avatarVisible = entries.some((entry) => entry.isIntersecting);
+          if (avatarVisible) armMirrorTimer();
+          else clearMirrorTimer();
+        }, { threshold: 0.25 });
+        io.observe(avatarTarget);
+      }
+
+      const activityEvents = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"];
+      for (const evt of activityEvents) {
+        window.addEventListener(evt, onMirrorActivity, { passive: true });
+      }
+      document.addEventListener("visibilitychange", onMirrorActivity);
+      window.addEventListener("pagehide", cleanupMirrorObserver);
+
+      function cleanupMirrorObserver() {
+        clearMirrorTimer();
+        if (io) io.disconnect();
+        for (const evt of activityEvents) {
+          window.removeEventListener(evt, onMirrorActivity);
+        }
+        document.removeEventListener("visibilitychange", onMirrorActivity);
+        window.removeEventListener("pagehide", cleanupMirrorObserver);
+      }
+
+      armMirrorTimer();
+    }
+
+    // Element 115: Hidden glowing meteorite shards on home, works, and angya
+    if (VALID_SHARDS.includes(currentPageId) && !engine.isUnlocked("element_115")) {
+      const shards = engine.getState().progress.shards || [];
+      if (!shards.includes(currentPageId)) {
+        const footer = document.querySelector("footer");
+        if (footer && !footer.querySelector(".e115-shard")) {
+          const shardBtn = document.createElement("button");
+          shardBtn.type = "button";
+          shardBtn.className = "e115-shard";
+          shardBtn.dataset.shardPage = currentPageId;
+          const lang = getDocLang();
+          const copy = data.UI_COPY[lang] || data.UI_COPY.en;
+          shardBtn.setAttribute("aria-label", copy.shardLabel || "Glowing meteorite shard");
+          shardBtn.appendChild(createSvgIcon(data, "meteor", 13));
+          shardBtn.addEventListener("click", () => {
+            const unlockedList = engine.track("element_115_shard", { page: currentPageId });
+            syncUnreadDot();
+            shardBtn.classList.add("is-collected");
+            setTimeout(() => shardBtn.remove(), 260);
+            if (!unlockedList.some((u) => u.id === "element_115")) {
+              const count = (engine.getState().progress.shards || []).length;
+              const liveCopy = data.UI_COPY[getDocLang()] || data.UI_COPY.en;
+              if (window.SaiUtil && typeof window.SaiUtil.showToast === "function" && liveCopy.shardFound) {
+                window.SaiUtil.showToast(liveCopy.shardFound(count));
+              }
+            }
+          }, { once: true });
+          footer.appendChild(shardBtn);
+        }
+      }
+    }
+
     const api = {
       STORAGE_KEY,
       RHYTHM_RECORD_KEY,
       track: (eventName, payload) => {
-        const res = engine.track(eventName, payload);
+        const enriched = eventName === "sakura_storm"
+          ? { ...getLiveStormContext(), ...(payload && typeof payload === "object" ? payload : {}) }
+          : payload;
+        const res = engine.track(eventName, enriched);
         syncUnreadDot();
         return res;
       },

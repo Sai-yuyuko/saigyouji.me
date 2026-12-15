@@ -56,6 +56,7 @@
   };
 
   const ICONS = {
+    pulse: '<path d="M2 12h3l2-7 4 14 3-11 2 8 2-4h4"/>',
     sakura: [
       '<path d="M12 3c2.1 2.6 3.5 5.1 2 8-1.1 2.2-2 2.9-2 2.9s-.9-.7-2-2.9c-1.5-2.9-.1-5.4 2-8z"/>',
       '<path d="M12 13.9c3-1.2 6-1 8 1-2.5 2-5.5 2.4-8 1"/>',
@@ -160,6 +161,84 @@
       '<circle cx="12" cy="12" r="9"/>',
       '<path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.8c0 1.6-2.4 2-2.4 3.4"/>',
       '<circle cx="12" cy="16.8" r="0.6" fill="currentColor"/>'
+    ].join(""),
+    last_note: [
+      '<path d="M4 17h16"/>',
+      '<path d="M9 14V6l7-1.5v7"/>',
+      '<circle cx="7" cy="14" r="2"/>',
+      '<path d="M15.5 13l3 3M18.5 13l-3 3"/>'
+    ].join(""),
+    mirror: [
+      '<rect x="5.5" y="3" width="13" height="18" rx="6.5"/>',
+      '<path d="M9 7.5l6-2.5"/>',
+      '<path d="M8.5 12l4.5-2"/>'
+    ].join(""),
+    mic_off: [
+      '<rect x="9" y="3.5" width="6" height="10" rx="3"/>',
+      '<path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/>',
+      '<path d="M12 17v3.5M9.5 20.5h5"/>',
+      '<path d="M4 4l16 16"/>'
+    ].join(""),
+    gauge: [
+      '<path d="M4.5 16.5a8.5 8.5 0 1 1 15 0"/>',
+      '<path d="M12 14l4.5-4.5"/>',
+      '<circle cx="12" cy="14" r="1.5"/>',
+      '<path d="M7.5 18.5h9"/>'
+    ].join(""),
+    portal: [
+      '<ellipse cx="12" cy="12" rx="7.5" ry="9.5"/>',
+      '<ellipse cx="12" cy="12" rx="3.8" ry="5.5"/>',
+      '<path d="M12 2.5v2M12 19.5v2"/>'
+    ].join(""),
+    butterfly: [
+      '<path d="M12 8.5c-2-3.5-7-4.5-7.5-.5-.4 3 2.5 4.5 5.5 4"/>',
+      '<path d="M12 8.5c2-3.5 7-4.5 7.5-.5.4 3-2.5 4.5-5.5 4"/>',
+      '<path d="M12 12c-2.5.5-5.5 2.5-4.5 5.5.8 2 4 1.5 4.5-1.5"/>',
+      '<path d="M12 12c2.5.5 5.5 2.5 4.5 5.5-.8 2-4 1.5-4.5-1.5"/>',
+      '<path d="M12 7v11"/>'
+    ].join(""),
+    thaw: [
+      '<path d="M7.5 4v10M4 7l7 4M11 7l-7 4"/>',
+      '<path d="M15.5 10c2 2.2 3 4.2 1.8 6.4-.8 1.5-1.8 2.1-1.8 2.1s-1-.6-1.8-2.1c-1.2-2.2-.2-4.2 1.8-6.4z"/>',
+      '<path d="M11 18.5c2.2-1 4.8-1 7 0"/>'
+    ].join(""),
+    crescent_bgm: [
+      '<path d="M14.5 4.5a7 7 0 1 0 5 11.8 5.8 5.8 0 0 1-5-11.8z"/>',
+      '<path d="M16.5 12V6.5l3.5-.8"/>',
+      '<circle cx="15" cy="12" r="1.5"/>'
+    ].join(""),
+    sakura_crown: [
+      '<path d="M5 10.5l3-3.5 4 3 4-3 3 3.5-1.5 5.5h-11z"/>',
+      '<path d="M7 19h10"/>',
+      '<circle cx="12" cy="5" r="1.2"/>'
+    ].join(""),
+    cycle: [
+      '<path d="M18.5 8.5A7.5 7.5 0 0 0 6 7.5"/>',
+      '<path d="M5.5 15.5A7.5 7.5 0 0 0 18 16.5"/>',
+      '<path d="M18.5 4.5v4h-4"/>',
+      '<path d="M5.5 19.5v-4h4"/>'
+    ].join(""),
+    bus: [
+      '<rect x="4.5" y="5" width="15" height="12" rx="2.5"/>',
+      '<path d="M4.5 11h15"/>',
+      '<circle cx="8" cy="14.5" r="1"/>',
+      '<circle cx="16" cy="14.5" r="1"/>',
+      '<path d="M7 17v2.5M17 17v2.5"/>'
+    ].join(""),
+    meteor: [
+      '<polygon points="12 3 18.5 8 16.5 17 10 20.5 5 14 7 6.5"/>',
+      '<path d="M12 3l1 7 5.5-2"/>',
+      '<path d="M13 10l-3 10.5"/>',
+      '<path d="M7 6.5l6 3.5"/>'
+    ].join(""),
+    book: [
+      '<path d="M5.5 4.5h11a2 2 0 0 1 2 2v13h-11a2 2 0 0 0-2 2v-15a2 2 0 0 1 2-2z"/>',
+      '<path d="M5.5 17.5h13"/>',
+      '<path d="M9.5 8.5h5M9.5 12h4"/>'
+    ].join(""),
+    uuz_star: [
+      '<path d="M12 3l2.2 6.2L20.5 11l-6.3 1.8L12 19l-2.2-6.2L3.5 11l6.3-1.8z"/>',
+      '<circle cx="12" cy="11" r="8.5" stroke-dasharray="2.5 2.5"/>'
     ].join("")
   };
 
@@ -628,6 +707,244 @@
     }
   ];
 
+  // Separate from the public collection so totals and locked entries never reveal bonuses.
+  const SECRET_LABEL = { en: "Secret", zh: "秘藏", ja: "秘蔵" };
+  const SECRET_SERIES = ["rhythm", "vrchat", "touhou", "zombies"];
+  const sample = "Only feels like nothing could be better…";
+  const SECRETS = [
+    // Rhythm
+    {
+      id: "xterfusion", series: "secret", secretSeries: "rhythm", icon: "pulse",
+      title: { en: "X X XXX", zh: "X X XXX", ja: "X X XXX" },
+      desc: {
+        en: "Tap the Xterfusion rhythm on the avatar.",
+        zh: "在头像上敲出 Xterfusion 的五拍。",
+        ja: "アイコンで Xterfusion のリズムを5打刻む。"
+      },
+      flavor: { en: sample, zh: sample, ja: sample }
+    },
+    {
+      id: "one_good", series: "secret", secretSeries: "rhythm", icon: "music",
+      title: { en: "1 GOOD", zh: "1 GOOD", ja: "1 GOOD" },
+      desc: {
+        en: "Finish Moonlit Steps with 70 Perfect and 1 Good.",
+        zh: "以 70 Perfect、1 Good 完成 Moonlit Steps。",
+        ja: "Moonlit Steps を Perfect 70、Good 1 でクリア。"
+      },
+      flavor: { en: "So close. Just one note away.", zh: "差一点，真的就差一点。", ja: "あと一音。たった一音だけ。" }
+    },
+    {
+      id: "wysi", series: "secret", secretSeries: "rhythm", icon: "terminal",
+      title: { en: "727", zh: "727", ja: "727" },
+      desc: { en: "Enter 727 in the terminal.", zh: "在白玉楼终端输入 727。", ja: "白玉楼の端末で 727 と入力する。" },
+      flavor: { en: "When you see it!", zh: "一旦看见，就到处都是了。", ja: "一度見たら、もうどこにでも見える。" }
+    },
+    {
+      id: "max_minus_one", series: "secret", secretSeries: "rhythm", icon: "last_note",
+      title: { en: "MAX -1", zh: "MAX -1", ja: "MAX -1" },
+      desc: {
+        en: "Perfect the first 70 notes of Moonlit Steps, then miss the very last one.",
+        zh: "《Moonlit Steps》前 70 个音符全部 Perfect，最后一个 Miss。",
+        ja: "Moonlit Steps の最初の 70 音をすべて Perfect にし、最後の 1 音だけ Miss する。"
+      },
+      flavor: {
+        en: "So close. Truly, just that one last note.",
+        zh: "就差那么一点点。真的，就那么一点点。",
+        ja: "あとほんの少し。本当に、あと一音だけだったのに。"
+      }
+    },
+
+    // VRChat
+    {
+      id: "mirror_dweller", series: "secret", secretSeries: "vrchat", icon: "mirror",
+      title: { en: "Mirror Dweller", zh: "Mirror Dweller", ja: "Mirror Dweller" },
+      desc: {
+        en: "Keep the home page avatar visible with no interaction for 5 minutes.",
+        zh: "首页头像区域保持可见且无操作 5 分钟。",
+        ja: "トップページのアバターを表示したまま 5 分間操作せずに過ごす。"
+      },
+      flavor: {
+        en: "Another fulfilling day spent gazing into the mirror.",
+        zh: "今天也在镜子前度过了充实的一天。",
+        ja: "今日も鏡の前で充実した一日を過ごした。"
+      }
+    },
+    {
+      id: "youre_on_mute", series: "secret", secretSeries: "vrchat", icon: "mic_off",
+      title: { en: "You're on mute", zh: "You're on mute", ja: "You're on mute" },
+      desc: {
+        en: "Try playing the home BGM repeatedly while muted.",
+        zh: "静音状态下连续尝试播放首页 BGM。",
+        ja: "ミュート状態でトップページの BGM 再生を繰り返し試みる。"
+      },
+      flavor: {
+        en: "You talked for five minutes straight—none of us heard a word.",
+        zh: "你刚才说了五分钟，我们什么都没听见。",
+        ja: "さっき 5 分ずっと喋ってたけど、誰にも聞こえてなかったよ。"
+      }
+    },
+    {
+      id: "very_poor", series: "secret", secretSeries: "vrchat", icon: "gauge",
+      title: { en: "Very Poor", zh: "Very Poor", ja: "Very Poor" },
+      desc: {
+        en: "Run performance in the terminal to trigger the hidden report.",
+        zh: "在终端输入 performance，触发隐藏性能评级报告。",
+        ja: "ターミナルで performance を入力し、隠しパフォーマンス評価を開く。"
+      },
+      flavor: {
+        en: "But my avatar really does look great.",
+        zh: "但是我的 Avatar 真的很好看。",
+        ja: "でも、私のアバター本当にかわいいから。"
+      }
+    },
+    {
+      id: "just_one_more_world", series: "secret", secretSeries: "vrchat", icon: "portal",
+      title: { en: "Just One More World", zh: "Just One More World", ja: "Just One More World" },
+      desc: {
+        en: "Use Random Prefecture 10 times in a row on the Angya map.",
+        zh: "在行脚地图连续使用「随机一县」10 次。",
+        ja: "全国行脚マップで「ランダム」を 10 回連続で使う。"
+      },
+      flavor: {
+        en: "\"Just one more world,\" you said—two hours ago.",
+        zh: "说好的最后一个图，已经是两个小时前的事了。",
+        ja: "「あと 1 ワールドだけ」と言ってから、もう 2 時間経っている。"
+      }
+    },
+
+    // Touhou
+    {
+      id: "saigyou_ayakashi", series: "secret", secretSeries: "touhou", icon: "butterfly",
+      title: { en: "Saigyou Ayakashi", zh: "西行妖", ja: "西行妖" },
+      desc: {
+        en: "Trigger the sakura storm in Spring, Dark mode, with BGM playing.",
+        zh: "春季主题、暗色模式且 BGM 播放中主动触发樱吹雪。",
+        ja: "春テーマ・ダークモード・BGM 再生中に桜吹雪を発動させる。"
+      },
+      flavor: {
+        en: "May I rest beneath the blossoms in spring, under that second-month full moon.",
+        zh: "愿春死于花下，于那如月的望月之时。",
+        ja: "願はくは花の下にて春死なん その如月の望月のころ。"
+      }
+    },
+    {
+      id: "spring_snow_incident", series: "secret", secretSeries: "touhou", icon: "thaw",
+      title: { en: "Spring Snow Incident", zh: "春雪异变", ja: "春雪異変" },
+      desc: {
+        en: "Switch the seasonal theme directly from Winter to Spring.",
+        zh: "从冬季主题直接切换至春季主题。",
+        ja: "冬テーマから直接春テーマへ切り替える。"
+      },
+      flavor: {
+        en: "Who quietly stole away the spring?",
+        zh: "春天被谁偷偷拿走了？",
+        ja: "春は一体、誰にさらわれてしまったのだろう？"
+      }
+    },
+    {
+      id: "imperishable_night", series: "secret", secretSeries: "touhou", icon: "crescent_bgm",
+      title: { en: "Imperishable Night", zh: "永夜抄", ja: "永夜抄" },
+      desc: {
+        en: "Play BGM in Dark mode after midnight (00:00–05:00 local time).",
+        zh: "午夜后开启暗色模式并播放首页 BGM。",
+        ja: "深夜（0:00〜5:00）にダークモードで BGM を再生する。"
+      },
+      flavor: {
+        en: "Tonight, the moon has no intention of setting.",
+        zh: "今夜，月亮似乎不打算落下。",
+        ja: "今宵、月は沈む気がないらしい。"
+      }
+    },
+    {
+      id: "perfect_cherry_blossom", series: "secret", secretSeries: "touhou", icon: "sakura_crown",
+      title: { en: "Perfect Cherry Blossom", zh: "Perfect Cherry Blossom", ja: "Perfect Cherry Blossom" },
+      desc: {
+        en: "Achieve All Perfect in Moonlit Steps under the Spring theme.",
+        zh: "在春季主题下完成《Moonlit Steps》All Perfect。",
+        ja: "春テーマのまま Moonlit Steps で All Perfect を達成する。"
+      },
+      flavor: {
+        en: "Every note bloomed in full beneath the drifting spring petals.",
+        zh: "漫天春樱之下，每一枚音符都恰如其分地绽放。",
+        ja: "舞い散る春桜のもと、すべての音符が完璧に咲き誇った。"
+      }
+    },
+
+    // COD Zombies
+    {
+      id: "cycle_continues", series: "secret", secretSeries: "zombies", icon: "cycle",
+      title: { en: "The Cycle Continues", zh: "The Cycle Continues", ja: "The Cycle Continues" },
+      desc: {
+        en: "Shift the seasons in sequence: Summer → Autumn → Spring → Winter.",
+        zh: "按「夏 → 秋 → 春 → 冬」顺序切换四季主题。",
+        ja: "夏 → 秋 → 春 → 冬の順に季節を切り替える。"
+      },
+      flavor: {
+        en: "The seasons turn. Haven't we been here before?",
+        zh: "四季轮转。我们是不是曾经来过这里？",
+        ja: "季節は巡る。私たちは前にもここにいたのではないか？"
+      }
+    },
+    {
+      id: "bus_route_b", series: "secret", secretSeries: "zombies", icon: "bus",
+      title: { en: "Bus Route B", zh: "Bus Route B", ja: "Bus Route B" },
+      desc: {
+        en: "Tour the site in hidden reverse order: Colophon → Angya → Play → Works → Home.",
+        zh: "按隐藏逆向路线环游全站：Colophon → Angya → Play → Works → 首页。",
+        ja: "隠された逆順ルートで全ページを巡る：Colophon → Angya → Play → Works → ホーム。"
+      },
+      flavor: {
+        en: "All those years searching for Route B—and the final stop was Hakugyokurou.",
+        zh: "找了这么多年的 B 线，终点居然是白玉楼。",
+        ja: "何年も探し続けたルート B の終点は、まさかの白玉楼だった。"
+      }
+    },
+    {
+      id: "element_115", series: "secret", secretSeries: "zombies", icon: "meteor",
+      title: { en: "Element 115", zh: "Element 115", ja: "Element 115" },
+      desc: {
+        en: "Find all three hidden meteorite shards across the site.",
+        zh: "找齐三个页面中的隐藏陨石碎片。",
+        ja: "3 つのページに隠された隕石のかけらをすべて見つける。"
+      },
+      flavor: {
+        en: "Suddenly, the spirits of the Netherworld have another explanation.",
+        zh: "冥界的亡灵，似乎有了另一种解释。",
+        ja: "冥界の亡霊たちにも、別の説明がつきそうだ。"
+      }
+    },
+    {
+      id: "the_kronorium", series: "secret", secretSeries: "zombies", icon: "book",
+      title: { en: "The Kronorium", zh: "The Kronorium", ja: "The Kronorium" },
+      desc: {
+        en: "Enter kronorium in the terminal to open the special changelog.",
+        zh: "在终端输入 kronorium 打开特殊更新日志。",
+        ja: "ターミナルで kronorium を入力し、特別な更新履歴を開く。"
+      },
+      flavor: {
+        en: "A tome recording past and future—why is it full of changelogs?",
+        zh: "一本记载过去与未来的书，里面怎么全是更新日志？",
+        ja: "過去と未来を記す書物——中身が全部更新履歴なのはなぜ？"
+      }
+    },
+
+    // Ultimate
+    {
+      id: "uuz", series: "secret", secretSeries: "ultimate", ultimate: true, icon: "uuz_star",
+      title: { en: "UUZ", zh: "UUZ", ja: "UUZ" },
+      desc: {
+        en: "Unlock at least three secrets in each of the four hidden series.",
+        zh: "四个秘藏系列各解锁至少三个秘藏。",
+        ja: "四つの秘蔵シリーズそれぞれで 3 つ以上の秘蔵を解除する。"
+      },
+      flavor: {
+        en: "Rhythm games, Gensokyo, virtual worlds, and an endless cycle.\nLooks like we share quite a few favorite things.\nWant to play together sometime?",
+        zh: "音游、幻想乡、虚拟世界，还有无尽的轮回。\n看来，我们有不少共同爱好。\n下次要一起玩吗？",
+        ja: "音ゲー、幻想郷、バーチャルの世界、そして終わらない輪廻。\nどうやら私たち、好きなものがずいぶん似ているみたい。\n今度、一緒に遊びませんか？"
+      }
+    }
+  ];
+
   const UI_COPY = {
     en: {
       eyebrow: "TRAVELER'S JOURNAL",
@@ -660,7 +977,10 @@
       termLatest: "Latest achievement:",
       termNone: "No achievements unlocked yet.",
       termLocked: "Locked",
-      termHidden: "????? (Hidden)"
+      termHidden: "????? (Hidden)",
+      secretsSection: "Secrets",
+      shardFound: (n) => `Element 115 shard resonated (${n}/3)`,
+      shardLabel: "Glowing meteorite shard"
     },
     zh: {
       eyebrow: "TRAVELER'S JOURNAL",
@@ -693,7 +1013,10 @@
       termLatest: "最近解锁：",
       termNone: "尚未解锁任何成就。",
       termLocked: "尚未获得",
-      termHidden: "?????（隐藏成就）"
+      termHidden: "?????（隐藏成就）",
+      secretsSection: "秘藏 · Secrets",
+      shardFound: (n) => `发现 115 号元素陨石碎片 (${n}/3)`,
+      shardLabel: "微光陨石碎片"
     },
     ja: {
       eyebrow: "TRAVELER'S JOURNAL",
@@ -726,7 +1049,10 @@
       termLatest: "最新の実績：",
       termNone: "まだ解除された実績はありません。",
       termLocked: "未獲得",
-      termHidden: "?????（隠し実績）"
+      termHidden: "?????（隠し実績）",
+      secretsSection: "秘蔵 · Secrets",
+      shardFound: (n) => `エレメント 115 の欠片が共鳴した (${n}/3)`,
+      shardLabel: "微かに光る隕石のかけら"
     }
   };
 
@@ -737,6 +1063,9 @@
     RARITIES,
     ICONS,
     ACHIEVEMENTS,
+    SECRETS,
+    SECRET_SERIES,
+    SECRET_LABEL,
     UI_COPY
   };
 

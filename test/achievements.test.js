@@ -11,6 +11,138 @@ const { COMMANDS, matchCommands, execTerminalLine } = require("../palette.js");
 
 const rootDir = path.resolve(__dirname, "..");
 
+function mountSecrets(t) {
+  const win = new Window({
+    url: "https://saigyouji.me/",
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+  });
+  t.after(() => win.happyDOM.abort());
+  win.document.write(fs.readFileSync(path.join(rootDir, "index.html"), "utf8"));
+  win.document.close();
+  win.document.documentElement.lang = "zh-CN";
+  let time = 0;
+  const ctx = {
+    window: win, document: win.document, localStorage: win.localStorage, sessionStorage: win.sessionStorage,
+    navigator: win.navigator, history: win.history, location: win.location, URLSearchParams, AbortController,
+    performance: { now: () => time }, setTimeout: () => 1, clearTimeout() {},
+    requestAnimationFrame: (fn) => fn(), MutationObserver: win.MutationObserver
+  };
+  for (const file of ["achievements-data.js", "achievements.js", "palette.js"]) {
+    vm.runInNewContext(fs.readFileSync(path.join(rootDir, file), "utf8"), ctx);
+  }
+  const avatar = win.document.getElementById("profile-avatar");
+  const tap = (gaps) => {
+    for (const gap of gaps) {
+      time += gap;
+      avatar.click();
+    }
+  };
+  return { win, api: win.SaigyoujiAchievements, tap, avatar };
+}
+
+test("five taps use the recorded timing and consume the gesture without stealing seven regular taps", (t) => {
+  const { win, api, tap } = mountSecrets(t);
+  const before = api.getSummary();
+  tap([0, 470, 460, 230, 230, 130, 130]);
+  assert.equal(api.isUnlocked("xterfusion"), true);
+  assert.equal(win.localStorage.getItem("saigyouji-dev"), null);
+  assert.equal(api.getSummary().unlockedCount, before.unlockedCount);
+  assert.equal(api.getSummary().percent, before.percent);
+  tap([120, 120, 120, 120, 120]);
+  assert.equal(win.localStorage.getItem("saigyouji-dev"), "1");
+});
+
+test("quick avatar rhythm accepts human timing without confusing even taps or seven-tap unlock", (t) => {
+  const { win, api, tap } = mountSecrets(t);
+  tap([0, 265, 265, 265, 265]);
+  assert.equal(api.isUnlocked("xterfusion"), false);
+  tap([2100, 310, 330, 155, 165, 120, 120]);
+  assert.equal(api.isUnlocked("xterfusion"), true);
+  assert.equal(win.localStorage.getItem("saigyouji-dev"), null);
+});
+
+test("avatar rhythm adapts to the first two gaps and rejects unrelated patterns", (t) => {
+  const { win, api, tap } = mountSecrets(t);
+  for (const gaps of [[140,140,70,70], [620,620,310,310], [240,240,120,240], [180,340,130,130], [120,120,240,240]]) {
+    tap([2100, ...gaps]);
+    assert.equal(api.isUnlocked("xterfusion"), false, gaps.join(","));
+  }
+  for (const gaps of [[180,180,90,90], [200,200,100,100], [230,250,110,130], [345,365,170,185], [560,560,280,280]]) {
+    tap([2100, ...gaps]);
+    assert.equal(api.isUnlocked("xterfusion"), true, gaps.join(","));
+    assert.equal(win.localStorage.getItem("saigyouji-dev"), null);
+    api.reset();
+  }
+});
+
+test("regular seven taps unlock only developer mode; rhythm still works afterward", (t) => {
+  const { win, api, tap, avatar } = mountSecrets(t);
+  tap([0, 150, 150, 150, 150, 150, 150]);
+  assert.equal(win.localStorage.getItem("saigyouji-dev"), "1");
+  assert.equal(api.isUnlocked("xterfusion"), false);
+  tap([2100, 460, 460, 460, 460]);
+  assert.equal(api.isUnlocked("xterfusion"), false);
+  tap([2100, 450, 485, 215]);
+  avatar.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Enter", repeat: true }));
+  tap([245]);
+  assert.equal(api.isUnlocked("xterfusion"), true);
+});
+
+test("1 GOOD requires an exact completed run; no score backfill or repeat notification", () => {
+  const storage = ACH.createMemoryStorage();
+  storage.setItem(ACH.RHYTHM_RECORD_KEY, JSON.stringify({score: 70500, maxCombo: 71}));
+  const engine = ACH.createEngine({ storage, data: DATA });
+  for (const [perfect, good, miss] of [[71,0,0], [69,2,0], [69,1,1], [69,1,0]]) {
+    engine.track("game_complete", { perfect, good, miss, total: 71 });
+    assert.equal(engine.isUnlocked("one_good"), false);
+  }
+  const run = { perfect: 70, good: 1, miss: 0, total: 71 };
+  const before = engine.getSummary();
+  engine.track("game_start");
+  assert.deepEqual(engine.track("game_complete", run).map(a => a.id), ["one_good"]);
+  assert.equal(engine.isDeferring(), false);
+  assert.deepEqual(engine.track("game_complete", run), []);
+  assert.equal(engine.getSummary().unlockedCount, before.unlockedCount);
+  assert.ok(ACH.createEngine({ storage, data: DATA }).isUnlocked("one_good"));
+});
+
+test("secret entries are absent before discovery, localized after unlock and hidden again on reset", async (t) => {
+  const { win, api } = mountSecrets(t);
+  const ctx = { lang: "zh", achievements: api };
+  for (const input of ["727 extra", "0727", "7277"]) {
+    assert.ok((await execTerminalLine(input, ctx)).isError);
+  }
+  assert.doesNotMatch((await execTerminalLine("help", ctx)).lines.join(" "), /727/);
+  for (const lang of ["en","zh","ja"]) {
+    assert.doesNotMatch([...api.formatTerminalSummary(lang), ...api.formatTerminalList(lang)].join(" "), /727|X X XXX|1 GOOD/);
+  }
+  api.openModal();
+  const modal = win.document.getElementById("achievements-modal");
+  assert.equal(modal.querySelectorAll(".ach-card").length, 20);
+  assert.equal(modal.querySelector('[data-series="secret"]'), null);
+  assert.doesNotMatch(modal.textContent, /秘藏|727|X X XXX|1 GOOD/);
+  api.closeModal();
+  assert.equal((await execTerminalLine(" 727 ", ctx)).lines[0], "WYSI!");
+  api.openModal();
+  assert.equal(modal.querySelectorAll("[data-secret]").length, 1);
+  assert.doesNotMatch(modal.textContent, /X X XXX|1 GOOD/);
+  api.closeModal();
+  api.track("avatar_rhythm");
+  api.track("game_complete", { perfect: 70, good: 1, miss: 0, total: 71 });
+  assert.equal(api.getSummary().total, 20);
+  api.openModal();
+  modal.querySelector('[data-series="secret"]').click();
+  assert.deepEqual(Array.from(modal.querySelectorAll(".ach-card"), el => el.dataset.secret), ["xterfusion","one_good","wysi"]);
+  for (const lang of ["en","zh","ja"]) {
+    assert.match(api.formatTerminalSummary(lang).join(" "), /\+3/);
+    assert.match(api.formatTerminalList(lang).join(" "), /X X XXX.*1 GOOD.*727/);
+  }
+  modal.querySelector("#ach-reset-btn").click();
+  modal.querySelector("#ach-reset-confirm").click();
+  assert.equal(modal.querySelectorAll(".ach-card").length, 20);
+  assert.equal(modal.querySelector('[data-series="secret"]'), null);
+});
+
 test("achievements-data defines 20 achievements across 5 series and 4 orthogonal rarities", () => {
   assert.equal(DATA.SERIES.length, 5);
   assert.deepEqual(DATA.SERIES.map((s) => s.id), ["encounter", "wanderlust", "resonance", "hidden", "seasons"]);
@@ -618,4 +750,177 @@ test("all main HTML pages include #journal-open footer entry and auto-localize i
   win.document.documentElement.lang = "en";
   await new Promise((r) => setImmediate(r));
   assert.equal(btn.textContent, "Traveler's Journal");
+});
+
+test("all 17 secrets (16 + UUZ) have valid trilingual copy, icons, and distinct series", () => {
+  assert.equal(DATA.ACHIEVEMENTS.length, 20);
+  assert.equal(DATA.SECRETS.length, 17);
+  const bySeries = { rhythm: 0, vrchat: 0, touhou: 0, zombies: 0, ultimate: 0 };
+  for (const s of DATA.SECRETS) {
+    assert.equal(s.series, "secret");
+    assert.ok(DATA.ICONS[s.icon], `Missing icon ${s.icon} for secret ${s.id}`);
+    assert.ok(s.title.en && s.title.zh && s.title.ja, `Missing trilingual title for ${s.id}`);
+    assert.ok(s.desc.en && s.desc.zh && s.desc.ja, `Missing trilingual desc for ${s.id}`);
+    assert.ok(s.flavor.en && s.flavor.zh && s.flavor.ja, `Missing trilingual flavor for ${s.id}`);
+    bySeries[s.secretSeries] += 1;
+  }
+  assert.deepEqual(bySeries, { rhythm: 4, vrchat: 4, touhou: 4, zombies: 4, ultimate: 1 });
+});
+
+test("all 13 new secrets and UUZ ultimate unlock only under exact conditions", () => {
+  const engine = ACH.createEngine({ storage: ACH.createMemoryStorage(), data: DATA });
+
+  // MAX -1: requires lastNoteGrade === "Miss"
+  engine.track("game_complete", { total: 71, perfect: 70, good: 0, miss: 1, lastNoteGrade: "Perfect" });
+  assert.equal(engine.isUnlocked("max_minus_one"), false);
+  engine.track("game_complete", { total: 71, perfect: 70, good: 0, miss: 1, lastNoteGrade: "Miss" });
+  assert.equal(engine.isUnlocked("max_minus_one"), true);
+
+  // VRChat secrets
+  engine.track("mirror_dweller");
+  assert.equal(engine.isUnlocked("mirror_dweller"), true);
+
+  engine.track("bgm_muted_play", { count: 2 });
+  assert.equal(engine.isUnlocked("youre_on_mute"), false);
+  engine.track("bgm_muted_play", { count: 3 });
+  assert.equal(engine.isUnlocked("youre_on_mute"), true);
+
+  engine.track("terminal_command", { command: "performance" });
+  assert.equal(engine.isUnlocked("very_poor"), true);
+
+  engine.track("random_prefecture", { streak: 9 });
+  assert.equal(engine.isUnlocked("just_one_more_world"), false);
+  engine.track("random_prefecture", { streak: 10 });
+  assert.equal(engine.isUnlocked("just_one_more_world"), true);
+
+  // Touhou: Saigyou Ayakashi requires all 4 conditions (spring + dark + bgmPlaying + sakura_storm)
+  engine.track("sakura_storm", { season: "spring", theme: "dark", bgmPlaying: false });
+  assert.equal(engine.isUnlocked("saigyou_ayakashi"), false);
+  engine.track("sakura_storm", { season: "spring", theme: "light", bgmPlaying: true });
+  assert.equal(engine.isUnlocked("saigyou_ayakashi"), false);
+  engine.track("sakura_storm", { season: "spring", theme: "dark", bgmPlaying: true });
+  assert.equal(engine.isUnlocked("saigyou_ayakashi"), true);
+
+  // Touhou: Spring Snow Incident (winter -> spring direct)
+  engine.track("season_change", { season: "summer" });
+  engine.track("season_change", { season: "spring" });
+  assert.equal(engine.isUnlocked("spring_snow_incident"), false);
+  engine.track("season_change", { season: "winter" });
+  engine.track("season_change", { season: "spring" });
+  assert.equal(engine.isUnlocked("spring_snow_incident"), true);
+
+  // Touhou: Imperishable Night (00:00-05:00 + dark + bgm)
+  engine.track("bgm_play", { theme: "light", localHour: 2 });
+  assert.equal(engine.isUnlocked("imperishable_night"), false);
+  engine.track("bgm_play", { theme: "dark", localHour: 14 });
+  assert.equal(engine.isUnlocked("imperishable_night"), false);
+  engine.track("bgm_play", { theme: "dark", localHour: 2 });
+  assert.equal(engine.isUnlocked("imperishable_night"), true);
+
+  // Touhou: Perfect Cherry Blossom (AP in spring)
+  engine.track("game_complete", { total: 71, perfect: 71, good: 0, miss: 0, season: "winter" });
+  assert.equal(engine.isUnlocked("perfect_cherry_blossom"), false);
+  engine.track("game_complete", { total: 71, perfect: 71, good: 0, miss: 0, season: "spring" });
+  assert.equal(engine.isUnlocked("perfect_cherry_blossom"), true);
+
+  // Zombies: The Cycle Continues (summer -> autumn -> spring -> winter)
+  engine.track("season_change", { season: "summer" });
+  engine.track("season_change", { season: "autumn" });
+  engine.track("season_change", { season: "spring" });
+  engine.track("season_change", { season: "winter" });
+  assert.equal(engine.isUnlocked("cycle_continues"), true);
+
+  // Zombies: Bus Route B (colophon -> angya -> play -> works -> home)
+  for (const p of ["colophon", "angya", "play", "works", "home"]) {
+    engine.track("page_visit", { page: p, lang: "zh", season: "spring", localHour: 12 });
+  }
+  assert.equal(engine.isUnlocked("bus_route_b"), true);
+
+  // Zombies: Element 115 (3 shards)
+  engine.track("element_115_shard", { page: "home" });
+  engine.track("element_115_shard", { page: "works" });
+  assert.equal(engine.isUnlocked("element_115"), false);
+  engine.track("element_115_shard", { page: "angya" });
+  assert.equal(engine.isUnlocked("element_115"), true);
+
+  // Zombies: The Kronorium
+  engine.track("terminal_command", { command: "kronorium" });
+  assert.equal(engine.isUnlocked("the_kronorium"), true);
+
+  // Still only 1 rhythm secret (max_minus_one), so UUZ must stay locked
+  assert.equal(engine.isUnlocked("uuz"), false);
+
+  // Unlock 2 more rhythm secrets (total 3 in rhythm, >=3 in all 4 series) -> UUZ auto-unlocks
+  engine.track("avatar_rhythm");
+  assert.equal(engine.isUnlocked("uuz"), false);
+  engine.track("terminal_command", { command: "727" });
+  assert.equal(engine.isUnlocked("uuz"), true);
+
+  // Regular total remains 20
+  const summary = engine.getSummary();
+  assert.equal(summary.total, 20);
+  assert.equal(summary.unlockedSecrets.length, 16);
+});
+
+test("journal modal hides Secrets section at 0 unlocked and shows count without denominator when unlocked", (t) => {
+  const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  const dataJs = fs.readFileSync(path.join(rootDir, "achievements-data.js"), "utf8");
+  const achJs = fs.readFileSync(path.join(rootDir, "achievements.js"), "utf8");
+
+  const win = new Window({
+    url: "https://saigyouji.me/index.html?lang=zh",
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+  });
+  t.after(() => win.happyDOM.abort());
+  win.document.write(indexHtml);
+  win.document.close();
+  win.document.documentElement.lang = "zh-CN";
+
+  vm.runInNewContext(dataJs, { window: win });
+  vm.runInNewContext(achJs, {
+    window: win,
+    document: win.document,
+    localStorage: win.localStorage,
+    MutationObserver: win.MutationObserver,
+    requestAnimationFrame: (fn) => { fn(); return 1; },
+    setTimeout,
+    clearTimeout
+  });
+
+  // 0 secrets unlocked -> no secrets section and no secret tab
+  win.SaigyoujiAchievements.openModal();
+  const modal = win.document.getElementById("achievements-modal");
+  assert.equal(modal.querySelector(".ach-secrets-section"), null);
+  assert.equal(modal.querySelector('.ach-tab[data-series="secret"]'), null);
+
+  // Unlock 2 secrets -> Secrets section appears with count "2" (never "2 / 17")
+  win.SaigyoujiAchievements.track("terminal_command", { command: "performance" });
+  win.SaigyoujiAchievements.track("terminal_command", { command: "kronorium" });
+  win.SaigyoujiAchievements.openModal();
+
+  const secSection = modal.querySelector(".ach-secrets-section");
+  assert.ok(secSection, "Secrets section should render once >=1 secret unlocked");
+  assert.equal(secSection.querySelector(".ach-secrets-count").textContent, "2");
+  assert.equal(secSection.querySelectorAll(".ach-card").length, 2);
+  assert.ok(modal.querySelector('.ach-tab[data-series="secret"]'));
+});
+
+test("hidden terminal commands performance and kronorium work outside help and autocomplete", async () => {
+  const paletteMod = require(path.join(rootDir, "palette.js"));
+  const tracked = [];
+  const fakeAch = { track: (ev, payload) => tracked.push({ ev, payload }) };
+
+  const perfRes = await paletteMod.execTerminalLine("performance", { lang: "zh", achievements: fakeAch });
+  assert.equal(perfRes.isError, false);
+  assert.ok(perfRes.lines.some((l) => l.includes("Very Poor")));
+  assert.ok(tracked.some((t) => t.ev === "terminal_command" && t.payload.command === "performance"));
+
+  const kronRes = await paletteMod.execTerminalLine("kronorium", { lang: "en", achievements: fakeAch });
+  assert.equal(kronRes.isError, false);
+  assert.ok(kronRes.lines.some((l) => l.includes("KRONORIUM")));
+  assert.ok(tracked.some((t) => t.ev === "terminal_command" && t.payload.command === "kronorium"));
+
+  // Neither command should appear in autocomplete
+  assert.equal(paletteMod.completeTerminalInput("perf").candidates.length, 0);
+  assert.equal(paletteMod.completeTerminalInput("kron").candidates.length, 0);
 });

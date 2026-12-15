@@ -22,9 +22,11 @@ export function createRun(notes) {
   const stats = { Perfect: 0, Good: 0, Miss: 0, score: 0, combo: 0, maxCombo: 0 };
   const judged = new Set();
   let first = 0;
+  let lastNoteGrade = null;
 
   function record(index, grade) {
     judged.add(index);
+    if (index === notes.length - 1) lastNoteGrade = grade;
     stats[grade]++;
     stats.combo = grade === "Miss" ? 0 : stats.combo + 1;
     stats.maxCombo = Math.max(stats.maxCombo, stats.combo);
@@ -56,7 +58,7 @@ export function createRun(notes) {
     return best < 0 ? missed : record(best, judge(distance));
   }
 
-  return { stats, advance, hit, judged, get first() { return first; } };
+  return { stats, advance, hit, judged, get first() { return first; }, get lastNoteGrade() { return lastNoteGrade; } };
 }
 
 export const CLICK_INTERVAL = 60 / 100;

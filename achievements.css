@@ -331,6 +331,7 @@
   line-height: 1.45;
   font-style: italic;
   color: var(--text-muted);
+  white-space: pre-line;
 }
 
 .ach-card-foot {
@@ -517,6 +518,140 @@
 .ach-toast.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Secrets Section (hidden when 0 unlocked; never shows denominator) */
+.ach-secrets-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed color-mix(in srgb, var(--border-hover) 65%, transparent);
+}
+
+.ach-secrets-section--solo {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.ach-secrets-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ach-secrets-title {
+  font-family: "ExoLight", var(--font-sans-cjk);
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sakura);
+}
+
+.ach-secrets-count {
+  font-family: "Inter", var(--font-sans-cjk);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* Per-secret color accents (Rhythm / VRChat / Touhou / Zombies / UUZ) */
+[data-secret="xterfusion"] { --ach-accent: #bd99ff; }
+[data-secret="one_good"] { --ach-accent: #ffc263; }
+[data-secret="wysi"] { --ach-accent: #ff91ba; }
+[data-secret="max_minus_one"] { --ach-accent: #f87171; }
+
+[data-secret="mirror_dweller"] { --ach-accent: #5eead4; }
+[data-secret="youre_on_mute"] { --ach-accent: #38bdf8; }
+[data-secret="very_poor"] { --ach-accent: #34d399; }
+[data-secret="just_one_more_world"] { --ach-accent: #67e8f9; }
+
+[data-secret="saigyou_ayakashi"] { --ach-accent: #f9a8d4; }
+[data-secret="spring_snow_incident"] { --ach-accent: #d8b4fe; }
+[data-secret="imperishable_night"] { --ach-accent: #a5b4fc; }
+[data-secret="perfect_cherry_blossom"] { --ach-accent: #fb7185; }
+
+[data-secret="cycle_continues"] { --ach-accent: #f59e0b; }
+[data-secret="bus_route_b"] { --ach-accent: #ef4444; }
+[data-secret="element_115"] { --ach-accent: #a855f7; }
+[data-secret="the_kronorium"] { --ach-accent: #d97706; }
+
+[data-secret="uuz"] { --ach-accent: #f3cf7a; }
+
+[data-theme="light"] [data-secret="xterfusion"] { --ach-accent: #6934ae; }
+[data-theme="light"] [data-secret="one_good"] { --ach-accent: #8b5100; }
+[data-theme="light"] [data-secret="wysi"] { --ach-accent: #ae235e; }
+[data-theme="light"] [data-secret="max_minus_one"] { --ach-accent: #c52828; }
+
+[data-theme="light"] [data-secret="mirror_dweller"] { --ach-accent: #0f766e; }
+[data-theme="light"] [data-secret="youre_on_mute"] { --ach-accent: #0369a1; }
+[data-theme="light"] [data-secret="very_poor"] { --ach-accent: #047857; }
+[data-theme="light"] [data-secret="just_one_more_world"] { --ach-accent: #0e7490; }
+
+[data-theme="light"] [data-secret="saigyou_ayakashi"] { --ach-accent: #be185d; }
+[data-theme="light"] [data-secret="spring_snow_incident"] { --ach-accent: #7e22ce; }
+[data-theme="light"] [data-secret="imperishable_night"] { --ach-accent: #4338ca; }
+[data-theme="light"] [data-secret="perfect_cherry_blossom"] { --ach-accent: #be123c; }
+
+[data-theme="light"] [data-secret="cycle_continues"] { --ach-accent: #b45309; }
+[data-theme="light"] [data-secret="bus_route_b"] { --ach-accent: #b91c1c; }
+[data-theme="light"] [data-secret="element_115"] { --ach-accent: #7e22ce; }
+[data-theme="light"] [data-secret="the_kronorium"] { --ach-accent: #92400e; }
+
+[data-theme="light"] [data-secret="uuz"] { --ach-accent: #a16207; }
+
+.ach-card.is-unlocked[data-secret],
+.ach-toast[data-secret] {
+  border-color: color-mix(in srgb, var(--ach-accent) 78%, transparent);
+}
+
+.ach-card--ultimate.is-unlocked,
+.ach-toast[data-secret="uuz"] {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, #f3cf7a 14%, var(--surface-strong)), var(--surface-strong)) padding-box,
+    linear-gradient(135deg, #f3cf7a, #f9a8d4, #8dbdf7) border-box;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24), 0 0 16px rgba(243, 207, 122, 0.18);
+}
+
+/* Element 115 subtle hidden meteorite shard in footer */
+.e115-shard {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  padding: 2px;
+  border: none;
+  background: transparent;
+  color: #a855f7;
+  opacity: 0.28;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: opacity 0.25s ease, transform 0.25s ease, filter 0.25s ease;
+}
+
+.e115-shard:hover,
+.e115-shard:focus-visible {
+  opacity: 0.92;
+  transform: scale(1.18);
+  filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.75));
+}
+
+.e115-shard.is-collected {
+  opacity: 0;
+  transform: scale(1.6);
+  pointer-events: none;
+}
+
+/* Kronorium special changelog modal accent */
+#changelog-modal.is-kronorium .changelog-card {
+  border-color: rgba(217, 119, 6, 0.62);
+  box-shadow: var(--shadow), 0 0 28px rgba(168, 85, 247, 0.16);
 }
 
 .ach-toast--legendary {

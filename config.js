@@ -97,6 +97,25 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.18",
+      date: "2026.12.16",
+      type: "new",
+      items: {
+        en: [
+          "Rumors say a few unnumbered pages have quietly slipped behind the Traveler's Journal—some answer only to a near-miss beat, some to mirrors and silence, some to blossoms in the dark, and some to a cycle that refuses to end.",
+          "Added a unified Traveler's Journal entry to the footer of all main pages and unified trilingual accessibility labels across previews and modals."
+        ],
+        zh: [
+          "听说旅人手帐的夹页深处，悄悄多出了几页没有编号的空白——有的只回应差之一毫的拍点，有的偏爱镜前独坐与失声的旋律，有的藏在花下长夜里，还有的被锁进一段永不落幕的轮回。",
+          "全站主要页面页脚统一新增「旅人手帐」入口，并补齐项目预览与各类弹窗的三语无障碍标注。"
+        ],
+        ja: [
+          "旅人手帳の奥に、番号の振られていない頁がいくつか静かに紛れ込んだらしい——あるものは一拍の惜しさに、あるものは鏡の前や音のない旋律に、あるものは闇夜の桜に、そしてあるものは終わらぬ輪廻にだけ応えるという。",
+          "主要ページのフッターに「旅人手帳」への共通入口を追加し、プレビューやモーダルの三言語アクセシビリティ表記を統一。"
+        ]
+      }
+    },
+    {
       version: "v1.17.1",
       date: "2026.12.16",
       type: "improve",
