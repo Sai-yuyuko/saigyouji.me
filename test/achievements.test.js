@@ -606,6 +606,8 @@ test("all main HTML pages include #journal-open footer entry and auto-localize i
 
   const btn = win.document.getElementById("journal-open");
   assert.equal(btn.textContent, "旅人手帐");
+  // Create an unread achievement regardless of the visitor's local hour.
+  win.SaigyoujiAchievements.track("bgm_play");
   assert.ok(btn.querySelector(".journal-unread-dot"), "unread dot should exist inside #journal-open");
 
   win.document.documentElement.lang = "ja";
