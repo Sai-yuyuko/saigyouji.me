@@ -648,7 +648,7 @@
       } else if (eventName === "game_exit") {
         deferring = false;
       } else if (eventName === "refuse_fate") {
-        if (isUnlocked("grievous_lady") && isUnlocked("fracture_ray")) {
+        if (isUnlocked("testify")) {
           addUnlock("last_moment");
         }
       } else if (eventName === "accept_arcaea") {

@@ -1768,7 +1768,7 @@
             "Light ........... FOUND",
             "Conflict ........ FOUND",
             "",
-            "All conditions satisfied.",
+            "[✓] All conditions satisfied.",
             "",
             "> Testify"
           ],
@@ -1778,10 +1778,12 @@
       }
       return {
         lines: [
+          "[!] Axiom of the End",
+          "",
           `Light ........... ${hasLight ? "FOUND" : "MISSING"}`,
           `Conflict ........ ${hasConflict ? "FOUND" : "MISSING"}`,
           "",
-          "Conditions not satisfied."
+          "The story is not yet complete."
         ],
         isError: false,
         empty: false

@@ -64,6 +64,7 @@
   text-align: center;
 }
 .rhythm .moon-art {
+  position: relative;
   margin: 0 calc(-1 * var(--edge));
   height: clamp(90px, 18vh, 136px);
   background: #30294d url("./moon.svg") center / cover;
@@ -71,6 +72,24 @@
   align-items: end;
   padding: 16px var(--edge);
 }
+.rhythm .results-shard {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  width: 9px;
+  height: 14px;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  background: linear-gradient(155deg, rgba(242, 184, 208, 0.85), rgba(221, 217, 245, 0.45));
+  opacity: 0.46;
+  pointer-events: none;
+  animation: rhythm-shard-glow 3.6s ease-in-out infinite;
+}
+.rhythm .results-shard[hidden] { display: none; }
+@keyframes rhythm-shard-glow {
+  0%, 100% { opacity: 0.28; transform: translateY(0) scale(0.95); }
+  50% { opacity: 0.72; transform: translateY(-2px) scale(1.06); }
+}
+.rhythm[data-reduced="true"] .results-shard { animation: none; opacity: 0.5; }
 .rhythm .moon-art span {
   font: 600 15px/1.4 var(--body);
   letter-spacing: .11em;

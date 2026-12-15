@@ -149,6 +149,8 @@ function mount(chart, lang, onExit) {
       if (timer) clearTimeout(timer);
     }
     fateTimer1 = fateTimer2 = fateSwapTimer = null;
+    const shard = find("#results-shard");
+    if (shard) shard.hidden = true;
     const btn = find("#fate-choice");
     if (btn) {
       btn.hidden = true;
@@ -249,7 +251,9 @@ function mount(chart, lang, onExit) {
     for (const grade of ["Perfect", "Good", "Miss"]) find("#" + grade).textContent = stats[grade];
     resetFateChoice();
     show("results", "#retry");
-    if (hasSecret("grievous_lady") && hasSecret("fracture_ray")) {
+    if (hasSecret("testify")) {
+      const shard = find("#results-shard");
+      if (shard && !hasSecret("last_eternity")) shard.hidden = false;
       const canEternity = hasSecret("last_moment") &&
         stats.score === 0 && stats.Perfect === 0 && stats.Good === 0 && stats.Miss === chart.notes.length;
       fateTimer1 = setTimeout(() => {

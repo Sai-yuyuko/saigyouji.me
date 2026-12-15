@@ -803,9 +803,9 @@
       id: "last_moment", series: "secret", secretSeries: "rhythm", icon: "converging_crystal",
       title: { en: "Last | Moment", zh: "Last | Moment", ja: "Last | Moment" },
       desc: {
-        en: "After unlocking Grievous Lady and Fracture Ray, finish Moonlit Steps, wait on the results screen, and choose Refuse Fate.",
-        zh: "解锁 Grievous Lady 与 Fracture Ray 后，完成一局《Moonlit Steps》，在结算页静候并选择 Refuse Fate。",
-        ja: "Grievous Lady と Fracture Ray を解除後、Moonlit Steps をクリアし、リザルト画面で待って Refuse Fate を選ぶ。"
+        en: "After unlocking Testify, finish Moonlit Steps, wait on the results screen, and choose Refuse Fate.",
+        zh: "解锁 Testify 后，完成一局《Moonlit Steps》，在结算页静候并选择 Refuse Fate。",
+        ja: "Testify を解除後、Moonlit Steps をクリアし、リザルト画面で待って Refuse Fate を選ぶ。"
       },
       flavor: {
         en: "Even if only for a fleeting moment, I still want to meet you once more.",

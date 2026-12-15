@@ -216,7 +216,7 @@ export function createDialog(lang, chart) {
       <button id="back">${c.setup}</button>
     </section>
     <section id="results" hidden>
-      <div class="moon-art"><span>${c.result}</span></div>
+      <div class="moon-art"><span>${c.result}</span><i id="results-shard" class="results-shard" aria-hidden="true" hidden></i></div>
       <div class="totals">
         <span>${c.score}<b id="total"></b></span>
         <span>${c.max}<b id="best"></b></span>

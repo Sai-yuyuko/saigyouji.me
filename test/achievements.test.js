@@ -974,7 +974,8 @@ test("hidden terminal commands performance and kronorium work outside help and a
   // Testify requires both Grievous Lady and Fracture Ray
   const engine = ACH.createEngine({ storage: ACH.createMemoryStorage(), data: DATA });
   const testifyBefore = await paletteMod.execTerminalLine("testify", { lang: "en", achievements: engine });
-  assert.ok(testifyBefore.lines.some((l) => l.includes("Conditions not satisfied")));
+  assert.ok(testifyBefore.lines.some((l) => l.includes("Axiom of the End")));
+  assert.ok(testifyBefore.lines.some((l) => l.includes("The story is not yet complete.")));
   assert.equal(engine.isUnlocked("testify"), false);
 
   engine.track("terminal_command", { command: "anomaly", theme: "dark" });
@@ -985,18 +986,17 @@ test("hidden terminal commands performance and kronorium work outside help and a
 
   engine.track("terminal_command", { command: "anomaly", theme: "light" });
   assert.equal(engine.isUnlocked("fracture_ray"), true);
+
+  // Refuse Fate must NOT unlock Last | Moment before Testify is unlocked
+  engine.track("refuse_fate");
+  assert.equal(engine.isUnlocked("last_moment"), false, "Last | Moment requires Testify first");
+
   const testifyAfter = await paletteMod.execTerminalLine("testify", { lang: "en", achievements: engine });
+  assert.ok(testifyAfter.lines.some((l) => l.includes("[✓] All conditions satisfied.")));
   assert.ok(testifyAfter.lines.some((l) => l.includes("> Testify")));
   assert.equal(engine.isUnlocked("testify"), true);
 
   // Last | Moment -> Last | Eternity prerequisite chain
-  const fresh = ACH.createEngine({ storage: ACH.createMemoryStorage(), data: DATA });
-  fresh.track("refuse_fate");
-  assert.equal(fresh.isUnlocked("last_moment"), false);
-  fresh.track("accept_arcaea");
-  assert.equal(fresh.isUnlocked("last_eternity"), false);
-
-  // engine already has both Grievous Lady and Fracture Ray unlocked
   engine.track("accept_arcaea");
   assert.equal(engine.isUnlocked("last_eternity"), false, "Last | Eternity requires Last | Moment first");
   engine.track("refuse_fate");
