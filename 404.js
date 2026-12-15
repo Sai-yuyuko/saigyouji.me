@@ -1,0 +1,437 @@
+(function () {
+  const PROMPT = "uuz@saigyouji:~$";
+  const MAX_PATH_LEN = 60;
+
+  const COPY = {
+    en: {
+      htmlLang: "en",
+      pageTitle: "404 · No such room in Hakugyokurou · saigyouji.me",
+      termTitle: "Hakugyokurou Terminal",
+      navHome: "Home",
+      navProjects: "Works",
+      navArcade: "Play",
+      navTravel: "Angya",
+      descParts: ["The path you followed doesn't exist in Hakugyokurou — try a command above or pick a destination below."],
+      homeBtn: "← Back to Home",
+      inputAria: "Terminal command input",
+      inputPlaceholder: "Type 'help' or 'cd works'…",
+      tryHint: "Try 'help' or press Ctrl+K",
+      tryHintTouch: "Tap a button below or type 'help'",
+      sudoReply: "No root here. Only sakura.",
+      helpLines: [
+        "Available commands:",
+        "  help              Show this help",
+        "  ls                List available pages",
+        "  cd <page>         Navigate to a page (e.g. cd works)",
+        "  home              Go to /",
+        "  works             Go to /projects.html",
+        "  play              Go to /arcade.html",
+        "  angya             Go to /travel.html",
+        "  colophon          Go to /colophon.html",
+        "  clear             Clear output"
+      ]
+    },
+    zh: {
+      htmlLang: "zh-CN",
+      pageTitle: "404 · 白玉楼里没有这个房间 · saigyouji.me",
+      termTitle: "白玉楼终端",
+      navHome: "主页",
+      navProjects: "作品",
+      navArcade: "音游",
+      navTravel: "全国行脚",
+      descParts: [
+        { nb: "你访问的路径不存在于白玉楼中——" },
+        { nb: "可以在上方终端输入命令，" },
+        { nb: "或直接点击下方按钮返回。" }
+      ],
+      homeBtn: "← 返回白玉楼主页",
+      inputAria: "终端输入",
+      inputPlaceholder: "输入 help 或 cd works…",
+      tryHint: "试试 help 或按 Ctrl+K",
+      tryHintTouch: "点下方按钮或输入 help",
+      sudoReply: "这里是白玉楼，没有 root，只有樱花。",
+      helpLines: [
+        "可用命令：",
+        "  help              查看命令列表",
+        "  ls                列出可访问页面",
+        "  cd <page>         跳转到对应页面（如 cd works）",
+        "  home              返回主页 /",
+        "  works             前往作品页 /projects.html",
+        "  play              前往音游页 /arcade.html",
+        "  angya             前往全国行脚 /travel.html",
+        "  colophon          查看关于本站 /colophon.html",
+        "  clear             清空终端输出"
+      ]
+    },
+    ja: {
+      htmlLang: "ja",
+      pageTitle: "404 · 白玉楼にその部屋はありません · saigyouji.me",
+      termTitle: "白玉楼ターミナル",
+      navHome: "ホーム",
+      navProjects: "制作物",
+      navArcade: "音ゲー",
+      navTravel: "全国行脚",
+      descParts: [
+        { nb: "お探しのパスは白玉楼に存在しません。" },
+        { nb: "上のターミナルでコマンドを入力するか、" },
+        { nb: "下のボタンから移動できます。" }
+      ],
+      homeBtn: "← ホームへ戻る",
+      inputAria: "ターミナル入力",
+      inputPlaceholder: "help または cd works を入力…",
+      tryHint: "help を入力するか、Ctrl+K を押してみてください",
+      tryHintTouch: "下のボタンをタップするか、help を入力してみてください",
+      sudoReply: "ここに root はありません。あるのは桜だけです。",
+      helpLines: [
+        "使用可能なコマンド：",
+        "  help              このヘルプを表示",
+        "  ls                移動先ページを一覧表示",
+        "  cd <page>         ページへ移動（例：cd works）",
+        "  home              ホーム / へ移動",
+        "  works             制作物 /projects.html へ移動",
+        "  play              音ゲー /arcade.html へ移動",
+        "  angya             全国行脚 /travel.html へ移動",
+        "  colophon          サイトについて /colophon.html へ移動",
+        "  clear             出力をクリア"
+      ]
+    }
+  };
+
+  const ROUTE_TARGETS = {
+    home: "/",
+    index: "/",
+    top: "/",
+    "~": "/",
+    "/": "/",
+    works: "/projects.html",
+    work: "/projects.html",
+    projects: "/projects.html",
+    project: "/projects.html",
+    repo: "/projects.html",
+    repos: "/projects.html",
+    code: "/projects.html",
+    play: "/arcade.html",
+    arcade: "/arcade.html",
+    game: "/arcade.html",
+    games: "/arcade.html",
+    rhythm: "/arcade.html",
+    music: "/arcade.html",
+    angya: "/travel.html",
+    travel: "/travel.html",
+    map: "/travel.html",
+    japan: "/travel.html",
+    trip: "/travel.html",
+    trips: "/travel.html",
+    colophon: "/colophon.html",
+    about: "/colophon.html",
+    credits: "/colophon.html",
+    privacy: "/colophon.html",
+    license: "/colophon.html"
+  };
+
+  function formatDisplayPath(rawPathname) {
+    const raw = typeof rawPathname === "string" && rawPathname ? rawPathname : "/";
+    let decoded = raw;
+    try {
+      decoded = decodeURIComponent(raw);
+    } catch (_) {
+      decoded = raw;
+    }
+    if (decoded.length > MAX_PATH_LEN) {
+      return decoded.slice(0, MAX_PATH_LEN) + "…";
+    }
+    return decoded;
+  }
+
+  function suggestRoute(rawPathname) {
+    const raw = typeof rawPathname === "string" ? rawPathname : "";
+    let decoded = raw;
+    try {
+      decoded = decodeURIComponent(raw);
+    } catch (_) {
+      decoded = raw;
+    }
+    const segment = decoded
+      .split("/")
+      .filter(Boolean)[0];
+    if (!segment) return null;
+    const key = segment
+      .toLowerCase()
+      .replace(/\.(html?|php|aspx?)$/, "");
+    return ROUTE_TARGETS[key] || null;
+  }
+
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem("saigyouji-theme");
+  if (savedTheme === "light" || savedTheme === "dark") {
+    root.setAttribute("data-theme", savedTheme);
+  }
+
+  const themeBtn = document.getElementById("theme-toggle");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("saigyouji-theme", next);
+    });
+  }
+
+  function detectLang() {
+    const saved = localStorage.getItem("saigyouji-lang");
+    if (saved && COPY[saved]) return saved;
+    const browser = (navigator.language || "").toLowerCase();
+    if (browser.startsWith("zh")) return "zh";
+    if (browser.startsWith("ja")) return "ja";
+    return "en";
+  }
+
+  let currentLang = detectLang();
+  const termCardEl = document.querySelector(".nf-terminal");
+  const logEl = document.getElementById("nf-term-log");
+  const inputEl = document.getElementById("nf-term-input");
+  const isCoarsePointer = Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  const displayPath = formatDisplayPath(window.location.pathname);
+  const suggestedTarget = suggestRoute(window.location.pathname);
+  const history = [];
+  let historyIdx = -1;
+
+  function getTryHint(loc) {
+    return isCoarsePointer ? loc.tryHintTouch : loc.tryHint;
+  }
+
+  function renderDesc(parts) {
+    const el = document.getElementById("nf-desc");
+    if (!el) return;
+    el.textContent = "";
+    parts.forEach((part) => {
+      if (typeof part === "string") {
+        el.appendChild(document.createTextNode(part));
+      } else if (part && part.nb) {
+        const span = document.createElement("span");
+        span.className = "nb";
+        span.textContent = part.nb;
+        el.appendChild(span);
+      }
+    });
+  }
+
+  function scrollLog() {
+    if (logEl) logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function appendLine(text, variant) {
+    if (!logEl) return null;
+    const div = document.createElement("div");
+    div.className = variant ? `term-line term-line--${variant}` : "term-line";
+    div.textContent = text;
+    logEl.appendChild(div);
+    scrollLog();
+    return div;
+  }
+
+  function appendCmdEcho(rawCmd) {
+    if (!logEl) return;
+    const row = document.createElement("div");
+    row.className = "term-line term-line--cmd";
+    const promptSpan = document.createElement("span");
+    promptSpan.className = "term-prompt";
+    promptSpan.textContent = PROMPT;
+    const cmdSpan = document.createElement("span");
+    cmdSpan.className = "term-cmd-text";
+    cmdSpan.textContent = ` ${rawCmd}`;
+    row.append(promptSpan, cmdSpan);
+    logEl.appendChild(row);
+    scrollLog();
+  }
+
+  function renderBanner() {
+    if (!logEl) return;
+    logEl.textContent = "";
+    appendCmdEcho(`cd ${displayPath}`);
+    appendLine(`bash: ${displayPath}: No such file or directory`, "error");
+
+    if (suggestedTarget) {
+      const hintRow = document.createElement("div");
+      hintRow.className = "term-line nf-term-hint";
+      const prefix = document.createTextNode("hint: did you mean ");
+      const link = document.createElement("a");
+      link.className = "nf-term-link";
+      link.href = suggestedTarget;
+      link.textContent = suggestedTarget;
+      const suffix = document.createTextNode(" ?");
+      hintRow.append(prefix, link, suffix);
+      logEl.appendChild(hintRow);
+    }
+
+    const loc = COPY[currentLang] || COPY.en;
+    const hintEl = appendLine(getTryHint(loc), "muted");
+    if (hintEl) hintEl.id = "nf-try-hint";
+    scrollLog();
+  }
+
+  function navigateTo(target) {
+    appendLine(`-> ${target}`, "muted");
+    window.location.href = target;
+  }
+
+  // Standalone mini command table (intentionally independent of palette.js)
+  const MINI_COMMANDS = {
+    help() {
+      const loc = COPY[currentLang] || COPY.en;
+      loc.helpLines.forEach((line) => appendLine(line));
+    },
+    "?"() {
+      MINI_COMMANDS.help();
+    },
+    ls() {
+      appendLine("home/   works/   play/   angya/   colophon/");
+    },
+    cd(arg) {
+      if (!arg) {
+        navigateTo("/");
+        return;
+      }
+      const cleaned = arg.replace(/^\/+|\/+$/g, "").toLowerCase().replace(/\.html?$/, "");
+      const target = ROUTE_TARGETS[arg.toLowerCase()] || ROUTE_TARGETS[cleaned];
+      if (target) {
+        navigateTo(target);
+      } else {
+        appendLine(`bash: cd: ${arg}: No such file or directory`, "error");
+      }
+    },
+    home() {
+      navigateTo("/");
+    },
+    works() {
+      navigateTo("/projects.html");
+    },
+    play() {
+      navigateTo("/arcade.html");
+    },
+    angya() {
+      navigateTo("/travel.html");
+    },
+    colophon() {
+      navigateTo("/colophon.html");
+    },
+    sudo() {
+      const loc = COPY[currentLang] || COPY.en;
+      appendLine(loc.sudoReply, "muted");
+    },
+    clear() {
+      if (logEl) logEl.textContent = "";
+    }
+  };
+
+  function runInput(raw) {
+    const trimmed = String(raw || "").trim();
+    if (!trimmed) return;
+    history.push(trimmed);
+    historyIdx = history.length;
+    appendCmdEcho(trimmed);
+
+    const parts = trimmed.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const arg = parts.slice(1).join(" ");
+    const handler = Object.prototype.hasOwnProperty.call(MINI_COMMANDS, cmd)
+      ? MINI_COMMANDS[cmd]
+      : null;
+
+    if (handler) {
+      handler(arg);
+    } else {
+      appendLine(`bash: ${parts[0]}: command not found`, "error");
+    }
+  }
+
+  function applyLang() {
+    const loc = COPY[currentLang] || COPY.en;
+    root.lang = loc.htmlLang;
+    document.title = loc.pageTitle;
+    const set = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    set("nf-term-title", loc.termTitle);
+    set("nav-home", loc.navHome);
+    set("nav-projects", loc.navProjects);
+    set("nav-arcade", loc.navArcade);
+    set("nav-travel", loc.navTravel);
+    renderDesc(loc.descParts);
+    set("nf-home", loc.homeBtn);
+    set("nf-projects", loc.navProjects);
+    set("nf-arcade", loc.navArcade);
+    set("nf-travel", loc.navTravel);
+
+    const tryHintEl = document.getElementById("nf-try-hint");
+    if (tryHintEl) tryHintEl.textContent = getTryHint(loc);
+
+    if (inputEl) {
+      inputEl.setAttribute("aria-label", loc.inputAria);
+      inputEl.placeholder = loc.inputPlaceholder;
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.lang === currentLang);
+    });
+  }
+
+  if (inputEl) {
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const val = inputEl.value;
+        inputEl.value = "";
+        runInput(val);
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        if (!history.length) return;
+        e.preventDefault();
+        historyIdx = Math.max(0, historyIdx - 1);
+        inputEl.value = history[historyIdx] || "";
+        return;
+      }
+      if (e.key === "ArrowDown") {
+        if (!history.length) return;
+        e.preventDefault();
+        historyIdx = Math.min(history.length, historyIdx + 1);
+        inputEl.value = history[historyIdx] || "";
+      }
+    });
+  }
+
+  if (termCardEl && inputEl) {
+    termCardEl.addEventListener("click", (e) => {
+      if (e.target && e.target.closest("a, button, input")) return;
+      const sel = window.getSelection ? String(window.getSelection()) : "";
+      if (!sel) inputEl.focus();
+    });
+  }
+
+  document.querySelectorAll("#nf-quick-row .term-quick-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const cmd = chip.dataset.cmd;
+      if (cmd) runInput(cmd);
+    });
+  });
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.lang;
+      if (!next || !COPY[next] || next === currentLang) return;
+      currentLang = next;
+      localStorage.setItem("saigyouji-lang", currentLang);
+      applyLang();
+    });
+  });
+
+  renderBanner();
+  applyLang();
+
+  // Auto-focus only on fine-pointer (desktop) devices so mobile keyboards don't pop up
+  if (inputEl && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
+    inputEl.focus();
+  }
+})();

@@ -97,6 +97,22 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.14.1",
+      date: "2026.12.15",
+      type: "improve",
+      items: {
+        en: [
+          "Extracted the last remaining inline scripts (404.js and colophon.js) and added a strict <meta> Content Security Policy across all 6 pages (blocking inline scripts/eval and restricting fonts, images, and API connections to explicit allowlists), verified by automated CI tests."
+        ],
+        zh: [
+          "抽离全站最后两处内联脚本（404.js 与 colophon.js），并在全部 6 个页面上线严格 <meta> 内容安全策略（CSP，禁止内联脚本与 eval，仅放行白名单域名），配套新增 CI 自动校验测试。"
+        ],
+        ja: [
+          "残っていたインラインスクリプト（404.js / colophon.js）を外部ファイルへ分離し、全6ページに厳格な <meta> Content Security Policy（インラインスクリプト・eval 禁止、明示的な許可リストのみ）を導入・CI テストを追加。"
+        ]
+      }
+    },
+    {
       version: "v1.14",
       date: "2026.12.15",
       type: "improve",

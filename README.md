@@ -30,6 +30,7 @@
 - [Cloudflare R2](https://developers.cloudflare.com/r2/) (`img.saigyouji.me`) hosts the travel photo albums (EXIF-stripped WebP images and thumbnails with immutable edge caching) so the Git repository stays lightweight.
 - [saigyouji-api](https://github.com/Sai-yuyuko/saigyouji-api) uses Cloudflare Workers and KV to provide live status, sync GitHub releases, count visits anonymously, and handle AI questions.
 - [japan-angya-map](https://github.com/Sai-yuyuko/japan-angya-map) packages the Angya map as a standalone template for anyone who wants to track their own travels.
+- All pages enforce a strict `<meta>` Content Security Policy (`script-src` without `'unsafe-inline'`, `font-src 'self'`, and explicit allowlists for R2, Workers, and verification assets), verified in CI.
 
 ## Development
 

@@ -9,13 +9,9 @@ const { formatRelativeTime, formatDeployedTime } = require("../palette.js");
 const rootDir = path.join(__dirname, "..");
 const paletteSource = fs.readFileSync(path.join(rootDir, "palette.js"), "utf8");
 const notFoundHtml = fs.readFileSync(path.join(rootDir, "404.html"), "utf8");
+const notFoundJs = fs.readFileSync(path.join(rootDir, "404.js"), "utf8");
 const colophonHtml = fs.readFileSync(path.join(rootDir, "colophon.html"), "utf8");
-
-function extractInlineScript(html) {
-  const matches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-  assert.ok(matches.length > 0, "expected at least one inline <script>");
-  return matches[matches.length - 1][1];
-}
+const colophonJs = fs.readFileSync(path.join(rootDir, "colophon.js"), "utf8");
 
 function mount404(t, { url = "https://saigyouji.me/missing?q=1#top", lang = "en", finePointer = false, coarsePointer = false } = {}) {
   const window = new Window({
@@ -32,8 +28,7 @@ function mount404(t, { url = "https://saigyouji.me/missing?q=1#top", lang = "en"
     addListener() {},
     removeListener() {}
   });
-  const inlineCode = extractInlineScript(notFoundHtml);
-  vm.runInNewContext(inlineCode, {
+  vm.runInNewContext(notFoundJs, {
     window,
     document: window.document,
     localStorage: window.localStorage,
@@ -68,8 +63,7 @@ function mountColophon(t, { lang = "en", fetchImpl } = {}) {
     fetch: fetchImpl
   });
 
-  const inlineCode = extractInlineScript(colophonHtml);
-  vm.runInNewContext(inlineCode, {
+  vm.runInNewContext(colophonJs, {
     window,
     document: window.document,
     localStorage: window.localStorage,
@@ -82,6 +76,15 @@ function mountColophon(t, { lang = "en", fetchImpl } = {}) {
   });
   return window;
 }
+
+test("no HTML page contains inline <script> blocks or inline on*= event handlers", () => {
+  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "colophon.html", "404.html"];
+  for (const file of htmlFiles) {
+    const html = fs.readFileSync(path.join(rootDir, file), "utf8");
+    assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)/i, `${file} should not contain inline <script>`);
+    assert.doesNotMatch(html, /\bon[a-z]+\s*=/i, `${file} should not contain inline event handlers`);
+  }
+});
 
 test("404.html uses absolute paths and noindex meta", () => {
   assert.match(notFoundHtml, /<meta name="robots" content="noindex"\s*\/>/);
@@ -213,4 +216,23 @@ test("colophon keeps API build info hidden silently on fetch failure", async (t)
   const meta = win.document.getElementById("api-build-info");
   assert.equal(meta.hidden, true);
   assert.equal(meta.textContent, "");
+});
+
+test("every HTML page defines a strict <meta> CSP without unsafe-inline script-src", () => {
+  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "colophon.html", "404.html"];
+  for (const file of htmlFiles) {
+    const html = fs.readFileSync(path.join(rootDir, file), "utf8");
+    const match = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);
+    assert.ok(match, `${file} missing Content-Security-Policy meta tag`);
+    const csp = match[1];
+    assert.match(csp, /\bdefault-src\s+'self'/);
+    assert.match(csp, /\bfont-src\s+'self'/);
+    assert.match(csp, /\bobject-src\s+'none'/);
+    assert.match(csp, /\bbase-uri\s+'self'/);
+    assert.match(csp, /\bform-action\s+'self'/);
+    const scriptSrc = csp.match(/\bscript-src\s+([^;]+)/);
+    assert.ok(scriptSrc, `${file} missing script-src`);
+    assert.doesNotMatch(scriptSrc[1], /'unsafe-inline'|'unsafe-eval'/);
+    assert.doesNotMatch(csp, /frame-ancestors|report-uri|fonts\.googleapis\.com|fonts\.gstatic\.com/);
+  }
 });
