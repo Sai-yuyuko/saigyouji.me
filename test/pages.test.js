@@ -684,6 +684,7 @@ test("config.js defines trilingual seasonal welcomes and app.js updates #profile
     assert.ok(loc && typeof loc.bio === "string" && loc.bio.length > 0, `missing bio for ${lang}`);
     for (const s of ["spring", "summer", "autumn", "winter"]) {
       assert.ok(loc.seasonWelcomes && typeof loc.seasonWelcomes[s] === "string" && loc.seasonWelcomes[s].length > 0, `missing ${lang}.${s} welcome`);
+      assert.ok(loc.seasonStatus && typeof loc.seasonStatus[s] === "string" && loc.seasonStatus[s].length > 0, `missing ${lang}.${s} status`);
     }
   }
 
@@ -711,17 +712,22 @@ test("config.js defines trilingual seasonal welcomes and app.js updates #profile
 
   const bioEl = win.document.getElementById("profile-bio");
   const welcomeEl = win.document.getElementById("profile-season-welcome");
+  const statusEl = win.document.getElementById("profile-status");
   assert.ok(!bioEl.textContent.includes("热咖啡"));
   assert.equal(welcomeEl.hidden, false);
   assert.ok(welcomeEl.querySelector("svg"));
   assert.ok(welcomeEl.textContent.includes("热咖啡"));
+  assert.equal(statusEl.textContent, "在白玉楼赏雪中");
 
   win.SiteCore.setSeason("autumn");
   assert.ok(welcomeEl.textContent.includes("热茶"));
+  assert.equal(statusEl.textContent, "在白玉楼赏枫中");
 
   win.document.querySelector('.lang-btn[data-lang="ja"]').click();
   assert.ok(welcomeEl.textContent.includes("温かいお茶"));
+  assert.equal(statusEl.textContent, "白玉楼で紅葉狩り中");
 
   win.SiteCore.setSeason("summer");
   assert.ok(welcomeEl.textContent.includes("蛍"));
+  assert.equal(statusEl.textContent, "白玉楼で夕涼み中");
 });

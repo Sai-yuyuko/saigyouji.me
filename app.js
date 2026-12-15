@@ -77,19 +77,35 @@
     return `♪ ${label}`;
   }
 
+  function getActiveSeason() {
+    if (window.SiteCore && typeof window.SiteCore.getSeasonState === "function") {
+      return window.SiteCore.getSeasonState().season;
+    }
+    return document.documentElement.getAttribute("data-season") || "spring";
+  }
+
+  function getIdleStatusText(loc) {
+    const seasonal = loc && loc.seasonStatus;
+    if (seasonal) {
+      const season = getActiveSeason();
+      return seasonal[season] || seasonal.spring || loc.statusText || "";
+    }
+    return (loc && loc.statusText) || "";
+  }
+
   function applyStatusPill() {
     const loc = getLocale();
     const pill = document.querySelector(".status-pill");
     const presets = cfg.statusPresets || {};
     const entry = livePreset && presets[livePreset];
-    let text = loc.statusText;
+    let text = getIdleStatusText(loc);
     let isLive = false;
 
     const ring = document.querySelector(".avatar-ring");
     let ringMode = "idle";
 
     if (entry) {
-      text = entry[currentLang] || entry.en || loc.statusText;
+      text = entry[currentLang] || entry.en || text;
       isLive = true;
       ringMode = (livePreset === "vrchat" || livePreset === "rhythm") ? "gaming" : "manual";
     } else if (liveGame) {
@@ -305,9 +321,7 @@
     if (!welcomeEl) return;
 
     const welcomes = (loc && loc.seasonWelcomes) || null;
-    const season = (window.SiteCore && typeof window.SiteCore.getSeasonState === "function")
-      ? window.SiteCore.getSeasonState().season
-      : (document.documentElement.getAttribute("data-season") || "spring");
+    const season = getActiveSeason();
     const welcome = welcomes && (welcomes[season] || welcomes.spring || "");
 
     if (!welcome) {
@@ -856,11 +870,13 @@
       },
       onSeasonChange: () => {
         renderBio(getLocale());
+        applyStatusPill();
       }
     });
   } else {
     window.addEventListener("saigyouji:season-change", () => {
       renderBio(getLocale());
+      applyStatusPill();
     });
   }
 })();

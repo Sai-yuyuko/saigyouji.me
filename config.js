@@ -97,6 +97,25 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.16.1",
+      date: "2026.12.15",
+      type: "improve",
+      items: {
+        en: [
+          "Synced the idle homepage status pill with the Four Seasons theme (while preserving Manual > Steam > ListenBrainz > Seasonal Idle priority).",
+          "Refreshed the trilingual homepage Bio with a separate seasonal welcome line & linear SVG icon, and decoupled Dark/Light theme labels in the terminal & command palette."
+        ],
+        zh: [
+          "首页空闲状态栏同步接入四季文案（严格保留 手动预设 > Steam > ListenBrainz > 四季空闲 的优先级）。",
+          "更新三语首页 Bio 并拆出独立的季节欢迎语与线性图标，同时解耦终端与命令面板中的暗色 / 亮色主题命名。"
+        ],
+        ja: [
+          "トップページの待機ステータスを四季テーマと連動（手動＞Steam＞ListenBrainz＞四季デフォルトの優先度を維持）。",
+          "三言語のプロフィール Bio を刷新して季節ごとの挨拶行とアイコンを分離し、ターミナル・コマンドパレットのダーク／ライト表記を統一。"
+        ]
+      }
+    },
+    {
       version: "v1.16",
       date: "2026.12.15",
       type: "new",
@@ -505,7 +524,13 @@ window.SITE_CONFIG = {
       navArcade: "Play",
       navTravel: "Angya",
       name: "Saigyouji UUZ",
-      statusText: "Wandering under sakura",
+      statusText: "Admiring sakura at Hakugyokurou",
+      seasonStatus: {
+        spring: "Admiring sakura at Hakugyokurou",
+        summer: "Enjoying the summer breeze",
+        autumn: "Admiring the autumn leaves",
+        winter: "Watching the snowfall"
+      },
       bio: "Hi, I'm UUZ! I enjoy coding, tinkering with Unity, and capturing scenery in VRChat and the real world. A Touhou and rhythm game enthusiast, I'm slowly exploring all 47 prefectures of Japan. In my downtime, you'll find me brewing coffee or experimenting in the kitchen.",
       seasonWelcomes: {
         spring: "The sakura are in bloom — make yourself at home in Hakugyokurou!",
@@ -611,6 +636,12 @@ window.SITE_CONFIG = {
       navTravel: "全国行脚",
       name: "Saigyouji UUZ",
       statusText: "在白玉楼赏樱中",
+      seasonStatus: {
+        spring: "在白玉楼赏樱中",
+        summer: "在白玉楼纳凉中",
+        autumn: "在白玉楼赏枫中",
+        winter: "在白玉楼赏雪中"
+      },
       bio: "你好，我是 UUZ！喜欢写代码、折腾 Unity，也喜欢在 VRChat 与现实世界里记录风景。东方和音游爱好者，正在慢慢点亮日本的 47 个都道府县。闲暇时煮煮咖啡、研究料理。",
       seasonWelcomes: {
         spring: "樱花正好，欢迎来白玉楼坐坐！",
@@ -715,7 +746,13 @@ window.SITE_CONFIG = {
       navArcade: "音ゲー",
       navTravel: "全国行脚",
       name: "Saigyouji UUZ",
-      statusText: "白玉楼で夜桜見物中",
+      statusText: "白玉楼でお花見中",
+      seasonStatus: {
+        spring: "白玉楼でお花見中",
+        summer: "白玉楼で夕涼み中",
+        autumn: "白玉楼で紅葉狩り中",
+        winter: "白玉楼で雪見中"
+      },
       bio: "こんにちは、UUZ です！コードを書いたり、Unity を触ったり、VRChat や現実の世界で風景を撮ったりしています。東方と音ゲーが好きで、のんびり全国47都道府県を行脚中。暇なときはコーヒーを淹れたり、料理を研究したりしています。",
       seasonWelcomes: {
         spring: "桜が見頃です。白玉楼でごゆっくりどうぞ！",
