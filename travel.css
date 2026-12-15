@@ -9,6 +9,13 @@
   --angya-gold-hover: #ffe082;
   --angya-gold-soft: rgba(246, 199, 88, 0.16);
   --angya-gold-glow: rgba(246, 199, 88, 0.42);
+  --angya-wishlist: rgba(158, 197, 248, 0.34);
+  --angya-wishlist-hover: rgba(158, 197, 248, 0.48);
+  --angya-wishlist-stroke: #a9d1ff;
+  --angya-wishlist-glow: rgba(158, 197, 248, 0.42);
+  --angya-wishlist-badge: #9ec5f8;
+  --angya-wishlist-soft: rgba(158, 197, 248, 0.15);
+  --angya-wishlist-selected: rgba(245, 169, 199, 0.34);
   --map-unvisited: rgba(154, 142, 192, 0.15);
   --map-unvisited-hover: rgba(245, 169, 199, 0.28);
   --map-stroke: rgba(244, 195, 220, 0.28);
@@ -19,6 +26,13 @@
   --angya-gold-hover: #f2b738;
   --angya-gold-soft: rgba(224, 159, 31, 0.14);
   --angya-gold-glow: rgba(224, 159, 31, 0.34);
+  --angya-wishlist: rgba(42, 114, 212, 0.28);
+  --angya-wishlist-hover: rgba(42, 114, 212, 0.4);
+  --angya-wishlist-stroke: #1e5cb3;
+  --angya-wishlist-glow: rgba(30, 92, 179, 0.28);
+  --angya-wishlist-badge: #1e549f;
+  --angya-wishlist-soft: rgba(36, 96, 176, 0.12);
+  --angya-wishlist-selected: rgba(184, 60, 114, 0.26);
   --map-unvisited: rgba(120, 102, 150, 0.14);
   --map-unvisited-hover: rgba(184, 60, 114, 0.22);
   --map-stroke: rgba(98, 76, 128, 0.28);
@@ -137,17 +151,37 @@
 .map-legend {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
   font-size: 0.76rem;
   color: var(--text-muted);
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+}
+
+.map-legend-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.map-legend-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .legend-item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.legend-item[hidden] {
+  display: none;
 }
 
 .legend-dot {
@@ -161,10 +195,20 @@
   box-shadow: 0 0 8px var(--angya-gold-glow);
 }
 
+.legend-dot--wishlist {
+  background: var(--angya-wishlist);
+  border: 1.6px dashed var(--angya-wishlist-stroke);
+  box-shadow: 0 0 6px var(--angya-wishlist-glow);
+}
+
 .legend-dot--selected {
-  background: var(--angya-gold);
-  border: 1.8px solid var(--sakura);
+  background: rgba(245, 169, 199, 0.18);
+  border: 2px solid var(--sakura);
   box-shadow: 0 0 8px rgba(245, 169, 199, 0.55);
+}
+
+[data-theme="light"] .legend-dot--selected {
+  background: rgba(184, 60, 114, 0.14);
 }
 
 .legend-dot--empty {
@@ -223,10 +267,35 @@
   fill: var(--angya-gold-hover);
 }
 
+.map-stage .prefecture.is-wishlist polygon,
+.map-stage .prefecture.is-wishlist path {
+  fill: var(--angya-wishlist);
+  stroke: var(--angya-wishlist-stroke);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 2.5;
+}
+
+.map-stage .prefecture.is-wishlist {
+  filter: drop-shadow(0 0 3px var(--angya-wishlist-glow));
+}
+
+.map-stage .prefecture.is-wishlist:hover polygon,
+.map-stage .prefecture.is-wishlist:hover path {
+  fill: var(--angya-wishlist-hover);
+}
+
 .map-stage .prefecture.is-selected polygon,
 .map-stage .prefecture.is-selected path {
   stroke: var(--sakura);
   stroke-width: 1.8;
+}
+
+.map-stage .prefecture.is-wishlist.is-selected polygon,
+.map-stage .prefecture.is-wishlist.is-selected path {
+  fill: var(--angya-wishlist-selected);
+  stroke: var(--sakura);
+  stroke-width: 1.8;
+  stroke-dasharray: 3.5 2.5;
 }
 
 .map-stage .prefecture.is-selected {
@@ -269,6 +338,10 @@
   font-weight: 600;
 }
 
+.map-tooltip-badge--wishlist {
+  color: var(--angya-wishlist-badge);
+}
+
 /* Detail & Right Column Stack */
 .detail-column {
   display: flex;
@@ -278,9 +351,37 @@
 
 .detail-card {
   padding: 22px;
-  height: 100%;
+  height: auto;
+  align-self: start;
   display: flex;
   flex-direction: column;
+}
+
+@media (min-width: 821px) {
+  body {
+    overflow-x: clip;
+  }
+
+  .detail-card {
+    position: sticky;
+    top: 86px;
+  }
+}
+
+.detail-unvisited-footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.detail-region-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
 }
 
 .region-card {
@@ -358,6 +459,12 @@
   color: var(--angya-gold);
   background: var(--angya-gold-soft);
   border: 1px solid rgba(246, 199, 88, 0.4);
+}
+
+.detail-badge--wishlist {
+  color: var(--angya-wishlist-badge);
+  background: var(--angya-wishlist-soft);
+  border: 1px dashed var(--angya-wishlist-stroke);
 }
 
 .detail-badge--unvisited {
@@ -727,26 +834,58 @@
   transform: translateY(-1px);
 }
 
-/* Subtle Share Card Trigger & Preview Modal */
+/* Map Action Buttons (Random + Share Card) & Preview Modal */
+.map-action-btn,
 .share-card-trigger {
-  margin-left: auto;
-  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-hover);
   color: var(--text-secondary);
   font-family: inherit;
   font-size: 0.76rem;
+  line-height: 1.2;
   cursor: pointer;
   transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 }
 
+.map-action-icon {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.map-action-btn:hover,
+.map-action-btn:focus-visible,
 .share-card-trigger:hover,
 .share-card-trigger:focus-visible {
   outline: none;
   border-color: var(--angya-gold);
   color: var(--angya-gold);
   background: var(--angya-gold-soft);
+}
+
+@media (max-width: 640px) {
+  .map-legend {
+    gap: 10px 12px;
+  }
+
+  .map-legend-actions {
+    width: 100%;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .map-action-btn,
+  .share-card-trigger {
+    min-height: 44px;
+    padding: 0 14px;
+  }
 }
 
 .share-backdrop {

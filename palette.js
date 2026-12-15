@@ -696,35 +696,41 @@
     return String(n).padStart(2, "0");
   }
 
-  function formatDeployedTime(isoStr, lang = "en", nowMs = Date.now()) {
+  function formatRelativeTime(isoStr, lang = "en", nowMs = Date.now()) {
     const ts = Date.parse(isoStr);
-    if (!Number.isFinite(ts)) return String(isoStr);
-    const d = new Date(ts);
-    const utcStr = `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())} UTC`;
+    if (!Number.isFinite(ts)) return "";
     const diffMs = Math.max(0, nowMs - ts);
     const mins = Math.floor(diffMs / 60000);
     const hours = Math.floor(diffMs / 3600000);
     const days = Math.floor(diffMs / 86400000);
 
-    let rel;
     if (lang === "zh") {
-      if (mins < 1) rel = "刚刚";
-      else if (mins < 60) rel = `约 ${mins} 分钟前`;
-      else if (hours < 48) rel = `约 ${hours} 小时前`;
-      else rel = `约 ${days} 天前`;
-      return `${utcStr}（${rel}）`;
+      if (mins < 1) return "刚刚";
+      if (mins < 60) return `约 ${mins} 分钟前`;
+      if (hours < 48) return `约 ${hours} 小时前`;
+      return `约 ${days} 天前`;
     }
     if (lang === "ja") {
-      if (mins < 1) rel = "たった今";
-      else if (mins < 60) rel = `約 ${mins} 分前`;
-      else if (hours < 48) rel = `約 ${hours} 時間前`;
-      else rel = `約 ${days} 日前`;
+      if (mins < 1) return "たった今";
+      if (mins < 60) return `約 ${mins} 分前`;
+      if (hours < 48) return `約 ${hours} 時間前`;
+      return `約 ${days} 日前`;
+    }
+    if (mins < 1) return "just now";
+    if (mins < 60) return `~${mins}m ago`;
+    if (hours < 48) return `~${hours}h ago`;
+    return `~${days}d ago`;
+  }
+
+  function formatDeployedTime(isoStr, lang = "en", nowMs = Date.now()) {
+    const ts = Date.parse(isoStr);
+    if (!Number.isFinite(ts)) return String(isoStr);
+    const d = new Date(ts);
+    const utcStr = `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())} UTC`;
+    const rel = formatRelativeTime(isoStr, lang, nowMs);
+    if (lang === "zh" || lang === "ja") {
       return `${utcStr}（${rel}）`;
     }
-    if (mins < 1) rel = "just now";
-    else if (mins < 60) rel = `~${mins}m ago`;
-    else if (hours < 48) rel = `~${hours}h ago`;
-    else rel = `~${days}d ago`;
     return `${utcStr} (${rel})`;
   }
 
@@ -1412,6 +1418,7 @@
       TERMINAL_ANGYA_CLEARED_FALLBACK,
       TERMINAL_VIRTUAL_FILES,
       SUDO_LINES,
+      formatRelativeTime,
       formatDeployedTime,
       formatSiteUptime,
       parseTerminalLine,
@@ -1422,6 +1429,10 @@
   }
   if (!isBrowser) return;
 
+  window.SaiUtil = Object.assign(window.SaiUtil || {}, {
+    formatRelativeTime,
+    formatDeployedTime
+  });
   window.__matchCommands = matchCommands;
 
   let prevBodyPaddingRight = "";

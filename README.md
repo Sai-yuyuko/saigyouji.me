@@ -13,8 +13,8 @@
 | [Home](https://saigyouji.me/) | My profile, contact links, a mini music player, and the site changelog. |
 | [Works](https://saigyouji.me/projects.html) | VRChat tools, computer vision experiments, and web projects with tag filters and GitHub release links. |
 | [Play](https://saigyouji.me/arcade.html) | My rhythm game journey since 2020, from mobile and arcade games to home controllers and VR. |
-| [Angya](https://saigyouji.me/travel.html) | Follow my travels across Japan (全国行脚) on an interactive map of all 47 prefectures, with regional progress, trilingual travel notes, and curated photo albums with a full-screen lightbox. |
-| [Colophon](https://saigyouji.me/colophon.html) | How the site works, its design influences, asset credits, and privacy notes. |
+| [Angya](https://saigyouji.me/travel.html) | Follow my travels across Japan (全国行脚) on an interactive map of all 47 prefectures, with regional progress, wishlist markers, a random unvisited prefecture picker, trilingual travel notes, and curated photo albums with a full-screen lightbox. |
+| [Colophon](https://saigyouji.me/colophon.html) | How the site works, live API build metadata, design influences, asset credits, and privacy notes. |
 
 ## Features
 

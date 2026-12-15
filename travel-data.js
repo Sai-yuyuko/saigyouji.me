@@ -301,6 +301,19 @@ window.TRAVEL_DATA = {
     }
   },
 
+  // Wishlist prefectures (optional, kept separate from `visited` so 14/47 stats & share cards stay untouched).
+  // Only record why you want to go — never include planned dates or itineraries.
+  // Example: 1: { note: { en: "...", zh: "...", ja: "..." } }
+  wishlist: {
+    4: {
+      note: {
+        en: "Hoping to visit Sendai one day — follow the footsteps of Lu Xun at Tohoku University's Katahira campus, and take a quiet stroll along the tree-lined streets by the Hirose River.",
+        zh: "想去仙台走走——沿着《藤野先生》里的记忆去看看东北大学片平校区的鲁迅阶梯教室，再在广濑川畔的林荫道慢慢散步。",
+        ja: "いつか仙台を訪れてみたい——『藤野先生』の記憶をたどって東北大学片平キャンパスの魯迅階段教室を訪ね、広瀬川沿いの並木道をゆっくり歩いてみたい。"
+      }
+    }
+  },
+
   i18n: {
     en: {
       siteTitle: "Angya Map · Hakugyokurou",
@@ -313,15 +326,22 @@ window.TRAVEL_DATA = {
       subtitle: "Gold regions mark prefectures visited. Click any region to inspect notes and photo albums.",
       progressLabel: "PREFECTURES CLEARED",
       visitedBadge: "CLEARED",
+      wishlistBadge: "WISHLIST",
       unvisitedBadge: "NOT YET",
       selectPrompt: "Click a prefecture on the map to view its memory card and photo collection.",
       noPhotosVisited: "Visited! Drop photos into assets/travel/ and list them in travel-data.js to build this album.",
+      noNoteWishlist: "On the wishlist — hoping to visit someday.",
       noPhotosUnvisited: "Not visited yet — waiting for a future trip!",
       visitedListTitle: "Cleared Regions",
       regionsTitle: "Regional Progress",
       legendVisited: "Visited",
+      legendWishlist: "Wishlist",
       legendSelected: "Selected",
       legendUnvisited: "Unvisited",
+      randomBtn: "Random",
+      randomAllCleared: "All 47 prefectures cleared!",
+      regionProgressShort: "{region} · {done}/{total} cleared",
+      pickAnotherBtn: "Pick another",
       shareBtn: "Share Card",
       shareModalTitle: "Generate Share Card",
       shareDark: "Midnight",
@@ -344,15 +364,22 @@ window.TRAVEL_DATA = {
       subtitle: "亮金色区域代表已去过的都道府县，点击地图上的任意地区即可查看打卡记录与照片合集。",
       progressLabel: "行脚进度",
       visitedBadge: "已行脚",
+      wishlistBadge: "想去",
       unvisitedBadge: "未踏足",
       selectPrompt: "点击地图上的任意都道府县，查看当地的打卡小记与照片合集。",
       noPhotosVisited: "已点亮该地区！以后把旅行照片放进 assets/travel/ 并在 travel-data.js 里填入路径即可展示合集。",
+      noNoteWishlist: "已加入想去清单——总有一天去看看！",
       noPhotosUnvisited: "尚未踏足此地——留待下一次出发！",
       visitedListTitle: "已点亮地区",
       regionsTitle: "各区域行脚进度",
       legendVisited: "已去过",
+      legendWishlist: "想去",
       legendSelected: "当前选中",
       legendUnvisited: "未去过",
+      randomBtn: "随机一县",
+      randomAllCleared: "47 个都道府县已全部点亮！",
+      regionProgressShort: "{region} · 已去过 {done}/{total}",
+      pickAnotherBtn: "再抽一个",
       shareBtn: "生成分享图",
       shareModalTitle: "生成全国行脚分享图",
       shareDark: "夜樱深色",
@@ -375,15 +402,22 @@ window.TRAVEL_DATA = {
       subtitle: "ゴールドに光るエリアが訪問済みの都道府県です。クリックすると記録や写真アルバムが表示されます。",
       progressLabel: "行脚達成度",
       visitedBadge: "行脚済",
+      wishlistBadge: "行きたい",
       unvisitedBadge: "未訪問",
       selectPrompt: "地図上の都道府県をクリックすると、記録と写真アルバムが表示されます。",
       noPhotosVisited: "訪問済み！assets/travel/ に写真を入れて travel-data.js に追記するとアルバムが表示されます。",
+      noNoteWishlist: "行きたいリスト入り——いつか訪れてみたい場所！",
       noPhotosUnvisited: "まだ未訪問のエリア——次の旅のお楽しみ！",
       visitedListTitle: "訪問済みエリア",
       regionsTitle: "エリア別達成度",
       legendVisited: "訪問済",
+      legendWishlist: "行きたい",
       legendSelected: "選択中",
       legendUnvisited: "未訪問",
+      randomBtn: "ランダム",
+      randomAllCleared: "47都道府県すべて制覇済み！",
+      regionProgressShort: "{region} · {done}/{total} 訪問済",
+      pickAnotherBtn: "もう一度引く",
       shareBtn: "シェア画像",
       shareModalTitle: "全国行脚シェア画像",
       shareDark: "夜桜ダーク",

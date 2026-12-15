@@ -97,6 +97,29 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.13",
+      date: "2026.12.15",
+      type: "new",
+      link: { url: "./travel.html", label: { en: "Open Angya →", zh: "逛逛全国行脚 →", ja: "全国行脚へ →" } },
+      items: {
+        en: [
+          "Redesigned the 404 page as a standalone Hakugyokurou Terminal with mini navigation commands and automatic route suggestions for common mistyped paths.",
+          "Added live backend API build info (commit hash & relative deploy time from /version) to the Colophon architecture card.",
+          "Added a Wishlist state (dashed cerulean highlight), a Random unvisited prefecture picker, and a desktop sticky detail card to the Nationwide Angya map."
+        ],
+        zh: [
+          "404 页面升级为独立「白玉楼终端」风格，支持轻量跳转命令与常见误拼路径自动猜想提示。",
+          "Colophon「技术栈与基础设施」卡片底部接入后端 /version 实时构建信息（commit 外链与相对部署时间）。",
+          "全国行脚地图新增「想去」状态（淡天蓝虚线描边）、未去过地区「随机一县」抽取与宽屏详情卡吸顶跟随。"
+        ],
+        ja: [
+          "404 ページを独立した「白玉楼ターミナル」風に刷新し、ミニ移動コマンドとよくある入力ミスURLの候補提示を追加。",
+          "Colophon の技術構成カードにバックエンド /version のライブビルド情報（コミットリンクと相対デプロイ時刻）を表示。",
+          "全国行脚マップに「行きたい」状態（破線ハイライト）、未訪問の「ランダム」抽選、ワイド画面での詳細カード追従を追加。"
+        ]
+      }
+    },
+    {
       version: "v1.12",
       date: "2026.12.15",
       type: "new",

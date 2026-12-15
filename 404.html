@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>404 · saigyouji.me</title>
+  <title>404 · No such room in Hakugyokurou · saigyouji.me</title>
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#f5a9c7" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=10" />
@@ -12,47 +12,125 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css?v=66" />
   <style>
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      width: min(760px, 100%);
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        width: calc(100% - 24px);
+      }
+    }
+
     .not-found-wrap {
-      min-height: calc(100vh - 120px);
+      flex: 1 1 auto;
+      min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 40px 20px 64px;
+      padding: 24px 20px 32px;
+      box-sizing: border-box;
     }
 
-    .not-found-card {
+    .not-found-shell {
       width: 100%;
-      max-width: 560px;
-      text-align: center;
-      padding: 44px 32px 38px;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
-    .not-found-code {
-      font-family: "GeosansLight", "Exo-Light", "Inter", sans-serif;
-      font-size: clamp(4.2rem, 14vw, 6.4rem);
-      font-weight: 300;
-      line-height: 1;
+    .nf-terminal {
+      max-height: none;
+      box-shadow: 0 20px 52px rgba(4, 2, 12, 0.45);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    [data-theme="light"] .nf-terminal {
+      box-shadow: 0 18px 44px rgba(145, 72, 108, 0.14);
+    }
+
+    .nf-terminal:focus-within {
+      border-color: rgba(245, 169, 199, 0.58);
+      box-shadow: 0 20px 52px rgba(4, 2, 12, 0.48), 0 0 0 1px rgba(245, 169, 199, 0.2);
+    }
+
+    [data-theme="light"] .nf-terminal:focus-within {
+      border-color: rgba(184, 60, 114, 0.52);
+      box-shadow: 0 18px 44px rgba(145, 72, 108, 0.16), 0 0 0 1px rgba(184, 60, 114, 0.16);
+    }
+
+    .nf-terminal .term-log {
+      min-height: 0;
+      max-height: 44vh;
+      padding: 14px 16px 12px;
+    }
+
+    .nf-terminal .term-input {
+      caret-color: var(--sakura);
+    }
+
+    .nf-status-badge {
+      font-size: 0.72rem;
       letter-spacing: 0.08em;
-      margin: 10px 0 14px;
-      background: linear-gradient(135deg, var(--sakura), var(--cerulean));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 169, 199, 0.35);
+      color: var(--sakura);
+      background: rgba(245, 169, 199, 0.08);
+      flex-shrink: 0;
     }
 
-    .not-found-title {
-      font-size: 1.35rem;
-      font-weight: 500;
-      margin: 0 0 12px;
-      color: var(--text);
+    [data-theme="light"] .nf-status-badge {
+      border-color: rgba(184, 60, 114, 0.35);
+      background: rgba(184, 60, 114, 0.08);
+    }
+
+    .nf-term-link {
+      color: var(--cerulean);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(158, 197, 248, 0.45);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nf-term-link:hover,
+    .nf-term-link:focus-visible {
+      color: var(--sakura);
+      border-bottom-color: var(--sakura);
+      outline: none;
+    }
+
+    .nf-term-hint {
+      color: var(--cerulean);
+    }
+
+    .nf-footer-card {
+      text-align: center;
+      padding: 18px 20px;
     }
 
     .not-found-desc {
-      margin: 0 auto 28px;
-      max-width: 44ch;
+      margin: 0 auto 14px;
+      max-width: 48ch;
       color: var(--text-muted);
-      line-height: 1.7;
-      font-size: 0.95rem;
+      line-height: 1.65;
+      font-size: 0.9rem;
+    }
+
+    .nb {
+      white-space: nowrap;
+    }
+
+    @media (max-width: 420px) {
+      .nb {
+        white-space: normal;
+      }
     }
 
     .not-found-actions {
@@ -66,14 +144,14 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 9px 18px;
+      padding: 8px 16px;
       border-radius: 999px;
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 500;
       border: 1px solid var(--border);
       background: var(--card-bg);
-      color: var(--text);
+      color: var(--text-primary);
       transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
     }
 
@@ -91,6 +169,16 @@
     [data-theme="light"] .nf-btn--primary {
       background: rgba(217, 108, 152, 0.14);
       border-color: rgba(217, 108, 152, 0.45);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nf-btn,
+      .nf-terminal {
+        transition: none;
+      }
+      .nf-btn:hover {
+        transform: none;
+      }
     }
   </style>
 </head>
@@ -128,59 +216,218 @@
   </header>
 
   <main class="not-found-wrap">
-    <section class="card not-found-card" aria-labelledby="nf-title">
-      <span class="section-eyebrow">404 / NOT FOUND</span>
-      <div class="not-found-code" aria-hidden="true">404</div>
-      <h1 id="nf-title" class="not-found-title">Lost in the cherry-blossom mist</h1>
-      <p id="nf-desc" class="not-found-desc">
-        The path you followed doesn't exist in Hakugyokurou — perhaps it drifted away with the petals.
-      </p>
-      <div class="not-found-actions">
-        <a id="nf-home" class="nf-btn nf-btn--primary" href="/">← Back to Home</a>
-        <a id="nf-projects" class="nf-btn" href="/projects.html">Works</a>
-        <a id="nf-arcade" class="nf-btn" href="/arcade.html">Play</a>
-        <a id="nf-travel" class="nf-btn" href="/travel.html">Angya</a>
-      </div>
-    </section>
+    <div class="not-found-shell">
+      <section class="card term-dialog nf-terminal" aria-labelledby="nf-term-title">
+        <div class="term-head">
+          <div class="term-head-left">
+            <span class="term-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <h1 id="nf-term-title" class="term-title">Hakugyokurou Terminal</h1>
+          </div>
+          <span class="nf-status-badge">404</span>
+        </div>
+
+        <div id="nf-term-log" class="term-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
+
+        <div class="term-input-row">
+          <span class="term-prompt" aria-hidden="true">uuz@saigyouji:~$</span>
+          <input
+            id="nf-term-input"
+            class="term-input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            aria-label="Terminal input"
+            placeholder="help"
+          />
+        </div>
+
+        <div id="nf-quick-row" class="term-quick-row" aria-label="Quick commands">
+          <button class="term-quick-chip" type="button" data-cmd="help">help</button>
+          <button class="term-quick-chip" type="button" data-cmd="ls">ls</button>
+          <button class="term-quick-chip" type="button" data-cmd="cd works">cd works</button>
+          <button class="term-quick-chip" type="button" data-cmd="clear">clear</button>
+        </div>
+      </section>
+
+      <section class="card nf-footer-card" aria-label="Quick navigation">
+        <p id="nf-desc" class="not-found-desc">
+          The path you followed doesn't exist in Hakugyokurou — try a command above or pick a destination below.
+        </p>
+        <div class="not-found-actions">
+          <a id="nf-home" class="nf-btn nf-btn--primary" href="/">← Back to Home</a>
+          <a id="nf-projects" class="nf-btn" href="/projects.html">Works</a>
+          <a id="nf-arcade" class="nf-btn" href="/arcade.html">Play</a>
+          <a id="nf-travel" class="nf-btn" href="/travel.html">Angya</a>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script>
     (function () {
+      const PROMPT = "uuz@saigyouji:~$";
+      const MAX_PATH_LEN = 60;
+
       const COPY = {
         en: {
           htmlLang: "en",
-          pageTitle: "404 · Hakugyokurou",
+          pageTitle: "404 · No such room in Hakugyokurou · saigyouji.me",
+          termTitle: "Hakugyokurou Terminal",
           navHome: "Home",
           navProjects: "Works",
           navArcade: "Play",
           navTravel: "Angya",
-          title: "Lost in the cherry-blossom mist",
-          desc: "The path you followed doesn't exist in Hakugyokurou — perhaps it drifted away with the petals.",
-          homeBtn: "← Back to Home"
+          descParts: ["The path you followed doesn't exist in Hakugyokurou — try a command above or pick a destination below."],
+          homeBtn: "← Back to Home",
+          inputAria: "Terminal command input",
+          inputPlaceholder: "Type 'help' or 'cd works'…",
+          tryHint: "Try 'help' or press Ctrl+K",
+          tryHintTouch: "Tap a button below or type 'help'",
+          sudoReply: "No root here. Only sakura.",
+          helpLines: [
+            "Available commands:",
+            "  help              Show this help",
+            "  ls                List available pages",
+            "  cd <page>         Navigate to a page (e.g. cd works)",
+            "  home              Go to /",
+            "  works             Go to /projects.html",
+            "  play              Go to /arcade.html",
+            "  angya             Go to /travel.html",
+            "  colophon          Go to /colophon.html",
+            "  clear             Clear output"
+          ]
         },
         zh: {
           htmlLang: "zh-CN",
-          pageTitle: "404 · 幽幽子的白玉楼",
+          pageTitle: "404 · 白玉楼里没有这个房间 · saigyouji.me",
+          termTitle: "白玉楼终端",
           navHome: "主页",
           navProjects: "作品",
           navArcade: "音游",
           navTravel: "全国行脚",
-          title: "迷失在白玉楼的樱花雾里了",
-          desc: "你访问的路径不存在，也许已经随风中的樱花一起飘散了。",
-          homeBtn: "← 返回白玉楼主页"
+          descParts: [
+            { nb: "你访问的路径不存在于白玉楼中——" },
+            { nb: "可以在上方终端输入命令，" },
+            { nb: "或直接点击下方按钮返回。" }
+          ],
+          homeBtn: "← 返回白玉楼主页",
+          inputAria: "终端输入",
+          inputPlaceholder: "输入 help 或 cd works…",
+          tryHint: "试试 help 或按 Ctrl+K",
+          tryHintTouch: "点下方按钮或输入 help",
+          sudoReply: "这里是白玉楼，没有 root，只有樱花。",
+          helpLines: [
+            "可用命令：",
+            "  help              查看命令列表",
+            "  ls                列出可访问页面",
+            "  cd <page>         跳转到对应页面（如 cd works）",
+            "  home              返回主页 /",
+            "  works             前往作品页 /projects.html",
+            "  play              前往音游页 /arcade.html",
+            "  angya             前往全国行脚 /travel.html",
+            "  colophon          查看关于本站 /colophon.html",
+            "  clear             清空终端输出"
+          ]
         },
         ja: {
           htmlLang: "ja",
-          pageTitle: "404 · 幽々子の白玉楼",
+          pageTitle: "404 · 白玉楼にその部屋はありません · saigyouji.me",
+          termTitle: "白玉楼ターミナル",
           navHome: "ホーム",
           navProjects: "制作物",
           navArcade: "音ゲー",
           navTravel: "全国行脚",
-          title: "白玉楼の桜霧に迷い込んでしまったようです",
-          desc: "お探しのページは見つかりませんでした。花びらと一緒にどこかへ舞い散ったのかもしれません。",
-          homeBtn: "← ホームへ戻る"
+          descParts: [
+            { nb: "お探しのパスは白玉楼に存在しません。" },
+            { nb: "上のターミナルでコマンドを入力するか、" },
+            { nb: "下のボタンから移動できます。" }
+          ],
+          homeBtn: "← ホームへ戻る",
+          inputAria: "ターミナル入力",
+          inputPlaceholder: "help または cd works を入力…",
+          tryHint: "help を入力するか、Ctrl+K を押してみてください",
+          tryHintTouch: "下のボタンをタップするか、help を入力してみてください",
+          sudoReply: "ここに root はありません。あるのは桜だけです。",
+          helpLines: [
+            "使用可能なコマンド：",
+            "  help              このヘルプを表示",
+            "  ls                移動先ページを一覧表示",
+            "  cd <page>         ページへ移動（例：cd works）",
+            "  home              ホーム / へ移動",
+            "  works             制作物 /projects.html へ移動",
+            "  play              音ゲー /arcade.html へ移動",
+            "  angya             全国行脚 /travel.html へ移動",
+            "  colophon          サイトについて /colophon.html へ移動",
+            "  clear             出力をクリア"
+          ]
         }
       };
+
+      const ROUTE_TARGETS = {
+        home: "/",
+        index: "/",
+        top: "/",
+        "~": "/",
+        "/": "/",
+        works: "/projects.html",
+        work: "/projects.html",
+        projects: "/projects.html",
+        project: "/projects.html",
+        repo: "/projects.html",
+        repos: "/projects.html",
+        code: "/projects.html",
+        play: "/arcade.html",
+        arcade: "/arcade.html",
+        game: "/arcade.html",
+        games: "/arcade.html",
+        rhythm: "/arcade.html",
+        music: "/arcade.html",
+        angya: "/travel.html",
+        travel: "/travel.html",
+        map: "/travel.html",
+        japan: "/travel.html",
+        trip: "/travel.html",
+        trips: "/travel.html",
+        colophon: "/colophon.html",
+        about: "/colophon.html",
+        credits: "/colophon.html",
+        privacy: "/colophon.html",
+        license: "/colophon.html"
+      };
+
+      function formatDisplayPath(rawPathname) {
+        const raw = typeof rawPathname === "string" && rawPathname ? rawPathname : "/";
+        let decoded = raw;
+        try {
+          decoded = decodeURIComponent(raw);
+        } catch (_) {
+          decoded = raw;
+        }
+        if (decoded.length > MAX_PATH_LEN) {
+          return decoded.slice(0, MAX_PATH_LEN) + "…";
+        }
+        return decoded;
+      }
+
+      function suggestRoute(rawPathname) {
+        const raw = typeof rawPathname === "string" ? rawPathname : "";
+        let decoded = raw;
+        try {
+          decoded = decodeURIComponent(raw);
+        } catch (_) {
+          decoded = raw;
+        }
+        const segment = decoded
+          .split("/")
+          .filter(Boolean)[0];
+        if (!segment) return null;
+        const key = segment
+          .toLowerCase()
+          .replace(/\.(html?|php|aspx?)$/, "");
+        return ROUTE_TARGETS[key] || null;
+      }
 
       const root = document.documentElement;
       const savedTheme = localStorage.getItem("saigyouji-theme");
@@ -207,6 +454,163 @@
       }
 
       let currentLang = detectLang();
+      const termCardEl = document.querySelector(".nf-terminal");
+      const logEl = document.getElementById("nf-term-log");
+      const inputEl = document.getElementById("nf-term-input");
+      const isCoarsePointer = Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+      const displayPath = formatDisplayPath(window.location.pathname);
+      const suggestedTarget = suggestRoute(window.location.pathname);
+      const history = [];
+      let historyIdx = -1;
+
+      function getTryHint(loc) {
+        return isCoarsePointer ? loc.tryHintTouch : loc.tryHint;
+      }
+
+      function renderDesc(parts) {
+        const el = document.getElementById("nf-desc");
+        if (!el) return;
+        el.textContent = "";
+        parts.forEach((part) => {
+          if (typeof part === "string") {
+            el.appendChild(document.createTextNode(part));
+          } else if (part && part.nb) {
+            const span = document.createElement("span");
+            span.className = "nb";
+            span.textContent = part.nb;
+            el.appendChild(span);
+          }
+        });
+      }
+
+      function scrollLog() {
+        if (logEl) logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function appendLine(text, variant) {
+        if (!logEl) return null;
+        const div = document.createElement("div");
+        div.className = variant ? `term-line term-line--${variant}` : "term-line";
+        div.textContent = text;
+        logEl.appendChild(div);
+        scrollLog();
+        return div;
+      }
+
+      function appendCmdEcho(rawCmd) {
+        if (!logEl) return;
+        const row = document.createElement("div");
+        row.className = "term-line term-line--cmd";
+        const promptSpan = document.createElement("span");
+        promptSpan.className = "term-prompt";
+        promptSpan.textContent = PROMPT;
+        const cmdSpan = document.createElement("span");
+        cmdSpan.className = "term-cmd-text";
+        cmdSpan.textContent = ` ${rawCmd}`;
+        row.append(promptSpan, cmdSpan);
+        logEl.appendChild(row);
+        scrollLog();
+      }
+
+      function renderBanner() {
+        if (!logEl) return;
+        logEl.textContent = "";
+        appendCmdEcho(`cd ${displayPath}`);
+        appendLine(`bash: ${displayPath}: No such file or directory`, "error");
+
+        if (suggestedTarget) {
+          const hintRow = document.createElement("div");
+          hintRow.className = "term-line nf-term-hint";
+          const prefix = document.createTextNode("hint: did you mean ");
+          const link = document.createElement("a");
+          link.className = "nf-term-link";
+          link.href = suggestedTarget;
+          link.textContent = suggestedTarget;
+          const suffix = document.createTextNode(" ?");
+          hintRow.append(prefix, link, suffix);
+          logEl.appendChild(hintRow);
+        }
+
+        const loc = COPY[currentLang] || COPY.en;
+        const hintEl = appendLine(getTryHint(loc), "muted");
+        if (hintEl) hintEl.id = "nf-try-hint";
+        scrollLog();
+      }
+
+      function navigateTo(target) {
+        appendLine(`-> ${target}`, "muted");
+        window.location.href = target;
+      }
+
+      // Standalone mini command table (intentionally independent of palette.js)
+      const MINI_COMMANDS = {
+        help() {
+          const loc = COPY[currentLang] || COPY.en;
+          loc.helpLines.forEach((line) => appendLine(line));
+        },
+        "?"() {
+          MINI_COMMANDS.help();
+        },
+        ls() {
+          appendLine("home/   works/   play/   angya/   colophon/");
+        },
+        cd(arg) {
+          if (!arg) {
+            navigateTo("/");
+            return;
+          }
+          const cleaned = arg.replace(/^\/+|\/+$/g, "").toLowerCase().replace(/\.html?$/, "");
+          const target = ROUTE_TARGETS[arg.toLowerCase()] || ROUTE_TARGETS[cleaned];
+          if (target) {
+            navigateTo(target);
+          } else {
+            appendLine(`bash: cd: ${arg}: No such file or directory`, "error");
+          }
+        },
+        home() {
+          navigateTo("/");
+        },
+        works() {
+          navigateTo("/projects.html");
+        },
+        play() {
+          navigateTo("/arcade.html");
+        },
+        angya() {
+          navigateTo("/travel.html");
+        },
+        colophon() {
+          navigateTo("/colophon.html");
+        },
+        sudo() {
+          const loc = COPY[currentLang] || COPY.en;
+          appendLine(loc.sudoReply, "muted");
+        },
+        clear() {
+          if (logEl) logEl.textContent = "";
+        }
+      };
+
+      function runInput(raw) {
+        const trimmed = String(raw || "").trim();
+        if (!trimmed) return;
+        history.push(trimmed);
+        historyIdx = history.length;
+        appendCmdEcho(trimmed);
+
+        const parts = trimmed.split(/\s+/);
+        const cmd = parts[0].toLowerCase();
+        const arg = parts.slice(1).join(" ");
+        const handler = Object.prototype.hasOwnProperty.call(MINI_COMMANDS, cmd)
+          ? MINI_COMMANDS[cmd]
+          : null;
+
+        if (handler) {
+          handler(arg);
+        } else {
+          appendLine(`bash: ${parts[0]}: command not found`, "error");
+        }
+      }
 
       function applyLang() {
         const loc = COPY[currentLang] || COPY.en;
@@ -216,21 +620,70 @@
           const el = document.getElementById(id);
           if (el) el.textContent = val;
         };
+        set("nf-term-title", loc.termTitle);
         set("nav-home", loc.navHome);
         set("nav-projects", loc.navProjects);
         set("nav-arcade", loc.navArcade);
         set("nav-travel", loc.navTravel);
-        set("nf-title", loc.title);
-        set("nf-desc", loc.desc);
+        renderDesc(loc.descParts);
         set("nf-home", loc.homeBtn);
         set("nf-projects", loc.navProjects);
         set("nf-arcade", loc.navArcade);
         set("nf-travel", loc.navTravel);
 
+        const tryHintEl = document.getElementById("nf-try-hint");
+        if (tryHintEl) tryHintEl.textContent = getTryHint(loc);
+
+        if (inputEl) {
+          inputEl.setAttribute("aria-label", loc.inputAria);
+          inputEl.placeholder = loc.inputPlaceholder;
+        }
+
         document.querySelectorAll(".lang-btn").forEach((btn) => {
           btn.classList.toggle("is-active", btn.dataset.lang === currentLang);
         });
       }
+
+      if (inputEl) {
+        inputEl.addEventListener("keydown", (e) => {
+          if (e.isComposing || e.keyCode === 229) return;
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const val = inputEl.value;
+            inputEl.value = "";
+            runInput(val);
+            return;
+          }
+          if (e.key === "ArrowUp") {
+            if (!history.length) return;
+            e.preventDefault();
+            historyIdx = Math.max(0, historyIdx - 1);
+            inputEl.value = history[historyIdx] || "";
+            return;
+          }
+          if (e.key === "ArrowDown") {
+            if (!history.length) return;
+            e.preventDefault();
+            historyIdx = Math.min(history.length, historyIdx + 1);
+            inputEl.value = history[historyIdx] || "";
+          }
+        });
+      }
+
+      if (termCardEl && inputEl) {
+        termCardEl.addEventListener("click", (e) => {
+          if (e.target && e.target.closest("a, button, input")) return;
+          const sel = window.getSelection ? String(window.getSelection()) : "";
+          if (!sel) inputEl.focus();
+        });
+      }
+
+      document.querySelectorAll("#nf-quick-row .term-quick-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const cmd = chip.dataset.cmd;
+          if (cmd) runInput(cmd);
+        });
+      });
 
       document.querySelectorAll(".lang-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -242,9 +695,15 @@
         });
       });
 
+      renderBanner();
       applyLang();
+
+      // Auto-focus only on fine-pointer (desktop) devices so mobile keyboards don't pop up
+      if (inputEl && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
+        inputEl.focus();
+      }
     })();
   </script>
-  <script src="/palette.js?v=70"></script>
+  <script src="/palette.js?v=72"></script>
 </body>
 </html>

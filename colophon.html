@@ -118,6 +118,36 @@
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.25);
     }
+
+    .colophon-build-meta {
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-family: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .colophon-build-meta[hidden] {
+      display: none;
+    }
+
+    .colophon-build-meta a {
+      color: var(--cerulean);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(158, 197, 248, 0.35);
+    }
+
+    .colophon-build-meta a:hover {
+      color: var(--sakura);
+      border-bottom-color: var(--sakura);
+    }
+
+    .colophon-build-meta time {
+      border-bottom: 1px dotted rgba(158, 197, 248, 0.35);
+      cursor: help;
+    }
   </style>
 </head>
 <body>
@@ -167,6 +197,7 @@
         <span class="section-eyebrow">01 / ARCHITECTURE</span>
         <h2 id="sec-arch-title">Stack &amp; Infrastructure</h2>
         <ul id="sec-arch-list" class="colophon-list"></ul>
+        <p id="api-build-info" class="colophon-build-meta" hidden></p>
       </section>
 
       <section class="card colophon-card">
@@ -203,8 +234,14 @@
     </footer>
   </main>
 
+  <script src="./palette.js?v=72"></script>
   <script>
     (function () {
+      const VERSION_API = "https://saigyouji-status.saigyouji.workers.dev/version";
+      const API_COMMIT_BASE = "https://github.com/Sai-yuyuko/saigyouji-api/commit/";
+      const COMMIT_HASH_RE = /^[0-9a-f]{7,40}$/i;
+      let cachedApiBuild = null;
+      const pageNowMs = Date.now();
       const COPY = {
         en: {
           htmlLang: "en",
@@ -375,10 +412,97 @@
         fillList("sec-design-list", loc.design);
         fillList("sec-credits-list", loc.credits);
         fillList("sec-privacy-list", loc.privacy);
+        renderBuildInfo();
 
         document.querySelectorAll(".lang-btn").forEach((btn) => {
           btn.classList.toggle("is-active", btn.dataset.lang === currentLang);
         });
+      }
+
+      function renderBuildInfo() {
+        const el = document.getElementById("api-build-info");
+        if (!el) return;
+        if (!cachedApiBuild || !cachedApiBuild.commit) {
+          el.hidden = true;
+          el.textContent = "";
+          return;
+        }
+
+        const util = window.SaiUtil || {};
+        const commit = String(cachedApiBuild.commit).trim();
+        const shortHash = commit.slice(0, 7);
+        const deployedAt = cachedApiBuild.deployedAt ? String(cachedApiBuild.deployedAt) : "";
+        const hasValidDate = deployedAt && Number.isFinite(Date.parse(deployedAt));
+        const rel = hasValidDate && typeof util.formatRelativeTime === "function"
+          ? util.formatRelativeTime(deployedAt, currentLang, pageNowMs)
+          : "";
+        const fullTitle = hasValidDate && typeof util.formatDeployedTime === "function"
+          ? util.formatDeployedTime(deployedAt, currentLang, pageNowMs)
+          : deployedAt;
+
+        el.textContent = "";
+
+        const prefixText = currentLang === "zh"
+          ? "API 版本 "
+          : currentLang === "ja"
+            ? "API ビルド "
+            : "API build ";
+        el.appendChild(document.createTextNode(prefixText));
+
+        if (COMMIT_HASH_RE.test(commit)) {
+          const link = document.createElement("a");
+          link.href = `${API_COMMIT_BASE}${encodeURIComponent(commit)}`;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = shortHash;
+          el.appendChild(link);
+        } else {
+          el.appendChild(document.createTextNode(shortHash));
+        }
+
+        if (rel) {
+          el.appendChild(document.createTextNode(" · "));
+          const timeEl = document.createElement("time");
+          timeEl.dateTime = deployedAt;
+          if (fullTitle) timeEl.title = fullTitle;
+          timeEl.textContent = rel;
+
+          if (currentLang === "zh") {
+            el.append(timeEl, document.createTextNode("部署"));
+          } else if (currentLang === "ja") {
+            const suffix = rel === "たった今" ? "デプロイ" : "にデプロイ";
+            el.append(timeEl, document.createTextNode(suffix));
+          } else {
+            el.append(document.createTextNode("deployed "), timeEl);
+          }
+        }
+
+        el.hidden = false;
+      }
+
+      async function fetchApiBuildInfo() {
+        if (typeof fetch !== "function") return;
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
+        try {
+          const res = await fetch(VERSION_API, {
+            ...(controller ? { signal: controller.signal } : {})
+          });
+          if (!res || !res.ok) return;
+          const data = await res.json();
+          if (!data || typeof data !== "object") return;
+          const commit = data.commit || data.version;
+          if (!commit) return;
+          cachedApiBuild = {
+            commit: String(commit),
+            deployedAt: data.deployedAt ? String(data.deployedAt) : ""
+          };
+          renderBuildInfo();
+        } catch (_) {
+          // Silent fallback: keep build meta hidden on timeout or network error
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
       }
 
       document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -392,8 +516,8 @@
       });
 
       render();
+      fetchApiBuildInfo();
     })();
   </script>
-  <script src="./palette.js?v=70"></script>
 </body>
 </html>

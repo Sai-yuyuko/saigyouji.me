@@ -4,9 +4,54 @@
 // ============================================================================
 
 (function () {
+  function hasCode(collection, code) {
+    if (!collection) return false;
+    if (collection instanceof Set) return collection.has(code) || collection.has(String(code));
+    if (Array.isArray(collection)) return collection.some((c) => Number(c) === code);
+    return Object.prototype.hasOwnProperty.call(collection, code)
+      || Object.prototype.hasOwnProperty.call(collection, String(code));
+  }
+
+  function pickRandom(allCodes, visitedMap, excludeCode, rng = Math.random) {
+    const candidates = Array.from(allCodes || [], Number)
+      .filter((code) => Number.isFinite(code) && !hasCode(visitedMap, code));
+    if (candidates.length === 0) return null;
+    if (candidates.length === 1) return candidates[0];
+
+    const excludeNum = Number(excludeCode);
+    const pool = Number.isFinite(excludeNum)
+      ? candidates.filter((code) => code !== excludeNum)
+      : candidates;
+    const finalPool = pool.length > 0 ? pool : candidates;
+    const raw = typeof rng === "function" ? rng() : Math.random();
+    const clamped = Math.min(0.999999, Math.max(0, Number.isFinite(raw) ? raw : 0));
+    return finalPool[Math.floor(clamped * finalPool.length)];
+  }
+
+  function validateWishlist(prefecturesMap, visitedMap, wishlistMap) {
+    const errors = [];
+    if (!wishlistMap || typeof wishlistMap !== "object") return errors;
+    Object.keys(wishlistMap).forEach((key) => {
+      const code = Number(key);
+      if (!Number.isInteger(code) || !hasCode(prefecturesMap, code)) {
+        errors.push(`Invalid wishlist prefecture code: ${key}`);
+      }
+      if (hasCode(visitedMap, code)) {
+        errors.push(`Prefecture ${key} appears in both visited and wishlist`);
+      }
+    });
+    return errors;
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { pickRandom, validateWishlist };
+  }
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
   const data = window.TRAVEL_DATA || {};
   const prefectures = data.prefectures || {};
   const visited = data.visited || {};
+  const wishlist = data.wishlist || {};
   const i18nMap = data.i18n || {};
 
   const setText = (id, val) => {
@@ -36,7 +81,12 @@
   }
 
   let currentLang = detectLang();
+  const allPrefCodes = Object.keys(prefectures).map(Number).sort((a, b) => a - b);
   const visitedCodes = Object.keys(visited).map(Number).sort((a, b) => a - b);
+  const wishlistCodes = Object.keys(wishlist)
+    .map(Number)
+    .filter((code) => !visited[code])
+    .sort((a, b) => a - b);
   let selectedCode = visitedCodes.includes(13) ? 13 : (visitedCodes[0] || 13);
 
   const getLoc = () => i18nMap[currentLang] || i18nMap.en || {};
@@ -196,23 +246,64 @@
     }
   }
 
+  function getRegionSummaryForCode(code) {
+    const reg = REGIONS.find((r) => r.codes.includes(Number(code)));
+    if (!reg) return null;
+    const done = reg.codes.filter((c) => Boolean(visited[c])).length;
+    return {
+      name: reg.name[currentLang] || reg.name.en,
+      done,
+      total: reg.codes.length
+    };
+  }
+
+  function pickAndFocusRandom() {
+    const nextCode = pickRandom(allPrefCodes, visited, selectedCode);
+    if (nextCode === null) {
+      const loc = getLoc();
+      showToast(loc.randomAllCleared || "All 47 prefectures cleared!");
+      return;
+    }
+    renderDetail(nextCode);
+    if (mapStage && typeof mapStage.scrollIntoView === "function") {
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      mapStage.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+    }
+  }
   function renderDetail(code) {
     selectedCode = code;
     const loc = getLoc();
     const record = visited[code];
     const isVisited = Boolean(record);
+    const wishRecord = !isVisited ? wishlist[code] : null;
+    const isWishlist = Boolean(wishRecord);
 
     setText("detail-name", getPrefName(code));
     const badge = document.getElementById("detail-badge");
     if (badge) {
-      badge.textContent = isVisited ? loc.visitedBadge : loc.unvisitedBadge;
-      badge.className = `detail-badge ${isVisited ? "detail-badge--visited" : "detail-badge--unvisited"}`;
+      if (isVisited) {
+        badge.textContent = loc.visitedBadge;
+        badge.className = "detail-badge detail-badge--visited";
+      } else if (isWishlist) {
+        badge.textContent = loc.wishlistBadge || "WISHLIST";
+        badge.className = "detail-badge detail-badge--wishlist";
+      } else {
+        badge.textContent = loc.unvisitedBadge;
+        badge.className = "detail-badge detail-badge--unvisited";
+      }
     }
 
     setText("detail-date", isVisited && record.date ? `✦ ${record.date}` : "");
-    const noteText = isVisited && record.note
-      ? (record.note[currentLang] || record.note.en || "")
-      : loc.noPhotosUnvisited;
+    let noteText;
+    if (isVisited && record.note) {
+      noteText = record.note[currentLang] || record.note.en || "";
+    } else if (isWishlist) {
+      noteText = (wishRecord.note && (wishRecord.note[currentLang] || wishRecord.note.en))
+        || loc.noNoteWishlist
+        || loc.noPhotosUnvisited;
+    } else {
+      noteText = loc.noPhotosUnvisited;
+    }
     setText("detail-note", noteText);
 
     const albumEl = document.getElementById("detail-album");
@@ -266,6 +357,34 @@
           grid.appendChild(item);
         });
         albumEl.appendChild(grid);
+      } else if (!isVisited) {
+        const footer = document.createElement("div");
+        footer.className = "detail-unvisited-footer";
+
+        const regionInfo = getRegionSummaryForCode(code);
+        if (regionInfo) {
+          const meta = document.createElement("span");
+          meta.className = "detail-region-meta";
+          const tpl = loc.regionProgressShort || "{region} · {done}/{total} cleared";
+          meta.textContent = tpl
+            .replace("{region}", regionInfo.name)
+            .replace("{done}", String(regionInfo.done))
+            .replace("{total}", String(regionInfo.total));
+          footer.appendChild(meta);
+        }
+
+        if (visitedCodes.length < allPrefCodes.length) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "map-action-btn detail-random-btn";
+          btn.textContent = loc.pickAnotherBtn || "Pick another";
+          btn.addEventListener("click", pickAndFocusRandom);
+          footer.appendChild(btn);
+        }
+
+        if (footer.childNodes.length > 0) {
+          albumEl.appendChild(footer);
+        }
       }
     }
 
@@ -339,8 +458,12 @@
     setText("angya-title", loc.title);
     setText("angya-subtitle", loc.subtitle);
     setText("legend-visited", loc.legendVisited);
+    setText("legend-wishlist", loc.legendWishlist || "Wishlist");
     setText("legend-selected", loc.legendSelected || "Selected");
     setText("legend-unvisited", loc.legendUnvisited);
+    const wishlistLegendItem = document.getElementById("legend-wishlist-item");
+    if (wishlistLegendItem) wishlistLegendItem.hidden = wishlistCodes.length === 0;
+    setText("random-pref-label", loc.randomBtn || "Random");
     setText("regions-title", loc.regionsTitle || "REGIONAL PROGRESS");
     setText("chips-title", loc.visitedListTitle);
     setText("share-card-open", loc.shareBtn || "Share Card");
@@ -370,13 +493,19 @@
   document.querySelectorAll(".map-stage .prefecture").forEach((g) => {
     const code = Number(g.dataset.code);
     if (visited[code]) g.classList.add("is-visited");
+    else if (wishlist[code]) g.classList.add("is-wishlist");
 
     g.addEventListener("click", () => renderDetail(code));
 
     g.addEventListener("pointerenter", () => {
       if (!tooltip) return;
       const loc = getLoc();
-      const badge = visited[code] ? `<span class="map-tooltip-badge">★ ${loc.visitedBadge}</span>` : "";
+      let badge = "";
+      if (visited[code]) {
+        badge = `<span class="map-tooltip-badge">★ ${loc.visitedBadge}</span>`;
+      } else if (wishlist[code]) {
+        badge = `<span class="map-tooltip-badge map-tooltip-badge--wishlist">◇ ${loc.wishlistBadge || "WISHLIST"}</span>`;
+      }
       tooltip.innerHTML = `${getPrefName(code)}${badge}`;
       tooltip.classList.add("is-visible");
     });
@@ -391,6 +520,12 @@
       if (tooltip) tooltip.classList.remove("is-visible");
     });
   });
+
+  // Random unvisited prefecture button
+  const randomBtn = document.getElementById("random-pref-btn");
+  if (randomBtn) {
+    randomBtn.addEventListener("click", pickAndFocusRandom);
+  }
 
   // Language switcher
   document.querySelectorAll(".lang-btn").forEach((btn) => {
