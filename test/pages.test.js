@@ -236,3 +236,277 @@ test("every HTML page defines a strict <meta> CSP without unsafe-inline script-s
     assert.doesNotMatch(csp, /frame-ancestors|report-uri|fonts\.googleapis\.com|fonts\.gstatic\.com/);
   }
 });
+
+test("shared assets use consistent ?v= cache-busting versions across all HTML pages", () => {
+  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "colophon.html", "404.html"];
+  const versionsByAsset = new Map();
+
+  for (const file of htmlFiles) {
+    const html = fs.readFileSync(path.join(rootDir, file), "utf8");
+    const matches = html.matchAll(/(?:href|src|content)="([^"]+\?v=(\d+))"/g);
+    for (const match of matches) {
+      const rawUrl = match[1].split("?")[0];
+      const normalized = rawUrl
+        .replace(/^https:\/\/saigyouji\.me\//, "")
+        .replace(/^(?:\.\/|\/)/, "");
+      const version = Number(match[2]);
+      if (!versionsByAsset.has(normalized)) {
+        versionsByAsset.set(normalized, []);
+      }
+      versionsByAsset.get(normalized).push({ file, version });
+    }
+  }
+
+  for (const [asset, entries] of versionsByAsset.entries()) {
+    if (entries.length <= 1) continue;
+    const maxVersion = Math.max(...entries.map((e) => e.version));
+    const lagging = entries.filter((e) => e.version !== maxVersion);
+    assert.equal(
+      lagging.length,
+      0,
+      `${asset}: expected v=${maxVersion}, lagging: ${lagging.map((e) => `${e.file} (v=${e.version})`).join(", ")}`
+    );
+  }
+});
+
+test("static HTML does not hardcode stale dynamic counts on Works and Angya", () => {
+  const projectsHtml = fs.readFileSync(path.join(rootDir, "projects.html"), "utf8");
+  const travelHtml = fs.readFileSync(path.join(rootDir, "travel.html"), "utf8");
+
+  assert.match(projectsHtml, /<div id="works-count" class="works-count"><\/div>/);
+  assert.match(travelHtml, /<span id="visited-count">—<\/span>/);
+  assert.match(travelHtml, /<div id="angya-percent" class="angya-percent"><\/div>/);
+});
+
+test("theme-init.js loads synchronously before styles.css and safely applies theme and lang", (t) => {
+  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "colophon.html", "404.html"];
+  const themeInitJs = fs.readFileSync(path.join(rootDir, "theme-init.js"), "utf8");
+
+  for (const file of htmlFiles) {
+    const html = fs.readFileSync(path.join(rootDir, file), "utf8");
+    const headMatch = html.match(/<head>([\s\S]*?)<\/head>/i);
+    assert.ok(headMatch, `${file} missing <head>`);
+    const head = headMatch[1];
+    const initMatch = head.match(/<script\s+src="([^"]*theme-init\.js\?v=\d+)"([^>]*)><\/script>/i);
+    assert.ok(initMatch, `${file} missing synchronous theme-init.js in <head>`);
+    assert.doesNotMatch(initMatch[2], /\b(?:defer|async)\b/i, `${file} theme-init.js must be synchronous`);
+    const cssIndex = head.search(/<link[^>]+href="[^"]*styles\.css\?v=\d+"/i);
+    assert.ok(cssIndex > initMatch.index, `${file} must load theme-init.js before styles.css`);
+  }
+
+  const runThemeInit = ({ url = "https://saigyouji.me/", storage = {}, throwOnStorage = false, navLang = "en-US" } = {}) => {
+    const win = new Window({
+      url,
+      settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+    });
+    t.after(() => win.happyDOM.abort());
+    win.document.write('<!DOCTYPE html><html lang="en" data-theme="dark"><head></head><body></body></html>');
+    win.document.close();
+
+    const fakeStorage = {
+      getItem(key) {
+        if (throwOnStorage) throw new Error("SecurityError");
+        return Object.prototype.hasOwnProperty.call(storage, key) ? storage[key] : null;
+      }
+    };
+
+    vm.runInNewContext(themeInitJs, {
+      window: win,
+      document: win.document,
+      localStorage: fakeStorage,
+      navigator: { language: navLang },
+      URLSearchParams: win.URLSearchParams
+    });
+    return win.document.documentElement;
+  };
+
+  const lightRoot = runThemeInit({ storage: { "saigyouji-theme": "light", "saigyouji-lang": "zh" } });
+  assert.equal(lightRoot.getAttribute("data-theme"), "light");
+  assert.equal(lightRoot.lang, "zh-CN");
+
+  const invalidRoot = runThemeInit({ storage: { "saigyouji-theme": "neon", "saigyouji-lang": "zh" }, url: "https://saigyouji.me/?lang=ja" });
+  assert.equal(invalidRoot.getAttribute("data-theme"), "dark");
+  assert.equal(invalidRoot.lang, "ja");
+
+  const navRoot = runThemeInit({ navLang: "ja-JP" });
+  assert.equal(navRoot.lang, "ja");
+
+  const errRoot = runThemeInit({ throwOnStorage: true, navLang: "zh-CN" });
+  assert.equal(errRoot.getAttribute("data-theme"), "dark");
+  assert.equal(errRoot.lang, "zh-CN");
+});
+
+test("site-core.js initSakura respects reduced motion, pauses rAF when off, and handles sakura-storm & storage errors", (t) => {
+  const siteCoreJs = fs.readFileSync(path.join(rootDir, "site-core.js"), "utf8");
+  const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+
+  const mountSakura = ({ reducedMotion = false, savedPetals = null, throwStorage = false } = {}) => {
+    const win = new Window({
+      url: "https://saigyouji.me/",
+      settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+    });
+    t.after(() => win.happyDOM.abort());
+    win.document.write(indexHtml);
+    win.document.close();
+
+    const canvas = win.document.getElementById("sakura-canvas");
+    const noop = () => {};
+    canvas.getContext = () => ({
+      clearRect: noop,
+      save: noop,
+      restore: noop,
+      translate: noop,
+      rotate: noop,
+      beginPath: noop,
+      arc: noop,
+      moveTo: noop,
+      bezierCurveTo: noop,
+      fill: noop
+    });
+
+    let nextRafId = 1;
+    let canceledIds = [];
+    const storageMap = new Map();
+    if (savedPetals !== null) storageMap.set("saigyouji-petals", savedPetals);
+
+    const fakeStorage = {
+      getItem(k) {
+        if (throwStorage) throw new Error("SecurityError");
+        return storageMap.has(k) ? storageMap.get(k) : null;
+      },
+      setItem(k, v) {
+        if (throwStorage) throw new Error("SecurityError");
+        storageMap.set(k, String(v));
+      }
+    };
+
+    win.matchMedia = (q) => ({
+      matches: reducedMotion && q === "(prefers-reduced-motion: reduce)",
+      media: q
+    });
+
+    vm.runInNewContext(siteCoreJs, {
+      window: win,
+      document: win.document,
+      localStorage: fakeStorage,
+      requestAnimationFrame: () => nextRafId++,
+      cancelAnimationFrame: (id) => { canceledIds.push(id); }
+    });
+
+    const handle = win.SiteCore.initSakura({ petalCount: 4 });
+    return { win, handle, canceledIds, storageMap };
+  };
+
+  // Reduced motion defaults petals to off and blocks sakura-storm
+  const reduced = mountSakura({ reducedMotion: true });
+  assert.equal(reduced.handle.isEnabled(), false);
+  assert.equal(reduced.handle.isRunning(), false);
+  reduced.win.dispatchEvent(new reduced.win.CustomEvent("saigyouji:sakura-storm"));
+  assert.equal(reduced.handle.isEnabled(), false);
+  assert.equal(reduced.handle.isRunning(), false);
+
+  // Normal mode starts rAF, toggle pauses and cancels rAF, storm re-enables
+  const normal = mountSakura({ reducedMotion: false });
+  assert.equal(normal.handle.isEnabled(), true);
+  assert.equal(normal.handle.isRunning(), true);
+  const toggleBtn = normal.win.document.getElementById("petals-toggle");
+  assert.equal(toggleBtn.getAttribute("aria-pressed"), "true");
+
+  toggleBtn.click();
+  assert.equal(normal.handle.isEnabled(), false);
+  assert.equal(normal.handle.isRunning(), false);
+  assert.equal(toggleBtn.getAttribute("aria-pressed"), "false");
+  assert.ok(normal.canceledIds.length >= 1);
+
+  normal.win.dispatchEvent(new normal.win.CustomEvent("saigyouji:sakura-storm"));
+  assert.equal(normal.handle.isEnabled(), true);
+  assert.equal(normal.handle.isRunning(), true);
+
+  // Storage errors never throw
+  const errCase = mountSakura({ throwStorage: true });
+  assert.equal(errCase.handle.isEnabled(), true);
+});
+
+test("projects.js sanitizes live release links, uses button previews, sets aria-pressed, and manages lightbox focus", async (t) => {
+  const projectsHtml = fs.readFileSync(path.join(rootDir, "projects.html"), "utf8");
+  const projectsDataJs = fs.readFileSync(path.join(rootDir, "projects-data.js"), "utf8");
+  const projectsJs = fs.readFileSync(path.join(rootDir, "projects.js"), "utf8");
+
+  const win = new Window({
+    url: "https://saigyouji.me/projects.html?lang=en",
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+  });
+  t.after(() => win.happyDOM.abort());
+  win.document.write(projectsHtml);
+  win.document.close();
+
+  const fetchImpl = async () => new Response(JSON.stringify({
+    releases: {
+      "vrchat-whisper-osc": {
+        tag: "<img src=x onerror=alert(1)>",
+        url: "javascript:alert(1)"
+      },
+      "VRChatCaptureTranslator": {
+        tag: "v9.9.9",
+        url: "https://github.com/Sai-yuyuko/VRChatCaptureTranslator/releases/tag/v9.9.9"
+      }
+    }
+  }), { status: 200 });
+
+  vm.runInNewContext(projectsDataJs, { window: win });
+  vm.runInNewContext(projectsJs, {
+    window: win,
+    document: win.document,
+    localStorage: win.localStorage,
+    navigator: win.navigator,
+    URLSearchParams: win.URLSearchParams,
+    URL,
+    setTimeout,
+    clearTimeout,
+    AbortController,
+    fetch: fetchImpl
+  });
+
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+
+  const actionLinks = [...win.document.querySelectorAll(".project-actions a")];
+  assert.ok(!actionLinks.some((a) => a.getAttribute("href").startsWith("javascript:")));
+  assert.equal(win.document.querySelectorAll(".project-actions img").length, 0);
+  assert.ok(actionLinks.some((a) => a.textContent.includes("<img src=x onerror=alert(1)>")));
+  assert.ok(actionLinks.some((a) => a.href === "https://github.com/Sai-yuyuko/VRChatCaptureTranslator/releases/tag/v9.9.9"));
+
+  const previewBtn = win.document.querySelector(".project-preview");
+  assert.ok(previewBtn, "expected a preview button");
+  assert.equal(previewBtn.tagName, "BUTTON");
+  assert.equal(previewBtn.getAttribute("type"), "button");
+
+  const filterBtns = [...win.document.querySelectorAll("#filter-row button")];
+  assert.ok(filterBtns.length > 0);
+  assert.equal(filterBtns[0].getAttribute("aria-pressed"), "true");
+  assert.equal(filterBtns[1].getAttribute("aria-pressed"), "false");
+
+  // Lightbox focus moves to close button on open and restores to trigger on close
+  previewBtn.focus();
+  previewBtn.click();
+  const lightbox = win.document.getElementById("lightbox");
+  const lightboxClose = win.document.getElementById("lightbox-close");
+  assert.equal(lightbox.hidden, false);
+  assert.equal(win.document.activeElement, lightboxClose);
+
+  lightboxClose.click();
+  assert.equal(lightbox.hidden, true);
+  assert.equal(win.document.activeElement, previewBtn);
+});
+
+test("a11y attributes on filter rows, lightboxes, and arcade eyebrow are consistent", () => {
+  const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  const projectsHtml = fs.readFileSync(path.join(rootDir, "projects.html"), "utf8");
+  const arcadeHtml = fs.readFileSync(path.join(rootDir, "arcade.html"), "utf8");
+
+  assert.match(projectsHtml, /id="filter-row"[^>]*role="group"/);
+  assert.match(arcadeHtml, /id="filter-row"[^>]*role="group"/);
+  assert.match(indexHtml, /id="lightbox"[^>]*role="dialog"[^>]*aria-modal="true"/);
+  assert.match(projectsHtml, /id="lightbox"[^>]*role="dialog"[^>]*aria-modal="true"/);
+  assert.doesNotMatch(arcadeHtml, /SINCE 2021/);
+});

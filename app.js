@@ -241,6 +241,7 @@
   const lightboxClose = document.getElementById("lightbox-close");
   const petalsBtn = document.getElementById("petals-toggle");
   const themeToggle = document.getElementById("theme-toggle");
+  let lastLightboxTrigger = null;
 
   function renderQuote() {
     const loc = getLocale();
@@ -422,10 +423,14 @@
 
         card.addEventListener("click", () => {
           if (imgSrc && lightbox && lightboxImg) {
+            lastLightboxTrigger = document.activeElement;
             lightboxImg.src = imgSrc;
             lightboxImg.alt = item.title || "";
             if (lightboxCaption) lightboxCaption.textContent = `${item.title} · ${item.caption}`;
             lightbox.hidden = false;
+            if (lightboxClose && typeof lightboxClose.focus === "function") {
+              lightboxClose.focus();
+            }
           } else {
             showToast((getLocale().ui || {}).galleryHint);
           }
@@ -541,7 +546,12 @@
   const changelogMore = document.getElementById("changelog-more");
 
   function closeLightbox() {
-    if (lightbox) lightbox.hidden = true;
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    if (lastLightboxTrigger && typeof lastLightboxTrigger.focus === "function") {
+      lastLightboxTrigger.focus();
+    }
+    lastLightboxTrigger = null;
   }
   function closeChangelog() {
     if (changelogModal) changelogModal.hidden = true;
@@ -804,184 +814,14 @@
   }
 
   // Lightweight Falling Sakura Petals & Spirit Motes Canvas
-  const canvas = document.getElementById("sakura-canvas");
-  let petalsEnabled = localStorage.getItem("saigyouji-petals") !== "off";
-
-  if (canvas && canvas.getContext) {
-    const ctx = canvas.getContext("2d");
-    let width = 0;
-    let height = 0;
-    const PETAL_COUNT = 22;
-    const petals = [];
-    const bursts = [];
-
-    function spawnBurst(x, y) {
-      if (!petalsEnabled || canvas.hidden) return;
-      for (let i = 0; i < 8; i++) {
-        const dir = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.5;
-        const speed = 1.1 + Math.random() * 1.9;
-        bursts.push({
-          x,
-          y,
-          vx: Math.cos(dir) * speed,
-          vy: Math.sin(dir) * speed - 0.4,
-          size: i % 3 === 0 ? 2.4 + Math.random() * 1.8 : 4.2 + Math.random() * 3.5,
-          angle: Math.random() * Math.PI * 2,
-          spin: (Math.random() - 0.5) * 0.12,
-          life: 1,
-          decay: 0.018 + Math.random() * 0.014,
-          isSpirit: i % 3 === 0
-        });
-      }
-    }
-
-    document.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button, a, input")) return;
-      spawnBurst(e.clientX, e.clientY);
-    });
-
-    window.addEventListener("saigyouji:sakura-storm", () => {
-      if (!petalsEnabled) {
-        petalsEnabled = true;
-        localStorage.setItem("saigyouji-petals", "on");
-        syncPetalState();
-      }
-      for (let i = 0; i < 42; i++) {
-        bursts.push({
-          x: Math.random() * width,
-          y: -10 - Math.random() * 140,
-          vx: -1.4 + Math.random() * 2.8,
-          vy: 1.6 + Math.random() * 2.4,
-          size: i % 4 === 0 ? 2.6 + Math.random() * 2 : 5.2 + Math.random() * 4.2,
-          angle: Math.random() * Math.PI * 2,
-          spin: (Math.random() - 0.5) * 0.14,
-          life: 1.45,
-          decay: 0.006 + Math.random() * 0.005,
-          isSpirit: i % 4 === 0
-        });
-      }
-    });
-
-    function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    function createPetal(initial = false) {
-      const isSpirit = Math.random() < 0.22;
-      return {
-        x: Math.random() * width,
-        y: initial ? Math.random() * height : -20,
-        size: isSpirit ? 2.2 + Math.random() * 2.2 : 5 + Math.random() * 5.5,
-        speedY: isSpirit ? 0.25 + Math.random() * 0.45 : 0.45 + Math.random() * 0.75,
-        speedX: -0.35 + Math.random() * 0.7,
-        angle: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.025,
-        sway: Math.random() * Math.PI * 2,
-        opacity: isSpirit ? 0.45 + Math.random() * 0.35 : 0.32 + Math.random() * 0.36,
-        isSpirit
-      };
-    }
-
-    for (let i = 0; i < PETAL_COUNT; i++) {
-      petals.push(createPetal(true));
-    }
-
-    function syncPetalState() {
-      canvas.classList.toggle("is-hidden", !petalsEnabled);
-      if (petalsBtn) petalsBtn.classList.toggle("is-off", !petalsEnabled);
-    }
-    syncPetalState();
-
-    if (petalsBtn) {
-      petalsBtn.addEventListener("click", () => {
-        petalsEnabled = !petalsEnabled;
-        localStorage.setItem("saigyouji-petals", petalsEnabled ? "on" : "off");
-        syncPetalState();
+  if (window.SiteCore && window.SiteCore.initSakura) {
+    window.SiteCore.initSakura({
+      petalCount: 22,
+      ignoreSelector: "button, a, input",
+      onToggle: (enabled) => {
         const ui = getLocale().ui || {};
-        showToast(petalsEnabled ? ui.petalsOn : ui.petalsOff);
-      });
-    }
-
-    function animate() {
-      if (petalsEnabled && !canvas.hidden) {
-        ctx.clearRect(0, 0, width, height);
-        const isDark = root.getAttribute("data-theme") !== "light";
-
-        for (let i = 0; i < petals.length; i++) {
-          const p = petals[i];
-          p.sway += 0.015;
-          p.y += p.speedY;
-          p.x += p.speedX + Math.sin(p.sway) * 0.35;
-          p.angle += p.spin;
-
-          if (p.y > height + 24 || p.x < -30 || p.x > width + 30) {
-            petals[i] = createPetal(false);
-            continue;
-          }
-
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.angle);
-          ctx.globalAlpha = p.opacity;
-
-          if (p.isSpirit) {
-            ctx.beginPath();
-            ctx.arc(0, 0, p.size, 0, Math.PI * 2);
-            ctx.fillStyle = isDark ? "#9ec5f8" : "#5e92db";
-            ctx.fill();
-          } else {
-            ctx.beginPath();
-            ctx.moveTo(0, -p.size);
-            ctx.bezierCurveTo(p.size * 0.85, -p.size * 0.5, p.size * 0.7, p.size * 0.8, 0, p.size);
-            ctx.bezierCurveTo(-p.size * 0.7, p.size * 0.8, -p.size * 0.85, -p.size * 0.5, 0, -p.size);
-            ctx.fillStyle = isDark ? "#f6b2ce" : "#e57aa6";
-            ctx.fill();
-          }
-
-          ctx.restore();
-        }
-
-        // Render click-burst sakura petals & spirit motes
-        for (let i = bursts.length - 1; i >= 0; i--) {
-          const b = bursts[i];
-          b.x += b.vx;
-          b.y += b.vy;
-          b.vy += 0.035;
-          b.vx *= 0.985;
-          b.angle += b.spin;
-          b.life -= b.decay;
-
-          if (b.life <= 0) {
-            bursts.splice(i, 1);
-            continue;
-          }
-
-          ctx.save();
-          ctx.translate(b.x, b.y);
-          ctx.rotate(b.angle);
-          ctx.globalAlpha = Math.max(0, b.life * 0.85);
-
-          if (b.isSpirit) {
-            ctx.beginPath();
-            ctx.arc(0, 0, b.size, 0, Math.PI * 2);
-            ctx.fillStyle = isDark ? "#a9ceff" : "#5a8fd9";
-            ctx.fill();
-          } else {
-            ctx.beginPath();
-            ctx.moveTo(0, -b.size);
-            ctx.bezierCurveTo(b.size * 0.85, -b.size * 0.5, b.size * 0.7, b.size * 0.8, 0, b.size);
-            ctx.bezierCurveTo(-b.size * 0.7, b.size * 0.8, -b.size * 0.85, -b.size * 0.5, 0, -b.size);
-            ctx.fillStyle = isDark ? "#f9bdd6" : "#e372a1";
-            ctx.fill();
-          }
-          ctx.restore();
-        }
+        showToast(enabled ? ui.petalsOn : ui.petalsOff);
       }
-      requestAnimationFrame(animate);
-    }
-    requestAnimationFrame(animate);
+    });
   }
 })();

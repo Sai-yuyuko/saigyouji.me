@@ -52,8 +52,26 @@
   const lightboxImg = document.getElementById("lightbox-img");
   const lightboxCaption = document.getElementById("lightbox-caption");
   const lightboxClose = document.getElementById("lightbox-close");
+  let lastLightboxTrigger = null;
 
-  function closeLightbox() { if (lightbox) lightbox.hidden = true; }
+  function isSafeGitHubUrl(raw) {
+    if (!raw || typeof raw !== "string") return false;
+    try {
+      const parsed = new URL(raw);
+      return parsed.protocol === "https:" && parsed.hostname === "github.com";
+    } catch {
+      return false;
+    }
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    if (lastLightboxTrigger && typeof lastLightboxTrigger.focus === "function") {
+      lastLightboxTrigger.focus();
+    }
+    lastLightboxTrigger = null;
+  }
   if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
   if (lightbox) lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
@@ -69,7 +87,7 @@
       : [];
 
     const previewHtml = proj.preview
-      ? `<div class="project-preview"><img src="${proj.preview}" alt="${proj.name} preview" loading="lazy" /></div>`
+      ? `<button type="button" class="project-preview" aria-label="Preview ${proj.name}"><img src="${proj.preview}" alt="${proj.name} preview" loading="lazy" /></button>`
       : "";
 
     const highlightsHtml = highlights.length
@@ -81,11 +99,10 @@
       : "";
 
     const liveRel = liveReleases[proj.id];
-    const activeTag = (liveRel && liveRel.tag) || proj.releaseTag;
-    const activeRelUrl = (liveRel && liveRel.url) || proj.releaseUrl;
-    const releaseBtn = activeRelUrl
-      ? `<a class="project-link project-link--secondary" href="${activeRelUrl}" target="_blank" rel="noopener noreferrer">${loc.downloadLatest}${activeTag ? ` (${activeTag})` : ""} ↓</a>`
-      : "";
+    const activeTag = (liveRel && typeof liveRel.tag === "string" && liveRel.tag) || proj.releaseTag || "";
+    const activeRelUrl = (liveRel && isSafeGitHubUrl(liveRel.url))
+      ? liveRel.url
+      : (isSafeGitHubUrl(proj.releaseUrl) ? proj.releaseUrl : "");
 
     const extras = Array.isArray(proj.extraLinks)
       ? proj.extraLinks
@@ -122,18 +139,34 @@
       ${stackHtml}
       <div class="project-actions">
         <a class="project-link" href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer">${primaryLabel}</a>
-        ${releaseBtn}
         ${extraBtns}
       </div>
     `;
 
+    if (activeRelUrl) {
+      const actionsEl = card.querySelector(".project-actions");
+      if (actionsEl) {
+        const relLink = document.createElement("a");
+        relLink.className = "project-link project-link--secondary";
+        relLink.href = activeRelUrl;
+        relLink.target = "_blank";
+        relLink.rel = "noopener noreferrer";
+        relLink.textContent = `${loc.downloadLatest}${activeTag ? ` (${activeTag})` : ""} ↓`;
+        actionsEl.insertBefore(relLink, actionsEl.children[1] || null);
+      }
+    }
+
     const previewBox = card.querySelector(".project-preview");
     if (previewBox && lightbox && lightboxImg) {
       previewBox.addEventListener("click", () => {
+        lastLightboxTrigger = document.activeElement;
         lightboxImg.src = proj.preview;
         lightboxImg.alt = `${proj.name} preview`;
         if (lightboxCaption) lightboxCaption.textContent = proj.name;
         lightbox.hidden = false;
+        if (lightboxClose && typeof lightboxClose.focus === "function") {
+          lightboxClose.focus();
+        }
       });
     }
 
@@ -165,6 +198,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `filter-pill${f.id === activeFilter ? " is-active" : ""}`;
+        btn.setAttribute("aria-pressed", String(f.id === activeFilter));
         btn.textContent = f.label[currentLang] || f.label.en;
         btn.addEventListener("click", () => {
           activeFilter = f.id;
@@ -229,147 +263,11 @@
   }
 
   // Sakura Petals Canvas
-  const canvas = document.getElementById("sakura-canvas");
-  const petalsBtn = document.getElementById("petals-toggle");
-  let petalsEnabled = localStorage.getItem("saigyouji-petals") !== "off";
-
-  if (canvas && canvas.getContext) {
-    const ctx = canvas.getContext("2d");
-    let width = 0;
-    let height = 0;
-    const petals = [];
-    const bursts = [];
-
-    function spawnBurst(x, y) {
-      if (!petalsEnabled || canvas.hidden) return;
-      for (let i = 0; i < 8; i++) {
-        const dir = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.5;
-        const speed = 1.1 + Math.random() * 1.9;
-        bursts.push({
-          x,
-          y,
-          vx: Math.cos(dir) * speed,
-          vy: Math.sin(dir) * speed - 0.4,
-          size: i % 3 === 0 ? 2.4 + Math.random() * 1.8 : 4.2 + Math.random() * 3.5,
-          angle: Math.random() * Math.PI * 2,
-          spin: (Math.random() - 0.5) * 0.12,
-          life: 1,
-          decay: 0.018 + Math.random() * 0.014,
-          isSpirit: i % 3 === 0
-        });
-      }
-    }
-
-    document.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button, a, input, .project-preview")) return;
-      spawnBurst(e.clientX, e.clientY);
+  if (window.SiteCore && window.SiteCore.initSakura) {
+    window.SiteCore.initSakura({
+      petalCount: 18,
+      ignoreSelector: "button, a, input, .project-preview"
     });
-
-    function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    function createPetal(initial = false) {
-      const isSpirit = Math.random() < 0.22;
-      return {
-        x: Math.random() * width,
-        y: initial ? Math.random() * height : -20,
-        size: isSpirit ? 2.2 + Math.random() * 2 : 4.8 + Math.random() * 5,
-        speedY: isSpirit ? 0.25 + Math.random() * 0.4 : 0.45 + Math.random() * 0.7,
-        speedX: -0.35 + Math.random() * 0.7,
-        angle: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.025,
-        sway: Math.random() * Math.PI * 2,
-        opacity: isSpirit ? 0.4 + Math.random() * 0.3 : 0.28 + Math.random() * 0.32,
-        isSpirit
-      };
-    }
-
-    for (let i = 0; i < 18; i++) petals.push(createPetal(true));
-
-    function syncPetals() {
-      canvas.classList.toggle("is-hidden", !petalsEnabled);
-      if (petalsBtn) petalsBtn.classList.toggle("is-off", !petalsEnabled);
-    }
-    syncPetals();
-
-    if (petalsBtn) {
-      petalsBtn.addEventListener("click", () => {
-        petalsEnabled = !petalsEnabled;
-        localStorage.setItem("saigyouji-petals", petalsEnabled ? "on" : "off");
-        syncPetals();
-      });
-    }
-
-    function animate() {
-      if (petalsEnabled && !canvas.hidden) {
-        ctx.clearRect(0, 0, width, height);
-        const isDark = root.getAttribute("data-theme") !== "light";
-        for (let i = 0; i < petals.length; i++) {
-          const p = petals[i];
-          p.sway += 0.015;
-          p.y += p.speedY;
-          p.x += p.speedX + Math.sin(p.sway) * 0.35;
-          p.angle += p.spin;
-          if (p.y > height + 24 || p.x < -30 || p.x > width + 30) {
-            petals[i] = createPetal(false);
-            continue;
-          }
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.angle);
-          ctx.globalAlpha = p.opacity;
-          if (p.isSpirit) {
-            ctx.beginPath();
-            ctx.arc(0, 0, p.size, 0, Math.PI * 2);
-            ctx.fillStyle = isDark ? "#9ec5f8" : "#5e92db";
-            ctx.fill();
-          } else {
-            ctx.beginPath();
-            ctx.moveTo(0, -p.size);
-            ctx.bezierCurveTo(p.size * 0.85, -p.size * 0.5, p.size * 0.7, p.size * 0.8, 0, p.size);
-            ctx.bezierCurveTo(-p.size * 0.7, p.size * 0.8, -p.size * 0.85, -p.size * 0.5, 0, -p.size);
-            ctx.fillStyle = isDark ? "#f6b2ce" : "#e57aa6";
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-
-        for (let i = bursts.length - 1; i >= 0; i--) {
-          const b = bursts[i];
-          b.x += b.vx;
-          b.y += b.vy;
-          b.vy += 0.035;
-          b.vx *= 0.985;
-          b.angle += b.spin;
-          b.life -= b.decay;
-          if (b.life <= 0) { bursts.splice(i, 1); continue; }
-          ctx.save();
-          ctx.translate(b.x, b.y);
-          ctx.rotate(b.angle);
-          ctx.globalAlpha = Math.max(0, b.life * 0.85);
-          if (b.isSpirit) {
-            ctx.beginPath();
-            ctx.arc(0, 0, b.size, 0, Math.PI * 2);
-            ctx.fillStyle = isDark ? "#a9ceff" : "#5a8fd9";
-            ctx.fill();
-          } else {
-            ctx.beginPath();
-            ctx.moveTo(0, -b.size);
-            ctx.bezierCurveTo(b.size * 0.85, -b.size * 0.5, b.size * 0.7, b.size * 0.8, 0, b.size);
-            ctx.bezierCurveTo(-b.size * 0.7, b.size * 0.8, -b.size * 0.85, -b.size * 0.5, 0, -b.size);
-            ctx.fillStyle = isDark ? "#f9bdd6" : "#e372a1";
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-      }
-      requestAnimationFrame(animate);
-    }
-    requestAnimationFrame(animate);
   }
 
   render();

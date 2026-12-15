@@ -35,6 +35,7 @@
   <link rel="preload" href="./assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/Exo-Light.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/GeosansLight.woff2" as="font" type="font/woff2" crossorigin />
+  <script src="./theme-init.js?v=1"></script>
   <link rel="stylesheet" href="./styles.css?v=67" />
   <link rel="stylesheet" href="./arcade.css?v=31" />
 </head>
@@ -84,10 +85,10 @@
 
   <main class="container">
     <section class="card arcade-header">
-      <span id="arcade-eyebrow" class="section-eyebrow">RHYTHM GAME JOURNEY · SINCE 2021</span>
+      <span id="arcade-eyebrow" class="section-eyebrow">RHYTHM GAME JOURNEY</span>
       <h1 id="arcade-title" class="arcade-title">Play & Rhythm Log</h1>
       <p id="arcade-subtitle" class="arcade-subtitle"></p>
-      <div id="filter-row" class="filter-row" role="tablist" aria-label="Platform filters"></div>
+      <div id="filter-row" class="filter-row" role="group" aria-label="Platform filters"></div>
     </section>
 
     <section id="games-stack" class="games-stack" aria-label="Rhythm games timeline"></section>
@@ -111,7 +112,8 @@
   </main>
 
   <script src="./arcade-data.js?v=32" defer></script>
-  <script src="./arcade.js?v=32" defer></script>
-  <script src="./palette.js?v=70" defer></script>
+  <script src="./site-core.js?v=1" defer></script>
+  <script src="./arcade.js?v=33" defer></script>
+  <script src="./palette.js?v=72" defer></script>
 </body>
 </html>
