@@ -913,6 +913,17 @@
       }
     }
 
+    function syncJournalButtonLabel() {
+      const btn = document.getElementById("journal-open");
+      if (!btn) return;
+      const lang = getDocLang();
+      const copy = data.UI_COPY[lang] || data.UI_COPY.en;
+      const label = copy.footerBtn || "Traveler's Journal";
+      const dot = btn.querySelector(".journal-unread-dot");
+      btn.textContent = label;
+      if (dot) btn.appendChild(dot);
+    }
+
     // Modal state
     let modalBackdrop = null;
     let activeSeries = "all";
@@ -1340,12 +1351,14 @@
     // Bind footer trigger if present
     const journalBtn = document.getElementById("journal-open");
     if (journalBtn) {
+      syncJournalButtonLabel();
       journalBtn.addEventListener("click", () => openModal(journalBtn));
     }
 
-    // Re-render modal when language attribute changes
+    // Re-render modal and footer label when language attribute changes
     if (typeof MutationObserver === "function" && document.documentElement) {
       const obs = new MutationObserver(() => {
+        syncJournalButtonLabel();
         if (modalBackdrop && !modalBackdrop.hidden) {
           renderModal({ preserveScroll: true });
         }

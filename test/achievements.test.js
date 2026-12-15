@@ -572,3 +572,48 @@ test("cross-tab notification toggle persists after syncing remote preference cha
   const persisted = JSON.parse(sharedStorage.getItem(ACH.STORAGE_KEY));
   assert.equal(persisted.prefs.toasts, true);
 });
+
+
+test("all main HTML pages include #journal-open footer entry and auto-localize its label", async (t) => {
+  const mainPages = ["index.html", "projects.html", "arcade.html", "travel.html", "colophon.html"];
+  for (const file of mainPages) {
+    const html = fs.readFileSync(path.join(rootDir, file), "utf8");
+    assert.match(html, /<button\s+id="journal-open"[^>]*class="footer-link"/, `${file} missing #journal-open footer button`);
+  }
+
+  const win = new Window({ url: "https://saigyouji.me/travel.html" });
+  t.after(() => win.close());
+  win.document.documentElement.lang = "zh-CN";
+  win.document.body.innerHTML = `<footer class="footer"><button id="journal-open" class="footer-link" type="button">Traveler's Journal</button></footer>`;
+
+  const dataSrc = fs.readFileSync(path.join(rootDir, "achievements-data.js"), "utf8");
+  const achSrc = fs.readFileSync(path.join(rootDir, "achievements.js"), "utf8");
+  const ctx = {
+    window: win,
+    document: win.document,
+    localStorage: win.localStorage,
+    navigator: win.navigator,
+    MutationObserver: win.MutationObserver,
+    CustomEvent: win.CustomEvent,
+    Event: win.Event,
+    StorageEvent: win.StorageEvent,
+    setTimeout,
+    clearTimeout,
+    requestAnimationFrame: (fn) => fn()
+  };
+  vm.runInNewContext(dataSrc, ctx);
+  vm.runInNewContext(achSrc, ctx);
+
+  const btn = win.document.getElementById("journal-open");
+  assert.equal(btn.textContent, "旅人手帐");
+  assert.ok(btn.querySelector(".journal-unread-dot"), "unread dot should exist inside #journal-open");
+
+  win.document.documentElement.lang = "ja";
+  await new Promise((r) => setImmediate(r));
+  assert.equal(btn.textContent, "旅人手帳");
+  assert.ok(btn.querySelector(".journal-unread-dot"), "unread dot preserved after lang switch");
+
+  win.document.documentElement.lang = "en";
+  await new Promise((r) => setImmediate(r));
+  assert.equal(btn.textContent, "Traveler's Journal");
+});

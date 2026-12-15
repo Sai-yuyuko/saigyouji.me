@@ -348,9 +348,37 @@
     const loc = getLocale();
     const ui = loc.ui || {};
 
+    const a11yMap = {
+      en: {
+        avatarAlt: (name) => `${name} Avatar`,
+        closeChangelog: "Close changelog",
+        lightboxLabel: "Image preview",
+        closePreview: "Close preview"
+      },
+      zh: {
+        avatarAlt: (name) => `${name} 的头像`,
+        closeChangelog: "关闭更新日志",
+        lightboxLabel: "图片预览",
+        closePreview: "关闭预览"
+      },
+      ja: {
+        avatarAlt: (name) => `${name} のアバター`,
+        closeChangelog: "更新履歴を閉じる",
+        lightboxLabel: "画像プレビュー",
+        closePreview: "プレビューを閉じる"
+      }
+    };
+    const a11y = a11yMap[currentLang] || a11yMap.en;
+
     document.documentElement.lang = loc.htmlLang || currentLang;
     if (loc.siteTitle) document.title = loc.siteTitle;
-    if (avatarEl) avatarEl.alt = `${loc.name || "Saigyouji"} Avatar`;
+    if (avatarEl) avatarEl.alt = a11y.avatarAlt(loc.name || "Saigyouji");
+    const changelogCloseEl = document.getElementById("changelog-close");
+    if (changelogCloseEl) changelogCloseEl.setAttribute("aria-label", a11y.closeChangelog);
+    const lightboxEl = document.getElementById("lightbox");
+    if (lightboxEl) lightboxEl.setAttribute("aria-label", a11y.lightboxLabel);
+    const lightboxCloseEl = document.getElementById("lightbox-close");
+    if (lightboxCloseEl) lightboxCloseEl.setAttribute("aria-label", a11y.closePreview);
 
     setText("profile-name", loc.name);
     setText("nav-home", loc.navHome || "Home");

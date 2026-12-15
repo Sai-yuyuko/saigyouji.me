@@ -76,8 +76,37 @@
   if (lightbox) lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
 
+  const A11Y_COPY = {
+    en: {
+      previewBtn: (name) => `Preview ${name}`,
+      previewAlt: (name) => `${name} preview`,
+      lightboxLabel: "Project preview",
+      closePreview: "Close preview",
+      writtenIn: (lang) => `Written in ${lang}`
+    },
+    zh: {
+      previewBtn: (name) => `预览 ${name}`,
+      previewAlt: (name) => `${name} 预览图`,
+      lightboxLabel: "项目预览",
+      closePreview: "关闭预览",
+      writtenIn: (lang) => `${lang} 撰写`
+    },
+    ja: {
+      previewBtn: (name) => `${name} をプレビュー`,
+      previewAlt: (name) => `${name} のプレビュー`,
+      lightboxLabel: "プロジェクトのプレビュー",
+      closePreview: "プレビューを閉じる",
+      writtenIn: (lang) => `${lang} で執筆`
+    }
+  };
+
+  function getA11y() {
+    return A11Y_COPY[currentLang] || A11Y_COPY.en;
+  }
+
   function buildCard(proj, isFeatured) {
     const loc = getLoc();
+    const a11y = getA11y();
     const card = document.createElement("article");
     card.className = `card project-card${isFeatured ? " project-card--featured" : ""}`;
 
@@ -87,7 +116,7 @@
       : [];
 
     const previewHtml = proj.preview
-      ? `<button type="button" class="project-preview" aria-label="Preview ${proj.name}"><img src="${proj.preview}" alt="${proj.name} preview" loading="lazy" /></button>`
+      ? `<button type="button" class="project-preview" aria-label="${a11y.previewBtn(proj.name)}"><img src="${proj.preview}" alt="${a11y.previewAlt(proj.name)}" loading="lazy" /></button>`
       : "";
 
     const highlightsHtml = highlights.length
@@ -118,7 +147,7 @@
       : loc.viewRepo;
 
     const articleLangBadge = proj.articleLang
-      ? `<span class="article-lang-badge" title="Written in ${proj.articleLang}">${proj.articleLang}</span>`
+      ? `<span class="article-lang-badge" title="${a11y.writtenIn(proj.articleLang)}">${proj.articleLang}</span>`
       : "";
 
     card.innerHTML = `
@@ -185,7 +214,7 @@
       previewBox.addEventListener("click", () => {
         lastLightboxTrigger = document.activeElement;
         lightboxImg.src = proj.preview;
-        lightboxImg.alt = `${proj.name} preview`;
+        lightboxImg.alt = getA11y().previewAlt(proj.name);
         if (lightboxCaption) lightboxCaption.textContent = proj.name;
         lightbox.hidden = false;
         if (lightboxClose && typeof lightboxClose.focus === "function") {
@@ -199,6 +228,7 @@
 
   function buildArticleCard(proj) {
     const loc = getLoc();
+    const a11y = getA11y();
     const card = document.createElement("article");
     card.className = "card project-card article-card";
 
@@ -220,7 +250,7 @@
       ? (proj.repoLabel[currentLang] || proj.repoLabel.en || loc.viewRepo)
       : loc.viewRepo;
     const articleLangBadge = proj.articleLang
-      ? `<span class="article-lang-badge" title="Written in ${proj.articleLang}">${proj.articleLang}</span>`
+      ? `<span class="article-lang-badge" title="${a11y.writtenIn(proj.articleLang)}">${proj.articleLang}</span>`
       : "";
 
     card.innerHTML = `
@@ -264,8 +294,11 @@
 
   function render() {
     const loc = getLoc();
+    const a11y = getA11y();
     document.documentElement.lang = currentLang === "zh" ? "zh-CN" : currentLang;
     document.title = loc.siteTitle || "Works";
+    if (lightbox) lightbox.setAttribute("aria-label", a11y.lightboxLabel);
+    if (lightboxClose) lightboxClose.setAttribute("aria-label", a11y.closePreview);
     setText("footer-year", String(new Date().getFullYear()));
     setText("nav-home", loc.navHome);
     setText("nav-projects", loc.navProjects);

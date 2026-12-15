@@ -812,3 +812,55 @@ test("site-core.js initSakura pauses on open overlays without clearing canvas an
   assert.equal(desktop.handle.isPausedByOverlay(), false);
   assert.equal(desktop.handle.isRunning(), true);
 });
+
+test("projects.js localizes preview aria-label, alt text, and lightbox labels across EN/ZH/JA", (t) => {
+  const html = fs.readFileSync(path.join(rootDir, "projects.html"), "utf8");
+  const dataSrc = fs.readFileSync(path.join(rootDir, "projects-data.js"), "utf8");
+  const projectsSrc = fs.readFileSync(path.join(rootDir, "projects.js"), "utf8");
+
+  const win = new Window({ url: "https://saigyouji.me/projects.html" });
+  t.after(() => win.close());
+  win.document.write(html);
+  win.localStorage.setItem("saigyouji-lang", "en");
+
+  const ctx = {
+    window: win,
+    document: win.document,
+    localStorage: win.localStorage,
+    navigator: win.navigator,
+    URL,
+    URLSearchParams,
+    fetch: async () => new Response("{}", { status: 404 }),
+    setTimeout,
+    clearTimeout
+  };
+  vm.runInNewContext(dataSrc, ctx);
+  vm.runInNewContext(projectsSrc, ctx);
+
+  const getArcBtn = () => [...win.document.querySelectorAll(".project-preview")]
+    .find((el) => (el.getAttribute("aria-label") || "").includes("ArcSF"));
+
+  // EN
+  let btn = getArcBtn();
+  assert.ok(btn, "ArcSF preview button should exist in EN");
+  assert.equal(btn.getAttribute("aria-label"), "Preview ArcSF");
+  assert.equal(btn.querySelector("img").getAttribute("alt"), "ArcSF preview");
+  assert.equal(win.document.getElementById("lightbox").getAttribute("aria-label"), "Project preview");
+  assert.equal(win.document.getElementById("lightbox-close").getAttribute("aria-label"), "Close preview");
+
+  // ZH
+  win.document.querySelector('.lang-btn[data-lang="zh"]').click();
+  btn = getArcBtn();
+  assert.equal(btn.getAttribute("aria-label"), "预览 ArcSF");
+  assert.equal(btn.querySelector("img").getAttribute("alt"), "ArcSF 预览图");
+  assert.equal(win.document.getElementById("lightbox").getAttribute("aria-label"), "项目预览");
+  assert.equal(win.document.getElementById("lightbox-close").getAttribute("aria-label"), "关闭预览");
+
+  // JA
+  win.document.querySelector('.lang-btn[data-lang="ja"]').click();
+  btn = getArcBtn();
+  assert.equal(btn.getAttribute("aria-label"), "ArcSF をプレビュー");
+  assert.equal(btn.querySelector("img").getAttribute("alt"), "ArcSF のプレビュー");
+  assert.equal(win.document.getElementById("lightbox").getAttribute("aria-label"), "プロジェクトのプレビュー");
+  assert.equal(win.document.getElementById("lightbox-close").getAttribute("aria-label"), "プレビューを閉じる");
+});

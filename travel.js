@@ -456,10 +456,60 @@
     });
   }
 
+  const A11Y_COPY = {
+    en: {
+      lightboxLabel: "Photo preview",
+      closePreview: "Close preview",
+      prevPhoto: "Previous photo",
+      nextPhoto: "Next photo",
+      thumbStrip: "Photo thumbnails",
+      closeShare: "Close share preview",
+      shareCanvas: "Angya share card preview",
+      cardSize: "Card size",
+      cardTheme: "Card theme"
+    },
+    zh: {
+      lightboxLabel: "照片预览",
+      closePreview: "关闭预览",
+      prevPhoto: "上一张照片",
+      nextPhoto: "下一张照片",
+      thumbStrip: "照片缩略图",
+      closeShare: "关闭分享卡片预览",
+      shareCanvas: "行脚分享卡片预览",
+      cardSize: "卡片尺寸",
+      cardTheme: "卡片主题"
+    },
+    ja: {
+      lightboxLabel: "写真プレビュー",
+      closePreview: "プレビューを閉じる",
+      prevPhoto: "前の写真",
+      nextPhoto: "次の写真",
+      thumbStrip: "写真のサムネイル",
+      closeShare: "シェアカードプレビューを閉じる",
+      shareCanvas: "行脚シェアカードプレビュー",
+      cardSize: "カードサイズ",
+      cardTheme: "カードテーマ"
+    }
+  };
+
   function renderPage() {
     const loc = getLoc();
+    const a11y = A11Y_COPY[currentLang] || A11Y_COPY.en;
     document.documentElement.lang = currentLang === "zh" ? "zh-CN" : currentLang;
     document.title = loc.siteTitle || "Nationwide Angya";
+    if (lightbox) lightbox.setAttribute("aria-label", a11y.lightboxLabel);
+    if (lightboxClose) lightboxClose.setAttribute("aria-label", a11y.closePreview);
+    if (lightboxPrev) lightboxPrev.setAttribute("aria-label", a11y.prevPhoto);
+    if (lightboxNext) lightboxNext.setAttribute("aria-label", a11y.nextPhoto);
+    if (lightboxStrip) lightboxStrip.setAttribute("aria-label", a11y.thumbStrip);
+    const shareCloseEl = document.getElementById("share-modal-close");
+    if (shareCloseEl) shareCloseEl.setAttribute("aria-label", a11y.closeShare);
+    const shareCanvasEl = document.getElementById("share-card-canvas");
+    if (shareCanvasEl) shareCanvasEl.setAttribute("aria-label", a11y.shareCanvas);
+    const sizeGroupEl = document.getElementById("share-size-landscape")?.parentElement;
+    if (sizeGroupEl) sizeGroupEl.setAttribute("aria-label", a11y.cardSize);
+    const themeGroupEl = document.getElementById("share-theme-dark")?.parentElement;
+    if (themeGroupEl) themeGroupEl.setAttribute("aria-label", a11y.cardTheme);
     setText("footer-year", String(new Date().getFullYear()));
     setText("nav-home", loc.navHome);
     setText("nav-projects", loc.navProjects || "Works");

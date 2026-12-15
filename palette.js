@@ -22,6 +22,7 @@
   const UI_COPY = {
     en: {
       placeholder: "Type a command or search…",
+      paletteDialogAria: "Command palette",
       empty: "No matching commands.",
       hint: "↑↓ Navigate · Enter Run · Esc Close",
       resultsCount: (n) => `${n} command${n === 1 ? "" : "s"} available`,
@@ -39,6 +40,8 @@
       apiTimeout: "Request timed out. Please try again.",
       apiError: "Service temporarily unavailable. Please try again shortly.",
       askTitle: "Site Assistant",
+      askCloseAria: "Close assistant",
+      askFaqAria: "Quick preset questions",
       askWelcome: "Pick a quick question below for an instant answer, or type your own to ask the AI assistant.",
       askPlaceholder: "Ask something else…",
       askSend: "Ask AI",
@@ -59,6 +62,7 @@
       termHint: "Enter Run · Tab Complete · ↑↓ History · Esc Close",
       termCloseAria: "Close terminal",
       termInputAria: "Terminal command input",
+      termQuickAria: "Quick commands",
       termNotFound: (name) => `${name}: command not found. Try 'help'.`,
       termNotFoundSuggest: (name, suggestion) => `${name}: command not found. Did you mean '${suggestion}'? Try 'help'.`,
       termLsUsage: "Available targets: works  (try 'ls works')",
@@ -80,6 +84,7 @@
     },
     zh: {
       placeholder: "输入命令或关键词搜索…",
+      paletteDialogAria: "命令面板",
       empty: "没有找到匹配的命令。",
       hint: "↑↓ 选择 · Enter 执行 · Esc 关闭",
       resultsCount: (n) => `找到 ${n} 条可用命令`,
@@ -97,6 +102,8 @@
       apiTimeout: "请求超时，请稍后再试。",
       apiError: "服务暂时不可用，请稍后再试。",
       askTitle: "白玉楼小助手",
+      askCloseAria: "关闭助手",
+      askFaqAria: "常见问题快捷入口",
       askWelcome: "直接点击下方常见问题可秒出预设回答（免验证），或在下方自由提问让 AI 助手回答。",
       askPlaceholder: "还有其他问题？直接输入…",
       askSend: "问 AI",
@@ -117,6 +124,7 @@
       termHint: "Enter 执行 · Tab 补全 · ↑↓ 历史 · Esc 退出",
       termCloseAria: "关闭终端",
       termInputAria: "终端命令输入框",
+      termQuickAria: "快捷命令",
       termNotFound: (name) => `${name}: 未找到该命令，请输入 'help' 查看可用命令。`,
       termNotFoundSuggest: (name, suggestion) => `${name}: 未找到该命令。你是想输入 '${suggestion}' 吗？也可输入 'help' 查看全部。`,
       termLsUsage: "可查看目录：works（输入 'ls works' 查看作品列表）",
@@ -138,6 +146,7 @@
     },
     ja: {
       placeholder: "コマンドやキーワードを検索…",
+      paletteDialogAria: "コマンドパレット",
       empty: "一致するコマンドがありません。",
       hint: "↑↓ 移動 · Enter 実行 · Esc 閉じる",
       resultsCount: (n) => `${n} 件のコマンドが利用可能`,
@@ -155,6 +164,8 @@
       apiTimeout: "タイムアウトしました。もう一度お試しください。",
       apiError: "一時的に接続できませんでした。しばらくしてお試しください。",
       askTitle: "白玉楼アシスタント",
+      askCloseAria: "アシスタントを閉じる",
+      askFaqAria: "よくある質問",
       askWelcome: "下のよくある質問は認証なしで即答します。自由な質問は下の入力欄から AI に聞けます。",
       askPlaceholder: "他の質問を入力…",
       askSend: "AI に聞く",
@@ -175,6 +186,7 @@
       termHint: "Enter 実行 · Tab 補完 · ↑↓ 履歴 · Esc 閉じる",
       termCloseAria: "ターミナルを閉じる",
       termInputAria: "ターミナルコマンド入力",
+      termQuickAria: "クイックコマンド",
       termNotFound: (name) => `${name}: コマンドが見つかりません。'help' で一覧を確認してください。`,
       termNotFoundSuggest: (name, suggestion) => `${name}: コマンドが見つかりません。'${suggestion}' の入力ミスですか？ 'help' で一覧を確認できます。`,
       termLsUsage: "利用可能な対象: works（'ls works' で制作物一覧を表示）",
@@ -1975,6 +1987,8 @@
     ensurePaletteDom();
     lastFocused = document.activeElement;
     const copy = UI_COPY[getLang()] || UI_COPY.en;
+    const dialogEl = backdrop.querySelector(".cmd-dialog");
+    if (dialogEl) dialogEl.setAttribute("aria-label", copy.paletteDialogAria);
     inputEl.placeholder = copy.placeholder;
     hintEl.textContent = copy.hint;
     inputEl.value = "";
@@ -2457,6 +2471,9 @@
     askLastFocused = document.activeElement;
     const copy = UI_COPY[getLang()] || UI_COPY.en;
     if (askTitleEl) askTitleEl.textContent = copy.askTitle;
+    const askCloseBtn = askBackdrop.querySelector("#ask-close");
+    if (askCloseBtn) askCloseBtn.setAttribute("aria-label", copy.askCloseAria);
+    if (askFaqRowEl) askFaqRowEl.setAttribute("aria-label", copy.askFaqAria);
     if (askInputEl) askInputEl.placeholder = copy.askPlaceholder;
     if (askSendBtn) askSendBtn.textContent = copy.askSend;
     if (askNoteEl) {
@@ -2845,6 +2862,7 @@
       termInputEl.setAttribute("aria-label", copy.termInputAria);
     }
     if (termHintEl) termHintEl.textContent = copy.termHint;
+    if (termQuickRowEl) termQuickRowEl.setAttribute("aria-label", copy.termQuickAria);
     if (termLogEl) {
       const welcomeEl = termLogEl.querySelector(".term-line--welcome");
       if (welcomeEl) welcomeEl.textContent = copy.termWelcome;
