@@ -581,6 +581,11 @@
 [data-secret="spring_snow_incident"] { --ach-accent: #d8b4fe; }
 [data-secret="imperishable_night"] { --ach-accent: #a5b4fc; }
 [data-secret="perfect_cherry_blossom"] { --ach-accent: #fb7185; }
+[data-secret="other_side_moon"] {
+  --ach-accent: #C8C5F4;
+  border-color: rgba(200, 197, 244, 0.45);
+  background-image: linear-gradient(135deg, rgba(200, 197, 244, 0.14), rgba(232, 221, 181, 0.1));
+}
 
 [data-secret="cycle_continues"] { --ach-accent: #f59e0b; }
 [data-secret="bus_route_b"] { --ach-accent: #ef4444; }
@@ -610,6 +615,11 @@
 [data-theme="light"] [data-secret="spring_snow_incident"] { --ach-accent: #7e22ce; }
 [data-theme="light"] [data-secret="imperishable_night"] { --ach-accent: #4338ca; }
 [data-theme="light"] [data-secret="perfect_cherry_blossom"] { --ach-accent: #be123c; }
+[data-theme="light"] [data-secret="other_side_moon"] {
+  --ach-accent: #6862a8;
+  border-color: rgba(104, 98, 168, 0.42);
+  background-image: linear-gradient(135deg, rgba(200, 197, 244, 0.22), rgba(232, 221, 181, 0.2));
+}
 
 [data-theme="light"] [data-secret="cycle_continues"] { --ach-accent: #b45309; }
 [data-theme="light"] [data-secret="bus_route_b"] { --ach-accent: #b91c1c; }
@@ -1025,5 +1035,342 @@
 
   .ach-toast {
     transform: none;
+  }
+}
+
+/* ---- Independent 4th Journal Section: Almanac (Seasonal Memories) ---- */
+.ach-almanac-section {
+  margin-top: 20px;
+}
+
+.ach-almanac-firstmoon {
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.ach-almanac-year {
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  color: var(--sakura);
+  margin: 10px 0 6px;
+}
+
+.ach-almanac-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ach-almanac-item {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.ach-almanac-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 0.86rem;
+}
+
+.ach-almanac-date {
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.ach-almanac-name {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.ach-almanac-note {
+  margin-top: 4px;
+  padding-left: 82px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.ach-almanac-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.ach-reset-scopes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 4px;
+}
+
+.ach-reset-scope-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.ach-reset-scope-label input[type="checkbox"] {
+  accent-color: var(--sakura);
+  cursor: pointer;
+}
+
+/* ---- 4-Page Primary Navigation Tabs, Unified Height & Moon of First Encounter ---- */
+.ach-modal-card {
+  height: min(82dvh, 720px);
+  max-height: 86dvh;
+}
+
+.ach-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ach-modal-head {
+  flex: 0 0 auto;
+  padding-bottom: 10px;
+}
+
+.ach-modal-title {
+  margin-bottom: 4px;
+}
+
+.ach-intro {
+  margin-top: 2px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.ach-primary-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 10px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ach-primary-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.ach-primary-tab {
+  flex: 0 0 auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: "Inter", var(--font-sans-cjk);
+  font-size: 0.86rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.ach-primary-tab:hover,
+.ach-primary-tab:focus-visible {
+  color: var(--text-primary);
+  background: var(--surface);
+  outline: none;
+}
+
+.ach-primary-tab.is-active {
+  color: var(--text-primary);
+  background: var(--sakura-soft);
+  border-color: var(--border-hover);
+  font-weight: 600;
+}
+
+.ach-almanac-section {
+  margin-top: 0;
+  padding-top: 2px;
+  border-top: none;
+}
+
+.ach-almanac-firstcard {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 22px;
+  margin: 6px 0 18px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.ach-almanac-firstmoon-visual {
+  position: relative;
+  flex: 0 0 68px;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+  filter: drop-shadow(0 0 14px var(--almanac-halo-mid, rgba(214, 198, 248, 0.28)));
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+}
+
+.ach-almanac-firstmoon-visual:active {
+  cursor: grabbing;
+}
+
+.ach-almanac-firstmoon-visual:focus-visible {
+  outline: 2px solid #C8C5F4;
+  outline-offset: 4px;
+}
+
+.ach-almanac-firstmoon-visual.is-farside {
+  transform: rotateY(180deg) scale(1.04);
+  filter: drop-shadow(0 0 18px rgba(200, 197, 244, 0.52));
+}
+
+.ach-almanac-firstmoon-visual.is-farside .almanac-moon-texture {
+  transform: scaleX(-1);
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: brightness(0.98) contrast(1.08);
+}
+
+.ach-almanac-firstmoon-stars {
+  position: absolute;
+  inset: -10px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  background-image:
+    radial-gradient(1.6px 1.6px at 10% 18%, #E8DDB5 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 88% 14%, #C8C5F4 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 92% 84%, #E8DDB5 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 12% 82%, #C8C5F4 50%, transparent 100%);
+}
+
+.ach-almanac-firstmoon-visual.is-farside .ach-almanac-firstmoon-stars {
+  opacity: 1;
+}
+
+.ach-almanac-farside-whisper {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: #C8C5F4;
+  line-height: 1.55;
+  animation: almanacFadeIn 0.35s ease-out;
+}
+
+[data-theme="light"] .ach-almanac-farside-whisper {
+  color: #6862a8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ach-almanac-firstmoon-visual,
+  .ach-almanac-firstmoon-stars,
+  .ach-almanac-farside-whisper {
+    transition: none;
+    animation: none;
+  }
+}
+
+.ach-almanac-firstmoon-text {
+  min-width: 0;
+}
+
+.ach-almanac-firstmoon-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ach-almanac-firstmoon-meta {
+  font-family: "ExoLight", "Inter", var(--font-sans-cjk);
+  font-size: 0.84rem;
+  color: var(--sakura);
+  margin: 4px 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ach-almanac-firstmoon-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.ach-almanac-year {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 0.84rem;
+  letter-spacing: 0.14em;
+  color: var(--sakura);
+  margin: 14px 0 10px;
+}
+
+.ach-almanac-year::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--border);
+}
+
+.ach-almanac-empty-box {
+  padding: 36px 20px;
+  text-align: center;
+}
+
+.ach-almanac-empty-star {
+  font-size: 1.1rem;
+  color: var(--sakura);
+  opacity: 0.78;
+  margin-bottom: 12px;
+}
+
+.ach-almanac-empty-lead {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+@media (max-width: 640px) {
+  .ach-modal-card {
+    height: min(88dvh, 720px);
+    max-height: 92dvh;
+  }
+
+  .ach-almanac-firstcard {
+    gap: 14px;
+    padding: 16px;
+  }
+}
+
+@media (max-height: 540px) {
+  .ach-modal-card {
+    height: 92dvh;
+    max-height: 94dvh;
   }
 }

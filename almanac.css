@@ -1,0 +1,817 @@
+/* ==========================================================================
+   Hakugyokurou Almanac — Ambient Moon, Day/Night Atmosphere & Ceremonies
+   Typography convention:
+   - Moon info card & routine greetings: body sans-serif
+   - Time, date & numeric readouts: ExoLight
+   - English decorative titles/eyebrows: GeosansLight
+   - Anniversary card title, New Year Omikuji & NYE midnight title: Noto Serif SC
+   ========================================================================== */
+
+:root {
+  --almanac-illum: 0.5;
+  --almanac-moon-vis: 0.88;
+  --almanac-halo-vis: 0.85;
+  --almanac-theme-moon-scale: 1;
+  --almanac-moon-tint: #FFF0F6;
+  --almanac-occluder-inner: #272342;
+  --almanac-occluder-outer: #1c1934;
+  --almanac-halo-inner: rgba(252, 248, 255, 0.34);
+  --almanac-halo-mid: rgba(214, 198, 248, 0.26);
+  --almanac-halo-outer: rgba(188, 174, 242, 0.12);
+  --almanac-moon-lit: #f4efe3;
+  --almanac-moon-shadow: rgba(24, 20, 44, 0.42);
+  --almanac-moon-rim: rgba(244, 239, 227, 0.28);
+  --almanac-stars-opacity: 0;
+  --almanac-time-wash: transparent;
+}
+
+[data-theme="light"] {
+  --almanac-theme-moon-scale: 0.5;
+  --almanac-occluder-inner: #edeaf6;
+  --almanac-occluder-outer: #e4e1f0;
+  --almanac-moon-lit: #e6ecf6;
+  --almanac-moon-shadow: rgba(112, 128, 160, 0.12);
+  --almanac-moon-rim: rgba(110, 126, 162, 0.28);
+}
+
+/* ---- Seasonal Moonlight Color Temperature & Ambient Occluder ---- */
+[data-season="spring"] {
+  --almanac-moon-tint: #FFF0F6;
+  --almanac-occluder-inner: #30283F;
+  --almanac-occluder-outer: #241E32;
+  --almanac-halo-mid: rgba(246, 206, 232, 0.3);
+  --almanac-halo-outer: rgba(238, 186, 218, 0.14);
+}
+
+[data-season="summer"] {
+  --almanac-moon-tint: #E0FAFF;
+  --almanac-occluder-inner: #203743;
+  --almanac-occluder-outer: #172933;
+  --almanac-halo-mid: rgba(164, 232, 246, 0.28);
+  --almanac-halo-outer: rgba(132, 210, 238, 0.13);
+}
+
+[data-season="autumn"] {
+  --almanac-moon-tint: #FFF0CF;
+  --almanac-occluder-inner: #45332F;
+  --almanac-occluder-outer: #342623;
+  --almanac-halo-mid: rgba(246, 210, 152, 0.3);
+  --almanac-halo-outer: rgba(236, 184, 114, 0.14);
+}
+
+[data-season="autumn"] .almanac-moon-tint {
+  opacity: 0.32;
+}
+
+[data-season="winter"] {
+  --almanac-moon-tint: #E8EEFF;
+  --almanac-occluder-inner: #26334B;
+  --almanac-occluder-outer: #1B2538;
+  --almanac-halo-mid: rgba(182, 204, 250, 0.3);
+  --almanac-halo-outer: rgba(154, 180, 242, 0.14);
+}
+
+[data-theme="light"][data-season="spring"] {
+  --almanac-occluder-inner: #f1e8f2;
+  --almanac-occluder-outer: #e7dce9;
+}
+
+[data-theme="light"][data-season="summer"] {
+  --almanac-occluder-inner: #e2eff2;
+  --almanac-occluder-outer: #d7e7ec;
+}
+
+[data-theme="light"][data-season="autumn"] {
+  --almanac-occluder-inner: #f2e8df;
+  --almanac-occluder-outer: #e9dcd0;
+}
+
+[data-theme="light"][data-season="winter"] {
+  --almanac-occluder-inner: #e6ecf6;
+  --almanac-occluder-outer: #dce4f1;
+}
+
+/* ---- Strict Day/Night Visibility Rules (Full Moon obeys daytime hiding) ---- */
+[data-time="dawn"] {
+  --almanac-time-wash: radial-gradient(circle at 80% 10%, rgba(255, 192, 208, 0.12), transparent 52%);
+  --almanac-moon-vis: 0.26;
+  --almanac-halo-vis: 0.3;
+  --almanac-stars-opacity: 0.12;
+}
+
+[data-time="day"] {
+  --almanac-time-wash: radial-gradient(circle at 82% 8%, rgba(255, 246, 224, 0.08), transparent 48%);
+  --almanac-moon-vis: 0;
+  --almanac-halo-vis: 0;
+  --almanac-stars-opacity: 0;
+}
+
+[data-time="dusk"] {
+  --almanac-time-wash: radial-gradient(circle at 76% 18%, rgba(248, 176, 108, 0.14), transparent 54%);
+  --almanac-moon-vis: 0.44;
+  --almanac-halo-vis: 0.46;
+  --almanac-stars-opacity: 0.22;
+}
+
+[data-time="night"] {
+  --almanac-time-wash: radial-gradient(circle at 82% 14%, rgba(138, 168, 240, 0.08), transparent 48%);
+  --almanac-moon-vis: 0.88;
+  --almanac-halo-vis: 0.85;
+  --almanac-stars-opacity: 0.52;
+}
+
+[data-time="midnight"] {
+  --almanac-time-wash: radial-gradient(circle at 50% 0%, rgba(18, 28, 68, 0.28), transparent 62%);
+  --almanac-moon-vis: 0.96;
+  --almanac-halo-vis: 1;
+  --almanac-stars-opacity: 0.78;
+}
+
+[data-theme="light"][data-time="night"],
+[data-theme="light"][data-time="midnight"] {
+  --almanac-stars-opacity: 0.12;
+}
+
+/* New moon deepens nighttime sky so stars stand out more */
+[data-moon="new"][data-time="night"] {
+  --almanac-stars-opacity: 0.68;
+}
+
+[data-moon="new"][data-time="midnight"] {
+  --almanac-stars-opacity: 0.9;
+}
+
+/* ---- Ambient Sky Layer ---- */
+.almanac-sky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background-image: var(--almanac-time-wash);
+  transition: opacity 0.6s ease;
+}
+
+.almanac-stars {
+  position: absolute;
+  inset: 0;
+  opacity: var(--almanac-stars-opacity);
+  transition: opacity 0.8s ease;
+  background-image:
+    radial-gradient(1.2px 1.2px at 14% 18%, rgba(255, 255, 255, 0.75) 50%, transparent 100%),
+    radial-gradient(1px 1px at 28% 12%, rgba(220, 234, 255, 0.65) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 42% 24%, rgba(255, 244, 224, 0.6) 50%, transparent 100%),
+    radial-gradient(1px 1px at 62% 15%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 74% 28%, rgba(220, 238, 255, 0.55) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 88% 11%, rgba(255, 250, 236, 0.75) 50%, transparent 100%),
+    radial-gradient(1px 1px at 92% 34%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(1px 1px at 22% 40%, rgba(235, 240, 255, 0.45) 50%, transparent 100%);
+}
+
+.almanac-ambient-moon-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.almanac-moon-occluder {
+  opacity: 1;
+}
+
+.almanac-occluder-stop-inner {
+  stop-color: var(--almanac-occluder-inner);
+}
+
+.almanac-occluder-stop-outer {
+  stop-color: var(--almanac-occluder-outer);
+}
+
+[data-moon="new"] .almanac-moon-occluder {
+  opacity: 0.88;
+}
+
+.almanac-moon-texture {
+  filter: brightness(1.06) contrast(1.05);
+}
+
+.almanac-moon-tint {
+  fill: var(--almanac-moon-tint);
+  opacity: 0.22;
+  mix-blend-mode: soft-light;
+}
+
+.almanac-moon-svg {
+  display: block;
+}
+
+.almanac-moon-shadow {
+  fill: var(--almanac-moon-shadow);
+}
+
+.almanac-moon-lit {
+  fill: var(--almanac-moon-lit);
+}
+
+.almanac-moon-rim {
+  stroke: var(--almanac-moon-rim);
+  stroke-width: 1.4;
+}
+
+/* ---- Welcome Line Moon Trigger & Mini Info Card ---- */
+.almanac-moon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  vertical-align: middle;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.almanac-moon-btn:hover,
+.almanac-moon-btn:focus-visible {
+  transform: scale(1.08);
+  border-color: var(--almanac-event-accent, var(--sakura));
+  outline: none;
+}
+
+.almanac-moon-card {
+  position: fixed;
+  z-index: 900;
+  width: 268px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border-hover);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--text-primary);
+  font-family: "Inter", var(--font-sans-cjk);
+  animation: almanacFadeIn 0.18s ease-out;
+}
+
+.almanac-moon-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.almanac-moon-card-hero {
+  width: 78px;
+  height: 78px;
+  margin: 6px auto 10px;
+  filter: drop-shadow(0 0 18px var(--almanac-halo-mid));
+}
+
+.almanac-moon-card-eyebrow {
+  font-family: "GeosansLight", "Inter", sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.almanac-moon-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.almanac-preview-pill {
+  font-family: "GeosansLight", "Inter", sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--almanac-event-accent, var(--sakura));
+  color: var(--almanac-event-accent, var(--sakura));
+}
+
+.almanac-moon-card-rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.almanac-moon-card-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+
+.almanac-moon-card-row dt {
+  color: var(--text-muted);
+}
+
+.almanac-moon-card-row dd {
+  margin: 0;
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.almanac-num {
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+/* ---- Static Holiday Decor (Christmas Santa Hat) ---- */
+.almanac-santa-hat {
+  position: absolute;
+  top: -15px;
+  right: -8px;
+  pointer-events: none;
+  transform: rotate(16deg);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+  z-index: 3;
+}
+
+/* ---- Event Action Pill & NYE Countdown Banner ---- */
+.almanac-event-slot {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.almanac-event-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--almanac-event-accent, var(--border-hover));
+  background: var(--almanac-event-glow, var(--sakura-soft));
+  color: var(--text-primary);
+  font-family: "Inter", var(--font-sans-cjk);
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.almanac-event-btn:hover,
+.almanac-event-btn:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px var(--almanac-event-glow, rgba(0, 0, 0, 0.16));
+  outline: none;
+}
+
+.almanac-nye-banner {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--almanac-event-accent, var(--border-hover));
+  background: var(--almanac-event-glow, var(--surface));
+  text-align: center;
+}
+
+.almanac-nye-eyebrow {
+  font-family: "GeosansLight", "Inter", sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.almanac-nye-clock {
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 2rem;
+  letter-spacing: 0.08em;
+  color: var(--almanac-event-accent, var(--text-primary));
+  margin: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.almanac-nye-banner.is-final .almanac-nye-clock {
+  font-size: 2.6rem;
+  animation: almanacPulse 0.9s ease-in-out infinite;
+}
+
+.almanac-nye-sub {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.almanac-nye-celebrate-title {
+  font-family: "GeosansLight", var(--font-serif-cjk);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--almanac-event-accent, var(--text-primary));
+  margin: 6px 0;
+}
+
+.almanac-nye-celebrate-body {
+  font-family: var(--font-serif-cjk);
+  font-size: 0.96rem;
+  color: var(--text-primary);
+  line-height: 1.75;
+}
+
+/* ---- Ceremony Modal Backdrop ---- */
+.almanac-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(10, 8, 20, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: almanacFadeIn 0.2s ease-out;
+}
+
+.almanac-ceremony-card {
+  position: relative;
+  width: min(440px, 100%);
+  padding: 28px 26px;
+  border-radius: 20px;
+  background: var(--surface-strong);
+  border: 1px solid var(--almanac-event-accent, var(--border-hover));
+  box-shadow: var(--shadow);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.almanac-ceremony-eyebrow {
+  font-family: "GeosansLight", "Inter", sans-serif;
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  color: var(--almanac-event-accent, var(--text-muted));
+  text-transform: uppercase;
+}
+
+.almanac-ceremony-title {
+  font-family: "GeosansLight", var(--font-serif-cjk);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 8px 0 6px;
+  color: var(--text-primary);
+}
+
+.almanac-ceremony-span {
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  color: var(--almanac-event-accent, var(--sakura));
+  margin-bottom: 16px;
+}
+
+.almanac-ceremony-body {
+  font-size: 0.92rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  margin: 0 0 18px;
+}
+
+.almanac-ceremony-note {
+  font-family: "ExoLight", "Inter", var(--font-sans-cjk);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.almanac-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 16px 0 20px;
+}
+
+.almanac-stat-item {
+  padding: 12px 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.almanac-stat-value {
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 1.4rem;
+  color: var(--almanac-event-accent, var(--sakura));
+  font-variant-numeric: tabular-nums;
+}
+
+.almanac-stat-label {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.almanac-ceremony-close {
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hover);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: "Inter", var(--font-sans-cjk);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.almanac-ceremony-close:hover,
+.almanac-ceremony-close:focus-visible {
+  border-color: var(--almanac-event-accent, var(--sakura));
+  background: var(--surface-hover);
+  outline: none;
+}
+
+/* ---- New Year Omikuji — Washi Paper + Vertical Serif + Vermilion Seal ---- */
+.almanac-omikuji-paper {
+  position: relative;
+  width: min(360px, 100%);
+  padding: 28px 24px 24px;
+  border-radius: 6px;
+  color: #2b211e;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(160, 134, 104, 0.04) 0px,
+      rgba(160, 134, 104, 0.04) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(148, 120, 92, 0.03) 0px,
+      rgba(148, 120, 92, 0.03) 1px,
+      transparent 1px,
+      transparent 7px
+    ),
+    linear-gradient(165deg, #fbf6ea 0%, #f4ead6 55%, #efe2c8 100%);
+  border: 1px solid rgba(182, 146, 102, 0.55);
+  box-shadow:
+    0 24px 56px rgba(6, 4, 14, 0.55),
+    inset 0 0 0 6px rgba(251, 246, 234, 0.72),
+    inset 0 0 0 7px rgba(184, 58, 75, 0.28);
+  text-align: center;
+}
+
+.almanac-omikuji-header {
+  font-family: var(--font-serif-cjk);
+  font-size: 0.88rem;
+  letter-spacing: 0.24em;
+  color: #8c3a3a;
+  margin-bottom: 14px;
+}
+
+.almanac-omikuji-stage {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-height: 210px;
+  margin: 8px 0 18px;
+  padding: 14px 12px;
+  border-top: 1px solid rgba(184, 58, 75, 0.22);
+  border-bottom: 1px solid rgba(184, 58, 75, 0.22);
+}
+
+.almanac-omikuji-stage.is-horizontal {
+  flex-direction: column;
+  gap: 14px;
+  min-height: 160px;
+}
+
+.almanac-omikuji-rank {
+  font-family: var(--font-serif-cjk);
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: #b42b33;
+  letter-spacing: 0.2em;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+.almanac-omikuji-verse {
+  font-family: var(--font-serif-cjk);
+  font-size: 1.04rem;
+  line-height: 1.9;
+  letter-spacing: 0.12em;
+  color: #2f2420;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  max-height: 210px;
+  text-align: left;
+}
+
+.almanac-omikuji-stage.is-horizontal .almanac-omikuji-rank,
+.almanac-omikuji-stage.is-horizontal .almanac-omikuji-verse {
+  writing-mode: horizontal-tb;
+  letter-spacing: 0.04em;
+  text-align: center;
+  max-height: none;
+}
+
+.almanac-omikuji-seal {
+  position: absolute;
+  left: 22px;
+  bottom: 66px;
+  width: 34px;
+  height: 34px;
+  border: 1.8px solid rgba(186, 40, 44, 0.82);
+  border-radius: 3px;
+  color: rgba(186, 40, 44, 0.86);
+  font-family: var(--font-serif-cjk);
+  font-size: 0.68rem;
+  line-height: 1.15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  transform: rotate(-6deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+.almanac-omikuji-meta {
+  font-family: "ExoLight", "Inter", var(--font-sans-cjk);
+  font-size: 0.76rem;
+  color: #6e5a4d;
+  margin-bottom: 14px;
+}
+
+.almanac-omikuji-close {
+  padding: 7px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(180, 43, 51, 0.45);
+  background: rgba(180, 43, 51, 0.08);
+  color: #7c2026;
+  font-family: "Inter", var(--font-sans-cjk);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.almanac-omikuji-close:hover,
+.almanac-omikuji-close:focus-visible {
+  background: rgba(180, 43, 51, 0.16);
+  outline: none;
+}
+
+@keyframes almanacFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes almanacPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+/* ---- Phase 2 Static Holiday Decor (Tanabata Milky Way, Hanami & Tsukimi) ---- */
+[data-event="tanabata"] .almanac-sky::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    125deg,
+    transparent 38%,
+    rgba(164, 214, 255, 0.08) 47%,
+    rgba(218, 202, 255, 0.1) 50%,
+    rgba(164, 214, 255, 0.06) 53%,
+    transparent 62%
+  );
+  pointer-events: none;
+}
+
+[data-event="hanami"] {
+  --almanac-moon-tint: #FFEBF4;
+  --almanac-halo-mid: rgba(248, 194, 224, 0.34);
+}
+
+[data-event="tsukimi"] {
+  --almanac-moon-tint: #FFF3D4;
+  --almanac-halo-mid: rgba(248, 218, 152, 0.36);
+}
+
+.almanac-tanzaku-input {
+  width: 100%;
+  min-height: 86px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-hover);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: "Inter", var(--font-sans-cjk);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  resize: vertical;
+  margin-bottom: 12px;
+}
+
+.almanac-tanzaku-input:focus {
+  outline: none;
+  border-color: var(--almanac-event-accent, var(--cerulean));
+}
+
+.almanac-tanzaku-wish {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--almanac-event-accent, var(--border-hover));
+  background: var(--almanac-event-glow, var(--surface));
+  font-family: var(--font-serif-cjk);
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--text-primary);
+  margin: 10px 0 14px;
+  word-break: break-word;
+}
+
+.almanac-tanzaku-prev {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px dashed var(--border-hover);
+  text-align: left;
+}
+
+.almanac-tanzaku-prev-title {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.almanac-tanzaku-prev-body {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.almanac-ceremony-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.almanac-ceremony-primary {
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--almanac-event-accent, var(--cerulean));
+  background: var(--almanac-event-glow, var(--cerulean-soft));
+  color: var(--text-primary);
+  font-family: "Inter", var(--font-sans-cjk);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.almanac-ceremony-primary:hover,
+.almanac-ceremony-primary:focus-visible {
+  filter: brightness(1.08);
+  outline: none;
+}
+
+.almanac-whisper-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 1250;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  border: 1px solid var(--almanac-event-accent, var(--border-hover));
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: almanacFadeIn 0.2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .almanac-sky,
+  .almanac-stars,
+  .almanac-moon-card,
+  .almanac-modal-backdrop,
+  .almanac-nye-banner.is-final .almanac-nye-clock {
+    animation: none !important;
+    transition: none !important;
+  }
+}

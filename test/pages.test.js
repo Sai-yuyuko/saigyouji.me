@@ -431,6 +431,7 @@ test("site-core.js initSakura respects reduced motion, pauses rAF when off, and 
 
   // Reduced motion defaults petals to off and blocks sakura-storm
   const reduced = mountSakura({ reducedMotion: true });
+  assert.equal(reduced.win.document.getElementById("sakura-canvas").width, 0);
   assert.equal(reduced.handle.isEnabled(), false);
   assert.equal(reduced.handle.isRunning(), false);
   reduced.win.dispatchEvent(new reduced.win.CustomEvent("saigyouji:sakura-storm"));
@@ -451,6 +452,8 @@ test("site-core.js initSakura respects reduced motion, pauses rAF when off, and 
   const effectsSwitch = normal.win.document.getElementById("effects-toggle");
   assert.ok(effectsSwitch);
   effectsSwitch.click();
+  const surface = normal.win.document.getElementById("sakura-canvas");
+  assert.equal(surface.width, 0);
   assert.equal(normal.handle.isEnabled(), false);
   assert.equal(normal.handle.isRunning(), false);
   assert.equal(toggleBtn.getAttribute("aria-pressed"), "false");
@@ -460,6 +463,9 @@ test("site-core.js initSakura respects reduced motion, pauses rAF when off, and 
   normal.win.dispatchEvent(new normal.win.CustomEvent("saigyouji:sakura-storm"));
   assert.equal(normal.handle.isEnabled(), true);
   assert.equal(normal.handle.isRunning(), true);
+
+  assert.equal(surface.width, normal.win.innerWidth);
+  assert.equal(surface.height, normal.win.innerHeight);
 
   // Switching season preserves data-theme and does not start duplicate rAF loops
   normal.win.document.documentElement.setAttribute("data-theme", "light");
@@ -696,6 +702,7 @@ test("config.js defines trilingual seasonal welcomes and app.js updates #profile
     cancelAnimationFrame: noop
   });
 
+  const timers = new Map();
   win.SiteCore.setSeason("winter", { silent: true });
   vm.runInNewContext(appJs, {
     window: win,
@@ -706,9 +713,17 @@ test("config.js defines trilingual seasonal welcomes and app.js updates #profile
     Intl,
     setTimeout,
     clearTimeout,
-    setInterval: () => 1,
-    clearInterval: noop
+    setInterval: (fn, ms) => { timers.set(ms, fn); return ms; },
+    clearInterval: (id) => timers.delete(id)
   });
+
+  assert.ok(timers.has(1000));
+  Object.defineProperty(win.document, "hidden", { configurable: true, value: true });
+  win.document.dispatchEvent(new win.Event("visibilitychange"));
+  assert.equal(timers.has(1000), false);
+  Object.defineProperty(win.document, "hidden", { configurable: true, value: false });
+  win.document.dispatchEvent(new win.Event("visibilitychange"));
+  assert.ok(timers.has(1000));
 
   const bioEl = win.document.getElementById("profile-bio");
   const welcomeEl = win.document.getElementById("profile-season-welcome");
@@ -799,6 +814,14 @@ test("site-core.js initSakura pauses on open overlays without clearing canvas an
   const desktop = runSakura({ coarse: false, cores: 8 });
   assert.equal(desktop.handle.getTargetFps(), 60);
   assert.equal(desktop.handle.isRunning(), true);
+  const doc = desktop.win.document;
+  const query = doc.querySelector.bind(doc);
+  let scans = 0;
+  doc.querySelector = (selector) => { scans++; return query(selector); };
+  for (let i = 0; i < 120; i++) desktop.stepFrame(i * 1000 / 120);
+  assert.equal(scans, 0, "Idle animation frames skip overlay queries");
+  assert.equal(desktop.getClearCalls(), 60);
+  doc.querySelector = query;
   const clearsBeforeModal = desktop.getClearCalls();
   const lightbox = desktop.win.document.getElementById("lightbox");
   lightbox.hidden = false;

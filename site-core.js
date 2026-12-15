@@ -11,6 +11,7 @@
   const SEASONS = ["spring", "summer", "autumn", "winter"];
   const SEASON_STORAGE_KEY = "saigyouji-season";
   const PETALS_STORAGE_KEY = "saigyouji-petals";
+  let activeParticlePreset = "none";
 
   const SEASON_META = {
     spring: {
@@ -255,8 +256,8 @@
     const root = document.documentElement;
     const isReducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-    const OVERLAY_SELECTOR = "#achievements-modal:not([hidden]), .modal-backdrop:not([hidden]), .lightbox:not([hidden]), .term-backdrop:not([hidden]), .ask-backdrop:not([hidden]), .cmd-backdrop:not([hidden]), dialog[open]";
-    const WATCHED_OVERLAY_SELECTOR = "#achievements-modal, .modal-backdrop, .lightbox, .term-backdrop, .ask-backdrop, .cmd-backdrop, dialog";
+    const OVERLAY_SELECTOR = "#achievements-modal:not([hidden]), .modal-backdrop:not([hidden]), .almanac-modal-backdrop:not([hidden]), .lightbox:not([hidden]), .term-backdrop:not([hidden]), .ask-backdrop:not([hidden]), .cmd-backdrop:not([hidden]), dialog[open]";
+    const WATCHED_OVERLAY_SELECTOR = "#achievements-modal, .modal-backdrop, .almanac-modal-backdrop, .lightbox, .term-backdrop, .ask-backdrop, .cmd-backdrop, dialog";
 
     function isOverlayOpen() {
       if (root.classList.contains("modal-open")) return true;
@@ -289,13 +290,19 @@
     const petals = [];
     const bursts = [];
 
-    function shouldRun() {
-      return petalsEnabled && !canvas.hidden && !document.hidden && !isOverlayOpen();
+    const observeOverlays = typeof MutationObserver === "function";
+    function shouldRun(checkOverlay = true) {
+      return petalsEnabled && !canvas.hidden && !document.hidden && (!checkOverlay || !isOverlayOpen());
     }
 
     function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      // Drop the backing store when effects are off. Keep it during temporary pauses.
+      const w = petalsEnabled ? width : 0;
+      const h = petalsEnabled ? height : 0;
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
     }
     resize();
     window.addEventListener("resize", resize);
@@ -337,34 +344,43 @@
       }
       if (season === "winter") {
         const isCrystal = Math.random() < 0.22;
+        const holidayAccent =
+          activeParticlePreset === "christmas_stars" && Math.random() < 0.24
+            ? "gold_star"
+            : activeParticlePreset === "newyear_plum" && Math.random() < 0.22
+              ? "plum"
+              : null;
         return {
           season: "winter",
           x: Math.random() * width,
           y: initial ? Math.random() * height : -20,
-          size: isCrystal ? 4.5 + Math.random() * 3.2 : 1.8 + Math.random() * 2.6,
+          size: holidayAccent ? 4.4 + Math.random() * 2.8 : (isCrystal ? 4.5 + Math.random() * 3.2 : 1.8 + Math.random() * 2.6),
           speedY: isCrystal ? 0.32 + Math.random() * 0.45 : 0.36 + Math.random() * 0.55,
           speedX: -0.2 + Math.random() * 0.4,
           angle: Math.random() * Math.PI * 2,
-          spin: isCrystal ? (Math.random() - 0.5) * 0.015 : 0,
+          spin: (isCrystal || holidayAccent) ? (Math.random() - 0.5) * 0.018 : 0,
           sway: Math.random() * Math.PI * 2,
-          opacity: isCrystal ? 0.4 + Math.random() * 0.32 : 0.34 + Math.random() * 0.4,
-          isAlt: isCrystal
+          opacity: holidayAccent ? 0.52 + Math.random() * 0.3 : (isCrystal ? 0.4 + Math.random() * 0.32 : 0.34 + Math.random() * 0.4),
+          isAlt: isCrystal,
+          holidayAccent
         };
       }
       // spring (default)
-      const isSpirit = Math.random() < 0.22;
+      const isHanami = activeParticlePreset === "hanami_dense";
+      const isSpirit = Math.random() < (isHanami ? 0.1 : 0.22);
       return {
         season: "spring",
         x: Math.random() * width,
         y: initial ? Math.random() * height : -20,
-        size: isSpirit ? 2.2 + Math.random() * 2.2 : 4.8 + Math.random() * 5.2,
-        speedY: isSpirit ? 0.25 + Math.random() * 0.45 : 0.45 + Math.random() * 0.75,
-        speedX: -0.35 + Math.random() * 0.7,
+        size: isSpirit ? 2.2 + Math.random() * 2.2 : (isHanami ? 5.4 + Math.random() * 5.8 : 4.8 + Math.random() * 5.2),
+        speedY: isSpirit ? 0.25 + Math.random() * 0.45 : (isHanami ? 0.52 + Math.random() * 0.82 : 0.45 + Math.random() * 0.75),
+        speedX: isHanami ? -0.55 + Math.random() * 0.95 : -0.35 + Math.random() * 0.7,
         angle: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.025,
         sway: Math.random() * Math.PI * 2,
-        opacity: isSpirit ? 0.42 + Math.random() * 0.32 : 0.3 + Math.random() * 0.34,
-        isSpirit
+        opacity: isSpirit ? 0.42 + Math.random() * 0.32 : (isHanami ? 0.4 + Math.random() * 0.38 : 0.3 + Math.random() * 0.34),
+        isSpirit,
+        isHanami
       };
     }
 
@@ -484,6 +500,36 @@
       }
 
       if (season === "winter") {
+        if (p.holidayAccent === "gold_star") {
+          ctx.fillStyle = isDark ? "#f6d887" : "#c89020";
+          const s = p.size;
+          ctx.beginPath();
+          ctx.moveTo(0, -s);
+          ctx.quadraticCurveTo(s * 0.16, -s * 0.16, s, 0);
+          ctx.quadraticCurveTo(s * 0.16, s * 0.16, 0, s);
+          ctx.quadraticCurveTo(-s * 0.16, s * 0.16, -s, 0);
+          ctx.quadraticCurveTo(-s * 0.16, -s * 0.16, 0, -s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+          return;
+        }
+        if (p.holidayAccent === "plum") {
+          ctx.fillStyle = isDark ? "#f28b9c" : "#c63c54";
+          const r = p.size * 0.44;
+          for (let k = 0; k < 5; k++) {
+            const a = (Math.PI * 2 * k) / 5;
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * r * 0.9, Math.sin(a) * r * 0.9, r * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = isDark ? "#fbe094" : "#d89c24";
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          return;
+        }
         const snowColor = p.isAlt
           ? (isDark ? "#addaff" : "#4b86c4")
           : (isDark ? "#eef6ff" : "#6ca2d8");
@@ -523,13 +569,11 @@
       }
       rafId = null;
       lastFrameTime = null;
-      if (!petalsEnabled) {
-        ctx.clearRect(0, 0, width, height);
-      }
     }
 
     function animate(ts) {
-      if (!shouldRun()) {
+      // Overlay observers cancel the pending frame when a dialog opens.
+      if (!shouldRun(!observeOverlays)) {
         rafId = null;
         lastFrameTime = null;
         return;
@@ -601,8 +645,8 @@
     }
 
     function syncOverlayPause() {
-      if (shouldRun()) startLoop();
-      else stopLoop();
+      if (!shouldRun()) stopLoop();
+      else if (rafId === null) rafId = requestAnimationFrame(animate);
     }
 
     // Popover & Button UI
@@ -725,6 +769,7 @@
     }
 
     function syncPetalState() {
+      resize();
       canvas.classList.toggle("is-hidden", !petalsEnabled);
       updateButtonIcon();
       if (effectsSwitchEl) {
@@ -802,7 +847,7 @@
       syncOverlayPause();
     });
 
-    if (typeof MutationObserver === "function") {
+    if (observeOverlays) {
       const watchedOverlays = new WeakSet();
       const overlayAttrObs = new MutationObserver(() => {
         syncOverlayPause();
@@ -894,6 +939,10 @@
     };
   }
 
+  function setParticlePreset(preset) {
+    activeParticlePreset = typeof preset === "string" && preset ? preset : "none";
+  }
+
   const api = {
     SEASONS,
     SEASON_META,
@@ -902,6 +951,7 @@
     getAutoSeason,
     getSeasonState,
     setSeason,
+    setParticlePreset,
     createSeasonIcon: createIconSvg,
     initSakura
   };

@@ -132,6 +132,8 @@
         seasonSeq: [],
         memoryFragments: [],
         memoryReady: [],
+        moonTodayObserved: false,
+        moonFarSideRevealed: false,
         worksViewed: [],
         photoPrefectures: []
       }
@@ -204,6 +206,8 @@
       base.progress.seasonSeq = sanitizeSeq(raw.progress.seasonSeq, (s) => VALID_SEASONS.includes(s), 4);
       base.progress.memoryFragments = uniqStrings(raw.progress.memoryFragments, (m) => VALID_MEMORIES.includes(m));
       base.progress.memoryReady = uniqStrings(raw.progress.memoryReady, (m) => VALID_MEMORIES.includes(m) && !base.progress.memoryFragments.includes(m));
+      base.progress.moonTodayObserved = Boolean(raw.progress.moonTodayObserved);
+      base.progress.moonFarSideRevealed = Boolean(raw.progress.moonFarSideRevealed);
       base.progress.worksViewed = uniqStrings(raw.progress.worksViewed, (w) => w.length > 0);
       base.progress.photoPrefectures = uniqNumbers(raw.progress.photoPrefectures);
     }
@@ -286,6 +290,8 @@
         memoryFragments: mergeUnique(localState.progress?.memoryFragments, remoteState.progress?.memoryFragments),
         memoryReady: mergeUnique(localState.progress?.memoryReady, remoteState.progress?.memoryReady)
           .filter((m) => !mergeUnique(localState.progress?.memoryFragments, remoteState.progress?.memoryFragments).includes(m)),
+        moonTodayObserved: Boolean(localState.progress?.moonTodayObserved || remoteState.progress?.moonTodayObserved),
+        moonFarSideRevealed: Boolean(localState.progress?.moonFarSideRevealed || remoteState.progress?.moonFarSideRevealed),
         worksViewed: mergeUnique(localState.progress?.worksViewed, remoteState.progress?.worksViewed),
         photoPrefectures: mergeUnique(localState.progress?.photoPrefectures, remoteState.progress?.photoPrefectures)
       }
@@ -672,6 +678,22 @@
       } else if (eventName === "bgm_muted_play") {
         if (Number(dataObj.count) >= 3) {
           addUnlock("youre_on_mute");
+        }
+      } else if (eventName === "moon_today_observed") {
+        if (!state.progress.moonTodayObserved) {
+          state.progress.moonTodayObserved = true;
+          dirty = true;
+        }
+        if (state.progress.moonFarSideRevealed) {
+          addUnlock("other_side_moon");
+        }
+      } else if (eventName === "moon_farside_revealed") {
+        if (!state.progress.moonFarSideRevealed) {
+          state.progress.moonFarSideRevealed = true;
+          dirty = true;
+        }
+        if (state.progress.moonTodayObserved) {
+          addUnlock("other_side_moon");
         }
       } else if (eventName === "mirror_dweller") {
         addUnlock("mirror_dweller");
@@ -1154,10 +1176,13 @@
 
     // Modal state
     let modalBackdrop = null;
+    let activePage = "achievements";
     let activeSeries = "all";
+    const pageScrollTop = { achievements: 0, secret: 0, memories: 0, almanac: 0 };
     // Document-local rendering override only. Never unlock or save synthetic records.
     let previewAll = false;
     let confirmReset = false;
+    let clearScope = { ach: true, alm: true };
     let prevFocusEl = null;
 
     function buildModal() {
@@ -1187,6 +1212,9 @@
       const active = document.activeElement;
       if (!active || !modalBackdrop.contains(active)) return null;
       if (active.id) return `#${active.id}`;
+      if (active.classList && active.classList.contains("ach-primary-tab") && active.dataset.page) {
+        return `.ach-primary-tab[data-page="${active.dataset.page}"]`;
+      }
       if (active.classList && active.classList.contains("ach-tab") && active.dataset.series) {
         return `.ach-tab[data-series="${active.dataset.series}"]`;
       }
@@ -1199,7 +1227,10 @@
       if (!card) return;
 
       const prevBody = modalBackdrop.querySelector(".ach-body");
-      const prevScroll = preserveScroll && prevBody ? prevBody.scrollTop : 0;
+      if (prevBody && preserveScroll) {
+        pageScrollTop[activePage] = prevBody.scrollTop;
+      }
+      const prevScroll = preserveScroll && prevBody ? prevBody.scrollTop : (pageScrollTop[activePage] || 0);
       const effectiveFocus = focusSelector || (preserveScroll ? getFocusSelectorInModal() : null);
 
       const lang = getDocLang();
@@ -1245,77 +1276,141 @@
       head.append(headText, closeBtn);
       card.appendChild(head);
 
-      // Progress bar
-      const progWrap = document.createElement("div");
-      progWrap.className = "ach-progress-wrap";
-
-      const progMeta = document.createElement("div");
-      progMeta.className = "ach-progress-meta";
-
-      const countSpan = document.createElement("span");
-      countSpan.className = "ach-progress-count";
-      countSpan.textContent = `${copy.collected} ${summary.unlockedCount} / ${summary.total}`;
       const extras = summary.unlockedSecrets;
-      if (extras.length) countSpan.textContent += ` · ✦ ${data.SECRET_LABEL[lang]} +${extras.length}`;
+      const memState = previewAll
+        ? { collected: [...VALID_MEMORIES], ready: [], total: VALID_MEMORIES.length, complete: true }
+        : engine.getMemoryState();
+      const hasAlmanacTab = Boolean(window.Almanac && typeof window.Almanac.getJournalData === "function");
 
-      const pctSpan = document.createElement("span");
-      pctSpan.className = "ach-progress-pct";
-      pctSpan.textContent = `${summary.percent}%`;
+      const pageLabels = {
+        en: { achievements: "Achievements", secret: `✦ ${data.SECRET_LABEL.en} ${extras.length}`, memories: "Memories", almanac: "Almanac" },
+        zh: { achievements: "旅途成就", secret: `✦ ${data.SECRET_LABEL.zh} ${extras.length}`, memories: "记忆碎片", almanac: "岁时记" },
+        ja: { achievements: "旅の実績", secret: `✦ ${data.SECRET_LABEL.ja} ${extras.length}`, memories: "記憶のかけら", almanac: "歳時記" }
+      }[lang] || { achievements: "Achievements", secret: `✦ Secrets ${extras.length}`, memories: "Memories", almanac: "Almanac" };
 
-      progMeta.append(countSpan, pctSpan);
+      const primaryPages = [{ id: "achievements", label: pageLabels.achievements }];
+      if (extras.length > 0) primaryPages.push({ id: "secret", label: pageLabels.secret, series: "secret" });
+      if (memState.collected.length > 0) primaryPages.push({ id: "memories", label: pageLabels.memories });
+      if (hasAlmanacTab) primaryPages.push({ id: "almanac", label: pageLabels.almanac });
 
-      const track = document.createElement("div");
-      track.className = "ach-progress-track";
-      const fill = document.createElement("div");
-      fill.className = "ach-progress-fill";
-      fill.style.width = `${summary.percent}%`;
-      track.appendChild(fill);
+      if (!primaryPages.some((p) => p.id === activePage)) {
+        activePage = "achievements";
+      }
 
-      progWrap.append(progMeta, track);
-      card.appendChild(progWrap);
-
-      // Tabs
-      const tabs = document.createElement("div");
-      tabs.className = "ach-tabs";
-      tabs.setAttribute("role", "tablist");
-
-      const tabItems = [{ id: "all", label: copy.allTab }, ...data.SERIES.map((s) => ({
-        id: s.id,
-        label: s.label[lang] || s.label.en
-      }))];
-
-      if (extras.length) tabItems.push({ id: "secret", label: `✦ ${data.SECRET_LABEL[lang]}` });
-      else if (activeSeries === "secret") activeSeries = "all";
-      for (const t of tabItems) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `ach-tab${activeSeries === t.id ? " is-active" : ""}`;
-        btn.setAttribute("role", "tab");
-        btn.setAttribute("aria-selected", String(activeSeries === t.id));
-        btn.dataset.series = t.id;
-        btn.textContent = t.label;
-        btn.addEventListener("click", () => {
-          activeSeries = t.id;
-          renderModal({ focusSelector: `.ach-tab[data-series="${t.id}"]` });
+      // Primary 4-Page Navigation Tabs
+      const primaryNav = document.createElement("div");
+      primaryNav.className = "ach-primary-tabs";
+      primaryNav.setAttribute("role", "tablist");
+      for (const p of primaryPages) {
+        const pBtn = document.createElement("button");
+        pBtn.type = "button";
+        pBtn.className = `ach-primary-tab${p.series ? " ach-tab" : ""}${activePage === p.id ? " is-active" : ""}`;
+        pBtn.setAttribute("role", "tab");
+        pBtn.setAttribute("aria-selected", String(activePage === p.id));
+        pBtn.dataset.page = p.id;
+        if (p.series) pBtn.dataset.series = p.series;
+        pBtn.textContent = p.label;
+        pBtn.addEventListener("click", () => {
+          const curBody = modalBackdrop.querySelector(".ach-body");
+          if (curBody) pageScrollTop[activePage] = curBody.scrollTop;
+          confirmReset = false;
+          activePage = p.id;
+          renderModal({ focusSelector: `.ach-primary-tab[data-page="${p.id}"]` });
         });
-        btn.addEventListener("keydown", (e) => {
+        pBtn.addEventListener("keydown", (e) => {
           if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
           e.preventDefault();
-          const list = [...tabs.querySelectorAll(".ach-tab")];
-          const idx = list.indexOf(btn);
+          const list = [...primaryNav.querySelectorAll(".ach-primary-tab")];
+          const idx = list.indexOf(pBtn);
           if (idx === -1) return;
-          const nextIdx = e.key === "ArrowRight"
-            ? (idx + 1) % list.length
-            : (idx - 1 + list.length) % list.length;
+          const nextIdx = e.key === "ArrowRight" ? (idx + 1) % list.length : (idx - 1 + list.length) % list.length;
           const targetTab = list[nextIdx];
           if (targetTab) {
-            activeSeries = targetTab.dataset.series || "all";
-            renderModal({ focusSelector: `.ach-tab[data-series="${activeSeries}"]` });
+            const curBody = modalBackdrop.querySelector(".ach-body");
+            if (curBody) pageScrollTop[activePage] = curBody.scrollTop;
+            confirmReset = false;
+            activePage = targetTab.dataset.page || "achievements";
+            renderModal({ focusSelector: `.ach-primary-tab[data-page="${activePage}"]` });
           }
         });
-        tabs.appendChild(btn);
+        primaryNav.appendChild(pBtn);
       }
-      card.appendChild(tabs);
+      card.appendChild(primaryNav);
+
+      // Progress bar & secondary series filter appear ONLY on the Achievements page
+      if (activePage === "achievements") {
+        const progWrap = document.createElement("div");
+        progWrap.className = "ach-progress-wrap";
+
+        const progMeta = document.createElement("div");
+        progMeta.className = "ach-progress-meta";
+
+        const countSpan = document.createElement("span");
+        countSpan.className = "ach-progress-count";
+        countSpan.textContent = `${copy.collected} ${summary.unlockedCount} / ${summary.total}`;
+
+        const pctSpan = document.createElement("span");
+        pctSpan.className = "ach-progress-pct";
+        pctSpan.textContent = `${summary.percent}%`;
+
+        progMeta.append(countSpan, pctSpan);
+
+        const track = document.createElement("div");
+        track.className = "ach-progress-track";
+        const fill = document.createElement("div");
+        fill.className = "ach-progress-fill";
+        fill.style.width = `${summary.percent}%`;
+        track.appendChild(fill);
+
+        progWrap.append(progMeta, track);
+        card.appendChild(progWrap);
+
+        // Secondary Series Filter Tabs
+        const tabs = document.createElement("div");
+        tabs.className = "ach-tabs";
+        tabs.setAttribute("role", "tablist");
+
+        const tabItems = [{ id: "all", label: copy.allTab }, ...data.SERIES.map((s) => ({
+          id: s.id,
+          label: s.label[lang] || s.label.en
+        }))];
+
+        if (activeSeries === "secret") activeSeries = "all";
+        for (const t of tabItems) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `ach-tab${activeSeries === t.id ? " is-active" : ""}`;
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", String(activeSeries === t.id));
+          btn.dataset.series = t.id;
+          btn.textContent = t.label;
+          btn.addEventListener("click", () => {
+            confirmReset = false;
+            activeSeries = t.id;
+            pageScrollTop.achievements = 0;
+            renderModal({ focusSelector: `.ach-tab[data-series="${t.id}"]` });
+          });
+          btn.addEventListener("keydown", (e) => {
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            e.preventDefault();
+            const list = [...tabs.querySelectorAll(".ach-tab")];
+            const idx = list.indexOf(btn);
+            if (idx === -1) return;
+            const nextIdx = e.key === "ArrowRight"
+              ? (idx + 1) % list.length
+              : (idx - 1 + list.length) % list.length;
+            const targetTab = list[nextIdx];
+            if (targetTab) {
+              confirmReset = false;
+              activeSeries = targetTab.dataset.series || "all";
+              pageScrollTop.achievements = 0;
+              renderModal({ focusSelector: `.ach-tab[data-series="${activeSeries}"]` });
+            }
+          });
+          tabs.appendChild(btn);
+        }
+        card.appendChild(tabs);
+      }
 
       // Grid
       const body = document.createElement("div");
@@ -1440,7 +1535,7 @@
         return item;
       }
 
-      if (activeSeries === "secret") {
+      if (activePage === "secret") {
         const secWrap = document.createElement("section");
         secWrap.className = "ach-secrets-section ach-secrets-section--solo";
         const secHead = document.createElement("div");
@@ -1457,7 +1552,7 @@
         for (const def of extras) secGrid.appendChild(buildCard(def));
         secWrap.append(secHead, secGrid);
         body.appendChild(secWrap);
-      } else {
+      } else if (activePage === "achievements") {
         const regularList = activeSeries === "all"
           ? data.ACHIEVEMENTS
           : data.ACHIEVEMENTS.filter((a) => a.series === activeSeries);
@@ -1465,32 +1560,10 @@
         grid.className = "ach-grid";
         for (const def of regularList) grid.appendChild(buildCard(def));
         body.appendChild(grid);
-
-        if (activeSeries === "all" && extras.length > 0) {
-          const secWrap = document.createElement("section");
-          secWrap.className = "ach-secrets-section";
-          const secHead = document.createElement("div");
-          secHead.className = "ach-secrets-head";
-          const secTitle = document.createElement("span");
-          secTitle.className = "ach-secrets-title";
-          secTitle.textContent = `✦ ${copy.secretsSection || data.SECRET_LABEL[lang]}`;
-          const secCount = document.createElement("span");
-          secCount.className = "ach-secrets-count";
-          secCount.textContent = String(extras.length);
-          secHead.append(secTitle, secCount);
-          const secGrid = document.createElement("div");
-          secGrid.className = "ach-grid ach-grid--secrets";
-          for (const def of extras) secGrid.appendChild(buildCard(def));
-          secWrap.append(secHead, secGrid);
-          body.appendChild(secWrap);
-        }
       }
 
-      // Memory Fragments section (hidden when 0 collected and not in previewAll)
-      const memState = previewAll
-        ? { collected: [...VALID_MEMORIES], ready: [], total: VALID_MEMORIES.length, complete: true }
-        : engine.getMemoryState();
-      if ((activeSeries === "all" || activeSeries === "secret") && memState.collected.length > 0) {
+      // Memory Fragments page (hidden tab when 0 collected and not in previewAll)
+      if (activePage === "memories" && memState.collected.length > 0) {
         const memWrap = document.createElement("section");
         memWrap.className = "ach-memory-section";
 
@@ -1599,6 +1672,233 @@
         body.appendChild(memWrap);
       }
 
+      // Independent 4th Page: Hakugyokurou Almanac (Seasonal Memories — no rarity, no completion rate)
+      if (activePage === "almanac" && hasAlmanacTab) {
+        const almData = window.Almanac.getJournalData();
+        const almMeta = window.ALMANAC_DATA || null;
+        const almCopy = {
+          en: {
+            title: "✦ Almanac",
+            firstMoonTitle: "Moon of First Encounter",
+            firstMoonDesc: "The day you first stepped into Hakugyokurou.",
+            firstMoonAria: "Moon of First Encounter. Drag horizontally or press Left/Right arrow keys to turn the moon.",
+            farSideWhisper: "You beheld a view never seen directly from Earth.",
+            emptyLead: "The seasons are still young, and your story here has just begun.",
+            emptySub: "Festivals and special dates you spend in this courtyard will quietly gather here."
+          },
+          zh: {
+            title: "✦ 岁时记 · ALMANAC",
+            firstMoonTitle: "初遇之月",
+            firstMoonDesc: "那一天，你初次来到白玉楼。",
+            firstMoonAria: "初遇之月。按住水平拖动或按左右方向键可转动月球。",
+            farSideWhisper: "你看见了从地球上无法直接看见的风景。",
+            emptyLead: "岁月尚浅，故事才刚刚开始。",
+            emptySub: "你在这里经历过的节庆与特别日期，都会静静留在这里。"
+          },
+          ja: {
+            title: "✦ 歳時記 · ALMANAC",
+            firstMoonTitle: "初訪問の月",
+            firstMoonDesc: "あの日、あなたは初めて白玉楼を訪れた。",
+            firstMoonAria: "初訪問の月。左右にドラッグするか矢印キーで月を回せます。",
+            farSideWhisper: "地球からは直接見ることのできない景色を目にした。",
+            emptyLead: "まだ時は浅く、物語は始まったばかり。",
+            emptySub: "ここで過ごした季節の催しや特別な日付が、静かに刻まれていきます。"
+          }
+        }[lang] || {
+          title: "✦ Almanac",
+          firstMoonTitle: "Moon of First Encounter",
+          firstMoonDesc: "The day you first stepped into Hakugyokurou.",
+          firstMoonAria: "Moon of First Encounter. Drag horizontally or press Left/Right arrow keys to turn the moon.",
+          farSideWhisper: "You beheld a view never seen directly from Earth.",
+          emptyLead: "The seasons are still young, and your story here has just begun.",
+          emptySub: "Festivals and special dates you spend in this courtyard will quietly gather here."
+        };
+
+        const almWrap = document.createElement("section");
+        almWrap.className = "ach-almanac-section";
+        almWrap.dataset.section = "almanac";
+
+        const almHead = document.createElement("div");
+        almHead.className = "ach-secrets-head";
+        const almTitle = document.createElement("h3");
+        almTitle.className = "ach-secrets-title ach-almanac-title";
+        almTitle.textContent = almCopy.title;
+        almHead.appendChild(almTitle);
+        almWrap.appendChild(almHead);
+
+        // Moon of First Encounter Keepsake Card
+        if (almData && almData.firstVisitMoon && almData.firstVisit) {
+          const moonMeta = almMeta && almMeta.MOON_PHASES && almMeta.MOON_PHASES[almData.firstVisitMoon];
+          const moonLabel = (moonMeta && moonMeta.name && (moonMeta.name[lang] || moonMeta.name.en)) || almData.firstVisitMoon;
+          const moonObj =
+            (typeof window.Almanac.computeMoonPhaseForJstDate === "function" && window.Almanac.computeMoonPhaseForJstDate(almData.firstVisit)) ||
+            (typeof window.Almanac.makePreviewMoon === "function" && window.Almanac.makePreviewMoon(almData.firstVisitMoon)) ||
+            { phaseKey: almData.firstVisitMoon, elongation: 180 };
+
+          const firstCard = document.createElement("div");
+          firstCard.className = "ach-almanac-firstcard";
+
+          const moonVisual = document.createElement("button");
+          moonVisual.type = "button";
+          moonVisual.id = "almanac-firstmoon-btn";
+          moonVisual.className = "ach-almanac-firstmoon-visual";
+          moonVisual.setAttribute("aria-label", almCopy.firstMoonAria);
+          moonVisual.setAttribute("aria-pressed", "false");
+          const starsOverlay = document.createElement("span");
+          starsOverlay.className = "ach-almanac-firstmoon-stars";
+          starsOverlay.setAttribute("aria-hidden", "true");
+          moonVisual.appendChild(starsOverlay);
+          if (typeof window.Almanac.createAmbientMoonSvg === "function") {
+            moonVisual.appendChild(window.Almanac.createAmbientMoonSvg(moonObj, 68, "almanac-firstmoon"));
+          }
+
+          const firstText = document.createElement("div");
+          firstText.className = "ach-almanac-firstmoon-text";
+          const firstHeading = document.createElement("div");
+          firstHeading.className = "ach-almanac-firstmoon-title";
+          firstHeading.textContent = almCopy.firstMoonTitle;
+
+          const firstMeta = document.createElement("div");
+          firstMeta.className = "ach-almanac-firstmoon-meta";
+          firstMeta.textContent = `${moonLabel} · ${String(almData.firstVisit).replace(/-/g, ".")}`;
+
+          const firstDesc = document.createElement("p");
+          firstDesc.className = "ach-almanac-firstmoon-desc";
+          firstDesc.textContent = almCopy.firstMoonDesc;
+
+          const whisperEl = document.createElement("p");
+          whisperEl.className = "ach-almanac-farside-whisper";
+          whisperEl.hidden = true;
+          whisperEl.textContent = almCopy.farSideWhisper;
+
+          let farSideRevealed = false;
+          const revealFarSide = () => {
+            farSideRevealed = !farSideRevealed;
+            moonVisual.classList.toggle("is-farside", farSideRevealed);
+            moonVisual.setAttribute("aria-pressed", String(farSideRevealed));
+            whisperEl.hidden = !farSideRevealed;
+            const imgEl = moonVisual.querySelector("image.almanac-moon-texture");
+            if (imgEl) {
+              const base = document.querySelector('link[href^="/almanac.css"]') ? "/" : "./";
+              imgEl.setAttribute("href", farSideRevealed ? `${base}assets/moon-farside.webp` : `${base}assets/moon-full.webp`);
+            }
+            if (farSideRevealed && !previewAll) {
+              engine.track("moon_farside_revealed");
+              syncUnreadDot();
+            }
+          };
+
+          let dragStartX = null;
+          let dragTriggered = false;
+          moonVisual.addEventListener("pointerdown", (e) => {
+            dragStartX = e.clientX;
+            dragTriggered = false;
+            if (typeof moonVisual.setPointerCapture === "function" && e.pointerId !== undefined) {
+              try { moonVisual.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+            }
+          });
+          moonVisual.addEventListener("pointermove", (e) => {
+            if (dragStartX === null || dragTriggered) return;
+            if (Math.abs(e.clientX - dragStartX) >= 34) {
+              dragTriggered = true;
+              revealFarSide();
+            }
+          });
+          moonVisual.addEventListener("pointerup", () => {
+            dragStartX = null;
+            dragTriggered = false;
+          });
+          moonVisual.addEventListener("pointercancel", () => {
+            dragStartX = null;
+            dragTriggered = false;
+          });
+          moonVisual.addEventListener("keydown", (e) => {
+            if (e.repeat) return;
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+              e.preventDefault();
+              revealFarSide();
+            }
+          });
+
+          firstText.append(firstHeading, firstMeta, firstDesc, whisperEl);
+          firstCard.append(moonVisual, firstText);
+          almWrap.appendChild(firstCard);
+        }
+
+        const memories = (almData && Array.isArray(almData.memories)) ? almData.memories : [];
+        if (memories.length > 0) {
+          const allEvents = almMeta ? [...(almMeta.EVENTS || []), ...(almMeta.PERSONAL_EVENTS || [])] : [];
+          const byYear = new Map();
+          for (const item of memories) {
+            const y = item.year || String(item.date || "").slice(0, 4);
+            if (!byYear.has(y)) byYear.set(y, []);
+            byYear.get(y).push(item);
+          }
+          const years = Array.from(byYear.keys()).sort((a, b) => Number(b) - Number(a));
+          for (const y of years) {
+            const yearHead = document.createElement("div");
+            yearHead.className = "ach-almanac-year";
+            yearHead.textContent = String(y);
+            almWrap.appendChild(yearHead);
+
+            const list = document.createElement("ul");
+            list.className = "ach-almanac-list";
+            for (const entry of byYear.get(y)) {
+              const li = document.createElement("li");
+              li.className = "ach-almanac-item";
+              const evDef = allEvents.find((e) => e.id === entry.eventId);
+              const evTitle =
+                (evDef && evDef.journal && evDef.journal.title && (evDef.journal.title[lang] || evDef.journal.title.en)) ||
+                (evDef && evDef.name && (evDef.name[lang] || evDef.name.en)) ||
+                entry.eventId;
+
+              const row = document.createElement("div");
+              row.className = "ach-almanac-row";
+              const dateSpan = document.createElement("span");
+              dateSpan.className = "ach-almanac-date";
+              dateSpan.textContent = String(entry.date || "").replace(/-/g, ".");
+              const nameSpan = document.createElement("span");
+              nameSpan.className = "ach-almanac-name";
+              nameSpan.textContent = evTitle;
+              row.append(dateSpan, nameSpan);
+              li.appendChild(row);
+
+              if (entry.note) {
+                const noteEl = document.createElement("div");
+                noteEl.className = "ach-almanac-note";
+                noteEl.textContent = entry.note;
+                li.appendChild(noteEl);
+              }
+              list.appendChild(li);
+            }
+            almWrap.appendChild(list);
+          }
+        } else {
+          const curYear = window.Almanac.getState ? window.Almanac.getState().jst.year : new Date().getFullYear();
+          const yearHead = document.createElement("div");
+          yearHead.className = "ach-almanac-year";
+          yearHead.textContent = String(curYear);
+          almWrap.appendChild(yearHead);
+
+          const emptyBox = document.createElement("div");
+          emptyBox.className = "ach-almanac-empty-box";
+          const star = document.createElement("div");
+          star.className = "ach-almanac-empty-star";
+          star.setAttribute("aria-hidden", "true");
+          star.textContent = "✧";
+          const lead = document.createElement("p");
+          lead.className = "ach-almanac-empty-lead";
+          lead.textContent = almCopy.emptyLead;
+          const sub = document.createElement("p");
+          sub.className = "ach-almanac-empty";
+          sub.textContent = almCopy.emptySub;
+          emptyBox.append(star, lead, sub);
+          almWrap.appendChild(emptyBox);
+        }
+
+        body.appendChild(almWrap);
+      }
+
       card.appendChild(body);
 
       // Footer
@@ -1644,6 +1944,7 @@
         resetBtn.textContent = copy.clearBtn;
         resetBtn.addEventListener("click", () => {
           confirmReset = true;
+          clearScope = { ach: true, alm: true };
           renderModal({ focusSelector: "#ach-reset-confirm" });
         });
         controls.appendChild(resetBtn);
@@ -1654,19 +1955,75 @@
         const promptSpan = document.createElement("span");
         promptSpan.textContent = copy.clearConfirmPrompt;
 
+        const scopeCopy = {
+          en: { ach: "Achievements & exploration", alm: "Almanac & personal wishes" },
+          zh: { ach: "成就与探索记录", alm: "岁时记与个人愿望" },
+          ja: { ach: "実績と探索記録", alm: "歳時記と個人の願い事" }
+        }[lang] || { ach: "Achievements & exploration", alm: "Almanac & personal wishes" };
+
+        const scopesWrap = document.createElement("span");
+        scopesWrap.className = "ach-reset-scopes";
+
+        const achLabel = document.createElement("label");
+        achLabel.className = "ach-reset-scope-label";
+        const achCheck = document.createElement("input");
+        achCheck.type = "checkbox";
+        achCheck.id = "ach-clear-achievements";
+        achCheck.checked = clearScope.ach;
+        achLabel.append(achCheck, document.createTextNode(scopeCopy.ach));
+        scopesWrap.appendChild(achLabel);
+
+        let almCheck = null;
+        const hasAlmanac = Boolean(window.Almanac && typeof window.Almanac.clearJournalData === "function");
+        if (hasAlmanac) {
+          const almLabel = document.createElement("label");
+          almLabel.className = "ach-reset-scope-label";
+          almCheck = document.createElement("input");
+          almCheck.type = "checkbox";
+          almCheck.id = "ach-clear-almanac";
+          almCheck.checked = clearScope.alm;
+          almLabel.append(almCheck, document.createTextNode(scopeCopy.alm));
+          scopesWrap.appendChild(almLabel);
+        }
+
         const yesBtn = document.createElement("button");
         yesBtn.type = "button";
         yesBtn.id = "ach-reset-confirm";
         yesBtn.className = "ach-reset-btn ach-reset-danger";
         yesBtn.textContent = copy.clearConfirmYes;
+
+        const syncYesDisabled = () => {
+          clearScope.ach = achCheck.checked;
+          clearScope.alm = Boolean(almCheck && almCheck.checked);
+          yesBtn.disabled = !clearScope.ach && !clearScope.alm;
+        };
+        syncYesDisabled();
+        achCheck.addEventListener("change", syncYesDisabled);
+        if (almCheck) almCheck.addEventListener("change", syncYesDisabled);
+
         yesBtn.addEventListener("click", () => {
-          engine.reset();
-          clearActiveToast();
+          const clearAch = achCheck.checked;
+          const clearAlm = Boolean(almCheck && almCheck.checked);
+          if (!clearAch && !clearAlm) return;
+          let allOk = true;
+          if (clearAch) {
+            engine.reset();
+            clearActiveToast();
+          }
+          if (clearAlm && window.Almanac && typeof window.Almanac.clearJournalData === "function") {
+            const almOk = window.Almanac.clearJournalData();
+            if (!almOk) allOk = false;
+          }
           confirmReset = false;
           syncUnreadDot();
           renderModal({ focusSelector: "#ach-reset-btn" });
           if (window.SaiUtil && typeof window.SaiUtil.showToast === "function") {
-            window.SaiUtil.showToast(copy.clearedToast);
+            const failMsg = lang === "zh"
+              ? "清除失败，请检查浏览器存储设置。"
+              : lang === "ja"
+                ? "記録を消去できませんでした。ブラウザのストレージ設定をご確認ください。"
+                : "Unable to clear records. Please check your browser storage settings.";
+            window.SaiUtil.showToast(allOk ? copy.clearedToast : failMsg);
           }
         });
 
@@ -1680,16 +2037,19 @@
           renderModal({ focusSelector: "#ach-reset-btn" });
         });
 
-        confirmWrap.append(promptSpan, yesBtn, cancelBtn);
+        confirmWrap.append(promptSpan, scopesWrap, yesBtn, cancelBtn);
         controls.appendChild(confirmWrap);
       }
 
       modalFoot.append(note, controls);
       card.appendChild(modalFoot);
 
-      if (preserveScroll) {
-        const nextBody = modalBackdrop.querySelector(".ach-body");
-        if (nextBody) nextBody.scrollTop = prevScroll;
+      const nextBody = modalBackdrop.querySelector(".ach-body");
+      if (nextBody) {
+        nextBody.scrollTop = prevScroll;
+        nextBody.addEventListener("scroll", () => {
+          pageScrollTop[activePage] = nextBody.scrollTop;
+        }, { passive: true });
       }
 
       if (effectiveFocus) {
@@ -1716,7 +2076,11 @@
 
     function closeModal() {
       if (!modalBackdrop || modalBackdrop.hidden) return;
+      const body = modalBackdrop.querySelector(".ach-body");
+      if (body) pageScrollTop[activePage] = body.scrollTop;
       modalBackdrop.hidden = true;
+      // Each open builds a fresh localized view. Only retain the dialog shell.
+      modalBackdrop.querySelector(".ach-modal-card")?.replaceChildren();
       confirmReset = false;
       document.documentElement.classList.remove("modal-open");
       document.body.classList.remove("modal-open");
@@ -1802,7 +2166,8 @@
       }
     });
 
-    window.addEventListener("saigyouji:sakura-storm", () => {
+    window.addEventListener("saigyouji:sakura-storm", (e) => {
+      if (e && e.detail && e.detail.visualOnly) return;
       engine.track("sakura_storm", getLiveStormContext());
       syncUnreadDot();
     });

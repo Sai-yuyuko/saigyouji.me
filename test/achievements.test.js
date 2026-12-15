@@ -53,11 +53,12 @@ test("unlockall previews the full journal locally without changing records, pref
     assert.equal(result.isError, false);
     assert.ok(closed);
     assert.match(doc.querySelector(".ach-eyebrow").textContent, /DEV/);
-    assert.equal(doc.querySelectorAll(".ach-card.is-unlocked").length, DATA.ACHIEVEMENTS.length + DATA.SECRETS.length);
-    assert.equal(doc.querySelectorAll(".ach-card--ultimate").length, 1);
+    assert.equal(doc.querySelectorAll(".ach-card.is-unlocked").length, DATA.ACHIEVEMENTS.length);
     assert.ok(doc.querySelector("#ach-reset-btn").disabled);
     assert.ok(doc.querySelector("#ach-toast-switch").disabled);
     doc.querySelector('.ach-tab[data-series="secret"]').click();
+    assert.equal(doc.querySelectorAll(".ach-card.is-unlocked").length, DATA.SECRETS.length);
+    assert.equal(doc.querySelectorAll(".ach-card--ultimate").length, 1);
     assert.equal(doc.querySelectorAll(".ach-card").length, DATA.SECRETS.length);
     api.closeModal();
     api.openModal();
@@ -162,9 +163,15 @@ test("secret entries are absent before discovery, localized after unlock and hid
   assert.equal(modal.querySelectorAll(".ach-card").length, 20);
   assert.equal(modal.querySelector('[data-series="secret"]'), null);
   assert.doesNotMatch(modal.textContent, /秘藏|727|X X XXX|1 GOOD/);
+  modal.querySelector(".ach-body").scrollTop = 84;
+  api.closeModal();
+  assert.equal(modal.querySelector(".ach-modal-card").childElementCount, 0);
+  api.openModal();
+  assert.equal(modal.querySelector(".ach-body").scrollTop, 84);
   api.closeModal();
   assert.equal((await execTerminalLine(" 727 ", ctx)).lines[0], "WYSI!");
   api.openModal();
+  modal.querySelector('[data-series="secret"]').click();
   assert.equal(modal.querySelectorAll("[data-secret]").length, 1);
   assert.doesNotMatch(modal.textContent, /X X XXX|1 GOOD/);
   api.closeModal();
@@ -793,9 +800,9 @@ test("all main HTML pages include #journal-open footer entry and auto-localize i
   assert.equal(btn.textContent, "Traveler's Journal");
 });
 
-test("all 24 secrets (22 + Memory + UUZ) and 5 memory fragments have valid trilingual copy and icons", () => {
+test("all 25 secrets (23 + Memory + UUZ) and 5 memory fragments have valid trilingual copy and icons", () => {
   assert.equal(DATA.ACHIEVEMENTS.length, 20);
-  assert.equal(DATA.SECRETS.length, 24);
+  assert.equal(DATA.SECRETS.length, 25);
   assert.equal(DATA.MEMORY_FRAGMENTS.length, 5);
   const bySeries = { rhythm: 0, vrchat: 0, touhou: 0, zombies: 0, memory: 0, ultimate: 0 };
   for (const s of DATA.SECRETS) {
@@ -806,7 +813,7 @@ test("all 24 secrets (22 + Memory + UUZ) and 5 memory fragments have valid trili
     assert.ok(s.flavor.en && s.flavor.zh && s.flavor.ja, `Missing trilingual flavor for ${s.id}`);
     bySeries[s.secretSeries] += 1;
   }
-  assert.deepEqual(bySeries, { rhythm: 10, vrchat: 4, touhou: 4, zombies: 4, memory: 1, ultimate: 1 });
+  assert.deepEqual(bySeries, { rhythm: 10, vrchat: 4, touhou: 5, zombies: 4, memory: 1, ultimate: 1 });
   for (const f of DATA.MEMORY_FRAGMENTS) {
     assert.ok(f.label.en && f.label.zh && f.label.ja);
     assert.ok(f.quote.en && f.quote.zh && f.quote.ja);
@@ -939,16 +946,18 @@ test("journal modal hides Secrets section at 0 unlocked and shows count without 
   assert.equal(modal.querySelector(".ach-secrets-section"), null);
   assert.equal(modal.querySelector('.ach-tab[data-series="secret"]'), null);
 
-  // Unlock 2 secrets -> Secrets section appears with count "2" (never "2 / 17")
+  // Unlock 2 secrets -> Secrets primary tab appears with count "2" (never "2 / 17")
   win.SaigyoujiAchievements.track("terminal_command", { command: "performance" });
   win.SaigyoujiAchievements.track("terminal_command", { command: "kronorium" });
   win.SaigyoujiAchievements.openModal();
 
+  const secTab = modal.querySelector('.ach-tab[data-series="secret"]');
+  assert.ok(secTab, "Secrets primary tab should render once >=1 secret unlocked");
+  secTab.click();
   const secSection = modal.querySelector(".ach-secrets-section");
-  assert.ok(secSection, "Secrets section should render once >=1 secret unlocked");
+  assert.ok(secSection, "Secrets section should render on Secrets tab");
   assert.equal(secSection.querySelector(".ach-secrets-count").textContent, "2");
   assert.equal(secSection.querySelectorAll(".ach-card").length, 2);
-  assert.ok(modal.querySelector('.ach-tab[data-series="secret"]'));
 });
 
 test("hidden terminal commands performance and kronorium work outside help and autocomplete", async () => {

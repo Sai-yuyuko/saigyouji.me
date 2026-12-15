@@ -35,7 +35,7 @@
 
   const setText = (id, val) => {
     const el = document.getElementById(id);
-    if (el && val !== undefined) el.textContent = val;
+    if (el && val !== undefined && el.textContent !== val) el.textContent = val;
   };
 
   // Detect initial language: ?lang= query -> saved choice -> browser language -> defaultLang
@@ -87,6 +87,10 @@
   }
 
   function getIdleStatusText(loc) {
+    if (window.Almanac && typeof window.Almanac.getEventStatusIdle === "function") {
+      const eventIdle = window.Almanac.getEventStatusIdle(currentLang);
+      if (eventIdle) return eventIdle;
+    }
     const seasonal = loc && loc.seasonStatus;
     if (seasonal) {
       const season = getActiveSeason();
@@ -372,7 +376,16 @@
     const specialGreeting = getRecollectionGreeting();
     const welcomes = (loc && loc.seasonWelcomes) || null;
     const season = getActiveSeason();
-    const welcome = specialGreeting || (welcomes && (welcomes[season] || welcomes.spring || ""));
+    const hasRecollection = Boolean(
+      window.SaigyoujiAchievements &&
+      typeof window.SaigyoujiAchievements.isUnlocked === "function" &&
+      window.SaigyoujiAchievements.isUnlocked("recollection_hakugyokurou")
+    );
+    const almanacGreeting =
+      !specialGreeting && window.Almanac && typeof window.Almanac.getHomepageGreeting === "function"
+        ? window.Almanac.getHomepageGreeting(currentLang, { hasRecollection })
+        : "";
+    const welcome = specialGreeting || almanacGreeting || (welcomes && (welcomes[season] || welcomes.spring || ""));
 
     if (!welcome) {
       welcomeEl.hidden = true;
@@ -391,6 +404,10 @@
     const textSpan = document.createElement("span");
     textSpan.textContent = welcome;
     welcomeEl.appendChild(textSpan);
+    if (window.Almanac && typeof window.Almanac.createWelcomeMoonButton === "function") {
+      const moonBtn = window.Almanac.createWelcomeMoonButton();
+      if (moonBtn) welcomeEl.appendChild(moonBtn);
+    }
     welcomeEl.hidden = false;
   }
 
@@ -579,6 +596,7 @@
       currentLang = nextLang;
       localStorage.setItem("saigyouji-lang", currentLang);
       renderLocalizedContent();
+      try { window.dispatchEvent(new CustomEvent("saigyouji:lang-change", { detail: { lang: currentLang } })); } catch {}
       showToast((getLocale().ui || {}).langSwitched);
       window.SaigyoujiAchievements?.track("lang_change", { lang: currentLang });
     });
@@ -765,12 +783,13 @@
   });
 
   // Live Clock (fixed to owner's timezone in config.js)
+  let clockFormatter;
   function updateClock() {
+    if (document.hidden) return;
     const now = new Date();
-    const tz = cfg.timezone || "Asia/Tokyo";
     try {
-      const parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: tz,
+      clockFormatter ??= new Intl.DateTimeFormat("en-GB", {
+        timeZone: cfg.timezone || "Asia/Tokyo",
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
@@ -778,7 +797,8 @@
         minute: "2-digit",
         second: "2-digit",
         hour12: false
-      }).formatToParts(now);
+      });
+      const parts = clockFormatter.formatToParts(now);
       const get = (type) => (parts.find((p) => p.type === type) || {}).value || "00";
       const hh = get("hour") === "24" ? "00" : get("hour");
       setText("clock-hm", `${hh}:${get("minute")}`);
@@ -792,7 +812,16 @@
     }
   }
   updateClock();
-  setInterval(updateClock, 1000);
+  let clockTimer = document.hidden ? null : setInterval(updateClock, 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      clearInterval(clockTimer);
+      clockTimer = null;
+    } else if (clockTimer === null) {
+      updateClock();
+      clockTimer = setInterval(updateClock, 1000);
+    }
+  });
 
   // Mini BGM Player (custom MP3 if configured, otherwise gentle built-in Hakugyokurou music box)
   const bgmCfg = cfg.bgm || {};
@@ -988,6 +1017,7 @@
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       localStorage.setItem("saigyouji-theme", next);
+      try { window.dispatchEvent(new CustomEvent("saigyouji:theme-change", { detail: { theme: next } })); } catch {}
       const ui = getLocale().ui || {};
       showToast(next === "dark" ? ui.themeDark : ui.themeLight);
       window.SaigyoujiAchievements?.track("theme_change", {
@@ -1018,4 +1048,8 @@
       applyStatusPill();
     });
   }
+  window.addEventListener("saigyouji:almanac-change", () => {
+    renderBio(getLocale());
+    applyStatusPill();
+  });
 })();

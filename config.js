@@ -97,6 +97,31 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.1.0",
+      date: "2026.12.16",
+      type: "new",
+      items: {
+        en: [
+          "The Hakugyokurou Almanac is here. Tap the moon beside the homepage greeting to see today’s phase. The sky changes with the time of day in Japan, and Angya share cards now carry a moon stamp.",
+          "Visit for cherry blossoms, Tanabata wishes, moon viewing, Christmas, the New Year countdown and your first fortune of the year. The garden also remembers the site’s birthday and the anniversary of your first visit.",
+          "The Traveler’s Journal now has tabs. The Almanac keeps the moon from your first visit and a record of festivals you’ve seen in this browser. There’s a new secret to discover, too.",
+          "Try moon, almanac and date in the terminal. Background particles and the homepage clock now do less work, and closing the journal frees up its cards."
+        ],
+        zh: [
+          "「白玉楼岁时记」上线了。点开首页问候语旁的小月亮，看看今天的月相。庭院的天色随日本时间变化，全国行脚分享卡也多了一枚月相印记。",
+          "春日赏樱，七夕写短册，十五夜赏月。冬日还有圣诞赠礼、跨年倒计时和新年御神签。建站周年和你初访白玉楼的纪念日也有特别问候。",
+          "旅人手帐改为分页浏览。「岁时记」会在当前浏览器里留住初遇那天的月亮，记下你在庭院度过的节日。还有一枚新秘藏，等你发现。",
+          "终端新增 moon、almanac 和 date 命令。减少了背景粒子与首页时钟的重复计算，关闭手帐后也会释放卡片占用的资源。"
+        ],
+        ja: [
+          "「白玉楼歳時記」を公開しました。トップページの挨拶の横にある月を押すと、今日の月相を確認できます。庭の空は日本時間に合わせて移り変わり、全国行脚のシェアカードにも月の印が入ります。",
+          "春のお花見、七夕の短冊、十五夜のお月見に加え、クリスマスの贈り物、年越しのカウントダウン、新年のおみくじを用意しました。サイト開設日と初訪問の記念日には特別な挨拶も届きます。",
+          "旅人手帳をタブで切り替えられるようになりました。「歳時記」には初めて訪れた日の月と、庭で過ごした季節の行事がこのブラウザに記録されます。新しい秘蔵もひとつ、どこかに隠れています。",
+          "端末に moon、almanac、date コマンドを追加しました。背景の粒子とトップページの時計の処理を軽くし、手帳を閉じるとカードをメモリから解放するようにしました。"
+        ]
+      }
+    },
+    {
       version: "v2.0.0",
       date: "2026.12.16",
       type: "new",

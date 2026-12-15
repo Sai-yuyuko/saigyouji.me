@@ -150,6 +150,18 @@ def collect_serif_chars() -> list[str]:
                 plain = re.sub(r"<[^>]+>", "", m.group(1))
                 collected.update(plain)
 
+    # 5. almanac-data.js: serif ceremony strings (Omikuji, NYE midnight, Anniversary/Christmas titles)
+    almanac_data_path = ROOT / "almanac-data.js"
+    if almanac_data_path.exists():
+        almanac_text = almanac_data_path.read_text(encoding="utf-8")
+        omikuji_match = re.search(r"const OMIKUJI_FORTUNES\s*=\s*\[(.*?)\];", almanac_text, re.DOTALL)
+        if omikuji_match:
+            for m in re.finditer(r'\bzh\s*:\s*"((?:[^"\\]|\\.)*)"', omikuji_match.group(1)):
+                collected.update(m.group(1))
+        ceremony_block = extract_zh_block(almanac_text, "const CEREMONY_COPY =")
+        for m in re.finditer(r'\bzh\s*:\s*"((?:[^"\\]|\\.)*)"', ceremony_block):
+            collected.update(m.group(1))
+
     # Drop control characters such as \n, \r, \t
     cleaned = sorted(ch for ch in collected if ord(ch) >= 0x0020 and not (0x007F <= ord(ch) <= 0x009F))
     return cleaned

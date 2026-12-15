@@ -1454,6 +1454,188 @@
       }
     },
     {
+      name: "moon",
+      aliases: [],
+      help: {
+        en: "Inspect tonight's real moon phase in Hakugyokurou",
+        zh: "查看白玉楼今夜的真实月相",
+        ja: "白玉楼の今夜の月相を表示"
+      },
+      run: (args, ctx) => {
+        const lang = (ctx && ctx.lang) || getLang();
+        const alm = (ctx && ctx.almanac) || (isBrowser && window.Almanac) || (typeof require === "function" ? require("./almanac.js") : null);
+        const data = (ctx && ctx.almanacData) || (isBrowser && window.ALMANAC_DATA) || (typeof require === "function" ? require("./almanac-data.js") : null);
+        if (!alm || !data) return { lines: ["Almanac module unavailable."], isError: true };
+
+        const sub = (args[0] || "").trim().toLowerCase();
+        if (sub === "preview") {
+          const allow = Boolean(
+            (ctx && ctx.allowPreview) ||
+            (isBrowser && (
+              window.location.hostname === "localhost" ||
+              window.location.hostname === "127.0.0.1" ||
+              window.location.protocol === "file:" ||
+              localStorage.getItem("saigyouji-owner") === "1"
+            ))
+          );
+          if (!allow) {
+            return { lines: ["Preview mode is available only in local or owner mode."], isError: true };
+          }
+          const target = (args[1] || "").trim().toLowerCase();
+          if (!alm.VALID_MOON_PHASES.includes(target)) {
+            return { lines: [`Usage: moon preview <${alm.VALID_MOON_PHASES.join("|")}>`], isError: true };
+          }
+          alm.setPreview({ moon: target });
+          const phaseMeta = data.MOON_PHASES[target];
+          return [
+            `[PREVIEW] Moon phase set to: ${(phaseMeta && (phaseMeta.name[lang] || phaseMeta.name.en)) || target}`,
+            "Non-persistent — refresh or run `event reset` to restore."
+          ];
+        }
+
+        const state = ctx && typeof ctx.now === "number"
+          ? alm.resolveState({ nowMs: ctx.now, preview: alm.getPreview ? alm.getPreview() : {} })
+          : alm.getState();
+        const phaseMeta = data.MOON_PHASES[state.moon.phaseKey] || data.MOON_PHASES.full;
+        const phaseName = (phaseMeta.name && (phaseMeta.name[lang] || phaseMeta.name.en)) || state.moon.phaseKey;
+        const quote = (phaseMeta.terminalQuote && (phaseMeta.terminalQuote[lang] || phaseMeta.terminalQuote.en)) || "";
+        const nextFull = state.moon.daysToNextFullMoon === 0
+          ? (lang === "zh" ? "就是今夜" : lang === "ja" ? "今夜" : "Tonight")
+          : (lang === "zh" ? `${state.moon.daysToNextFullMoon} 天` : lang === "ja" ? `${state.moon.daysToNextFullMoon} 日` : `${state.moon.daysToNextFullMoon} days`);
+
+        return [
+          "☾ Moon Phase",
+          `Phase ............ ${phaseName}`,
+          `Illumination ..... ${state.moon.illumination.toFixed(1)}%`,
+          `Next Full Moon ... ${nextFull}`,
+          quote
+        ].filter(Boolean);
+      }
+    },
+    {
+      name: "almanac",
+      aliases: [],
+      help: {
+        en: "Show Hakugyokurou Almanac (date, season, time of day, next event)",
+        zh: "查看白玉楼岁时记（日期、季节、时段与节庆）",
+        ja: "白玉楼歳時記（日付・季節・時間帯・次の催し）を表示"
+      },
+      run: (_args, ctx) => {
+        const lang = (ctx && ctx.lang) || getLang();
+        const alm = (ctx && ctx.almanac) || (isBrowser && window.Almanac) || (typeof require === "function" ? require("./almanac.js") : null);
+        const data = (ctx && ctx.almanacData) || (isBrowser && window.ALMANAC_DATA) || (typeof require === "function" ? require("./almanac-data.js") : null);
+        if (!alm || !data) return { lines: ["Almanac module unavailable."], isError: true };
+
+        const state = ctx && typeof ctx.now === "number"
+          ? alm.resolveState({ nowMs: ctx.now, preview: alm.getPreview ? alm.getPreview() : {} })
+          : alm.getState();
+        const seasonState = getSeasonStateForTerminal(ctx);
+        const seasonMeta = getSeasonMeta(seasonState.season);
+        const seasonName = (seasonMeta && (seasonMeta[lang] || seasonMeta.en)) || seasonState.season;
+        const periodMeta = data.TIME_PERIODS.find((p) => p.id === state.timePeriod) || data.TIME_PERIODS[1];
+        const periodName = (periodMeta.name && (periodMeta.name[lang] || periodMeta.name.en)) || state.timePeriod;
+        const moonMeta = data.MOON_PHASES[state.moon.phaseKey] || data.MOON_PHASES.full;
+        const moonName = (moonMeta.name && (moonMeta.name[lang] || moonMeta.name.en)) || state.moon.phaseKey;
+        const activeName = state.primaryEvent
+          ? ((state.primaryEvent.name && (state.primaryEvent.name[lang] || state.primaryEvent.name.en)) || state.primaryEvent.id)
+          : (lang === "zh" ? "无" : lang === "ja" ? "なし" : "None");
+        const nextName = state.nextEvent
+          ? `${(state.nextEvent.event.name && (state.nextEvent.event.name[lang] || state.nextEvent.event.name.en)) || state.nextEvent.event.id} (${state.nextEvent.dateStr})`
+          : "—";
+
+        return [
+          "HAKUGYOKUROU ALMANAC",
+          `Date ............. ${state.jst.dateStr}`,
+          "Timezone ......... JST (UTC+9)",
+          `Season ........... ${seasonName}`,
+          `Time of Day ...... ${periodName}`,
+          `Moon Phase ....... ${moonName} (${state.moon.illumination.toFixed(1)}%)`,
+          `Active Event ..... ${activeName}`,
+          `Next Event ....... ${nextName}`
+        ];
+      }
+    },
+    {
+      name: "date",
+      aliases: [],
+      help: {
+        en: "Show local time, Hakugyokurou JST time, and site age",
+        zh: "显示本地时间、白玉楼时间（JST）与建站天数",
+        ja: "ローカル時刻・白玉楼時間（JST）・公開日数を表示"
+      },
+      run: (_args, ctx) => {
+        const alm = (ctx && ctx.almanac) || (isBrowser && window.Almanac) || (typeof require === "function" ? require("./almanac.js") : null);
+        const nowMs = ctx && typeof ctx.now === "number" ? ctx.now : Date.now();
+        const localDate = new Date(nowMs);
+        const p2 = (n) => String(n).padStart(2, "0");
+        const localStr = `${p2(localDate.getHours())}:${p2(localDate.getMinutes())}:${p2(localDate.getSeconds())}`;
+        const jst = alm ? alm.getJstParts(nowMs) : { timeStr: localStr };
+        const ageDays = alm ? alm.getSiteAgeDays(nowMs) : 0;
+        return [
+          `Local Time ........ ${localStr}`,
+          `Hakugyokurou ...... ${jst.timeStr} JST`,
+          `Site Age .......... ${ageDays} days`
+        ];
+      }
+    },
+    {
+      name: "event",
+      aliases: [],
+      hidden: true,
+      help: {
+        en: "Owner/local preview for Almanac events and time periods",
+        zh: "站长/本地预览岁时记活动与时段",
+        ja: "歳時記イベント・時間帯のプレビュー（管理人・ローカル専用）"
+      },
+      run: (args, ctx) => {
+        const allow = Boolean(
+          (ctx && ctx.allowPreview) ||
+          (isBrowser && (
+            window.location.hostname === "localhost" ||
+            window.location.hostname === "127.0.0.1" ||
+            window.location.protocol === "file:" ||
+            localStorage.getItem("saigyouji-owner") === "1"
+          ))
+        );
+        if (!allow) {
+          return { lines: ["Preview mode is available only in local or owner mode."], isError: true };
+        }
+        const alm = (ctx && ctx.almanac) || (isBrowser && window.Almanac) || (typeof require === "function" ? require("./almanac.js") : null);
+        const data = (ctx && ctx.almanacData) || (isBrowser && window.ALMANAC_DATA) || (typeof require === "function" ? require("./almanac-data.js") : null);
+        if (!alm || !data) return { lines: ["Almanac module unavailable."], isError: true };
+
+        const sub = (args[0] || "").trim().toLowerCase();
+        if (sub === "reset") {
+          alm.resetPreview();
+          return ["Almanac preview reset to real-time JST."];
+        }
+        if (sub === "preview") {
+          const targetId = (args[1] || "").trim().toLowerCase();
+          const allIds = [...(data.EVENTS || []), ...(data.PERSONAL_EVENTS || [])].map((e) => e.id);
+          if (!allIds.includes(targetId)) {
+            return { lines: [`Usage: event preview <${allIds.join("|")}>`], isError: true };
+          }
+          alm.setPreview({ event: targetId });
+          return [
+            `[PREVIEW] Event set to: ${targetId}`,
+            "Non-persistent — refresh or run `event reset` to restore."
+          ];
+        }
+        if (sub === "time") {
+          const period = (args[1] || "").trim().toLowerCase();
+          if (!alm.VALID_TIME_PERIODS.includes(period)) {
+            return { lines: [`Usage: event time <${alm.VALID_TIME_PERIODS.join("|")}>`], isError: true };
+          }
+          alm.setPreview({ time: period });
+          return [
+            `[PREVIEW] Time of day set to: ${period}`,
+            "Non-persistent — refresh or run `event reset` to restore."
+          ];
+        }
+        return { lines: ["Usage: event preview <id> | event time <period> | event reset"], isError: true };
+      }
+    },
+    {
       name: "lang",
       aliases: [],
       help: {
@@ -1697,7 +1879,67 @@
     if (parsed.raw === "727") {
       const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
       journal?.track?.("terminal_command", { command: "727" });
+      const alm = (ctx && ctx.almanac) || (isBrowser && window.Almanac) || (typeof require === "function" ? require("./almanac.js") : null);
+      if (alm) {
+        const state = ctx && typeof ctx.now === "number"
+          ? alm.resolveState({ nowMs: ctx.now, preview: alm.getPreview ? alm.getPreview() : {} })
+          : alm.getState();
+        const is727Day = state && ((state.primaryEvent && state.primaryEvent.id === "day_727") || (state.jst && state.jst.mmdd === "07-27"));
+        if (is727Day) {
+          const isExactMinute = state.jst && (state.jst.hmStr === "07:27" || state.jst.hmStr === "19:27");
+          return {
+            lines: [
+              "WHEN YOU SEE IT!",
+              `Today is 7/27.${isExactMinute ? ` Time: ${state.jst.hmStr} JST.` : ""}`,
+              "You can't unsee it."
+            ],
+            isError: false,
+            empty: false
+          };
+        }
+      }
       return { lines: ["WYSI!"], isError: false, empty: false };
+    }
+    if (parsed.raw === "115") {
+      const alm = (ctx && ctx.almanac) || (isBrowser && window.Almanac) || (typeof require === "function" ? require("./almanac.js") : null);
+      const state = alm
+        ? (ctx && typeof ctx.now === "number"
+            ? alm.resolveState({ nowMs: ctx.now, preview: alm.getPreview ? alm.getPreview() : {} })
+            : alm.getState())
+        : null;
+      const is115Day = state && ((state.primaryEvent && state.primaryEvent.id === "day_115") || (state.jst && state.jst.mmdd === "01-15"));
+      if (is115Day) {
+        return {
+          lines: [
+            "[ GROUP 935 ]",
+            "Date ............ 01/15",
+            "Element ......... 115",
+            "Location ........ Hakugyokurou",
+            "Happy 115 Day."
+          ],
+          isError: false,
+          empty: false
+        };
+      }
+      return {
+        lines: [
+          "[ GROUP 935 ]",
+          "Element 115 containment nominal.",
+          "Return on January 15 for full resonance."
+        ],
+        isError: false,
+        empty: false
+      };
+    }
+    if (parsed.name === "pi" && !parsed.args.length) {
+      return {
+        lines: [
+          "3.1415926535897932384626433832795028841971...",
+          "Calculation interrupted. Yuyuko has eaten the pie."
+        ],
+        isError: false,
+        empty: false
+      };
     }
     if (parsed.name === "anomaly" && parsed.args.length === 0) {
       const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);

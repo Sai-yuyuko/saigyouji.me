@@ -16,6 +16,16 @@
     return "winter";
   }
 
+  function getAutoTimePeriod(nowMs) {
+    var ts = typeof nowMs === "number" && isFinite(nowMs) ? nowMs : Date.now();
+    var jstHour = new Date(ts + 9 * 3600000).getUTCHours();
+    if (jstHour >= 5 && jstHour < 8) return "dawn";
+    if (jstHour >= 8 && jstHour < 16) return "day";
+    if (jstHour >= 16 && jstHour < 18) return "dusk";
+    if (jstHour >= 18 && jstHour < 23) return "night";
+    return "midnight";
+  }
+
   try {
     var savedTheme = localStorage.getItem("saigyouji-theme");
     if (savedTheme === "light" || savedTheme === "dark") {
@@ -69,5 +79,6 @@
     lang = "en";
   }
 
+  root.setAttribute("data-time", getAutoTimePeriod());
   root.lang = lang === "zh" ? "zh-CN" : lang;
 })();

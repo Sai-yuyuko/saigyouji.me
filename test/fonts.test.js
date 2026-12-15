@@ -109,6 +109,22 @@ function collectSiteSerifChars() {
     }
   }
 
+  // 5. almanac-data.js: serif ceremony strings (Omikuji, NYE celebration, Anniversary/Christmas titles)
+  const almanacPath = path.join(ROOT, "almanac-data.js");
+  if (fs.existsSync(almanacPath)) {
+    const almanacText = fs.readFileSync(almanacPath, "utf8");
+    const omikujiMatch = almanacText.match(/const OMIKUJI_FORTUNES\s*=\s*\[([\s\S]*?)\];/);
+    if (omikujiMatch) {
+      for (const m of omikujiMatch[1].matchAll(/\bzh\s*:\s*"((?:[^"\\]|\\.)*)"/g)) {
+        for (const ch of m[1]) chars.add(ch);
+      }
+    }
+    const ceremonyBlock = extractBracedBlock(almanacText, "const CEREMONY_COPY =");
+    for (const m of ceremonyBlock.matchAll(/\bzh\s*:\s*"((?:[^"\\]|\\.)*)"/g)) {
+      for (const ch of m[1]) chars.add(ch);
+    }
+  }
+
   return [...chars].filter((ch) => ch.charCodeAt(0) >= 0x20);
 }
 

@@ -460,7 +460,16 @@
 
     // 6. Footer credits (aligned with left column, improved legibility)
     const host = options.siteHost || "saigyouji.me";
-    const creditLeft = options.signature ? `${options.signature} · ${host}` : host;
+    let moonStamp = options.moonLabel || "";
+    if (!moonStamp && typeof window !== "undefined" && window.Almanac && window.ALMANAC_DATA) {
+      const almState = window.Almanac.getState();
+      const mMeta = almState && almState.moon && window.ALMANAC_DATA.MOON_PHASES[almState.moon.phaseKey];
+      if (mMeta && mMeta.name) {
+        moonStamp = mMeta.name[lang] || mMeta.name.en || "";
+      }
+    }
+    const baseCreditLeft = options.signature ? `${options.signature} · ${host}` : host;
+    const creditLeft = moonStamp ? `${baseCreditLeft} · ☾ ${moonStamp}` : baseCreditLeft;
     const creditRight = options.attribution || copy.creditMap;
 
     ctx.save();

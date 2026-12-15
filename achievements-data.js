@@ -254,6 +254,13 @@
       '<path d="M5.5 12h13"/>',
       '<path d="M2.5 7.5l3 1.5M21.5 7.5l-3 1.5M2.5 16.5l3-1.5M21.5 16.5l-3-1.5"/>'
     ].join(""),
+    lunar_orbit: [
+      '<path d="M14.5 7.2a5 5 0 1 0 0 9.6 3.8 3.8 0 0 1 0-9.6z"/>',
+      '<ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-26 12 12)"/>',
+      '<ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(26 12 12)" stroke-dasharray="2.2 2.2"/>',
+      '<circle cx="19" cy="6.2" r="1"/>',
+      '<circle cx="5.2" cy="17.8" r="0.9"/>'
+    ].join(""),
     dual_diamond: [
       '<polygon points="9.5 4 15.5 12 9.5 20 3.5 12"/>',
       '<polygon points="14.5 4 20.5 12 14.5 20 8.5 12"/>'
@@ -1057,6 +1064,20 @@
         en: "Every note bloomed in full beneath the drifting spring petals.",
         zh: "漫天春樱之下，每一枚音符都恰如其分地绽放。",
         ja: "舞い散る春桜のもと、すべての音符が完璧に咲き誇った。"
+      }
+    },
+    {
+      id: "other_side_moon", series: "secret", secretSeries: "touhou", icon: "lunar_orbit",
+      title: { en: "向こう側の月", zh: "向こう側の月", ja: "向こう側の月" },
+      desc: {
+        en: "Observe today's moon on the homepage, then rotate the Moon of First Encounter in Almanac to see its far side.",
+        zh: "在首页查看今日月相，并在岁时记中转动「初遇之月」，望见月之背面。",
+        ja: "トップで今日の月相を眺め、歳時記の「初訪問の月」を回して月の裏側を見つける。"
+      },
+      flavor: {
+        en: "Even in different worlds, perhaps we still gaze upon the same moon.",
+        zh: "即使身处不同的世界，我们所仰望的，或许仍是同一轮月亮。",
+        ja: "たとえ違う世界にいても、見上げる月はきっと同じ。"
       }
     },
 

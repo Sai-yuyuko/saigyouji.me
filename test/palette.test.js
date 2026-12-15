@@ -116,8 +116,9 @@ test("terminal entry stays hidden in command palette until developer mode is unl
 
 test("every terminal command defines name, trilingual help, and run handler", () => {
   const visible = TERMINAL_COMMANDS.filter((c) => !c.hidden);
-  const expectedVisible = ["help", "whoami", "ls", "status", "version", "cat", "ping", "sakura", "theme", "season", "lang", "play", "clear", "exit", "neofetch", "achievements"];
+  const expectedVisible = ["help", "whoami", "ls", "status", "version", "cat", "ping", "sakura", "theme", "season", "moon", "almanac", "date", "lang", "play", "clear", "exit", "neofetch", "achievements"];
   assert.deepEqual(visible.map((c) => c.name), expectedVisible);
+  assert.ok(TERMINAL_COMMANDS.some((c) => c.name === "event" && c.hidden === true));
   assert.ok(TERMINAL_COMMANDS.some((c) => c.name === "sudo" && c.hidden === true));
   assert.ok(TERMINAL_COMMANDS.some((c) => c.name === "neofetch" && !c.hidden));
 
