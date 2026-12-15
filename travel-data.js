@@ -119,12 +119,12 @@ window.TRAVEL_DATA = {
         ja: "日本海と北アルプスが交わる糸魚川。北陸の旅の途中で眺めた広い水平線が印象的。"
       },
       photos: [
-        { src: "https://img.saigyouji.me/travel/niigata/niigata-01.webp", thumb: "https://img.saigyouji.me/travel/niigata/niigata-01-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/niigata/niigata-02.webp", thumb: "https://img.saigyouji.me/travel/niigata/niigata-02-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/niigata/niigata-03.webp", thumb: "https://img.saigyouji.me/travel/niigata/niigata-03-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/niigata/niigata-04.webp", thumb: "https://img.saigyouji.me/travel/niigata/niigata-04-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/niigata/niigata-05.webp", thumb: "https://img.saigyouji.me/travel/niigata/niigata-05-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/niigata/niigata-06.webp", thumb: "https://img.saigyouji.me/travel/niigata/niigata-06-thumb.webp", caption: "" }
+        { src: "https://img.saigyouji.me/travel/niigata/niigata-01.webp", thumb: "https://img.saigyouji.me/travel/niigata/niigata-01-thumb.webp", caption: { en: "Itoigawa · Pine & Stone Monument", zh: "丝鱼川 · 海望公园松树与石碑", ja: "糸魚川・駅前海望公園の松と石碑" } },
+        { src: "https://img.saigyouji.me/travel/niigata/niigata-02.webp", thumb: "https://img.saigyouji.me/travel/niigata/niigata-02-thumb.webp", caption: { en: "Itoigawa · Ekimae Kaibo Park", zh: "丝鱼川 · 站前海望公园", ja: "糸魚川・駅前海望公園" } },
+        { src: "https://img.saigyouji.me/travel/niigata/niigata-03.webp", thumb: "https://img.saigyouji.me/travel/niigata/niigata-03-thumb.webp", caption: { en: "Itoigawa · Park Fountain & Gazebo", zh: "丝鱼川 · 海望公园水景与凉亭", ja: "糸魚川・海望公園の噴水と東屋" } },
+        { src: "https://img.saigyouji.me/travel/niigata/niigata-04.webp", thumb: "https://img.saigyouji.me/travel/niigata/niigata-04-thumb.webp", caption: { en: "Itoigawa · Magatama Jade Emblem", zh: "丝鱼川 · 翡翠勾玉标识", ja: "糸魚川・勾玉のモニュメント" } },
+        { src: "https://img.saigyouji.me/travel/niigata/niigata-05.webp", thumb: "https://img.saigyouji.me/travel/niigata/niigata-05-thumb.webp", caption: { en: "Itoigawa · Sea of Japan Coast", zh: "丝鱼川 · 日本海海岸公路", ja: "糸魚川・日本海沿いの海辺" } },
+        { src: "https://img.saigyouji.me/travel/niigata/niigata-06.webp", thumb: "https://img.saigyouji.me/travel/niigata/niigata-06-thumb.webp", caption: { en: "Itoigawa · Citizens' Charter Statue", zh: "丝鱼川 · 市民宪章纪念雕像", ja: "糸魚川・市民憲章の碑" } }
       ]
     },
     16: {
@@ -138,11 +138,11 @@ window.TRAVEL_DATA = {
         { src: "https://img.saigyouji.me/travel/toyama/toyama-07.webp", thumb: "https://img.saigyouji.me/travel/toyama/toyama-07-thumb.webp", caption: { en: "Takaoka · Great Buddha", zh: "高冈 · 高冈大佛", ja: "高岡・高岡大仏" } },
         { src: "https://img.saigyouji.me/travel/toyama/toyama-08.webp", thumb: "https://img.saigyouji.me/travel/toyama/toyama-08-thumb.webp", caption: { en: "Takaoka · Zuiryu-ji Temple", zh: "高冈 · 国宝瑞龙寺", ja: "高岡・国宝瑞龍寺" } },
         { src: "https://img.saigyouji.me/travel/toyama/toyama-01.webp", thumb: "https://img.saigyouji.me/travel/toyama/toyama-01-thumb.webp", caption: { en: "Toyama · Steam Locomotive", zh: "富山 · 蒸汽机车", ja: "富山・蒸気機関車" } },
-        { src: "https://img.saigyouji.me/travel/toyama/toyama-02.webp", thumb: "https://img.saigyouji.me/travel/toyama/toyama-02-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/toyama/toyama-03.webp", thumb: "https://img.saigyouji.me/travel/toyama/toyama-03-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/toyama/toyama-04.webp", thumb: "https://img.saigyouji.me/travel/toyama/toyama-04-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/toyama/toyama-05.webp", thumb: "https://img.saigyouji.me/travel/toyama/toyama-05-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/toyama/toyama-06.webp", thumb: "https://img.saigyouji.me/travel/toyama/toyama-06-thumb.webp", caption: "" }
+        { src: "https://img.saigyouji.me/travel/toyama/toyama-02.webp", thumb: "https://img.saigyouji.me/travel/toyama/toyama-02-thumb.webp", caption: { en: "Toyama · 9628 Steam Locomotive", zh: "富山 · 9628 号蒸汽机车", ja: "富山・9628号 蒸気機関車" } },
+        { src: "https://img.saigyouji.me/travel/toyama/toyama-03.webp", thumb: "https://img.saigyouji.me/travel/toyama/toyama-03-thumb.webp", caption: { en: "Toyama · Seared White-Fish Sushi", zh: "富山 · 炙烤白身鱼寿司", ja: "富山・炙り白身魚の握り" } },
+        { src: "https://img.saigyouji.me/travel/toyama/toyama-04.webp", thumb: "https://img.saigyouji.me/travel/toyama/toyama-04-thumb.webp", caption: { en: "Toyama · Shrine Sacred Horse Statue", zh: "富山 · 神社神马铜像", ja: "富山・神社の神馬像" } },
+        { src: "https://img.saigyouji.me/travel/toyama/toyama-05.webp", thumb: "https://img.saigyouji.me/travel/toyama/toyama-05-thumb.webp", caption: { en: "Toyama · Fugan Canal Kansui Park", zh: "富山 · 富岩运河环水公园", ja: "富山・富岩運河環水公園" } },
+        { src: "https://img.saigyouji.me/travel/toyama/toyama-06.webp", thumb: "https://img.saigyouji.me/travel/toyama/toyama-06-thumb.webp", caption: { en: "Toyama · Conveyor-Belt Inari Sushi", zh: "富山 · 回转寿司稻荷寿司", ja: "富山・回転寿司のいなり寿司" } }
       ]
     },
     17: {
@@ -156,10 +156,10 @@ window.TRAVEL_DATA = {
         { src: "https://img.saigyouji.me/travel/ishikawa/ishikawa-05.webp", thumb: "https://img.saigyouji.me/travel/ishikawa/ishikawa-05-thumb.webp", caption: { en: "Kanazawa · Kazuemachi Chaya", zh: "金泽 · 主计町茶屋街夜景", ja: "金沢・主計町茶屋街" } },
         { src: "https://img.saigyouji.me/travel/ishikawa/ishikawa-06.webp", thumb: "https://img.saigyouji.me/travel/ishikawa/ishikawa-06-thumb.webp", caption: { en: "Kanazawa · Kenroku-en Garden", zh: "金泽 · 兼六园霞之池", ja: "金沢・兼六園 霞ヶ池" } },
         { src: "https://img.saigyouji.me/travel/ishikawa/ishikawa-07.webp", thumb: "https://img.saigyouji.me/travel/ishikawa/ishikawa-07-thumb.webp", caption: { en: "Kanazawa · Nagamachi Samurai District", zh: "金泽 · 长町武家屋敷迹", ja: "金沢・長町武家屋敷跡" } },
-        { src: "https://img.saigyouji.me/travel/ishikawa/ishikawa-01.webp", thumb: "https://img.saigyouji.me/travel/ishikawa/ishikawa-01-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/ishikawa/ishikawa-02.webp", thumb: "https://img.saigyouji.me/travel/ishikawa/ishikawa-02-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/ishikawa/ishikawa-04.webp", thumb: "https://img.saigyouji.me/travel/ishikawa/ishikawa-04-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/ishikawa/ishikawa-03.webp", thumb: "https://img.saigyouji.me/travel/ishikawa/ishikawa-03-thumb.webp", caption: "" }
+        { src: "https://img.saigyouji.me/travel/ishikawa/ishikawa-01.webp", thumb: "https://img.saigyouji.me/travel/ishikawa/ishikawa-01-thumb.webp", caption: { en: "Kanazawa · Mossy Canal & Cascade", zh: "金泽 · 青苔水渠与小瀑", ja: "金沢・苔むす水路と小さな滝" } },
+        { src: "https://img.saigyouji.me/travel/ishikawa/ishikawa-02.webp", thumb: "https://img.saigyouji.me/travel/ishikawa/ishikawa-02-thumb.webp", caption: { en: "Kanazawa · Ishiura Shrine Torii", zh: "金泽 · 石浦神社鸟居", ja: "金沢・石浦神社の鳥居" } },
+        { src: "https://img.saigyouji.me/travel/ishikawa/ishikawa-04.webp", thumb: "https://img.saigyouji.me/travel/ishikawa/ishikawa-04-thumb.webp", caption: { en: "Kanazawa · Ishiura Shrine & Kima-chan", zh: "金泽 · 石浦神社吉祥物", ja: "金沢・石浦神社ときまちゃん" } },
+        { src: "https://img.saigyouji.me/travel/ishikawa/ishikawa-03.webp", thumb: "https://img.saigyouji.me/travel/ishikawa/ishikawa-03-thumb.webp", caption: { en: "Kanazawa · Ishiura Shrine Approach", zh: "金泽 · 石浦神社参道入口", ja: "金沢・石浦神社の参道入口" } }
       ]
     },
     18: {
@@ -173,11 +173,11 @@ window.TRAVEL_DATA = {
         { src: "https://img.saigyouji.me/travel/fukui/fukui-07.webp", thumb: "https://img.saigyouji.me/travel/fukui/fukui-07-thumb.webp", caption: { en: "Fukui Station · Dinosaur Skeleton", zh: "福井站 · 恐龙骨架", ja: "福井駅・恐竜骨格" } },
         { src: "https://img.saigyouji.me/travel/fukui/fukui-08.webp", thumb: "https://img.saigyouji.me/travel/fukui/fukui-08-thumb.webp", caption: { en: "Fukui Station · Dinosaur Plaza", zh: "福井站 · 恐龙广场", ja: "福井駅・恐竜広場" } },
         { src: "https://img.saigyouji.me/travel/fukui/fukui-01.webp", thumb: "https://img.saigyouji.me/travel/fukui/fukui-01-thumb.webp", caption: { en: "Tsuruga · Kehi Jingu Shrine", zh: "敦贺 · 气比神宫大鸟居", ja: "敦賀・氣比神宮" } },
-        { src: "https://img.saigyouji.me/travel/fukui/fukui-02.webp", thumb: "https://img.saigyouji.me/travel/fukui/fukui-02-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/fukui/fukui-03.webp", thumb: "https://img.saigyouji.me/travel/fukui/fukui-03-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/fukui/fukui-04.webp", thumb: "https://img.saigyouji.me/travel/fukui/fukui-04-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/fukui/fukui-05.webp", thumb: "https://img.saigyouji.me/travel/fukui/fukui-05-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/fukui/fukui-06.webp", thumb: "https://img.saigyouji.me/travel/fukui/fukui-06-thumb.webp", caption: "" }
+        { src: "https://img.saigyouji.me/travel/fukui/fukui-02.webp", thumb: "https://img.saigyouji.me/travel/fukui/fukui-02-thumb.webp", caption: { en: "Fukui · Savory Chawanmushi", zh: "福井 · 茶碗蒸", ja: "福井・茶碗蒸し" } },
+        { src: "https://img.saigyouji.me/travel/fukui/fukui-03.webp", thumb: "https://img.saigyouji.me/travel/fukui/fukui-03-thumb.webp", caption: { en: "Tsuruga · Hirobumi Ito Stone Monument", zh: "敦贺 · 伊藤博文题字石碑", ja: "敦賀・伊藤博文揮毫「萬世永頼」碑" } },
+        { src: "https://img.saigyouji.me/travel/fukui/fukui-04.webp", thumb: "https://img.saigyouji.me/travel/fukui/fukui-04-thumb.webp", caption: { en: "Fukui · Shibata Shrine (Kitanosho Castle)", zh: "福井 · 柴田神社（北庄城址）", ja: "福井・柴田神社（北庄城址）" } },
+        { src: "https://img.saigyouji.me/travel/fukui/fukui-05.webp", thumb: "https://img.saigyouji.me/travel/fukui/fukui-05-thumb.webp", caption: { en: "Tsuruga · Former Owada Bank Museum", zh: "敦贺 · 敦贺市立博物馆（旧大和田银行）", ja: "敦賀・市立博物館（旧大和田銀行）" } },
+        { src: "https://img.saigyouji.me/travel/fukui/fukui-06.webp", thumb: "https://img.saigyouji.me/travel/fukui/fukui-06-thumb.webp", caption: { en: "Fukui · Stone Clock Tower", zh: "福井 · 石造钟楼", ja: "福井・石造りの時計塔" } }
       ]
     },
     20: {
@@ -196,9 +196,9 @@ window.TRAVEL_DATA = {
         { src: "https://img.saigyouji.me/travel/nagano/nagano-01.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-01-thumb.webp", caption: { en: "Suwa Taisha · Shrine Grounds", zh: "诹访大社 · 境内", ja: "諏訪大社・境内" } },
         { src: "https://img.saigyouji.me/travel/nagano/nagano-08.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-08-thumb.webp", caption: { en: "Lake Suwa · Twilight", zh: "诹访湖 · 黄昏", ja: "諏訪湖の黄昏" } },
         { src: "https://img.saigyouji.me/travel/nagano/nagano-11.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-11-thumb.webp", caption: { en: "Lake Suwa · Evening Shore", zh: "诹访湖 · 湖畔夜色", ja: "諏訪湖・湖畔の夜" } },
-        { src: "https://img.saigyouji.me/travel/nagano/nagano-02.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-02-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/nagano/nagano-03.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-03-thumb.webp", caption: "" },
-        { src: "https://img.saigyouji.me/travel/nagano/nagano-04.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-04-thumb.webp", caption: "" }
+        { src: "https://img.saigyouji.me/travel/nagano/nagano-02.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-02-thumb.webp", caption: { en: "Suwa Taisha · Worship Hall", zh: "诹访大社 · 拜殿", ja: "諏訪大社・拝殿" } },
+        { src: "https://img.saigyouji.me/travel/nagano/nagano-03.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-03-thumb.webp", caption: { en: "Suwa Taisha · Goshintou Sacred Spring", zh: "诹访大社 · 御神汤手水舍", ja: "諏訪大社・御神湯" } },
+        { src: "https://img.saigyouji.me/travel/nagano/nagano-04.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-04-thumb.webp", caption: { en: "Suwa Taisha · Forested Sanctuary", zh: "诹访大社 · 林间石阶与社殿", ja: "諏訪大社・木立の石段と社殿" } }
       ]
     },
     25: {
