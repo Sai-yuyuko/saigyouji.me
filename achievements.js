@@ -1943,7 +1943,7 @@
         if (!document.querySelector('link[data-recollection-css]')) {
           const link = document.createElement("link");
           link.rel = "stylesheet";
-          link.href = `${base}recollection.css?v=2`;
+          link.href = `${base}recollection.css?v=3`;
           link.setAttribute("data-recollection-css", "1");
           document.head.appendChild(link);
         }
