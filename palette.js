@@ -1699,6 +1699,50 @@
       journal?.track?.("terminal_command", { command: "727" });
       return { lines: ["WYSI!"], isError: false, empty: false };
     }
+    if (parsed.name === "anomaly" && parsed.args.length === 0) {
+      const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
+      journal?.track?.("terminal_command", { command: "anomaly" });
+      if (isBrowser) {
+        const dialog = document.querySelector(".term-dialog");
+        const backdrop = dialog && dialog.parentElement;
+        if (dialog) {
+          dialog.classList.add("is-anomaly");
+          const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          let layer = null;
+          if (!reduced && backdrop) {
+            const oldLayer = backdrop.querySelector(".term-anomaly-layer");
+            if (oldLayer) oldLayer.remove();
+            layer = document.createElement("div");
+            layer.className = "term-anomaly-layer";
+            layer.setAttribute("aria-hidden", "true");
+            for (let i = 0; i < 12; i += 1) {
+              const shard = document.createElement("span");
+              shard.className = "term-anomaly-shard";
+              layer.appendChild(shard);
+            }
+            backdrop.insertBefore(layer, dialog);
+          }
+          const t = setTimeout(() => {
+            dialog.classList.remove("is-anomaly");
+            if (layer && layer.parentNode) layer.remove();
+          }, 1500);
+          if (t && typeof t.unref === "function") t.unref();
+        }
+      }
+      return {
+        lines: [
+          "[ ERROR ] Anomaly detected.",
+          "",
+          "Memory Archive ........ CORRUPTED",
+          "Reality ............... UNSTABLE",
+          "Connection ............ LOST",
+          "",
+          "> Grievous Lady"
+        ],
+        isError: false,
+        empty: false
+      };
+    }
     if (parsed.name === "performance" && parsed.args.length === 0) {
       const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
       journal?.track?.("terminal_command", { command: "performance" });

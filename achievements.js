@@ -655,6 +655,7 @@
         const cmd = String(dataObj.command || "").toLowerCase();
         addUnlock("netherworld_terminal");
         if (cmd === "727") addUnlock("wysi");
+        if (cmd === "anomaly") addUnlock("grievous_lady");
         if (cmd === "performance") addUnlock("very_poor");
         if (cmd === "kronorium") addUnlock("the_kronorium");
         if (cmd === "sudo") {

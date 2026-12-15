@@ -793,9 +793,9 @@ test("all main HTML pages include #journal-open footer entry and auto-localize i
   assert.equal(btn.textContent, "Traveler's Journal");
 });
 
-test("all 17 secrets (16 + UUZ) have valid trilingual copy, icons, and distinct series", () => {
+test("all 18 secrets (17 + UUZ) have valid trilingual copy, icons, and distinct series", () => {
   assert.equal(DATA.ACHIEVEMENTS.length, 20);
-  assert.equal(DATA.SECRETS.length, 17);
+  assert.equal(DATA.SECRETS.length, 18);
   const bySeries = { rhythm: 0, vrchat: 0, touhou: 0, zombies: 0, ultimate: 0 };
   for (const s of DATA.SECRETS) {
     assert.equal(s.series, "secret");
@@ -805,7 +805,7 @@ test("all 17 secrets (16 + UUZ) have valid trilingual copy, icons, and distinct 
     assert.ok(s.flavor.en && s.flavor.zh && s.flavor.ja, `Missing trilingual flavor for ${s.id}`);
     bySeries[s.secretSeries] += 1;
   }
-  assert.deepEqual(bySeries, { rhythm: 4, vrchat: 4, touhou: 4, zombies: 4, ultimate: 1 });
+  assert.deepEqual(bySeries, { rhythm: 5, vrchat: 4, touhou: 4, zombies: 4, ultimate: 1 });
 });
 
 test("all 13 new secrets and UUZ ultimate unlock only under exact conditions", () => {
@@ -961,7 +961,18 @@ test("hidden terminal commands performance and kronorium work outside help and a
   assert.ok(kronRes.lines.some((l) => l.includes("KRONORIUM")));
   assert.ok(tracked.some((t) => t.ev === "terminal_command" && t.payload.command === "kronorium"));
 
-  // Neither command should appear in autocomplete
+  const anomRes = await paletteMod.execTerminalLine("anomaly", { lang: "zh", achievements: fakeAch });
+  assert.equal(anomRes.isError, false);
+  assert.ok(anomRes.lines.some((l) => l.includes("Anomaly detected")));
+  assert.ok(anomRes.lines.some((l) => l.includes("Grievous Lady")));
+  assert.ok(tracked.some((t) => t.ev === "terminal_command" && t.payload.command === "anomaly"));
+
+  const engine = ACH.createEngine({ storage: ACH.createMemoryStorage(), data: DATA });
+  engine.track("terminal_command", { command: "anomaly" });
+  assert.equal(engine.isUnlocked("grievous_lady"), true);
+
+  // None of the hidden commands should appear in autocomplete
   assert.equal(paletteMod.completeTerminalInput("perf").candidates.length, 0);
   assert.equal(paletteMod.completeTerminalInput("kron").candidates.length, 0);
+  assert.equal(paletteMod.completeTerminalInput("anom").candidates.length, 0);
 });

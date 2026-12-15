@@ -239,6 +239,14 @@
     uuz_star: [
       '<path d="M12 3l2.2 6.2L20.5 11l-6.3 1.8L12 19l-2.2-6.2L3.5 11l6.3-1.8z"/>',
       '<circle cx="12" cy="11" r="8.5" stroke-dasharray="2.5 2.5"/>'
+    ].join(""),
+    shattered_crystal: [
+      '<polygon points="12 2.5 18.5 10 12 21.5 5.5 10"/>',
+      '<path d="M12 2.5l-1.5 7 3.5 2.5-2 9.5"/>',
+      '<path d="M5.5 10l5-0.5"/>',
+      '<path d="M18.5 10l-4.5 2"/>',
+      '<polygon points="19.5 4.5 21.5 6.5 19.5 8.5 18.2 6.5"/>',
+      '<polygon points="4 16 5.5 17.5 4 19 2.8 17.5"/>'
     ].join("")
   };
 
@@ -751,6 +759,20 @@
         en: "So close. Truly, just that one last note.",
         zh: "就差那么一点点。真的，就那么一点点。",
         ja: "あとほんの少し。本当に、あと一音だけだったのに。"
+      }
+    },
+    {
+      id: "grievous_lady", series: "secret", secretSeries: "rhythm", icon: "shattered_crystal",
+      title: { en: "Grievous Lady", zh: "Grievous Lady", ja: "Grievous Lady" },
+      desc: {
+        en: "Trigger the hidden anomaly in the terminal.",
+        zh: "在白玉楼终端输入 anomaly。",
+        ja: "白玉楼ターミナルで anomaly と入力する。"
+      },
+      flavor: {
+        en: "At the end of your memories, you found her.",
+        zh: "在记忆的尽头，你遇见了她。",
+        ja: "記憶の果てで、あなたは彼女に出会った。"
       }
     },
 
