@@ -11,12 +11,13 @@ const { COMMANDS, matchCommands, execTerminalLine } = require("../palette.js");
 
 const rootDir = path.resolve(__dirname, "..");
 
-function mountSecrets(t) {
+function mountSecrets(t, url = "https://saigyouji.me/", saved = null) {
   const win = new Window({
-    url: "https://saigyouji.me/",
+    url,
     settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
   });
   t.after(() => win.happyDOM.abort());
+  if (saved) win.localStorage.setItem(ACH.STORAGE_KEY, saved);
   win.document.write(fs.readFileSync(path.join(rootDir, "index.html"), "utf8"));
   win.document.close();
   win.document.documentElement.lang = "zh-CN";
@@ -39,6 +40,46 @@ function mountSecrets(t) {
   };
   return { win, api: win.SaigyoujiAchievements, tap, avatar };
 }
+
+test("unlockall previews the full journal locally without changing records, preferences or unread flags", async (t) => {
+  for (const url of ["file:///E:/Myweb/index.html", "http://localhost:8000/", "http://127.0.0.1/"]) {
+    const { api, win } = mountSecrets(t, url);
+    api.track("theme_change", { theme: "light" });
+    assert.ok(api.hasUnseen());
+    const saved = win.localStorage.getItem(api.STORAGE_KEY);
+    const doc = win.document;
+    let closed = false;
+    const result = await execTerminalLine("unlockall", { achievements: api, close: () => { closed = true; } });
+    assert.equal(result.isError, false);
+    assert.ok(closed);
+    assert.match(doc.querySelector(".ach-eyebrow").textContent, /DEV/);
+    assert.equal(doc.querySelectorAll(".ach-card.is-unlocked").length, DATA.ACHIEVEMENTS.length + DATA.SECRETS.length);
+    assert.equal(doc.querySelectorAll(".ach-card--ultimate").length, 1);
+    assert.ok(doc.querySelector("#ach-reset-btn").disabled);
+    assert.ok(doc.querySelector("#ach-toast-switch").disabled);
+    doc.querySelector('.ach-tab[data-series="secret"]').click();
+    assert.equal(doc.querySelectorAll(".ach-card").length, DATA.SECRETS.length);
+    api.closeModal();
+    api.openModal();
+    assert.ok(api.hasUnseen());
+    assert.equal(api.isUnlocked("xterfusion"), false);
+    assert.equal(win.localStorage.getItem(api.STORAGE_KEY), saved);
+    const reloaded = mountSecrets(t, url, saved);
+    assert.ok(reloaded.api.hasUnseen());
+    reloaded.api.openModal();
+    assert.equal(reloaded.win.document.querySelector(".ach-secrets-section"), null);
+    assert.ok(reloaded.win.document.querySelector(".ach-card.is-locked"));
+  }
+});
+
+test("unlockall stays unknown on the public site and non-local hosts", async (t) => {
+  for (const url of ["https://saigyouji.me/", "http://localhost.example.org/"]) {
+    const { api, win } = mountSecrets(t, url);
+    assert.equal(api.enablePreview, undefined);
+    assert.equal((await execTerminalLine("unlockall", { achievements: api })).isError, true);
+    assert.equal(win.document.querySelector(".ach-modal-card"), null);
+  }
+});
 
 test("five taps use the recorded timing and consume the gesture without stealing seven regular taps", (t) => {
   const { win, api, tap } = mountSecrets(t);

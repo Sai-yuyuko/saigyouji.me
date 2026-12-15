@@ -1065,6 +1065,8 @@
     // Modal state
     let modalBackdrop = null;
     let activeSeries = "all";
+    // Document-local rendering override only. Never unlock or save synthetic records.
+    let previewAll = false;
     let confirmReset = false;
     let prevFocusEl = null;
 
@@ -1112,7 +1114,12 @@
 
       const lang = getDocLang();
       const copy = data.UI_COPY[lang] || data.UI_COPY.en;
-      const summary = engine.getSummary();
+      const summary = previewAll ? {
+        unlockedCount: data.ACHIEVEMENTS.length,
+        total: data.ACHIEVEMENTS.length,
+        percent: 100,
+        unlockedSecrets: data.SECRETS
+      } : engine.getSummary();
       const state = engine.getState();
 
       card.textContent = "";
@@ -1124,7 +1131,7 @@
       const headText = document.createElement("div");
       const eyebrow = document.createElement("div");
       eyebrow.className = "ach-eyebrow";
-      eyebrow.textContent = copy.eyebrow;
+      eyebrow.textContent = previewAll ? `[DEV] ${copy.previewLabel}` : copy.eyebrow;
 
       const title = document.createElement("h2");
       title.id = "ach-modal-title";
@@ -1225,7 +1232,8 @@
       body.className = "ach-body";
 
       function buildCard(def) {
-        const unlocked = engine.isUnlocked(def.id);
+        const earned = engine.isUnlocked(def.id);
+        const unlocked = previewAll || earned;
         const isSecretLocked = Boolean(def.hidden && !unlocked);
         const rarity = data.RARITIES[def.rarity] || data.RARITIES.common;
 
@@ -1284,7 +1292,7 @@
           const dt = state.unlocked[def.id];
           const dateSpan = document.createElement("span");
           dateSpan.className = "ach-card-date";
-          dateSpan.textContent = dt ? formatDisplayDate(dt) : copy.earlierRecord;
+          dateSpan.textContent = !earned ? copy.previewLabel : dt ? formatDisplayDate(dt) : copy.earlierRecord;
 
           const checkSpan = document.createElement("span");
           checkSpan.className = "ach-card-check";
@@ -1380,7 +1388,7 @@
 
       const note = document.createElement("p");
       note.className = "ach-foot-note";
-      note.textContent = copy.privacyNote;
+      note.textContent = previewAll ? copy.previewNote : copy.privacyNote;
 
       const controls = document.createElement("div");
       controls.className = "ach-foot-controls";
@@ -1392,6 +1400,7 @@
       const switchBtn = document.createElement("button");
       switchBtn.type = "button";
       switchBtn.id = "ach-toast-switch";
+      switchBtn.disabled = previewAll;
       switchBtn.className = "ach-switch-btn";
       switchBtn.setAttribute("role", "switch");
       switchBtn.setAttribute("aria-checked", String(state.prefs.toasts));
@@ -1411,6 +1420,7 @@
         const resetBtn = document.createElement("button");
         resetBtn.type = "button";
         resetBtn.id = "ach-reset-btn";
+        resetBtn.disabled = previewAll;
         resetBtn.className = "ach-reset-btn";
         resetBtn.textContent = copy.clearBtn;
         resetBtn.addEventListener("click", () => {
@@ -1475,7 +1485,7 @@
       buildModal();
       prevFocusEl = triggerEl || document.activeElement;
       confirmReset = false;
-      engine.markAllSeen();
+      if (!previewAll) engine.markAllSeen();
       syncUnreadDot();
       renderModal();
       modalBackdrop.hidden = false;
@@ -1722,6 +1732,15 @@
       formatTerminalList: (lang) => engine.formatTerminalList(lang),
       _engine: engine
     };
+
+    const { protocol, hostname } = window.location;
+    if (protocol === "file:" || (["http:", "https:"].includes(protocol) &&
+        ["localhost", "127.0.0.1", "[::1]"].includes(hostname))) {
+      api.enablePreview = () => {
+        previewAll = true;
+        activeSeries = "all";
+      };
+    }
 
     rootScope.SaigyoujiAchievements = api;
     rootScope.Achievements = api;

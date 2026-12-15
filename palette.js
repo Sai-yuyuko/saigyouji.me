@@ -1198,7 +1198,7 @@
         const lang = (ctx && ctx.lang) || getLang();
         return TERMINAL_COMMANDS
           .filter((cmd) => !cmd.hidden)
-          .map((cmd) => `${cmd.name.padEnd(10)}${cmd.help[lang] || cmd.help.en}`);
+          .map((cmd) => `${cmd.name.padEnd(14)}${cmd.help[lang] || cmd.help.en}`);
       }
     },
     {
@@ -1685,6 +1685,15 @@
     const lang = ctx.lang || getLang();
     const copy = UI_COPY[lang] || UI_COPY.en;
     // Deliberately outside the command registry, including help and autocomplete.
+    if (parsed.name === "unlockall" && !parsed.args.length) {
+      const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
+      if (journal?.enablePreview) {
+        ctx.close?.();
+        journal.enablePreview();
+        journal.openModal();
+        return { lines: [], isError: false, empty: false };
+      }
+    }
     if (parsed.raw === "727") {
       const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
       journal?.track?.("terminal_command", { command: "727" });

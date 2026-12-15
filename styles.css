@@ -1707,6 +1707,26 @@ button.footer-link:hover {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hover) transparent;
+  scrollbar-gutter: stable;
+}
+
+.cmd-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cmd-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cmd-list::-webkit-scrollbar-thumb {
+  background: var(--border-hover);
+  border-radius: 999px;
+}
+
+.cmd-list::-webkit-scrollbar-thumb:hover {
+  background: var(--sakura);
 }
 
 .cmd-item {
@@ -1991,7 +2011,8 @@ body.modal-open {
   padding-right: 4px;
   margin-bottom: 12px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(245, 169, 199, 0.28) transparent;
+  scrollbar-color: var(--border-hover) transparent;
+  scrollbar-gutter: stable;
 }
 
 .ask-messages::-webkit-scrollbar {
@@ -2003,16 +2024,12 @@ body.modal-open {
 }
 
 .ask-messages::-webkit-scrollbar-thumb {
-  background: rgba(245, 169, 199, 0.28);
+  background: var(--border-hover);
   border-radius: 999px;
 }
 
-[data-theme="light"] .ask-messages {
-  scrollbar-color: rgba(184, 60, 114, 0.28) transparent;
-}
-
-[data-theme="light"] .ask-messages::-webkit-scrollbar-thumb {
-  background: rgba(184, 60, 114, 0.28);
+.ask-messages::-webkit-scrollbar-thumb:hover {
+  background: var(--sakura);
 }
 
 .ask-msg {
@@ -2465,7 +2482,25 @@ body.modal-open {
   color: var(--text-primary);
   cursor: text;
   scrollbar-width: thin;
-  scrollbar-color: rgba(245, 169, 199, 0.28) transparent;
+  scrollbar-color: var(--border-hover) transparent;
+  scrollbar-gutter: stable;
+}
+
+.term-log::-webkit-scrollbar {
+  width: 6px;
+}
+
+.term-log::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.term-log::-webkit-scrollbar-thumb {
+  background: var(--border-hover);
+  border-radius: 999px;
+}
+
+.term-log::-webkit-scrollbar-thumb:hover {
+  background: var(--sakura);
 }
 
 .term-log.is-scrolled {
