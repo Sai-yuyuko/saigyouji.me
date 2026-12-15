@@ -399,38 +399,105 @@
 
 .lightbox {
   touch-action: pan-y;
+  background: rgba(14, 9, 28, 0.78);
+  backdrop-filter: blur(16px) saturate(1.15);
+  padding: 20px 24px;
+}
+
+.lightbox-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: min(calc(100vw - 156px), 1440px);
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 86vh;
+  border-radius: 14px;
+  border: 1px solid rgba(244, 182, 208, 0.28);
+  box-shadow: 0 22px 64px rgba(4, 2, 12, 0.65);
+}
+
+.lightbox-caption {
+  margin-top: 14px;
+  font-size: 0.98rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #f8f2fc;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  text-align: center;
+}
+
+.lightbox-meta {
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 0.84rem;
+  font-weight: 400;
+  color: rgba(235, 224, 245, 0.68);
+  font-variant-numeric: tabular-nums;
 }
 
 .lightbox-nav {
-  position: fixed;
+  position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(20, 15, 34, 0.72);
+  border: 1px solid rgba(245, 169, 199, 0.42);
+  background: rgba(24, 17, 42, 0.84);
   color: #fff;
-  font-size: 1.35rem;
+  font-size: 1.65rem;
   line-height: 1;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(8px);
-  transition: border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
 }
 
 .lightbox-nav:hover,
 .lightbox-nav:focus-visible {
   outline: none;
+  background: rgba(38, 26, 64, 0.94);
   border-color: var(--angya-gold);
   color: var(--angya-gold);
+  transform: translateY(-50%) scale(1.06);
 }
 
-.lightbox-nav--prev { left: 20px; }
-.lightbox-nav--next { right: 20px; }
+.lightbox-nav--prev { left: -68px; }
+.lightbox-nav--next { right: -68px; }
 .lightbox-nav[hidden] { display: none; }
+
+@media (max-width: 768px) {
+  .lightbox {
+    padding: 16px 12px;
+  }
+
+  .lightbox-stage {
+    max-width: 96vw;
+  }
+
+  .lightbox img {
+    max-height: 82vh;
+  }
+
+  .lightbox-nav {
+    width: 44px;
+    height: 44px;
+    font-size: 1.45rem;
+  }
+
+  .lightbox-nav--prev { left: 10px; }
+  .lightbox-nav--next { right: 10px; }
+}
 
 .album-thumb {
   position: relative;

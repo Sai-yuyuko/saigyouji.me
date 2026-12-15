@@ -78,7 +78,7 @@ window.TRAVEL_DATA = {
       },
       photos: [
         { src: "https://img.saigyouji.me/travel/tokyo/tokyo-01.webp", thumb: "https://img.saigyouji.me/travel/tokyo/tokyo-01-thumb.webp", caption: { en: "Shinjuku · Kabukicho", zh: "新宿 · 歌舞伎町", ja: "新宿・歌舞伎町" } },
-        { src: "https://img.saigyouji.me/travel/tokyo/tokyo-05.webp", thumb: "https://img.saigyouji.me/travel/tokyo/tokyo-05-thumb.webp", caption: { en: "Asakusa · Kaminarimon", zh: "浅草 · 雷门", ja: "浅草・雷門" } },
+        { src: "https://img.saigyouji.me/travel/tokyo/tokyo-09.webp", thumb: "https://img.saigyouji.me/travel/tokyo/tokyo-09-thumb.webp", caption: { en: "Asakusa · Kaminarimon", zh: "浅草 · 雷门", ja: "浅草・雷門" } },
         { src: "https://img.saigyouji.me/travel/tokyo/tokyo-03.webp", thumb: "https://img.saigyouji.me/travel/tokyo/tokyo-03-thumb.webp", caption: { en: "Sumida River & Skytree", zh: "隅田川与晴空塔", ja: "隅田川とスカイツリー" } },
         { src: "https://img.saigyouji.me/travel/tokyo/tokyo-04.webp", thumb: "https://img.saigyouji.me/travel/tokyo/tokyo-04-thumb.webp", caption: { en: "Tokyo Skytree View", zh: "晴空塔高空俯瞰", ja: "スカイツリーからの眺め" } },
         { src: "https://img.saigyouji.me/travel/tokyo/tokyo-07.webp", thumb: "https://img.saigyouji.me/travel/tokyo/tokyo-07-thumb.webp", caption: { en: "Mt. Takao · Ridge View", zh: "高尾山 · 群山远眺", ja: "高尾山・山並み" } },

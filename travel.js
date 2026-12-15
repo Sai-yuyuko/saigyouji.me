@@ -53,6 +53,7 @@
 
   const tooltip = document.getElementById("map-tooltip");
   const lightbox = document.getElementById("lightbox");
+  const lightboxStage = document.getElementById("lightbox-stage");
   const lightboxImg = document.getElementById("lightbox-img");
   const lightboxCaption = document.getElementById("lightbox-caption");
   const lightboxClose = document.getElementById("lightbox-close");
@@ -100,8 +101,19 @@
     lightboxImg.src = photo.src;
     lightboxImg.alt = cap || getPrefName(lbCode);
     if (lightboxCaption) {
-      const counter = lbPhotos.length > 1 ? ` (${lbIndex + 1} / ${lbPhotos.length})` : "";
-      lightboxCaption.textContent = `${getPrefName(lbCode)}${cap ? " · " + cap : ""}${counter}`;
+      lightboxCaption.textContent = "";
+      const titleSpan = document.createElement("span");
+      titleSpan.textContent = `${getPrefName(lbCode)}${cap ? " · " + cap : ""}`;
+      lightboxCaption.appendChild(titleSpan);
+      const metaParts = [];
+      if (photo.date) metaParts.push(photo.date);
+      if (lbPhotos.length > 1) metaParts.push(`${lbIndex + 1} / ${lbPhotos.length}`);
+      if (metaParts.length) {
+        const metaSpan = document.createElement("span");
+        metaSpan.className = "lightbox-meta";
+        metaSpan.textContent = metaParts.join(" · ");
+        lightboxCaption.appendChild(metaSpan);
+      }
     }
     const showNav = lbPhotos.length > 1;
     if (lightboxPrev) lightboxPrev.hidden = !showNav;
@@ -341,7 +353,7 @@
   if (lightboxPrev) lightboxPrev.addEventListener("click", (e) => { e.stopPropagation(); openLightbox(lbPhotos, lbIndex - 1, lbCode); });
   if (lightboxNext) lightboxNext.addEventListener("click", (e) => { e.stopPropagation(); openLightbox(lbPhotos, lbIndex + 1, lbCode); });
   if (lightbox) {
-    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox || e.target === lightboxStage) closeLightbox(); });
     let touchStartX = 0;
     let touchStartY = 0;
     lightbox.addEventListener("touchstart", (e) => {
