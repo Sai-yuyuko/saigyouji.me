@@ -527,3 +527,28 @@ test("remote resetEpoch bump clears queued toasts and invokes onReset", () => {
   assert.equal(tabA.getQueueLength(), 0);
   assert.equal(resetCalls, 1);
 });
+
+
+test("duplicate photo_view events skip redundant localStorage writes", () => {
+  let setCount = 0;
+  const baseStorage = ACH.createMemoryStorage();
+  const spyStorage = {
+    getItem: (k) => baseStorage.getItem(k),
+    setItem: (k, v) => {
+      setCount += 1;
+      baseStorage.setItem(k, v);
+    }
+  };
+
+  const engine = ACH.createEngine({ storage: spyStorage, data: DATA });
+  for (let i = 1; i <= 102; i += 1) {
+    engine.track("photo_view", { id: `photo-${i}` });
+  }
+  const countAfterSeed = setCount;
+
+  // 300 duplicate photo_view events should trigger 0 localStorage.setItem writes
+  for (let i = 0; i < 300; i += 1) {
+    engine.track("photo_view", { id: `photo-${(i % 102) + 1}` });
+  }
+  assert.equal(setCount, countAfterSeed);
+});

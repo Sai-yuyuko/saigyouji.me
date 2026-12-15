@@ -242,7 +242,7 @@
     return svg;
   }
 
-  function initSakura({ petalCount = 18, ignoreSelector = "button, a, input", onToggle, onSeasonChange } = {}) {
+  function initSakura({ petalCount = 18, ignoreSelector = "button, a, input", targetFps, onToggle, onSeasonChange } = {}) {
     if (typeof document === "undefined" || typeof window === "undefined") return null;
 
     const canvas = document.getElementById("sakura-canvas");
@@ -255,6 +255,27 @@
     const root = document.documentElement;
     const isReducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
+    const OVERLAY_SELECTOR = "#achievements-modal:not([hidden]), .modal-backdrop:not([hidden]), .lightbox:not([hidden]), .term-backdrop:not([hidden]), .ask-backdrop:not([hidden]), .cmd-backdrop:not([hidden]), dialog[open]";
+    const WATCHED_OVERLAY_SELECTOR = "#achievements-modal, .modal-backdrop, .lightbox, .term-backdrop, .ask-backdrop, .cmd-backdrop, dialog";
+
+    function isOverlayOpen() {
+      if (root.classList.contains("modal-open")) return true;
+      if (document.body && document.body.classList.contains("modal-open")) return true;
+      return Boolean(document.querySelector(OVERLAY_SELECTOR));
+    }
+
+    const isLowPowerDevice = () => {
+      const cores = typeof navigator !== "undefined" ? navigator.hardwareConcurrency : undefined;
+      const mem = typeof navigator !== "undefined" ? navigator.deviceMemory : undefined;
+      const coarse = Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+      return coarse || (Number.isFinite(cores) && cores <= 4) || (Number.isFinite(mem) && mem <= 4);
+    };
+
+    const effectiveFps = (Number.isFinite(targetFps) && targetFps > 0)
+      ? targetFps
+      : (isLowPowerDevice() ? 30 : 60);
+    const minFrameInterval = 1000 / effectiveFps;
+
     const saved = getStorage(PETALS_STORAGE_KEY);
     let petalsEnabled = saved === "off" ? false : (saved === "on" ? true : !isReducedMotion());
 
@@ -264,8 +285,13 @@
     let width = 0;
     let height = 0;
     let rafId = null;
+    let lastFrameTime = null;
     const petals = [];
     const bursts = [];
+
+    function shouldRun() {
+      return petalsEnabled && !canvas.hidden && !document.hidden && !isOverlayOpen();
+    }
 
     function resize() {
       width = canvas.width = window.innerWidth;
@@ -496,15 +522,32 @@
         cancelAnimationFrame(rafId);
       }
       rafId = null;
+      lastFrameTime = null;
       if (!petalsEnabled) {
         ctx.clearRect(0, 0, width, height);
       }
     }
 
-    function animate() {
-      if (!petalsEnabled || canvas.hidden || document.hidden) {
+    function animate(ts) {
+      if (!shouldRun()) {
         rafId = null;
+        lastFrameTime = null;
         return;
+      }
+
+      if (typeof ts === "number" && lastFrameTime !== null) {
+        const elapsed = ts - lastFrameTime;
+        if (elapsed < minFrameInterval * 0.9) {
+          rafId = requestAnimationFrame(animate);
+          return;
+        }
+      }
+
+      const stepScale = (typeof ts === "number" && lastFrameTime !== null)
+        ? Math.min(2.5, Math.max(0.5, (ts - lastFrameTime) / 16.6667))
+        : 1;
+      if (typeof ts === "number") {
+        lastFrameTime = ts;
       }
 
       ctx.clearRect(0, 0, width, height);
@@ -512,14 +555,14 @@
 
       for (let i = 0; i < petals.length; i++) {
         const p = petals[i];
-        p.sway += p.season === "autumn" ? 0.024 : 0.015;
+        p.sway += (p.season === "autumn" ? 0.024 : 0.015) * stepScale;
         if (typeof p.pulse === "number") {
-          p.pulse += p.pulseSpeed || 0.025;
+          p.pulse += (p.pulseSpeed || 0.025) * stepScale;
         }
         const swayAmp = p.season === "autumn" ? 0.65 : (p.season === "summer" ? 0.45 : 0.35);
-        p.y += p.speedY;
-        p.x += p.speedX + Math.sin(p.sway) * swayAmp;
-        p.angle += p.spin;
+        p.y += p.speedY * stepScale;
+        p.x += (p.speedX + Math.sin(p.sway) * swayAmp) * stepScale;
+        p.angle += p.spin * stepScale;
 
         const outOfBounds = p.season === "summer"
           ? (p.y < -28 || p.x < -30 || p.x > width + 30)
@@ -533,14 +576,15 @@
         drawParticle(p, isDark);
       }
 
+      const burstDrag = Math.pow(0.985, stepScale);
       for (let i = bursts.length - 1; i >= 0; i--) {
         const b = bursts[i];
-        b.x += b.vx;
-        b.y += b.vy;
-        b.vy += b.season === "summer" ? -0.015 : 0.035;
-        b.vx *= 0.985;
-        b.angle += b.spin;
-        b.life -= b.decay;
+        b.x += b.vx * stepScale;
+        b.y += b.vy * stepScale;
+        b.vy += (b.season === "summer" ? -0.015 : 0.035) * stepScale;
+        b.vx *= burstDrag;
+        b.angle += b.spin * stepScale;
+        b.life -= b.decay * stepScale;
         if (b.life <= 0) {
           bursts.splice(i, 1);
           continue;
@@ -552,8 +596,13 @@
     }
 
     function startLoop() {
-      if (rafId !== null || !petalsEnabled || canvas.hidden || document.hidden) return;
+      if (rafId !== null || !shouldRun()) return;
       rafId = requestAnimationFrame(animate);
+    }
+
+    function syncOverlayPause() {
+      if (shouldRun()) startLoop();
+      else stopLoop();
     }
 
     // Popover & Button UI
@@ -741,7 +790,7 @@
     }
 
     document.addEventListener("pointerdown", (e) => {
-      if (!petalsEnabled || canvas.hidden) return;
+      if (!shouldRun()) return;
       if (e.target && e.target.closest) {
         if (e.target.closest("#season-popover, .season-menu-wrap")) return;
         if (e.target.closest(ignoreSelector)) return;
@@ -750,9 +799,41 @@
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stopLoop();
-      else startLoop();
+      syncOverlayPause();
     });
+
+    if (typeof MutationObserver === "function") {
+      const watchedOverlays = new WeakSet();
+      const overlayAttrObs = new MutationObserver(() => {
+        syncOverlayPause();
+      });
+      const watchOverlayEl = (el) => {
+        if (!el || el.nodeType !== 1 || watchedOverlays.has(el)) return;
+        if (el.matches && el.matches(WATCHED_OVERLAY_SELECTOR)) {
+          watchedOverlays.add(el);
+          overlayAttrObs.observe(el, { attributes: true, attributeFilter: ["hidden", "open"] });
+        }
+      };
+
+      document.querySelectorAll(WATCHED_OVERLAY_SELECTOR).forEach(watchOverlayEl);
+
+      const rootObs = new MutationObserver(() => {
+        syncOverlayPause();
+      });
+      rootObs.observe(root, { attributes: true, attributeFilter: ["class"] });
+
+      if (document.body) {
+        const bodyObs = new MutationObserver((mutations) => {
+          for (const m of mutations) {
+            if (m.type === "childList") {
+              m.addedNodes.forEach(watchOverlayEl);
+            }
+          }
+          syncOverlayPause();
+        });
+        bodyObs.observe(document.body, { childList: true, attributes: true, attributeFilter: ["class"] });
+      }
+    }
 
     window.addEventListener("saigyouji:season-change", (e) => {
       const detail = (e && e.detail) || getSeasonState();
@@ -800,6 +881,9 @@
     return {
       isEnabled: () => petalsEnabled,
       isRunning: () => rafId !== null,
+      isPausedByOverlay: isOverlayOpen,
+      getTargetFps: () => effectiveFps,
+      syncOverlayPause,
       getSeason: () => activeSeason,
       setEnabled: (next) => {
         petalsEnabled = Boolean(next);

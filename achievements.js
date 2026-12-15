@@ -284,6 +284,7 @@
     const validIds = new Set(byId.keys());
 
     let state = null;
+    let lastSavedJson = null;
     let deferring = false;
     const toastQueue = [];
 
@@ -303,6 +304,8 @@
     }
 
     function load() {
+      const rawText = safeGetItem(storage, STORAGE_KEY);
+      lastSavedJson = rawText || null;
       const remote = readRemoteState();
       state = remote || createEmptyState(todayStr());
     }
@@ -318,7 +321,11 @@
           if (onReset) onReset();
         }
       }
-      safeSetItem(storage, STORAGE_KEY, JSON.stringify(state));
+      const nextJson = JSON.stringify(state);
+      if (nextJson === lastSavedJson) return false;
+      safeSetItem(storage, STORAGE_KEY, nextJson);
+      lastSavedJson = nextJson;
+      return true;
     }
 
     function syncFromStorage() {
@@ -413,10 +420,14 @@
 
     function track(eventName, payload = {}) {
       syncFromStorage();
+      let dirty = false;
       const newlyUnlocked = [];
       const addUnlock = (id, opts) => {
         const item = unlock(id, opts);
-        if (item) newlyUnlocked.push(item);
+        if (item) {
+          newlyUnlocked.push(item);
+          dirty = true;
+        }
       };
 
       const dataObj = payload && typeof payload === "object" ? payload : {};
@@ -425,21 +436,25 @@
         addUnlock("first_visit", { silentOverride: true });
 
         if (pushUniqueString(state.progress.pages, dataObj.page, (p) => VALID_PAGES.includes(p))) {
+          dirty = true;
           if (state.progress.pages.length >= 5) addUnlock("courtyard_stroll");
         } else if (state.progress.pages.length >= 5) {
           addUnlock("courtyard_stroll");
         }
 
         if (pushUniqueString(state.progress.languages, dataObj.lang, (l) => VALID_LANGS.includes(l))) {
+          dirty = true;
           if (state.progress.languages.length >= 3) addUnlock("trilingual_traveler");
         }
 
         if (pushUniqueString(state.progress.seasons, dataObj.season, (s) => VALID_SEASONS.includes(s))) {
+          dirty = true;
           if (state.progress.seasons.length >= 4) addUnlock("four_seasons_tour");
         }
 
         const natSeason = dataObj.naturalSeason || (getNaturalSeason ? getNaturalSeason(nowFn()) : null);
         if (pushUniqueString(state.progress.naturalSeasons, natSeason, (s) => VALID_SEASONS.includes(s))) {
+          dirty = true;
           if (state.progress.naturalSeasons.length >= 4) addUnlock("through_the_seasons");
         }
 
@@ -454,16 +469,21 @@
       } else if (eventName === "theme_change") {
         addUnlock("day_and_night");
       } else if (eventName === "lang_change") {
-        pushUniqueString(state.progress.languages, dataObj.lang, (l) => VALID_LANGS.includes(l));
+        if (pushUniqueString(state.progress.languages, dataObj.lang, (l) => VALID_LANGS.includes(l))) {
+          dirty = true;
+        }
         if (state.progress.languages.length >= 3) addUnlock("trilingual_traveler");
       } else if (eventName === "season_change") {
-        pushUniqueString(state.progress.seasons, dataObj.season, (s) => VALID_SEASONS.includes(s));
+        if (pushUniqueString(state.progress.seasons, dataObj.season, (s) => VALID_SEASONS.includes(s))) {
+          dirty = true;
+        }
         if (state.progress.seasons.length >= 4) addUnlock("four_seasons_tour");
       } else if (eventName === "prefecture_view") {
         if (dataObj.visited) {
           const code = Number(dataObj.code);
           if (Number.isInteger(code) && code >= 1 && code <= 47 && !state.progress.prefectures.includes(code)) {
             state.progress.prefectures.push(code);
+            dirty = true;
           }
           if (state.progress.prefectures.length >= 1) {
             addUnlock("journey_begins");
@@ -471,15 +491,18 @@
           const targetTotal = Number.isInteger(dataObj.totalVisited) && dataObj.totalVisited > 0
             ? dataObj.totalVisited
             : getVisitedCount();
-          if (Number.isInteger(targetTotal) && targetTotal > 0) {
+          if (Number.isInteger(targetTotal) && targetTotal > 0 && state.visitedPrefectureCount !== targetTotal) {
             state.visitedPrefectureCount = targetTotal;
+            dirty = true;
           }
           if (targetTotal > 0 && state.progress.prefectures.length >= targetTotal) {
             addUnlock("across_the_land");
           }
         }
       } else if (eventName === "photo_view") {
-        pushUniqueString(state.progress.photos, dataObj.id, (p) => p.length > 0);
+        if (pushUniqueString(state.progress.photos, dataObj.id, (p) => p.length > 0)) {
+          dirty = true;
+        }
         if (state.progress.photos.length >= 10) {
           addUnlock("scenery_collector");
         }
@@ -514,7 +537,7 @@
         addUnlock("sakura_storm");
       }
 
-      if (newlyUnlocked.length > 0 || eventName !== "game_start") {
+      if (dirty) {
         save();
       }
 
@@ -568,7 +591,9 @@
       state.visitedPrefectureCount = prevVisitedCount;
       toastQueue.length = 0;
       deferring = false;
-      safeSetItem(storage, STORAGE_KEY, JSON.stringify(state));
+      const nextJson = JSON.stringify(state);
+      safeSetItem(storage, STORAGE_KEY, nextJson);
+      lastSavedJson = nextJson;
     }
 
     function getProgressFor(def) {

@@ -97,6 +97,25 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.17.1",
+      date: "2026.12.16",
+      type: "improve",
+      items: {
+        en: [
+          "Paused background seasonal particles (preserving the last frame) whenever modals, lightboxes, terminal, assistant, or rhythm game dialogs are open, and added frame-rate throttling (60 FPS cap on desktop, 30 FPS on mobile/low-power devices) with dt-normalized motion.",
+          "Skipped redundant localStorage writes in Traveler's Journal when achievement progress and unlock state have not changed."
+        ],
+        zh: [
+          "弹窗、旅行灯箱、终端、AI 助手或音游界面打开时自动暂停背景四季粒子（保留最后一帧并在关闭后恢复），并新增帧率节流（桌面 60 FPS 上限、移动端/低算力设备 30 FPS）与按帧间隔归一化的飘落速度。",
+          "旅人手帐状态未发生实际变化时跳过冗余的 localStorage 写入，减少重复浏览照片等高频事件的同步存储开销。"
+        ],
+        ja: [
+          "モーダル・ライトボックス・ターミナル・アシスタント・音ゲー画面が開いている間は背景の季節パーティクルを自動一時停止（最終フレームを保持）し、フレームレート制御（デスクトップ上限 60 FPS・モバイル／省電力端末 30 FPS）と経過時間補正を導入。",
+          "旅人手帳の実績状態に変化がない場合は冗長な localStorage 書き込みをスキップするよう最適化。"
+        ]
+      }
+    },
+    {
       version: "v1.17",
       date: "2026.12.15",
       type: "new",

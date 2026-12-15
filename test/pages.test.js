@@ -731,3 +731,84 @@ test("config.js defines trilingual seasonal welcomes and app.js updates #profile
   assert.ok(welcomeEl.textContent.includes("蛍"));
   assert.equal(statusEl.textContent, "白玉楼で夕涼み中");
 });
+
+
+test("site-core.js initSakura pauses on open overlays without clearing canvas and caps FPS on low-power/coarse devices", async (t) => {
+  const siteCoreJs = fs.readFileSync(path.join(rootDir, "site-core.js"), "utf8");
+  const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+
+  const runSakura = ({ coarse = false, cores = 8, targetFps } = {}) => {
+    const win = new Window({
+      url: "https://saigyouji.me/",
+      settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+    });
+    t.after(() => win.happyDOM.abort());
+    win.document.write(indexHtml);
+    win.document.close();
+
+    let clearCalls = 0;
+    const noop = () => {};
+    const canvas = win.document.getElementById("sakura-canvas");
+    canvas.getContext = () => ({
+      clearRect: () => { clearCalls += 1; },
+      save: noop, restore: noop, translate: noop, rotate: noop,
+      beginPath: noop, closePath: noop, arc: noop, moveTo: noop, lineTo: noop,
+      quadraticCurveTo: noop, bezierCurveTo: noop, fill: noop, stroke: noop
+    });
+
+    let rafQueue = [];
+    let nextId = 1;
+    win.matchMedia = (q) => ({
+      matches: coarse && q === "(pointer: coarse)",
+      media: q
+    });
+
+    vm.runInNewContext(siteCoreJs, {
+      window: win,
+      document: win.document,
+      localStorage: win.localStorage,
+      navigator: { hardwareConcurrency: cores },
+      MutationObserver: win.MutationObserver,
+      requestAnimationFrame: (fn) => { const id = nextId++; rafQueue.push({ id, fn }); return id; },
+      cancelAnimationFrame: (id) => { rafQueue = rafQueue.filter((item) => item.id !== id); }
+    });
+
+    const handle = win.SiteCore.initSakura({ petalCount: 4, targetFps });
+    return {
+      win,
+      handle,
+      getClearCalls: () => clearCalls,
+      stepFrame: (ts) => {
+        const next = rafQueue.shift();
+        if (next) next.fn(ts);
+      }
+    };
+  };
+
+  // Coarse pointer defaults to 30 FPS and skips < 30ms frames
+  const lowPower = runSakura({ coarse: true, cores: 8 });
+  assert.equal(lowPower.handle.getTargetFps(), 30);
+  lowPower.stepFrame(1000);
+  assert.equal(lowPower.getClearCalls(), 1);
+  lowPower.stepFrame(1010); // 10ms later (< 30ms threshold for 30fps) -> skipped
+  assert.equal(lowPower.getClearCalls(), 1);
+  lowPower.stepFrame(1035); // 35ms later -> drawn
+  assert.equal(lowPower.getClearCalls(), 2);
+
+  // Opening #lightbox pauses rAF without clearing last frame; closing resumes
+  const desktop = runSakura({ coarse: false, cores: 8 });
+  assert.equal(desktop.handle.getTargetFps(), 60);
+  assert.equal(desktop.handle.isRunning(), true);
+  const clearsBeforeModal = desktop.getClearCalls();
+  const lightbox = desktop.win.document.getElementById("lightbox");
+  lightbox.hidden = false;
+  await new Promise((r) => setImmediate(r));
+  assert.equal(desktop.handle.isPausedByOverlay(), true);
+  assert.equal(desktop.handle.isRunning(), false);
+  assert.equal(desktop.getClearCalls(), clearsBeforeModal);
+
+  lightbox.hidden = true;
+  await new Promise((r) => setImmediate(r));
+  assert.equal(desktop.handle.isPausedByOverlay(), false);
+  assert.equal(desktop.handle.isRunning(), true);
+});
