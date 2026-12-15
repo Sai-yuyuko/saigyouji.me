@@ -1978,8 +1978,9 @@
         if (!res.ok) return null;
         const payload = await res.json();
         if (payload && payload.ok && payload.receipt) {
-          creds.receipts[fragmentId] = payload.receipt;
-          saveRecollectionCreds(creds);
+          const latest = loadRecollectionCreds();
+          latest.receipts[fragmentId] = payload.receipt;
+          saveRecollectionCreds(latest);
           return payload.receipt;
         }
       } catch { /* offline; will retry when opening recollection */ }
@@ -1989,14 +1990,16 @@
     async function ensureAllFragmentReceipts() {
       const collected = engine.getMemoryState().collected;
       const creds = loadRecollectionCreds();
-      const missing = collected.filter((id) => !creds.receipts[id]);
-      if (missing.length > 0) {
-        await Promise.all(missing.map((id) => mintFragmentReceipt(id)));
+      for (const id of collected) {
+        if (!creds.receipts[id]) {
+          const receipt = await mintFragmentReceipt(id);
+          if (receipt) creds.receipts[id] = receipt;
+        }
       }
-      const updated = loadRecollectionCreds();
+      saveRecollectionCreds(creds);
       return {
-        visitorId: updated.visitorId,
-        receipts: Object.values(updated.receipts)
+        visitorId: creds.visitorId,
+        receipts: Object.values(creds.receipts)
       };
     }
 
