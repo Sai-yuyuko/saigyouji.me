@@ -59,7 +59,7 @@
 
 .angya-title {
   margin: 6px 0 6px;
-  font-family: "GeosansLight", "Noto Serif SC", "Yu Mincho", Georgia, serif;
+  font-family: "GeosansLight", var(--font-serif-cjk);
   font-size: 2rem;
   font-weight: 400;
   letter-spacing: 0.04em;
@@ -442,7 +442,7 @@
 
 .detail-name {
   margin: 0;
-  font-family: "GeosansLight", "Noto Serif SC", "Yu Mincho", Georgia, serif;
+  font-family: "GeosansLight", var(--font-serif-cjk);
   font-size: 1.65rem;
   font-weight: 400;
 }

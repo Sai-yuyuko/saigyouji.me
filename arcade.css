@@ -8,7 +8,7 @@
 
 .arcade-title {
   margin: 6px 0 8px;
-  font-family: "GeosansLight", "Noto Sans SC", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-family: "GeosansLight", var(--font-sans-cjk);
   font-size: 2rem;
   font-weight: 300;
   letter-spacing: 0.04em;
@@ -35,7 +35,7 @@
   border: 1px solid var(--border);
   background: var(--surface-hover);
   color: var(--text-secondary);
-  font-family: "Inter", "Noto Sans SC", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-family: "Inter", var(--font-sans-cjk);
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
@@ -232,7 +232,7 @@
 }
 
 .ach-badge {
-  font-family: "ExoLight", "Noto Sans SC", sans-serif;
+  font-family: "ExoLight", var(--font-sans-cjk);
   font-size: 0.76rem;
   font-weight: 600;
   padding: 4px 11px;
@@ -291,7 +291,7 @@
 }
 
 .server-label {
-  font-family: "ExoLight", "Noto Sans SC", sans-serif;
+  font-family: "ExoLight", var(--font-sans-cjk);
   font-size: 0.76rem;
   font-weight: 600;
   color: var(--sakura);

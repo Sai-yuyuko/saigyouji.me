@@ -92,8 +92,9 @@ test("computeRegionStats matches travel-data.js visited prefecture total", () =>
 
 test("card fonts, themes, filenames, and trilingual credits follow privacy and licensing rules", () => {
   assert.equal(CARD_FONT_FAMILY.toLowerCase().includes("geosans"), false);
+  assert.equal(CARD_FONT_FAMILY.includes("Noto Sans SC"), false);
   assert.ok(CARD_FONT_FAMILY.includes("Inter"));
-  assert.ok(CARD_FONT_FAMILY.includes("Noto Sans SC"));
+  assert.ok(CARD_FONT_FAMILY.includes("PingFang SC"));
 
   for (const lang of ["en", "zh", "ja"]) {
     const titleFont = getCardFontStack(lang, true);

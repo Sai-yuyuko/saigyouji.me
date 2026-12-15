@@ -26,7 +26,7 @@
 
 ## Architecture
 
-- [saigyouji.me](https://github.com/Sai-yuyuko/saigyouji.me) serves static HTML, CSS, and vanilla JavaScript through [GitHub Pages](https://pages.github.com/). No build step is required.
+- [saigyouji.me](https://github.com/Sai-yuyuko/saigyouji.me) serves static HTML, CSS, and vanilla JavaScript through [GitHub Pages](https://pages.github.com/), with self-hosted WOFF2 fonts and zero third-party font requests. No build step is required.
 - [Cloudflare R2](https://developers.cloudflare.com/r2/) (`img.saigyouji.me`) hosts the travel photo albums (EXIF-stripped WebP images and thumbnails with immutable edge caching) so the Git repository stays lightweight.
 - [saigyouji-api](https://github.com/Sai-yuyuko/saigyouji-api) uses Cloudflare Workers and KV to provide live status, sync GitHub releases, count visits anonymously, and handle AI questions.
 - [japan-angya-map](https://github.com/Sai-yuyuko/japan-angya-map) packages the Angya map as a standalone template for anyone who wants to track their own travels.
@@ -52,12 +52,13 @@ GitHub Actions runs [unit tests](.github/workflows/test.yml) on every push and p
 | Works showcase | [`projects-data.js`](projects-data.js) |
 | Rhythm game timeline | [`arcade-data.js`](arcade-data.js) |
 | Travel map, notes, and albums | [`travel-data.js`](travel-data.js) — run [`scripts/sync-angya-photos.py`](scripts/sync-angya-photos.py) to strip EXIF/GPS metadata, export WebP pairs, upload to R2, and append entries |
+| Self-hosted fonts & Chinese serif subset | Run [`scripts/build-fonts.py`](scripts/build-fonts.py) (`--subset-serif` after updating Chinese headings, quotes, or share-card copy) |
 
 ## Credits & License
 
 - **Source code** is available under the [MIT License](LICENSE).
 - **Personal writing, travel notes, and photos** remain the author’s property. All rights reserved (see [`assets/travel/COPYRIGHT.md`](assets/travel/COPYRIGHT.md)).
-- **Third-party artwork, game screenshots, music, and fonts** remain subject to their respective copyrights and licenses.
+- **Third-party artwork, game screenshots, music, and fonts** remain subject to their respective copyrights and licenses. Self-hosted OFL font licenses are kept in [`LICENSES/`](LICENSES/).
 - **Map data** comes from [Geolonia’s japanese-prefectures](https://github.com/geolonia/japanese-prefectures) (MIT, © Geolonia Inc.).
 - **Touhou Project** © ZUN / Team Shanghai Alice (上海アリス幻樂団). TAMUSIC arranged the background music.
 

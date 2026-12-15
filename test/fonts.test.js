@@ -1,0 +1,165 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const ROOT = path.resolve(__dirname, "..");
+
+const HTML_PAGES = [
+  "index.html",
+  "arcade.html",
+  "projects.html",
+  "travel.html",
+  "colophon.html",
+  "404.html"
+];
+
+const CSS_FILES = [
+  "styles.css",
+  "arcade.css",
+  "projects.css",
+  "travel.css"
+];
+
+function extractBracedBlock(text, marker) {
+  const idx = text.indexOf(marker);
+  if (idx === -1) return "";
+  const braceStart = text.indexOf("{", idx);
+  if (braceStart === -1) return "";
+  let depth = 0;
+  let inStr = null;
+  let escaped = false;
+  for (let i = braceStart; i < text.length; i += 1) {
+    const ch = text[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === "\\" && inStr !== null) {
+      escaped = true;
+      continue;
+    }
+    if (inStr !== null) {
+      if (ch === inStr) inStr = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      inStr = ch;
+    } else if (ch === "{") {
+      depth += 1;
+    } else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0) return text.slice(braceStart, i + 1);
+    }
+  }
+  return "";
+}
+
+function collectSiteSerifChars() {
+  const chars = new Set();
+
+  // 1. config.js: i18n.zh serif fields
+  const configText = fs.readFileSync(path.join(ROOT, "config.js"), "utf8");
+  const zhConfig = extractBracedBlock(configText, "zh: {");
+  for (const field of ["name", "linksTitle", "galleryTitle"]) {
+    const m = zhConfig.match(new RegExp(`\\b${field}\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`));
+    if (m) {
+      for (const ch of m[1]) chars.add(ch);
+    }
+  }
+  const quotesMatch = zhConfig.match(/quotes\s*:\s*\[([\s\S]*?)\]/);
+  if (quotesMatch) {
+    for (const m of quotesMatch[1].matchAll(/text\s*:\s*"((?:[^"\\]|\\.)*)"/g)) {
+      for (const ch of m[1]) chars.add(ch);
+    }
+  }
+
+  // 2. travel-data.js: prefectures[*].zh and i18n.zh.title
+  const travelDataText = fs.readFileSync(path.join(ROOT, "travel-data.js"), "utf8");
+  for (const m of travelDataText.matchAll(/\bzh\s*:\s*"((?:[^"\\]|\\.)*)"/g)) {
+    for (const ch of m[1]) chars.add(ch);
+  }
+  const zhTravel = extractBracedBlock(travelDataText, "zh: {");
+  const titleMatch = zhTravel.match(/\btitle\s*:\s*"((?:[^"\\]|\\.)*)"/);
+  if (titleMatch) {
+    for (const ch of titleMatch[1]) chars.add(ch);
+  }
+
+  // 3. share-card.js: DEFAULT_REGIONS[*].name.zh and CARD_COPY.zh
+  const shareCardText = fs.readFileSync(path.join(ROOT, "share-card.js"), "utf8");
+  for (const m of shareCardText.matchAll(/\bzh\s*:\s*"((?:[^"\\]|\\.)*)"/g)) {
+    for (const ch of m[1]) chars.add(ch);
+  }
+  const zhCard = extractBracedBlock(shareCardText, "zh: {");
+  for (const m of zhCard.matchAll(/"((?:[^"\\]|\\.)*)"/g)) {
+    for (const ch of m[1]) chars.add(ch);
+  }
+
+  // 4. Static fallback text in index.html & travel.html serif elements
+  for (const htmlName of ["index.html", "travel.html"]) {
+    const html = fs.readFileSync(path.join(ROOT, htmlName), "utf8");
+    for (const cls of ["profile-name", "section-title", "quote-text", "angya-title", "detail-name"]) {
+      const re = new RegExp(`class="[^"]*\\b${cls}\\b[^"]*"[^>]*>([\\s\\S]*?)</`, "g");
+      for (const m of html.matchAll(re)) {
+        const plain = m[1].replace(/<[^>]+>/g, "");
+        for (const ch of plain) {
+          if (ch.charCodeAt(0) >= 0x20) chars.add(ch);
+        }
+      }
+    }
+  }
+
+  return [...chars].filter((ch) => ch.charCodeAt(0) >= 0x20);
+}
+
+test("HTML pages have no Google Fonts or unused Cormorant requests", () => {
+  for (const page of HTML_PAGES) {
+    const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+    assert.equal(html.includes("fonts.googleapis.com"), false, `${page} still references fonts.googleapis.com`);
+    assert.equal(html.includes("fonts.gstatic.com"), false, `${page} still references fonts.gstatic.com`);
+    assert.equal(html.includes("Cormorant"), false, `${page} still references Cormorant`);
+  }
+});
+
+test("self-hosted font assets and OFL license files exist and are non-empty", () => {
+  const requiredFiles = [
+    "assets/fonts/GeosansLight.woff2",
+    "assets/fonts/Inter-Variable.woff2",
+    "assets/fonts/Exo-Light.woff2",
+    "assets/fonts/NotoSerifSC-Bold-subset.woff2",
+    "assets/fonts/serif-chars.txt",
+    "LICENSES/Inter-OFL.txt",
+    "LICENSES/Exo-OFL.txt",
+    "LICENSES/NotoSerifSC-OFL.txt"
+  ];
+  for (const rel of requiredFiles) {
+    const full = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(full), `missing required file: ${rel}`);
+    assert.ok(fs.statSync(full).size > 0, `empty required file: ${rel}`);
+  }
+});
+
+test("CSS files define language-specific stacks and drop Noto Sans SC", () => {
+  const styles = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
+  assert.ok(styles.includes(":lang(zh)"), "styles.css should define :lang(zh) font variables");
+  assert.ok(styles.includes(":lang(ja)"), "styles.css should define :lang(ja) font variables");
+  for (const cssFile of CSS_FILES) {
+    const css = fs.readFileSync(path.join(ROOT, cssFile), "utf8");
+    assert.equal(css.includes("Noto Sans SC"), false, `${cssFile} should not reference Noto Sans SC`);
+  }
+  const colophon = fs.readFileSync(path.join(ROOT, "colophon.html"), "utf8");
+  assert.equal(colophon.includes('"Noto Sans SC"'), false, "colophon.html CSS should not reference Noto Sans SC");
+});
+
+test("Noto Serif SC subset covers all Chinese serif characters used on the site", () => {
+  const subsetCharsPath = path.join(ROOT, "assets", "fonts", "serif-chars.txt");
+  const subsetChars = new Set(fs.readFileSync(subsetCharsPath, "utf8"));
+  const requiredChars = collectSiteSerifChars();
+  const missing = requiredChars.filter((ch) => !subsetChars.has(ch));
+  assert.deepEqual(
+    missing,
+    [],
+    `Missing ${missing.length} character(s) from assets/fonts/serif-chars.txt: "${missing.join("")}". ` +
+      "Run `python scripts/build-fonts.py --subset-serif` to regenerate the Noto Serif SC subset."
+  );
+});

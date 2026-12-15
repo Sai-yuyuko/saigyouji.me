@@ -27,10 +27,7 @@
   <meta name="twitter:image" content="https://saigyouji.me/assets/og-home.png?v=2" />
 
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=10" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=66" />
+  <link rel="stylesheet" href="./styles.css?v=67" />
   <style>
     .colophon-hero {
       padding: 26px 28px;
@@ -38,7 +35,7 @@
 
     .colophon-title {
       margin: 6px 0 8px;
-      font-family: "GeosansLight", "Noto Sans SC", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-family: "GeosansLight", var(--font-sans-cjk);
       font-size: 2rem;
       font-weight: 300;
       letter-spacing: 0.04em;
@@ -259,7 +256,7 @@
           designTitle: "Palette & Typography",
           design: [
             "Color palette inspired by Saigyouji Yuyuko (Touhou Project): Midnight Sakura dark mode and Spring Sakura light mode, paired with Angya Gold accents.",
-            "Typography: Inter & Noto Sans SC (SIL Open Font License 1.1, loaded via Google Fonts with system fallbacks), Exo-Light (by Natanael Gama, SIL OFL 1.1), and GeosansLight (by Manfred Klein, free for personal non-commercial use)."
+            "Typography: Self-hosted Inter Variable & subsetted Noto Serif SC (SIL Open Font License 1.1; license texts in LICENSES/), Exo-Light (by Natanael Gama, SIL OFL 1.1), and GeosansLight (by Manfred Klein, free for personal non-commercial use), paired with language-specific system sans-serif and Mincho stacks."
           ],
           creditsTitle: "Data Sources, Music & Rights",
           credits: [
@@ -273,7 +270,7 @@
           privacyTitle: "Privacy & Data Transparency",
           privacy: [
             "Our own code sets no cookies, loads no ad or behavioral analytics scripts, and does not log visitor IP addresses, User-Agents, or browser fingerprints.",
-            "Infrastructure & Fonts Note: Static hosting (GitHub Pages), the edge API (Cloudflare Workers), and external font stylesheets (Google Fonts) necessarily receive standard HTTP request metadata (including IP addresses) under their respective privacy policies.",
+            "Infrastructure Note: Static hosting (GitHub Pages, which also serves all self-hosted fonts with zero third-party font requests) and the edge API (Cloudflare Workers) necessarily receive standard HTTP request metadata (including IP addresses) under their respective privacy policies.",
             "The homepage status pill shows only the site owner’s activity (manual presets, Steam, ListenBrainz). Your language, theme, sakura effects, Developer Mode and rhythm game settings stay in your browser’s localStorage. The game saves your best score and longest combo there too.",
             "Aggregate Counter: The background visit counter stores only a single anonymous integer in Cloudflare KV, with session-level deduplication.",
             "Optional AI Assistant (Developer Mode): Instant preset FAQ chips run 100% locally in your browser and send zero data to any server. Free-text AI questions are sent via saigyouji-api to the Google Gemini API Free Tier (which Google may use to improve products under its free-tier terms). Visual verification is self-hosted by the site owner on a separate Render instance (awmc-verify-deploy.onrender.com, powered by MIT-licensed AWMC-TEAM/awmc-verify), and your 10-minute / 5-question session token is kept strictly in browser sessionStorage (cleared when the tab closes). Questions are not stored by this site — please avoid entering personal information."
@@ -295,7 +292,7 @@
           designTitle: "配色与字体",
           design: [
             "视觉灵感源自《东方 Project》西行寺幽幽子，提供「冥界夜樱」暗色与「白玉楼春樱」亮色两套主题，行脚地图点缀金色高光。",
-            "字体与许可：正文采用 Inter 与思源黑体 Noto Sans SC（SIL Open Font License 1.1，经 Google Fonts 加载并带系统字体回退）；标题与数字采用 Exo-Light（Natanael Gama，SIL OFL 1.1）与 GeosansLight（Manfred Klein，仅供个人非商业用途使用）。"
+            "字体与许可：全站采用自托管字体——Inter 可变字体、按需子集化的思源宋体 Noto Serif SC（SIL Open Font License 1.1，许可全文见仓库 LICENSES/ 目录）与 Exo-Light（Natanael Gama，SIL OFL 1.1），以及 GeosansLight（Manfred Klein，仅供个人非商业用途使用），并按页面语言匹配系统无衬线与明朝体回退栈。"
           ],
           creditsTitle: "素材来源、音乐与版权声明",
           credits: [
@@ -309,7 +306,7 @@
           privacyTitle: "隐私与数据透明说明",
           privacy: [
             "本站自身代码不设置 Cookie，不接入任何广告或第三方行为统计脚本，也不记录访客的 IP 地址、User-Agent 或设备指纹。",
-            "托管与外部字体说明：静态托管（GitHub Pages）、边缘接口（Cloudflare Workers）以及外部字体（Google Fonts）在响应请求时会按各自基础设施政策处理标准 HTTP 请求信息（包括 IP 地址）。",
+            "托管说明：全站字体均由本站自托管，不向 Google Fonts 等第三方字体服务发起请求；静态托管（GitHub Pages）与边缘接口（Cloudflare Workers）在响应请求时会按各自基础设施政策处理标准 HTTP 请求信息（包括 IP 地址）。",
             "首页状态胶囊仅展示站长本人的公开状态（预设、Steam、ListenBrainz），不收集访客信息。语言、明暗主题、樱花特效、开发者模式和音游设置，以及音游最高分与最大连击，仅保存在你浏览器的 localStorage 中。",
             "聚合计数：后台访问计数仅在 Cloudflare KV 中保存一个匿名整数，并按浏览器会话去重。",
             "可选 AI 小助手（开发者模式）：预设问题按钮 100% 在本地浏览器运行，不向任何服务器发送数据；自由提问内容会经由 saigyouji-api 发送至 Google Gemini API 免费层（按 Google 免费层条款可能用于产品改进）。视觉验证由站长自托管在独立的 Render 实例（awmc-verify-deploy.onrender.com，基于 MIT 协议的 AWMC-TEAM/awmc-verify），10 分钟 / 5 题的短期会话令牌仅存于浏览器 sessionStorage（关闭标签页即销毁）。本站不保存提问记录，请勿输入个人隐私信息。"
@@ -331,7 +328,7 @@
           designTitle: "配色とタイポグラフィ",
           design: [
             "東方Project・西行寺幽々子をイメージした「夜桜（ダーク）」と「春桜（ライト）」の2テーマに、全国行脚のゴールドアクセントを組み合わせています。",
-            "フォントとライセンス：本文に Inter / Noto Sans SC（SIL OFL 1.1、Google Fonts 経由）、見出し・数値に Exo-Light（Natanael Gama、SIL OFL 1.1）と GeosansLight（Manfred Klein、個人・非商用利用向け）を使用しています。"
+            "フォントとライセンス：Inter 可変フォント・サブセット化 Noto Serif SC（SIL OFL 1.1、ライセンス全文は LICENSES/ に収録）・Exo-Light（Natanael Gama、SIL OFL 1.1）をセルフホストし、GeosansLight（Manfred Klein、個人・非商用利用向け）および言語別のシステムゴシック・明朝フォントスタックと組み合わせています。"
           ],
           creditsTitle: "クレジット・ライセンス・権利表記",
           credits: [
@@ -345,7 +342,7 @@
           privacyTitle: "プライバシーと透明性",
           privacy: [
             "本サイト自身のコードでは Cookie を設定せず、広告・行動解析トラッカーを使用せず、訪問者の IP アドレスやフィンガープリントを記録しません。",
-            "ホスティング・外部フォントについて：静的配信（GitHub Pages）、エッジ API（Cloudflare Workers）、外部フォント（Google Fonts）では、各基盤のポリシーに従い通常の HTTP リクエスト情報（IP アドレス等）が処理されます。",
+            "ホスティングについて：フォントはすべて自サイトから配信しており、Google Fonts などの外部フォントサービスへの通信は発生しません。静的配信（GitHub Pages）およびエッジ API（Cloudflare Workers）では、各基盤のポリシーに従い通常の HTTP リクエスト情報（IP アドレス等）が処理されます。",
             "トップのステータス欄は管理人本人の状態のみを表示し、訪問者の情報は保存しません。言語・テーマ・桜吹雪・開発者モードの設定と、音楽ゲームの設定・ハイスコア・最大コンボはお使いのブラウザの localStorage にのみ保存されます。",
             "訪問カウンター：Cloudflare KV には匿名の合計整数のみを保存し、セッション単位で重複カウントを防いでいます。",
             "実験的 AI アシスタント（開発者モード）：定型 FAQ ボタンはブラウザ内で完結し外部送信は一切行いません。自由質問のみ saigyouji-api 経由で Google Gemini API 無料枠へ送信されます（Google の無料枠規約により品質向上に利用される場合があります）。視覚認証は管理人が Render 上で独自運用するインスタンス（awmc-verify-deploy.onrender.com、AWMC-TEAM/awmc-verify）で動作し、10分・5回分のセッショントークンはブラウザの sessionStorage のみに保持されます。個人情報は入力しないでください。"

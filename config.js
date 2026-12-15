@@ -97,6 +97,26 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.14",
+      date: "2026.12.15",
+      type: "improve",
+      link: { url: "./colophon.html", label: { en: "Open Colophon →", zh: "查看关于本站 →", ja: "サイトについて →" } },
+      items: {
+        en: [
+          "Migrated all web fonts to self-hosted WOFF2 assets (Inter Variable, Exo-Light, GeosansLight, and a static Noto Serif SC Bold subset) and removed all Google Fonts requests, with OFL license texts archived in LICENSES/.",
+          "Split :lang(zh) and :lang(ja) CJK font stacks so body text uses native system sans-serif and Japanese headings & share cards render in native Mincho, backed by automated CI subset-coverage tests."
+        ],
+        zh: [
+          "全站字体迁移为本地自托管 WOFF2（Inter 可变字体、Exo-Light、GeosansLight 与按需裁剪的思源宋体 Noto Serif SC 粗体子集），彻底移除 Google Fonts 外部请求并在 LICENSES/ 归档 OFL 许可全文。",
+          "按 :lang(zh) 与 :lang(ja) 拆分中日文字体栈，正文改用系统无衬线字体，日文标题与分享卡统一走原生明朝体，并新增 CI 衬线子集缺字自动校验。"
+        ],
+        ja: [
+          "Web フォントをすべて WOFF2 形式でセルフホスト化（Inter 可変フォント、Exo-Light、GeosansLight、サブセット版 Noto Serif SC Bold）して Google Fonts への外部通信を廃止し、OFL ライセンス全文を LICENSES/ に収録。",
+          ":lang(zh) / :lang(ja) ごとにシステムゴシック・明朝スタックを分離して日本語見出しとシェア画像の字形を明朝体に統一し、CI でのサブセット文字カバレッジ検証を追加。"
+        ]
+      }
+    },
+    {
       version: "v1.13",
       date: "2026.12.15",
       type: "new",

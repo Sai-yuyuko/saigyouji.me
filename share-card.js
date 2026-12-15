@@ -16,7 +16,7 @@
   ];
 
   // Open-source / system font stacks per language (never GeosansLight in redistributed PNGs)
-  const CARD_FONT_FAMILY = '"Inter", "Noto Sans SC", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif';
+  const CARD_FONT_FAMILY = '"Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif';
 
   function getCardFontStack(lang, isTitle = false) {
     if (isTitle) {
@@ -28,7 +28,7 @@
       return '"Inter", "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans JP", system-ui, sans-serif';
     }
     if (lang === "zh") {
-      return '"Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+      return '"Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif';
     }
     return '"Inter", system-ui, -apple-system, sans-serif';
   }
@@ -483,7 +483,6 @@
     const loads = Promise.allSettled([
       document.fonts.load('700 48px "Inter"'),
       document.fonts.load('600 16px "Inter"'),
-      document.fonts.load('500 16px "Noto Sans SC"'),
       document.fonts.load('700 42px "Noto Serif SC"')
     ]);
     await Promise.race([loads, timeout]);

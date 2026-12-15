@@ -16,7 +16,7 @@
 
 .works-title {
   margin: 6px 0 6px;
-  font-family: "GeosansLight", "Noto Sans SC", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-family: "GeosansLight", var(--font-sans-cjk);
   font-size: 2rem;
   font-weight: 300;
   letter-spacing: 0.04em;
