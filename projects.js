@@ -156,6 +156,30 @@
       }
     }
 
+    if (Array.isArray(proj.secondaryLinks) && proj.secondaryLinks.length > 0) {
+      const secWrap = document.createElement("div");
+      secWrap.className = "project-secondary-links";
+      proj.secondaryLinks.forEach((link, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement("span");
+          sep.className = "project-secondary-sep";
+          sep.setAttribute("aria-hidden", "true");
+          sep.textContent = "·";
+          secWrap.appendChild(sep);
+        }
+        const a = document.createElement("a");
+        a.className = "project-secondary-link";
+        a.href = link.url || "#";
+        if (/^https?:\/\//.test(link.url || "")) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        a.textContent = (link.label && (link.label[currentLang] || link.label.en)) || "";
+        secWrap.appendChild(a);
+      });
+      card.appendChild(secWrap);
+    }
+
     const previewBox = card.querySelector(".project-preview");
     if (previewBox && lightbox && lightboxImg) {
       previewBox.addEventListener("click", () => {
@@ -171,6 +195,71 @@
     }
 
     return card;
+  }
+
+  function buildArticleCard(proj) {
+    const loc = getLoc();
+    const card = document.createElement("article");
+    card.className = "card project-card article-card";
+
+    const summary = proj.summary ? (proj.summary[currentLang] || proj.summary.en || "") : "";
+    const stackHtml = Array.isArray(proj.stack)
+      ? `<div class="stack-row">${proj.stack.map((s) => `<span class="stack-pill">${s}</span>`).join("")}</div>`
+      : "";
+
+    const extras = Array.isArray(proj.extraLinks)
+      ? proj.extraLinks
+      : (proj.extraLink ? [proj.extraLink] : []);
+    const extraBtns = extras.map((link) => {
+      const isExt = /^https?:\/\//.test(link.url || "");
+      const label = (link.label && (link.label[currentLang] || link.label.en)) || "";
+      return `<a class="project-link project-link--secondary" href="${link.url}"${isExt ? ' target="_blank" rel="noopener noreferrer"' : ""}>${label}</a>`;
+    }).join("");
+
+    const primaryLabel = proj.repoLabel
+      ? (proj.repoLabel[currentLang] || proj.repoLabel.en || loc.viewRepo)
+      : loc.viewRepo;
+    const articleLangBadge = proj.articleLang
+      ? `<span class="article-lang-badge" title="Written in ${proj.articleLang}">${proj.articleLang}</span>`
+      : "";
+
+    card.innerHTML = `
+      <div class="project-head">
+        <div class="project-title-group">
+          ${articleLangBadge}
+          <h2 class="project-name article-name">${proj.name}</h2>
+        </div>
+      </div>
+      <p class="project-summary">${summary}</p>
+      <div class="article-footer">
+        ${stackHtml}
+        <div class="project-actions">
+          <a class="project-link" href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer">${primaryLabel}</a>
+          ${extraBtns}
+        </div>
+      </div>
+    `;
+    return card;
+  }
+
+  function formatCount(projectCount, articleCount, loc) {
+    const parts = [];
+    if (projectCount > 0) {
+      const unit = currentLang === "en"
+        ? (projectCount === 1 ? (loc.projectUnit || "Project") : (loc.projectUnitPlural || "Projects"))
+        : (loc.projectUnit || loc.countSuffix || "projects");
+      parts.push(`${projectCount} ${unit}`);
+    }
+    if (articleCount > 0) {
+      const unit = currentLang === "en"
+        ? (articleCount === 1 ? (loc.articleUnit || "Article") : (loc.articleUnitPlural || "Articles"))
+        : (loc.articleUnit || "articles");
+      parts.push(`${articleCount} ${unit}`);
+    }
+    if (parts.length === 0) {
+      return `0 ${loc.countSuffix || "projects"}`;
+    }
+    return parts.join(" · ");
   }
 
   function render() {
@@ -212,15 +301,23 @@
       ? projects
       : projects.filter((p) => (Array.isArray(p.categories) && p.categories.includes(activeFilter)) || p.type === activeFilter);
 
-    setText("works-count", `${filtered.length} ${loc.countSuffix}`);
+    const projectItems = filtered.filter((p) => p.type !== "article");
+    const articleItems = filtered.filter((p) => p.type === "article");
+
+    setText("works-count", formatCount(projectItems.length, articleItems.length, loc));
 
     const featuredSlot = document.getElementById("featured-slot");
     const grid = document.getElementById("projects-grid");
+    const articlesSection = document.getElementById("articles-section");
+    const articlesHead = document.getElementById("articles-head");
+    const articlesList = document.getElementById("articles-list");
+
     if (featuredSlot) featuredSlot.innerHTML = "";
     if (grid) grid.innerHTML = "";
+    if (articlesList) articlesList.innerHTML = "";
 
-    const featuredProj = filtered.find((p) => p.featured);
-    const others = filtered.filter((p) => !p.featured);
+    const featuredProj = projectItems.find((p) => p.featured);
+    const others = projectItems.filter((p) => !p.featured);
 
     if (featuredSlot) {
       if (featuredProj) {
@@ -232,7 +329,19 @@
     }
 
     if (grid) {
+      grid.hidden = others.length === 0;
       others.forEach((p) => grid.appendChild(buildCard(p, false)));
+    }
+
+    if (articlesSection && articlesList) {
+      articlesSection.hidden = articleItems.length === 0;
+      if (articlesHead) {
+        articlesHead.hidden = projectItems.length === 0;
+      }
+      articlesSection.classList.toggle("articles-section--solo", projectItems.length === 0);
+      setText("articles-title", loc.articlesHeading || "Writing");
+      setText("articles-count", String(articleItems.length).padStart(2, "0"));
+      articleItems.forEach((a) => articlesList.appendChild(buildArticleCard(a)));
     }
   }
 

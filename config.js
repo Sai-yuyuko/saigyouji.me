@@ -97,6 +97,26 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.15",
+      date: "2026.12.15",
+      type: "improve",
+      link: { url: "./projects.html", label: { en: "Open Works →", zh: "逛逛作品页 →", ja: "制作物ページへ →" } },
+      items: {
+        en: [
+          "Redesigned the Works page (1040px wide layout) with a dedicated horizontal Writing section, added the Cloudflare R2 travel photo pipeline article, upgraded the header to dynamic project/article counts, and streamlined the Ecosystem card into two primary buttons plus compact secondary links.",
+          "Shipped site-wide performance and polish upgrades: compressed media with lazy-loaded BGM, synchronous theme-init.js to eliminate FOUC, unified site-core.js sakura canvas (cross-page sakura-storm, reduced-motion & idle rAF pause), completed trilingual captions for all 102 Angya photos, and expanded CI/a11y test coverage."
+        ],
+        zh: [
+          "升级 Works 作品页为 1040px 宽版布局，新增独立的横向 Writing 技术文章分区并收录 Cloudflare R2 旅拍照片流水线文章，顶部升级为项目与文章动态计数，Ecosystem 卡片精简为双主按钮与一行紧凑次级链接。",
+          "落地全站性能与工程体验优化：媒体压缩与 BGM 按需加载、同步 theme-init.js 消除主题与字体闪烁、抽离 site-core.js 统一全站樱花 Canvas（跨页樱吹雪、减少动态效果与静默停帧）、补齐全部 102 张行脚照片三语配文并扩展 CI 与无障碍测试。"
+        ],
+        ja: [
+          "Works ページを 1040px ワイド幅へ刷新し、横長コンパクトな Writing（技術記事）セクションと Cloudflare R2 旅写真パイプライン記事を追加。件数表示を作品・記事の動的カウントに改め、Ecosystem カードを主ボタン2つ＋補助リンク行へ整理。",
+          "サイト全体の性能・品質を強化：メディア圧縮と BGM 遅延読み込み、theme-init.js による FOUC 解消、site-core.js での桜 Canvas 統合（全ページ桜吹雪・視差軽減・非表示時 rAF 停止）、全国行脚102枚の三言語キャプション完備、CI・アクセシビリティテスト拡充。"
+        ]
+      }
+    },
+    {
       version: "v1.14.1",
       date: "2026.12.15",
       type: "improve",

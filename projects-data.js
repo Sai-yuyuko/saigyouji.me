@@ -194,7 +194,9 @@ window.PROJECTS_DATA = {
         {
           url: "https://github.com/Sai-yuyuko/saigyouji-api",
           label: { en: "Workers API ↗", zh: "后端 API ↗", ja: "バックエンド API ↗" }
-        },
+        }
+      ],
+      secondaryLinks: [
         {
           url: "https://github.com/Sai-yuyuko/japan-angya-map",
           label: { en: "Angya Template ↗", zh: "行脚地图模板 ↗", ja: "行脚マップ雛形 ↗" }
@@ -227,9 +229,14 @@ window.PROJECTS_DATA = {
       title: "Selected Works",
       subtitle: "VRChat utility tools, computer vision prototypes, AI engineering labs, and web experiments.",
       featuredBadge: "★ FEATURED",
+      articlesHeading: "Writing",
       viewRepo: "View on GitHub ↗",
       downloadLatest: "Download Latest",
-      countSuffix: "projects"
+      countSuffix: "projects",
+      projectUnit: "Project",
+      projectUnitPlural: "Projects",
+      articleUnit: "Article",
+      articleUnitPlural: "Articles"
     },
     zh: {
       siteTitle: "作品集 · 幽幽子的白玉楼",
@@ -241,9 +248,12 @@ window.PROJECTS_DATA = {
       title: "精选作品",
       subtitle: "VRChat 实用工具、计算机视觉自动化、AI 工程原型与个人网页实践。",
       featuredBadge: "★ 主推项目",
+      articlesHeading: "技术文章 · Writing",
       viewRepo: "查看 GitHub ↗",
       downloadLatest: "下载最新版",
-      countSuffix: "个项目"
+      countSuffix: "个项目",
+      projectUnit: "个项目",
+      articleUnit: "篇文章"
     },
     ja: {
       siteTitle: "制作物 · 幽々子の白玉楼",
@@ -255,9 +265,12 @@ window.PROJECTS_DATA = {
       title: "制作物・プロジェクト",
       subtitle: "VRChat 向け便利ツール、画像処理自動化、AI プロトタイプ、Web 制作のまとめ。",
       featuredBadge: "★ ピックアップ",
+      articlesHeading: "技術記事 · Writing",
       viewRepo: "GitHub で見る ↗",
       downloadLatest: "最新版をダウンロード",
-      countSuffix: "件"
+      countSuffix: "件",
+      projectUnit: "作品",
+      articleUnit: "記事"
     }
   }
 };

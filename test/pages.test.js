@@ -510,3 +510,67 @@ test("a11y attributes on filter rows, lightboxes, and arcade eyebrow are consist
   assert.match(projectsHtml, /id="lightbox"[^>]*role="dialog"[^>]*aria-modal="true"/);
   assert.doesNotMatch(arcadeHtml, /SINCE 2021/);
 });
+
+test("projects.js partitions articles into Writing section, formats dynamic counts, and renders Ecosystem secondary links", (t) => {
+  const projectsHtml = fs.readFileSync(path.join(rootDir, "projects.html"), "utf8");
+  const projectsDataJs = fs.readFileSync(path.join(rootDir, "projects-data.js"), "utf8");
+  const projectsJs = fs.readFileSync(path.join(rootDir, "projects.js"), "utf8");
+
+  const win = new Window({
+    url: "https://saigyouji.me/projects.html?lang=en",
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+  });
+  t.after(() => win.happyDOM.abort());
+  win.document.write(projectsHtml);
+  win.document.close();
+
+  vm.runInNewContext(projectsDataJs, { window: win });
+  vm.runInNewContext(projectsJs, {
+    window: win,
+    document: win.document,
+    localStorage: win.localStorage,
+    navigator: win.navigator,
+    URLSearchParams: win.URLSearchParams,
+    URL,
+    setTimeout,
+    clearTimeout,
+    AbortController
+  });
+
+  const doc = win.document;
+  assert.equal(doc.getElementById("works-count").textContent, "7 Projects · 2 Articles");
+  assert.equal(doc.querySelectorAll("#featured-slot .project-card").length, 1);
+  assert.equal(doc.querySelectorAll("#projects-grid .project-card").length, 6);
+  assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 2);
+  assert.equal(doc.getElementById("articles-section").hidden, false);
+  assert.equal(doc.getElementById("articles-head").hidden, false);
+  assert.equal(doc.getElementById("articles-count").textContent, "02");
+
+  const ecoCard = [...doc.querySelectorAll("#projects-grid .project-card")]
+    .find((el) => el.querySelector(".project-name")?.textContent === "saigyouji.me Ecosystem");
+  assert.ok(ecoCard, "expected Ecosystem card");
+  assert.equal(ecoCard.querySelectorAll(".project-actions a").length, 2);
+  assert.equal(ecoCard.querySelectorAll(".project-secondary-links a").length, 3);
+
+  doc.querySelector('.lang-btn[data-lang="zh"]').click();
+  assert.equal(doc.getElementById("works-count").textContent, "7 个项目 · 2 篇文章");
+
+  doc.querySelector('.lang-btn[data-lang="ja"]').click();
+  assert.equal(doc.getElementById("works-count").textContent, "7 作品 · 2 記事");
+
+  doc.querySelector('.lang-btn[data-lang="en"]').click();
+  const filterBtns = [...doc.querySelectorAll("#filter-row button")];
+  const articleBtn = filterBtns.find((b) => b.textContent === "Articles");
+  const vrchatBtn = filterBtns.find((b) => b.textContent === "VRChat");
+
+  articleBtn.click();
+  assert.equal(doc.getElementById("works-count").textContent, "2 Articles");
+  assert.equal(doc.getElementById("featured-slot").hidden, true);
+  assert.equal(doc.getElementById("projects-grid").hidden, true);
+  assert.equal(doc.getElementById("articles-head").hidden, true);
+  assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 2);
+
+  vrchatBtn.click();
+  assert.equal(doc.getElementById("articles-section").hidden, true);
+  assert.ok(!doc.getElementById("works-count").textContent.includes("Article"));
+});

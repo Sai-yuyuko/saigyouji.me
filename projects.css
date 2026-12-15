@@ -2,6 +2,20 @@
    Selected Works / Projects Page Stylesheet (Local Preview)
    ========================================================================== */
 
+.topbar--works {
+  width: min(1040px, calc(100% - 28px));
+}
+
+.container--works {
+  max-width: 1040px;
+}
+
+@media (max-width: 640px) {
+  .topbar--works {
+    width: calc(100% - 24px);
+  }
+}
+
 .works-header {
   padding: 24px 26px;
 }
@@ -291,8 +305,124 @@
   gap: 16px;
 }
 
+.projects-grid[hidden] {
+  display: none;
+}
+
 .projects-grid > .project-card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
+}
+
+.project-secondary-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 2px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.project-secondary-link {
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.project-secondary-link:hover,
+.project-secondary-link:focus-visible {
+  color: var(--cerulean);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  outline: none;
+}
+
+.project-secondary-sep {
+  opacity: 0.5;
+  user-select: none;
+}
+
+/* Writing / Technical Articles Section */
+.articles-section {
+  margin-top: 28px;
+}
+
+.articles-section--solo {
+  margin-top: 16px;
+}
+
+.articles-section[hidden],
+.articles-head[hidden] {
+  display: none;
+}
+
+.articles-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.articles-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.articles-head-star {
+  color: var(--sakura);
+  font-size: 0.9rem;
+}
+
+.articles-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+}
+
+.articles-count {
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 0.84rem;
+  color: var(--cerulean);
+}
+
+.articles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.article-card {
+  padding: 18px 22px;
+  gap: 10px;
+}
+
+.article-name {
+  font-size: 1.2rem;
+}
+
+.article-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.article-footer .stack-row {
+  margin-top: 0;
+}
+
+.article-footer .project-actions {
+  margin-top: 0;
+  padding-top: 0;
 }
 
 @media (max-width: 720px) {

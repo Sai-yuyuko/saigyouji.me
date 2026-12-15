@@ -37,14 +37,14 @@
   <link rel="preload" href="./assets/fonts/GeosansLight.woff2" as="font" type="font/woff2" crossorigin />
   <script src="./theme-init.js?v=1"></script>
   <link rel="stylesheet" href="./styles.css?v=67" />
-  <link rel="stylesheet" href="./projects.css?v=43" />
+  <link rel="stylesheet" href="./projects.css?v=44" />
 </head>
 <body>
   <div class="bg-orb bg-orb-sakura" aria-hidden="true"></div>
   <div class="bg-orb bg-orb-cerulean" aria-hidden="true"></div>
   <canvas id="sakura-canvas" aria-hidden="true"></canvas>
 
-  <header class="topbar">
+  <header class="topbar topbar--works">
     <a class="brand" href="./index.html" aria-label="Back to home">
       <span class="brand-dot" aria-hidden="true"></span>
       <span>saigyouji.me</span>
@@ -83,7 +83,7 @@
     </div>
   </header>
 
-  <main class="container">
+  <main class="container container--works">
     <section class="card works-header">
       <div class="works-header-top">
         <div>
@@ -98,6 +98,17 @@
 
     <section id="featured-slot" class="featured-slot" aria-label="Featured project"></section>
     <section id="projects-grid" class="projects-grid" aria-label="Projects list"></section>
+
+    <section id="articles-section" class="articles-section" aria-label="Technical articles" hidden>
+      <div id="articles-head" class="articles-head">
+        <div class="articles-head-left">
+          <span class="articles-head-star" aria-hidden="true">✦</span>
+          <h2 id="articles-title" class="articles-title">Writing</h2>
+        </div>
+        <span id="articles-count" class="articles-count">02</span>
+      </div>
+      <div id="articles-list" class="articles-list"></div>
+    </section>
 
     <footer class="footer">
       <span>© <span id="footer-year">2026</span> saigyouji.me</span>
@@ -116,7 +127,7 @@
 
   <script src="./projects-data.js?v=45" defer></script>
   <script src="./site-core.js?v=1" defer></script>
-  <script src="./projects.js?v=42" defer></script>
+  <script src="./projects.js?v=43" defer></script>
   <script src="./palette.js?v=73" defer></script>
 </body>
 </html>
