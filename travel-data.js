@@ -330,7 +330,8 @@ window.TRAVEL_DATA = {
       shareNative: "Share Image",
       shareDownloaded: "Saved PNG card",
       shareShared: "Shared image",
-      viewAllPhotos: "View all {n}"
+      viewAllPhotos: "View all {n}",
+      photoThumbLabel: "Photo {i} of {n}"
     },
     zh: {
       siteTitle: "全国行脚 · 幽幽子的白玉楼",
@@ -360,7 +361,8 @@ window.TRAVEL_DATA = {
       shareNative: "分享图片",
       shareDownloaded: "已保存 PNG 分享图",
       shareShared: "已调起系统分享",
-      viewAllPhotos: "查看全部 {n} 张"
+      viewAllPhotos: "查看全部 {n} 张",
+      photoThumbLabel: "第 {i} 张，共 {n} 张"
     },
     ja: {
       siteTitle: "全国行脚 · 幽々子の白玉楼",
@@ -390,7 +392,8 @@ window.TRAVEL_DATA = {
       shareNative: "画像を共有",
       shareDownloaded: "PNG 画像を保存しました",
       shareShared: "画像を共有しました",
-      viewAllPhotos: "全{n}枚を見る"
+      viewAllPhotos: "全{n}枚を見る",
+      photoThumbLabel: "{i}枚目 / 全{n}枚"
     }
   }
 };

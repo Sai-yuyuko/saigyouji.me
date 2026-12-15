@@ -53,15 +53,18 @@
 
   const tooltip = document.getElementById("map-tooltip");
   const lightbox = document.getElementById("lightbox");
+  const lightboxBody = document.getElementById("lightbox-body");
   const lightboxStage = document.getElementById("lightbox-stage");
   const lightboxImg = document.getElementById("lightbox-img");
   const lightboxCaption = document.getElementById("lightbox-caption");
+  const lightboxStrip = document.getElementById("lightbox-strip");
   const lightboxClose = document.getElementById("lightbox-close");
   const lightboxPrev = document.getElementById("lightbox-prev");
   const lightboxNext = document.getElementById("lightbox-next");
   let lbPhotos = [];
   let lbIndex = 0;
   let lbCode = null;
+  let lbStripKey = "";
   let lbTriggerEl = null;
   let lbPrevOverflow = "";
   const preloadedUrls = new Set();
@@ -83,6 +86,66 @@
     preloadedUrls.add(url);
     const img = new Image();
     img.src = url;
+  }
+
+  function centerStripThumb(btn, instant) {
+    if (!lightboxStrip || !btn) return;
+    const targetLeft = btn.offsetLeft - (lightboxStrip.clientWidth - btn.offsetWidth) / 2;
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lightboxStrip.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: (instant || reduced) ? "auto" : "smooth"
+    });
+  }
+
+  function renderLightboxStrip(photos, code, activeIdx, instant) {
+    if (!lightboxStrip) return;
+    if (photos.length <= 1) {
+      lightboxStrip.hidden = true;
+      lightboxStrip.innerHTML = "";
+      lbStripKey = "";
+      return;
+    }
+    const key = `${code}:${currentLang}:${photos.length}`;
+    if (lbStripKey !== key) {
+      lbStripKey = key;
+      lightboxStrip.innerHTML = "";
+      const loc = getLoc();
+      const tpl = loc.photoThumbLabel || "Photo {i} of {n}";
+      const frag = document.createDocumentFragment();
+      photos.forEach((p, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lightbox-strip-btn";
+        const cap = getPhotoCaption(p);
+        const posLabel = tpl.replace("{i}", String(i + 1)).replace("{n}", String(photos.length));
+        btn.setAttribute("aria-label", cap ? `${posLabel}: ${cap}` : posLabel);
+        const thumbImg = document.createElement("img");
+        thumbImg.src = p.thumb || p.src;
+        thumbImg.alt = "";
+        thumbImg.loading = i < 6 ? "eager" : "lazy";
+        thumbImg.decoding = "async";
+        btn.appendChild(thumbImg);
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openLightbox(photos, i, code);
+        });
+        frag.appendChild(btn);
+      });
+      lightboxStrip.appendChild(frag);
+    }
+    lightboxStrip.hidden = false;
+    const btns = lightboxStrip.querySelectorAll(".lightbox-strip-btn");
+    btns.forEach((btn, i) => {
+      const isCurrent = i === activeIdx;
+      btn.classList.toggle("is-active", isCurrent);
+      if (isCurrent) btn.setAttribute("aria-current", "true");
+      else btn.removeAttribute("aria-current");
+    });
+    const activeBtn = btns[activeIdx];
+    if (activeBtn) {
+      requestAnimationFrame(() => centerStripThumb(activeBtn, instant));
+    }
   }
 
   function openLightbox(photos, idx, code, triggerEl) {
@@ -119,6 +182,7 @@
     if (lightboxPrev) lightboxPrev.hidden = !showNav;
     if (lightboxNext) lightboxNext.hidden = !showNav;
     lightbox.hidden = false;
+    renderLightboxStrip(lbPhotos, lbCode, lbIndex, wasHidden);
 
     // Preload adjacent full-size image(s) for instant next/prev navigation
     if (lbPhotos.length > 1) {
@@ -352,17 +416,29 @@
   if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
   if (lightboxPrev) lightboxPrev.addEventListener("click", (e) => { e.stopPropagation(); openLightbox(lbPhotos, lbIndex - 1, lbCode); });
   if (lightboxNext) lightboxNext.addEventListener("click", (e) => { e.stopPropagation(); openLightbox(lbPhotos, lbIndex + 1, lbCode); });
+  if (lightboxStrip) {
+    lightboxStrip.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        lightboxStrip.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+  }
   if (lightbox) {
-    lightbox.addEventListener("click", (e) => { if (e.target === lightbox || e.target === lightboxStage) closeLightbox(); });
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox || e.target === lightboxBody || e.target === lightboxStage) closeLightbox();
+    });
     let touchStartX = 0;
     let touchStartY = 0;
+    let touchIgnored = false;
     lightbox.addEventListener("touchstart", (e) => {
-      if (e.touches.length !== 1) return;
+      touchIgnored = Boolean(e.target.closest("#lightbox-strip"));
+      if (touchIgnored || e.touches.length !== 1) return;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
     }, { passive: true });
     lightbox.addEventListener("touchend", (e) => {
-      if (lbPhotos.length <= 1 || e.changedTouches.length !== 1) return;
+      if (touchIgnored || lbPhotos.length <= 1 || e.changedTouches.length !== 1) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
@@ -509,7 +585,9 @@
         e.preventDefault();
         openLightbox(lbPhotos, lbIndex + 1, lbCode);
       } else if (e.key === "Tab") {
-        const focusables = [lightboxClose, lightboxPrev, lightboxNext].filter((el) => el && !el.hidden);
+        const focusables = Array.from(lightbox.querySelectorAll("button")).filter(
+          (el) => !el.hidden && el.offsetParent !== null
+        );
         if (focusables.length > 0) {
           const first = focusables[0];
           const last = focusables[focusables.length - 1];
