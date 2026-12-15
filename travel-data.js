@@ -188,9 +188,9 @@ window.TRAVEL_DATA = {
         ja: "黄昏からブルーアワーへと移ろう諏訪湖の眺めと、古木に包まれた諏訪大社。東方ファンなら一度は訪れたい聖地。"
       },
       photos: [
-        { src: "https://img.saigyouji.me/travel/nagano/nagano-07.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-07-thumb.webp", caption: { en: "Lake Suwa · Dusk", zh: "诹访湖 · 暮色", ja: "諏訪湖の夕暮れ" } },
-        { src: "https://img.saigyouji.me/travel/nagano/nagano-10.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-10-thumb.webp", caption: { en: "Lake Suwa · Blue Hour", zh: "诹访湖 · 蓝调时刻", ja: "諏訪湖・ブルーアワー" } },
-        { src: "https://img.saigyouji.me/travel/nagano/nagano-12.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-12-thumb.webp", caption: { en: "Lake Suwa · Night Lights", zh: "诹访湖 · 夜色湖岸", ja: "諏訪湖の夜景" } },
+        { src: "https://img.saigyouji.me/travel/nagano/nagano-07.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-07-thumb.webp", tag: { en: "Dusk", zh: "黄昏", ja: "黄昏" }, caption: { en: "Lake Suwa · Dusk", zh: "诹访湖 · 暮色", ja: "諏訪湖の夕暮れ" } },
+        { src: "https://img.saigyouji.me/travel/nagano/nagano-10.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-10-thumb.webp", tag: { en: "Blue Hour", zh: "蓝调", ja: "藍時" }, caption: { en: "Lake Suwa · Blue Hour", zh: "诹访湖 · 蓝调时刻", ja: "諏訪湖・ブルーアワー" } },
+        { src: "https://img.saigyouji.me/travel/nagano/nagano-12.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-12-thumb.webp", tag: { en: "Night", zh: "夜色", ja: "夜" }, caption: { en: "Lake Suwa · Night Lights", zh: "诹访湖 · 夜色湖岸", ja: "諏訪湖の夜景" } },
         { src: "https://img.saigyouji.me/travel/nagano/nagano-05.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-05-thumb.webp", caption: { en: "Suwa Taisha · Shimosha Akimiya", zh: "诹访大社 · 下社秋宫", ja: "諏訪大社・下社秋宮" } },
         { src: "https://img.saigyouji.me/travel/nagano/nagano-06.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-06-thumb.webp", caption: { en: "Suwa Taisha · Kamisha Honmiya", zh: "诹访大社 · 上社本宫", ja: "諏訪大社・上社本宮" } },
         { src: "https://img.saigyouji.me/travel/nagano/nagano-01.webp", thumb: "https://img.saigyouji.me/travel/nagano/nagano-01-thumb.webp", caption: { en: "Suwa Taisha · Shrine Grounds", zh: "诹访大社 · 境内", ja: "諏訪大社・境内" } },
@@ -329,7 +329,8 @@ window.TRAVEL_DATA = {
       shareDownload: "Download PNG",
       shareNative: "Share Image",
       shareDownloaded: "Saved PNG card",
-      shareShared: "Shared image"
+      shareShared: "Shared image",
+      viewAllPhotos: "View all {n}"
     },
     zh: {
       siteTitle: "全国行脚 · 幽幽子的白玉楼",
@@ -358,7 +359,8 @@ window.TRAVEL_DATA = {
       shareDownload: "下载 PNG",
       shareNative: "分享图片",
       shareDownloaded: "已保存 PNG 分享图",
-      shareShared: "已调起系统分享"
+      shareShared: "已调起系统分享",
+      viewAllPhotos: "查看全部 {n} 张"
     },
     ja: {
       siteTitle: "全国行脚 · 幽々子の白玉楼",
@@ -387,7 +389,8 @@ window.TRAVEL_DATA = {
       shareDownload: "PNG を保存",
       shareNative: "画像を共有",
       shareDownloaded: "PNG 画像を保存しました",
-      shareShared: "画像を共有しました"
+      shareShared: "画像を共有しました",
+      viewAllPhotos: "全{n}枚を見る"
     }
   }
 };

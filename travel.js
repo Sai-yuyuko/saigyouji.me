@@ -71,6 +71,12 @@
     return photo.caption[currentLang] || photo.caption.en || photo.caption.zh || photo.caption.ja || "";
   }
 
+  function getPhotoTag(photo) {
+    if (!photo || !photo.tag) return "";
+    if (typeof photo.tag === "string") return photo.tag;
+    return photo.tag[currentLang] || photo.tag.en || photo.tag.zh || photo.tag.ja || "";
+  }
+
   function preloadPhoto(url) {
     if (!url || preloadedUrls.has(url)) return;
     preloadedUrls.add(url);
@@ -142,21 +148,43 @@
         const grid = document.createElement("div");
         grid.className = "album-grid" + (visible.length === 1 ? " album-grid--1" : visible.length === 3 ? " album-grid--3" : "");
         visible.forEach((photo, idx) => {
+          const isMoreTile = idx === 5 && total > 6;
           const item = document.createElement("button");
           item.type = "button";
-          item.className = "album-thumb";
+          item.className = isMoreTile ? "album-thumb album-thumb--more" : "album-thumb";
           const cap = getPhotoCaption(photo);
-          item.setAttribute("aria-label", cap || `${getPrefName(code)} ${idx + 1}`);
+          const tag = getPhotoTag(photo);
+          const viewAllText = (loc.viewAllPhotos || "View all {n}").replace("{n}", String(total));
+          item.setAttribute(
+            "aria-label",
+            isMoreTile
+              ? `${viewAllText} (${getPrefName(code)})`
+              : (cap || `${getPrefName(code)} ${idx + 1}`)
+          );
           const img = document.createElement("img");
           img.src = photo.thumb || photo.src;
           img.alt = cap || getPrefName(code);
           img.loading = "lazy";
           item.appendChild(img);
-          if (idx === 5 && total > 6) {
-            const more = document.createElement("span");
-            more.className = "album-more-badge";
-            more.textContent = `+${total - 6}`;
-            item.appendChild(more);
+          if (isMoreTile) {
+            const overlay = document.createElement("span");
+            overlay.className = "album-more-overlay";
+            overlay.setAttribute("aria-hidden", "true");
+            const countEl = document.createElement("span");
+            countEl.className = "album-more-count";
+            countEl.textContent = `+${total - 6}`;
+            const labelEl = document.createElement("span");
+            labelEl.className = "album-more-label";
+            labelEl.textContent = viewAllText;
+            overlay.appendChild(countEl);
+            overlay.appendChild(labelEl);
+            item.appendChild(overlay);
+          } else if (tag) {
+            const tagEl = document.createElement("span");
+            tagEl.className = "album-photo-tag";
+            tagEl.setAttribute("aria-hidden", "true");
+            tagEl.textContent = tag;
+            item.appendChild(tagEl);
           }
           item.addEventListener("click", () => openLightbox(record.photos, idx, code, item));
           grid.appendChild(item);
