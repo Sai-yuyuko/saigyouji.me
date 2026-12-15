@@ -710,14 +710,18 @@ test("config.js defines trilingual seasonal welcomes and app.js updates #profile
   });
 
   const bioEl = win.document.getElementById("profile-bio");
-  assert.ok(bioEl.textContent.includes("热咖啡"));
+  const welcomeEl = win.document.getElementById("profile-season-welcome");
+  assert.ok(!bioEl.textContent.includes("热咖啡"));
+  assert.equal(welcomeEl.hidden, false);
+  assert.ok(welcomeEl.querySelector("svg"));
+  assert.ok(welcomeEl.textContent.includes("热咖啡"));
 
   win.SiteCore.setSeason("autumn");
-  assert.ok(bioEl.textContent.includes("热茶"));
+  assert.ok(welcomeEl.textContent.includes("热茶"));
 
   win.document.querySelector('.lang-btn[data-lang="ja"]').click();
-  assert.ok(bioEl.textContent.includes("温かいお茶"));
+  assert.ok(welcomeEl.textContent.includes("温かいお茶"));
 
   win.SiteCore.setSeason("summer");
-  assert.ok(bioEl.textContent.includes("蛍"));
+  assert.ok(welcomeEl.textContent.includes("蛍"));
 });

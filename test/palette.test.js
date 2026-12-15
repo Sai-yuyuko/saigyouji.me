@@ -332,7 +332,7 @@ test("sakura, theme, and lang commands reuse site actions and respect reduced mo
   });
   assert.equal(themeRes.isError, false);
   assert.equal(activeTheme, "light");
-  assert.ok(themeRes.lines[0].includes("Spring Sakura"));
+  assert.ok(themeRes.lines[0].includes("Light"));
 
   const badTheme = await execTerminalLine("theme neon", { lang: "en" });
   assert.equal(badTheme.isError, true);
@@ -460,7 +460,7 @@ test("neofetch renders two-column site info with formatted Deployed, Uptime, Ang
   assert.ok(okRes.twoColumn && okRes.twoColumn.art && okRes.twoColumn.title === "uuz@saigyouji.me");
   const okMap = Object.fromEntries(okRes.twoColumn.rows);
   assert.equal(okMap.Site, "saigyouji.me");
-  assert.equal(okMap.Theme, "冥界夜樱 (dark)");
+  assert.equal(okMap.Theme, "暗色");
   assert.equal(okMap.Lang, "中文");
   assert.equal(okMap.API, "8677335");
   assert.equal(okMap.Deployed, "2026-12-12 18:45 UTC（约 10 小时前）");
@@ -482,7 +482,7 @@ test("neofetch renders two-column site info with formatted Deployed, Uptime, Ang
   assert.equal(offlineRes.isError, false);
   assert.ok(offlineRes.twoColumn);
   const offMap = Object.fromEntries(offlineRes.twoColumn.rows);
-  assert.equal(offMap.Theme, "Spring Sakura (light)");
+  assert.equal(offMap.Theme, "Light");
   assert.equal(offMap.API, "offline");
   assert.equal(offMap.Deployed, "—");
   assert.equal(offMap.Uptime, "2 days");

@@ -413,7 +413,7 @@
     {
       id: "toggle-theme",
       devOnly: false,
-      title: { en: "Toggle Dark / Light Theme", zh: "切换夜樱 / 春樱主题", ja: "ダーク / ライトテーマ切替" },
+      title: { en: "Toggle Dark / Light Theme", zh: "切换暗色 / 亮色主题", ja: "ダーク / ライトテーマ切替" },
       keywords: ["theme", "dark", "light", "mode", "主题", "深色", "浅色", "テーマ", "夜桜", "春桜"],
       run: () => {
         const btn = document.getElementById("theme-toggle");
@@ -821,20 +821,20 @@
 
   const NEOFETCH_LABELS = {
     en: {
-      themeDark: "Midnight Sakura (dark)",
-      themeLight: "Spring Sakura (light)",
+      themeDark: "Dark",
+      themeLight: "Light",
       langName: "English",
       angya: (n) => `${n} / 47 prefectures`
     },
     zh: {
-      themeDark: "冥界夜樱 (dark)",
-      themeLight: "白玉楼春樱 (light)",
+      themeDark: "暗色",
+      themeLight: "亮色",
       langName: "中文",
       angya: (n) => `${n} / 47 都道府县`
     },
     ja: {
-      themeDark: "冥界夜桜 (dark)",
-      themeLight: "白玉楼春桜 (light)",
+      themeDark: "ダーク",
+      themeLight: "ライト",
       langName: "日本語",
       angya: (n) => `${n} / 47 都道府県`
     }
@@ -1328,7 +1328,7 @@
       aliases: [],
       help: {
         en: "Switch theme (dark | light | toggle)",
-        zh: "切换夜樱 / 春樱主题 (dark | light)",
+        zh: "切换暗色 / 亮色主题 (dark | light)",
         ja: "テーマ切替 (dark | light | toggle)"
       },
       run: (args, ctx) => {
@@ -1516,7 +1516,7 @@
         const themeLabel = themeKey === "light" ? labels.themeLight : labels.themeDark;
         const seasonState = getSeasonStateForTerminal(ctx);
         const seasonMeta = getSeasonMeta(seasonState.season);
-        const seasonLabel = `${seasonMeta[lang] || seasonState.season}${seasonState.mode === "auto" ? (lang === "zh" ? "（自动）" : lang === "ja" ? "（自動）" : " (auto)") : ""}`;
+        const seasonLabel = `${seasonMeta[lang] || seasonState.season}${seasonState.mode === "auto" ? (lang === "zh" ? "（自动）" : lang === "ja" ? "（自動）" : " (Auto)") : ""}`;
         const apiBase = (ctx && ctx.apiBase) || API_BASE;
         const nowMs = (ctx && typeof ctx.now === "number") ? ctx.now : Date.now();
 

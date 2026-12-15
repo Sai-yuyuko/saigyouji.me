@@ -750,7 +750,7 @@
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       localStorage.setItem("saigyouji-theme", next);
-      showToast(next === "dark" ? "Midnight Sakura" : "Spring Sakura");
+      showToast(next === "dark" ? "Dark" : "Light");
     });
   }
 

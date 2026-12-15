@@ -299,21 +299,35 @@
 
   function renderBio(loc) {
     const base = (loc && loc.bio) || "";
+    setText("profile-bio", base);
+
+    const welcomeEl = document.getElementById("profile-season-welcome");
+    if (!welcomeEl) return;
+
     const welcomes = (loc && loc.seasonWelcomes) || null;
-    if (!welcomes) {
-      setText("profile-bio", base);
-      return;
-    }
     const season = (window.SiteCore && typeof window.SiteCore.getSeasonState === "function")
       ? window.SiteCore.getSeasonState().season
       : (document.documentElement.getAttribute("data-season") || "spring");
-    const welcome = welcomes[season] || welcomes.spring || "";
+    const welcome = welcomes && (welcomes[season] || welcomes.spring || "");
+
     if (!welcome) {
-      setText("profile-bio", base);
+      welcomeEl.hidden = true;
+      welcomeEl.textContent = "";
       return;
     }
-    const sep = currentLang === "en" ? " " : "";
-    setText("profile-bio", `${base}${sep}${welcome}`);
+
+    welcomeEl.textContent = "";
+    if (window.SiteCore && typeof window.SiteCore.createSeasonIcon === "function") {
+      const iconWrap = document.createElement("span");
+      iconWrap.className = "profile-season-welcome-icon";
+      iconWrap.setAttribute("aria-hidden", "true");
+      iconWrap.appendChild(window.SiteCore.createSeasonIcon(season, 15));
+      welcomeEl.appendChild(iconWrap);
+    }
+    const textSpan = document.createElement("span");
+    textSpan.textContent = welcome;
+    welcomeEl.appendChild(textSpan);
+    welcomeEl.hidden = false;
   }
 
   function renderLocalizedContent() {

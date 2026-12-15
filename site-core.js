@@ -818,6 +818,7 @@
     getAutoSeason,
     getSeasonState,
     setSeason,
+    createSeasonIcon: createIconSvg,
     initSakura
   };
   if (rootScope && typeof rootScope === "object") {

@@ -721,6 +721,31 @@ body {
   color: var(--text-secondary);
 }
 
+.profile-bio:has(+ .profile-season-welcome:not([hidden])) {
+  margin-bottom: 8px;
+}
+
+.profile-season-welcome {
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--sakura);
+}
+
+.profile-season-welcome[hidden] {
+  display: none;
+}
+
+.profile-season-welcome-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .meta-strip {
   display: flex;
   flex-wrap: wrap;
