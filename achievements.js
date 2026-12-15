@@ -284,7 +284,6 @@
     const validIds = new Set(byId.keys());
 
     let state = null;
-    let lastSavedJson = null;
     let deferring = false;
     const toastQueue = [];
 
@@ -292,8 +291,7 @@
       return formatLocalDate(nowFn());
     }
 
-    function readRemoteState() {
-      const rawText = safeGetItem(storage, STORAGE_KEY);
+    function parseRemoteState(rawText) {
       if (!rawText) return null;
       try {
         const parsed = JSON.parse(rawText);
@@ -303,15 +301,18 @@
       }
     }
 
+    function readRemoteState() {
+      return parseRemoteState(safeGetItem(storage, STORAGE_KEY));
+    }
+
     function load() {
-      const rawText = safeGetItem(storage, STORAGE_KEY);
-      lastSavedJson = rawText || null;
       const remote = readRemoteState();
       state = remote || createEmptyState(todayStr());
     }
 
     function save() {
-      const remote = readRemoteState();
+      const rawRemote = safeGetItem(storage, STORAGE_KEY);
+      const remote = parseRemoteState(rawRemote);
       if (remote) {
         const prevEpoch = state.resetEpoch || 0;
         state = mergeStates(state, remote, { preferRemotePrefs: false });
@@ -322,9 +323,8 @@
         }
       }
       const nextJson = JSON.stringify(state);
-      if (nextJson === lastSavedJson) return false;
+      if (nextJson === rawRemote) return false;
       safeSetItem(storage, STORAGE_KEY, nextJson);
-      lastSavedJson = nextJson;
       return true;
     }
 
@@ -591,9 +591,7 @@
       state.visitedPrefectureCount = prevVisitedCount;
       toastQueue.length = 0;
       deferring = false;
-      const nextJson = JSON.stringify(state);
-      safeSetItem(storage, STORAGE_KEY, nextJson);
-      lastSavedJson = nextJson;
+      safeSetItem(storage, STORAGE_KEY, JSON.stringify(state));
     }
 
     function getProgressFor(def) {

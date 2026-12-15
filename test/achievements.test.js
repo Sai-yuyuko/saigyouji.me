@@ -552,3 +552,23 @@ test("duplicate photo_view events skip redundant localStorage writes", () => {
   }
   assert.equal(setCount, countAfterSeed);
 });
+
+
+test("cross-tab notification toggle persists after syncing remote preference change", () => {
+  const sharedStorage = ACH.createMemoryStorage();
+  const tabA = ACH.createEngine({ storage: sharedStorage, data: DATA });
+  const tabB = ACH.createEngine({ storage: sharedStorage, data: DATA });
+
+  assert.equal(tabA.getState().prefs.toasts, true);
+  assert.equal(tabB.getState().prefs.toasts, true);
+
+  // Tab B disables notifications -> Tab A syncs -> Tab A re-enables notifications
+  tabB.setToastsEnabled(false);
+  tabA.syncFromStorage();
+  assert.equal(tabA.getState().prefs.toasts, false);
+
+  tabA.setToastsEnabled(true);
+  assert.equal(tabA.getState().prefs.toasts, true);
+  const persisted = JSON.parse(sharedStorage.getItem(ACH.STORAGE_KEY));
+  assert.equal(persisted.prefs.toasts, true);
+});
