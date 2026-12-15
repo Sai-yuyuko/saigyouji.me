@@ -2503,10 +2503,16 @@ body.modal-open {
   background: var(--sakura);
 }
 
-/* Terminal Anomaly Easter Egg (Grievous Lady, 1.5s) */
+/* Terminal Anomaly Easter Egg (Grievous Lady / Fracture Ray, 1.5s) */
 .term-dialog.is-anomaly {
   border-color: rgba(192, 92, 157, 0.88);
   box-shadow: var(--shadow), 0 0 28px rgba(192, 92, 157, 0.34);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.term-dialog.is-anomaly-light {
+  border-color: rgba(142, 220, 255, 0.92);
+  box-shadow: var(--shadow), 0 0 28px rgba(142, 220, 255, 0.36);
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -2527,6 +2533,11 @@ body.modal-open {
   border: 1px solid rgba(192, 92, 157, 0.55);
   opacity: 0;
   animation: term-shard-drift 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.term-anomaly-layer.is-light .term-anomaly-shard {
+  background: linear-gradient(155deg, rgba(210, 244, 255, 0.85), rgba(142, 220, 255, 0.35));
+  border-color: rgba(142, 220, 255, 0.72);
 }
 
 .term-anomaly-shard:nth-child(1)  { left: 12%; top: 22%; animation-delay: 0.00s; }

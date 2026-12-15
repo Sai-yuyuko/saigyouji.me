@@ -134,7 +134,23 @@ function mount(chart, lang, onExit) {
     if (gain) gain.gain.setTargetAtTime(outputGain(level), ctx.currentTime, 0.01);
   }
 
+  let eternityTimer = null;
+
+  function resetAcceptArcaea() {
+    if (eternityTimer) {
+      clearTimeout(eternityTimer);
+      eternityTimer = null;
+    }
+    const btn = find("#accept-arcaea");
+    if (btn) {
+      btn.hidden = true;
+      btn.disabled = false;
+      btn.classList.remove("is-visible");
+    }
+  }
+
   function show(section, focus) {
+    if (section !== "results") resetAcceptArcaea();
     for (const el of dialog.querySelectorAll("section")) el.hidden = el.id !== section;
     dialog.dataset.stage = String(section === "stage");
     dialog.scrollTop = 0;
@@ -187,6 +203,7 @@ function mount(chart, lang, onExit) {
   }
 
   function exit() {
+    resetAcceptArcaea();
     lifetime.abort();
     stop();
     dialog.close();
@@ -220,7 +237,19 @@ function mount(chart, lang, onExit) {
     find("#total").textContent = stats.score.toLocaleString();
     find("#best").textContent = stats.maxCombo;
     for (const grade of ["Perfect", "Good", "Miss"]) find("#" + grade).textContent = stats[grade];
+    resetAcceptArcaea();
     show("results", "#retry");
+    if (stats.score === 0 && stats.Perfect === 0 && stats.Good === 0 && stats.Miss === chart.notes.length) {
+      eternityTimer = setTimeout(() => {
+        eternityTimer = null;
+        if (phase !== "results") return;
+        const btn = find("#accept-arcaea");
+        if (!btn) return;
+        btn.hidden = false;
+        requestAnimationFrame(() => btn.classList.add("is-visible"));
+      }, 3500);
+      if (eternityTimer && typeof eternityTimer.unref === "function") eternityTimer.unref();
+    }
   }
 
   function displayGrade(grade, time) {
@@ -418,6 +447,15 @@ function mount(chart, lang, onExit) {
   find("#back").onclick = () => menu();
   find("#start").onclick = find("#retry").onclick = () => begin(false);
   find("#setup").onclick = () => menu();
+  find("#accept-arcaea").onclick = () => {
+    const btn = find("#accept-arcaea");
+    if (btn) {
+      btn.disabled = true;
+      btn.classList.remove("is-visible");
+      btn.hidden = true;
+    }
+    dispatchAchievement("accept_arcaea");
+  };
   find("#pause").onclick = () => pause(false);
   find("#resume").onclick = countdown;
   document.addEventListener("visibilitychange", () => {

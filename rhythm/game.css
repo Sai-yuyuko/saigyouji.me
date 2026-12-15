@@ -77,6 +77,32 @@
   color: #fff2f4;
   text-shadow: 0 1px 3px #26213c;
 }
+.rhythm .accept-arcaea {
+  justify-self: center;
+  margin-top: -2px;
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, #e8e4f2 30%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: color-mix(in srgb, #e8e4f2 72%, var(--text-muted));
+  font: 400 12px/1.4 var(--display);
+  letter-spacing: .16em;
+  opacity: 0;
+  transition: opacity 1.2s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.rhythm .accept-arcaea.is-visible {
+  opacity: 0.68;
+}
+.rhythm .accept-arcaea:hover,
+.rhythm .accept-arcaea:focus-visible {
+  opacity: 1;
+  color: var(--text-primary);
+  border-color: color-mix(in srgb, #e8e4f2 70%, transparent);
+}
+[data-theme="light"] .rhythm .accept-arcaea {
+  color: #6f6a8a;
+  border-color: rgba(111, 106, 138, 0.35);
+}
 .rhythm .key-guide { justify-content: center; margin-top: 4px; }
 .rhythm .key-guide kbd, .rhythm .pads button {
   font: 600 20px/1.9 var(--display);

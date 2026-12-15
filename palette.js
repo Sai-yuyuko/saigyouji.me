@@ -1701,19 +1701,25 @@
     }
     if (parsed.name === "anomaly" && parsed.args.length === 0) {
       const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
-      journal?.track?.("terminal_command", { command: "anomaly" });
+      const currentTheme = ctx.theme
+        || (isBrowser && document.documentElement ? document.documentElement.getAttribute("data-theme") : "dark")
+        || "dark";
+      const isLight = currentTheme === "light";
+      journal?.track?.("terminal_command", { command: "anomaly", theme: isLight ? "light" : "dark" });
       if (isBrowser) {
         const dialog = document.querySelector(".term-dialog");
         const backdrop = dialog && dialog.parentElement;
         if (dialog) {
-          dialog.classList.add("is-anomaly");
+          const cls = isLight ? "is-anomaly-light" : "is-anomaly";
+          dialog.classList.remove("is-anomaly", "is-anomaly-light");
+          dialog.classList.add(cls);
           const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           let layer = null;
           if (!reduced && backdrop) {
             const oldLayer = backdrop.querySelector(".term-anomaly-layer");
             if (oldLayer) oldLayer.remove();
             layer = document.createElement("div");
-            layer.className = "term-anomaly-layer";
+            layer.className = `term-anomaly-layer${isLight ? " is-light" : ""}`;
             layer.setAttribute("aria-hidden", "true");
             for (let i = 0; i < 12; i += 1) {
               const shard = document.createElement("span");
@@ -1723,21 +1729,59 @@
             backdrop.insertBefore(layer, dialog);
           }
           const t = setTimeout(() => {
-            dialog.classList.remove("is-anomaly");
+            dialog.classList.remove(cls);
             if (layer && layer.parentNode) layer.remove();
           }, 1500);
           if (t && typeof t.unref === "function") t.unref();
         }
       }
       return {
+        lines: isLight
+          ? [
+            "[!] Anomaly detected.",
+            "",
+            "Side ............ Light",
+            "Memory .......... Fractured",
+            "",
+            "> Fracture Ray"
+          ]
+          : [
+            "[!] Anomaly detected.",
+            "",
+            "Side ............ Conflict",
+            "Memory .......... Fragmented",
+            "",
+            "> Grievous Lady"
+          ],
+        isError: false,
+        empty: false
+      };
+    }
+    if (parsed.name === "testify" && parsed.args.length === 0) {
+      const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
+      const hasLight = Boolean(journal && typeof journal.isUnlocked === "function" && journal.isUnlocked("fracture_ray"));
+      const hasConflict = Boolean(journal && typeof journal.isUnlocked === "function" && journal.isUnlocked("grievous_lady"));
+      journal?.track?.("terminal_command", { command: "testify" });
+      if (hasLight && hasConflict) {
+        return {
+          lines: [
+            "Light ........... FOUND",
+            "Conflict ........ FOUND",
+            "",
+            "All conditions satisfied.",
+            "",
+            "> Testify"
+          ],
+          isError: false,
+          empty: false
+        };
+      }
+      return {
         lines: [
-          "[ ERROR ] Anomaly detected.",
+          `Light ........... ${hasLight ? "FOUND" : "MISSING"}`,
+          `Conflict ........ ${hasConflict ? "FOUND" : "MISSING"}`,
           "",
-          "Memory Archive ........ CORRUPTED",
-          "Reality ............... UNSTABLE",
-          "Connection ............ LOST",
-          "",
-          "> Grievous Lady"
+          "Conditions not satisfied."
         ],
         isError: false,
         empty: false

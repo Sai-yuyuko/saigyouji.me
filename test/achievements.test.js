@@ -173,10 +173,10 @@ test("secret entries are absent before discovery, localized after unlock and hid
   assert.equal(api.getSummary().total, 20);
   api.openModal();
   modal.querySelector('[data-series="secret"]').click();
-  assert.deepEqual(Array.from(modal.querySelectorAll(".ach-card"), el => el.dataset.secret), ["xterfusion","one_good","wysi"]);
+  assert.deepEqual(Array.from(modal.querySelectorAll(".ach-card"), el => el.dataset.secret), ["xterfusion","wysi","one_good"]);
   for (const lang of ["en","zh","ja"]) {
     assert.match(api.formatTerminalSummary(lang).join(" "), /\+3/);
-    assert.match(api.formatTerminalList(lang).join(" "), /X X XXX.*1 GOOD.*727/);
+    assert.match(api.formatTerminalList(lang).join(" "), /X X XXX.*727.*1 GOOD/);
   }
   modal.querySelector("#ach-reset-btn").click();
   modal.querySelector("#ach-reset-confirm").click();
@@ -793,9 +793,9 @@ test("all main HTML pages include #journal-open footer entry and auto-localize i
   assert.equal(btn.textContent, "Traveler's Journal");
 });
 
-test("all 18 secrets (17 + UUZ) have valid trilingual copy, icons, and distinct series", () => {
+test("all 21 secrets (20 + UUZ) have valid trilingual copy, icons, and distinct series", () => {
   assert.equal(DATA.ACHIEVEMENTS.length, 20);
-  assert.equal(DATA.SECRETS.length, 18);
+  assert.equal(DATA.SECRETS.length, 21);
   const bySeries = { rhythm: 0, vrchat: 0, touhou: 0, zombies: 0, ultimate: 0 };
   for (const s of DATA.SECRETS) {
     assert.equal(s.series, "secret");
@@ -805,7 +805,7 @@ test("all 18 secrets (17 + UUZ) have valid trilingual copy, icons, and distinct 
     assert.ok(s.flavor.en && s.flavor.zh && s.flavor.ja, `Missing trilingual flavor for ${s.id}`);
     bySeries[s.secretSeries] += 1;
   }
-  assert.deepEqual(bySeries, { rhythm: 5, vrchat: 4, touhou: 4, zombies: 4, ultimate: 1 });
+  assert.deepEqual(bySeries, { rhythm: 8, vrchat: 4, touhou: 4, zombies: 4, ultimate: 1 });
 });
 
 test("all 13 new secrets and UUZ ultimate unlock only under exact conditions", () => {
@@ -961,18 +961,41 @@ test("hidden terminal commands performance and kronorium work outside help and a
   assert.ok(kronRes.lines.some((l) => l.includes("KRONORIUM")));
   assert.ok(tracked.some((t) => t.ev === "terminal_command" && t.payload.command === "kronorium"));
 
-  const anomRes = await paletteMod.execTerminalLine("anomaly", { lang: "zh", achievements: fakeAch });
-  assert.equal(anomRes.isError, false);
-  assert.ok(anomRes.lines.some((l) => l.includes("Anomaly detected")));
-  assert.ok(anomRes.lines.some((l) => l.includes("Grievous Lady")));
-  assert.ok(tracked.some((t) => t.ev === "terminal_command" && t.payload.command === "anomaly"));
+  const anomDark = await paletteMod.execTerminalLine("anomaly", { lang: "zh", theme: "dark", achievements: fakeAch });
+  assert.equal(anomDark.isError, false);
+  assert.ok(anomDark.lines.some((l) => l.includes("Conflict")));
+  assert.ok(anomDark.lines.some((l) => l.includes("> Grievous Lady")));
 
+  const anomLight = await paletteMod.execTerminalLine("anomaly", { lang: "zh", theme: "light", achievements: fakeAch });
+  assert.equal(anomLight.isError, false);
+  assert.ok(anomLight.lines.some((l) => l.includes("Light")));
+  assert.ok(anomLight.lines.some((l) => l.includes("> Fracture Ray")));
+
+  // Testify requires both Grievous Lady and Fracture Ray
   const engine = ACH.createEngine({ storage: ACH.createMemoryStorage(), data: DATA });
-  engine.track("terminal_command", { command: "anomaly" });
+  const testifyBefore = await paletteMod.execTerminalLine("testify", { lang: "en", achievements: engine });
+  assert.ok(testifyBefore.lines.some((l) => l.includes("Conditions not satisfied")));
+  assert.equal(engine.isUnlocked("testify"), false);
+
+  engine.track("terminal_command", { command: "anomaly", theme: "dark" });
   assert.equal(engine.isUnlocked("grievous_lady"), true);
+  assert.equal(engine.isUnlocked("fracture_ray"), false);
+  engine.track("terminal_command", { command: "testify" });
+  assert.equal(engine.isUnlocked("testify"), false);
+
+  engine.track("terminal_command", { command: "anomaly", theme: "light" });
+  assert.equal(engine.isUnlocked("fracture_ray"), true);
+  const testifyAfter = await paletteMod.execTerminalLine("testify", { lang: "en", achievements: engine });
+  assert.ok(testifyAfter.lines.some((l) => l.includes("> Testify")));
+  assert.equal(engine.isUnlocked("testify"), true);
+
+  // Last | Eternity unlocks on accept_arcaea
+  engine.track("accept_arcaea");
+  assert.equal(engine.isUnlocked("last_eternity"), true);
 
   // None of the hidden commands should appear in autocomplete
   assert.equal(paletteMod.completeTerminalInput("perf").candidates.length, 0);
   assert.equal(paletteMod.completeTerminalInput("kron").candidates.length, 0);
   assert.equal(paletteMod.completeTerminalInput("anom").candidates.length, 0);
+  assert.equal(paletteMod.completeTerminalInput("test").candidates.length, 0);
 });

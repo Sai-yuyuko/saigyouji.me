@@ -647,6 +647,8 @@
         deferring = false;
       } else if (eventName === "game_exit") {
         deferring = false;
+      } else if (eventName === "accept_arcaea") {
+        addUnlock("last_eternity");
       } else if (eventName === "avatar_rhythm") {
         addUnlock("xterfusion");
       } else if (eventName === "dev_unlock") {
@@ -655,7 +657,13 @@
         const cmd = String(dataObj.command || "").toLowerCase();
         addUnlock("netherworld_terminal");
         if (cmd === "727") addUnlock("wysi");
-        if (cmd === "anomaly") addUnlock("grievous_lady");
+        if (cmd === "anomaly") {
+          if (dataObj.theme === "light") addUnlock("fracture_ray");
+          else addUnlock("grievous_lady");
+        }
+        if (cmd === "testify" && isUnlocked("grievous_lady") && isUnlocked("fracture_ray")) {
+          addUnlock("testify");
+        }
         if (cmd === "performance") addUnlock("very_poor");
         if (cmd === "kronorium") addUnlock("the_kronorium");
         if (cmd === "sudo") {

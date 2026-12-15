@@ -247,6 +247,22 @@
       '<path d="M18.5 10l-4.5 2"/>',
       '<polygon points="19.5 4.5 21.5 6.5 19.5 8.5 18.2 6.5"/>',
       '<polygon points="4 16 5.5 17.5 4 19 2.8 17.5"/>'
+    ].join(""),
+    prism_crystal: [
+      '<polygon points="12 2.5 18.5 12 12 21.5 5.5 12"/>',
+      '<path d="M12 2.5v19"/>',
+      '<path d="M5.5 12h13"/>',
+      '<path d="M2.5 7.5l3 1.5M21.5 7.5l-3 1.5M2.5 16.5l3-1.5M21.5 16.5l-3-1.5"/>'
+    ].join(""),
+    dual_diamond: [
+      '<polygon points="9.5 4 15.5 12 9.5 20 3.5 12"/>',
+      '<polygon points="14.5 4 20.5 12 14.5 20 8.5 12"/>'
+    ].join(""),
+    fading_crystal: [
+      '<polygon points="10.5 4.5 15 11.5 10.5 19.5 6 11.5"/>',
+      '<polygon points="17.5 6 19.5 8.5 17.5 11 15.8 8.5"/>',
+      '<polygon points="18 14 19.5 16 18 18 16.7 16"/>',
+      '<circle cx="20.5" cy="12" r="0.8" fill="currentColor"/>'
     ].join("")
   };
 
@@ -732,6 +748,68 @@
       flavor: { en: sample, zh: sample, ja: sample }
     },
     {
+      id: "wysi", series: "secret", secretSeries: "rhythm", icon: "terminal",
+      title: { en: "727", zh: "727", ja: "727" },
+      desc: { en: "Enter 727 in the terminal.", zh: "在白玉楼终端输入 727。", ja: "白玉楼の端末で 727 と入力する。" },
+      flavor: { en: "When you see it!", zh: "一旦看见，就到处都是了。", ja: "一度見たら、もうどこにでも見える。" }
+    },
+    {
+      id: "grievous_lady", series: "secret", secretSeries: "rhythm", icon: "shattered_crystal",
+      title: { en: "Grievous Lady", zh: "Grievous Lady", ja: "Grievous Lady" },
+      desc: {
+        en: "Trigger the Conflict anomaly in the terminal under Dark mode.",
+        zh: "暗色模式下在白玉楼终端输入 anomaly。",
+        ja: "ダークモードで白玉楼ターミナルに anomaly と入力する。"
+      },
+      flavor: {
+        en: "At the end of your memories, you found her.",
+        zh: "在记忆的尽头，你遇见了她。",
+        ja: "記憶の果てで、あなたは彼女に出会った。"
+      }
+    },
+    {
+      id: "fracture_ray", series: "secret", secretSeries: "rhythm", icon: "prism_crystal",
+      title: { en: "Fracture Ray", zh: "Fracture Ray", ja: "Fracture Ray" },
+      desc: {
+        en: "Trigger the Light anomaly in the terminal under Light mode.",
+        zh: "亮色模式下在白玉楼终端输入 anomaly。",
+        ja: "ライトモードで白玉楼ターミナルに anomaly と入力する。"
+      },
+      flavor: {
+        en: "Even when shattered, the light still reaches the other shore.",
+        zh: "即使支离破碎，光依然能够抵达彼岸。",
+        ja: "砕け散っても、光はなお彼岸へと届く。"
+      }
+    },
+    {
+      id: "testify", series: "secret", secretSeries: "rhythm", icon: "dual_diamond",
+      title: { en: "Testify", zh: "Testify", ja: "Testify" },
+      desc: {
+        en: "Unlock both Grievous Lady and Fracture Ray, then enter testify in the terminal.",
+        zh: "集齐 Grievous Lady 与 Fracture Ray 后，在终端输入 testify。",
+        ja: "Grievous Lady と Fracture Ray を解除後、ターミナルで testify と入力する。"
+      },
+      flavor: {
+        en: "You witnessed the Light, and you witnessed the Conflict.",
+        zh: "你见证了光，也见证了对立。",
+        ja: "あなたは光を見届け、そして対立も見届けた。"
+      }
+    },
+    {
+      id: "last_eternity", series: "secret", secretSeries: "rhythm", icon: "fading_crystal",
+      title: { en: "Last | Eternity", zh: "Last | Eternity", ja: "Last | Eternity" },
+      desc: {
+        en: "Finish Moonlit Steps with 0 score and 71 Miss, wait on the results screen, and accept.",
+        zh: "在《Moonlit Steps》中以 0 分、71 Miss 结束，在结算页静候并接受隐藏选项。",
+        ja: "Moonlit Steps を 0 点・71 Miss で終え、リザルト画面で待って隠された選択を受け入れる。"
+      },
+      flavor: {
+        en: "This time, you chose to do nothing.",
+        zh: "这一次，你选择了什么都不做。",
+        ja: "今回、あなたは何もしないことを選んだ。"
+      }
+    },
+    {
       id: "one_good", series: "secret", secretSeries: "rhythm", icon: "music",
       title: { en: "1 GOOD", zh: "1 GOOD", ja: "1 GOOD" },
       desc: {
@@ -740,12 +818,6 @@
         ja: "Moonlit Steps を Perfect 70、Good 1 でクリア。"
       },
       flavor: { en: "So close. Just one note away.", zh: "差一点，真的就差一点。", ja: "あと一音。たった一音だけ。" }
-    },
-    {
-      id: "wysi", series: "secret", secretSeries: "rhythm", icon: "terminal",
-      title: { en: "727", zh: "727", ja: "727" },
-      desc: { en: "Enter 727 in the terminal.", zh: "在白玉楼终端输入 727。", ja: "白玉楼の端末で 727 と入力する。" },
-      flavor: { en: "When you see it!", zh: "一旦看见，就到处都是了。", ja: "一度見たら、もうどこにでも見える。" }
     },
     {
       id: "max_minus_one", series: "secret", secretSeries: "rhythm", icon: "last_note",
@@ -759,20 +831,6 @@
         en: "So close. Truly, just that one last note.",
         zh: "就差那么一点点。真的，就那么一点点。",
         ja: "あとほんの少し。本当に、あと一音だけだったのに。"
-      }
-    },
-    {
-      id: "grievous_lady", series: "secret", secretSeries: "rhythm", icon: "shattered_crystal",
-      title: { en: "Grievous Lady", zh: "Grievous Lady", ja: "Grievous Lady" },
-      desc: {
-        en: "Trigger the hidden anomaly in the terminal.",
-        zh: "在白玉楼终端输入 anomaly。",
-        ja: "白玉楼ターミナルで anomaly と入力する。"
-      },
-      flavor: {
-        en: "At the end of your memories, you found her.",
-        zh: "在记忆的尽头，你遇见了她。",
-        ja: "記憶の果てで、あなたは彼女に出会った。"
       }
     },
 
