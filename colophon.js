@@ -36,7 +36,7 @@
       privacy: [
         "Our own code sets no cookies, loads no ad or behavioral analytics scripts, and does not log visitor IP addresses, User-Agents, or browser fingerprints.",
         "Infrastructure Note: Static hosting (GitHub Pages, which also serves all self-hosted fonts with zero third-party font requests) and the edge API (Cloudflare Workers) necessarily receive standard HTTP request metadata (including IP addresses) under their respective privacy policies.",
-        "The homepage status pill shows only the site owner’s activity (manual presets, Steam, ListenBrainz). Your language, theme, sakura effects, Developer Mode and rhythm game settings stay in your browser’s localStorage. The game saves your best score and longest combo there too.",
+        "The homepage status pill shows only the site owner’s activity (manual presets, Steam, ListenBrainz). Your language, theme, sakura effects, Developer Mode and rhythm game settings stay in your browser’s localStorage. The game saves your best score and longest combo there too. Traveler’s Journal achievements (saigyouji-achievements-v1) are also stored solely in localStorage and can be cleared anytime from inside the Journal.",
         "Aggregate Counter: The background visit counter stores only a single anonymous integer in Cloudflare KV, with session-level deduplication.",
         "Optional AI Assistant (Developer Mode): Instant preset FAQ chips run 100% locally in your browser and send zero data to any server. Free-text AI questions are sent via saigyouji-api to the Google Gemini API Free Tier (which Google may use to improve products under its free-tier terms). Visual verification is self-hosted by the site owner on a separate Render instance (awmc-verify-deploy.onrender.com, powered by MIT-licensed AWMC-TEAM/awmc-verify), and your 10-minute / 5-question session token is kept strictly in browser sessionStorage (cleared when the tab closes). Questions are not stored by this site — please avoid entering personal information."
       ]
@@ -72,7 +72,7 @@
       privacy: [
         "本站自身代码不设置 Cookie，不接入任何广告或第三方行为统计脚本，也不记录访客的 IP 地址、User-Agent 或设备指纹。",
         "托管说明：全站字体均由本站自托管，不向 Google Fonts 等第三方字体服务发起请求；静态托管（GitHub Pages）与边缘接口（Cloudflare Workers）在响应请求时会按各自基础设施政策处理标准 HTTP 请求信息（包括 IP 地址）。",
-        "首页状态胶囊仅展示站长本人的公开状态（预设、Steam、ListenBrainz），不收集访客信息。语言、明暗主题、樱花特效、开发者模式和音游设置，以及音游最高分与最大连击，仅保存在你浏览器的 localStorage 中。",
+        "首页状态胶囊仅展示站长本人的公开状态（预设、Steam、ListenBrainz），不收集访客信息。语言、明暗主题、樱花特效、开发者模式和音游设置，以及音游最高分与最大连击，仅保存在你浏览器的 localStorage 中。白玉楼旅人手帐的成就进度（saigyouji-achievements-v1）同样仅保存在本地浏览器中，可随时在手帐弹窗内清除。",
         "聚合计数：后台访问计数仅在 Cloudflare KV 中保存一个匿名整数，并按浏览器会话去重。",
         "可选 AI 小助手（开发者模式）：预设问题按钮 100% 在本地浏览器运行，不向任何服务器发送数据；自由提问内容会经由 saigyouji-api 发送至 Google Gemini API 免费层（按 Google 免费层条款可能用于产品改进）。视觉验证由站长自托管在独立的 Render 实例（awmc-verify-deploy.onrender.com，基于 MIT 协议的 AWMC-TEAM/awmc-verify），10 分钟 / 5 题的短期会话令牌仅存于浏览器 sessionStorage（关闭标签页即销毁）。本站不保存提问记录，请勿输入个人隐私信息。"
       ]
@@ -108,7 +108,7 @@
       privacy: [
         "本サイト自身のコードでは Cookie を設定せず、広告・行動解析トラッカーを使用せず、訪問者の IP アドレスやフィンガープリントを記録しません。",
         "ホスティングについて：フォントはすべて自サイトから配信しており、Google Fonts などの外部フォントサービスへの通信は発生しません。静的配信（GitHub Pages）およびエッジ API（Cloudflare Workers）では、各基盤のポリシーに従い通常の HTTP リクエスト情報（IP アドレス等）が処理されます。",
-        "トップのステータス欄は管理人本人の状態のみを表示し、訪問者の情報は保存しません。言語・テーマ・桜吹雪・開発者モードの設定と、音楽ゲームの設定・ハイスコア・最大コンボはお使いのブラウザの localStorage にのみ保存されます。",
+        "トップのステータス欄は管理人本人の状態のみを表示し、訪問者の情報は保存しません。言語・テーマ・桜吹雪・開発者モードの設定と、音楽ゲームの設定・ハイスコア・最大コンボはお使いのブラウザの localStorage にのみ保存されます。白玉楼の旅人手帳の実績記録（saigyouji-achievements-v1）も同様にローカル保存のみで、手帳内からいつでも消去できます。",
         "訪問カウンター：Cloudflare KV には匿名の合計整数のみを保存し、セッション単位で重複カウントを防いでいます。",
         "実験的 AI アシスタント（開発者モード）：定型 FAQ ボタンはブラウザ内で完結し外部送信は一切行いません。自由質問のみ saigyouji-api 経由で Google Gemini API 無料枠へ送信されます（Google の無料枠規約により品質向上に利用される場合があります）。視覚認証は管理人が Render 上で独自運用するインスタンス（awmc-verify-deploy.onrender.com、AWMC-TEAM/awmc-verify）で動作し、10分・5回分のセッショントークンはブラウザの sessionStorage のみに保持されます。個人情報は入力しないでください。"
       ]
@@ -128,6 +128,7 @@
       root.setAttribute("data-theme", next);
       localStorage.setItem("saigyouji-theme", next);
       renderSeasonSwatches();
+      window.SaigyoujiAchievements?.track("theme_change", { theme: next });
     });
   }
 
@@ -360,6 +361,7 @@
       currentLang = next;
       localStorage.setItem("saigyouji-lang", currentLang);
       render();
+      window.SaigyoujiAchievements?.track("lang_change", { lang: currentLang });
     });
   });
 

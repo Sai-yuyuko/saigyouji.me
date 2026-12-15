@@ -97,6 +97,25 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v1.17",
+      date: "2026.12.15",
+      type: "new",
+      items: {
+        en: [
+          "Introduced the Hakugyokurou Traveler’s Journal: 20 local-only commemorative achievements across 5 series (First Encounter, Wanderlust, Resonance, Hidden Realm, Four Seasons) with linear SVG icons, 4 rarities, orthogonal hidden flags, poetic flavor lines, and silent retroactive backfill for existing Moonlit Steps records.",
+          "Added a 2-column glassmorphism Journal modal with series tabs, 3px progress bars, non-intrusive top-layer unlock toasts (deferred during rhythm gameplay), multi-tab localStorage sync, and entry points in the homepage footer, Ctrl+K palette, and terminal (`achievements [list|open]`)."
+        ],
+        zh: [
+          "上线「白玉楼旅人手帐」：包含初遇、行脚、音律、秘境、四季 5 个系列共 20 项本地纪念成就，配备自制线性 SVG 图标、4 档稀有度与独立隐藏属性、专属诗意文案，并支持静默追溯补发已有的 Moonlit Steps 音游记录。",
+          "新增两栏毛玻璃手帐弹窗（支持系列筛选、卡片细进度条、多标签页进度同步与二次确认清除）、不抢焦点的顶层队列解锁通知（音游游玩期间自动延后），并在首页页脚、Ctrl+K 命令面板与终端（`achievements [list|open]`）提供入口。"
+        ],
+        ja: [
+          "「白玉楼の旅人手帳」を公開：初めまして・全国行脚・音律・秘境・四季の 5 シリーズ計 20 個のローカル記念実績を搭載し、線形 SVG アイコン・4 段階レアリティ・独立した隠しフラグ・詩的フレーバー文、および既存の Moonlit Steps 記録のサイレント遡及付与に対応。",
+          "シリーズ別タブや 3px 進捗バーを備えた 2 カラムのすりガラス手帳モーダル、音ゲー中は自動遅延するトップレイヤー通知キュー、マルチタブ同期、フッター・Ctrl+K パレット・ターミナル（`achievements [list|open]`）からの導線を追加。"
+        ]
+      }
+    },
+    {
       version: "v1.16.1",
       date: "2026.12.15",
       type: "improve",
@@ -598,6 +617,7 @@ window.SITE_CONFIG = {
       galleryTitle: "VRChat Gallery",
       galleryPlaceholder: "Add a VRChat snapshot",
       changelogBtn: "Changelog",
+      journalBtn: "Traveler's Journal",
       colophonBtn: "Colophon",
       quickNavBtn: "Quick nav",
       viewsUnit: "visits",
@@ -709,6 +729,7 @@ window.SITE_CONFIG = {
       galleryTitle: "白玉楼相册",
       galleryPlaceholder: "等待放入 VRC 截图",
       changelogBtn: "更新日志",
+      journalBtn: "旅人手帐",
       colophonBtn: "关于本站",
       quickNavBtn: "快速跳转",
       viewsUnit: "次造访",
@@ -820,6 +841,7 @@ window.SITE_CONFIG = {
       galleryTitle: "VRChat アルバム",
       galleryPlaceholder: "VRC スクショを追加予定",
       changelogBtn: "更新履歴",
+      journalBtn: "旅人手帳",
       colophonBtn: "サイトについて",
       quickNavBtn: "クイック移動",
       viewsUnit: "回の訪問",

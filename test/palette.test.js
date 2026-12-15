@@ -116,7 +116,7 @@ test("terminal entry stays hidden in command palette until developer mode is unl
 
 test("every terminal command defines name, trilingual help, and run handler", () => {
   const visible = TERMINAL_COMMANDS.filter((c) => !c.hidden);
-  const expectedVisible = ["help", "whoami", "ls", "status", "version", "cat", "ping", "sakura", "theme", "season", "lang", "play", "clear", "exit", "neofetch"];
+  const expectedVisible = ["help", "whoami", "ls", "status", "version", "cat", "ping", "sakura", "theme", "season", "lang", "play", "clear", "exit", "neofetch", "achievements"];
   assert.deepEqual(visible.map((c) => c.name), expectedVisible);
   assert.ok(TERMINAL_COMMANDS.some((c) => c.name === "sudo" && c.hidden === true));
   assert.ok(TERMINAL_COMMANDS.some((c) => c.name === "neofetch" && !c.hidden));
@@ -261,6 +261,9 @@ test("completeTerminalInput supports command and argument completion", () => {
   assert.equal(completeTerminalInput("cat n").value, "cat now");
   assert.equal(completeTerminalInput("theme d").value, "theme dark");
   assert.equal(completeTerminalInput("lang j").value, "lang ja");
+  assert.equal(completeTerminalInput("achiev").value, "achievements ");
+  assert.equal(completeTerminalInput("achievements l").value, "achievements list");
+  assert.equal(completeTerminalInput("achievements o").value, "achievements open");
   assert.deepEqual(completeTerminalInput("zzz").candidates, []);
 });
 

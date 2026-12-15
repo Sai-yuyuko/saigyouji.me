@@ -220,8 +220,12 @@
   function setDevUnlocked(flag) {
     if (!isBrowser) return;
     try {
-      if (flag) localStorage.setItem(DEV_STORAGE_KEY, "1");
-      else localStorage.removeItem(DEV_STORAGE_KEY);
+      if (flag) {
+        localStorage.setItem(DEV_STORAGE_KEY, "1");
+        window.SaigyoujiAchievements?.track("dev_unlock");
+      } else {
+        localStorage.removeItem(DEV_STORAGE_KEY);
+      }
     } catch {}
   }
 
@@ -346,6 +350,7 @@
     if (btn) btn.click();
     else {
       try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch {}
+      window.SaigyoujiAchievements?.track("lang_change", { lang });
       window.location.reload();
     }
   }
@@ -423,6 +428,7 @@
           const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
           root.setAttribute("data-theme", next);
           try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch {}
+          window.SaigyoujiAchievements?.track("theme_change", { theme: next });
         }
       }
     },
@@ -547,6 +553,20 @@
         else window.location.href = `${navBase()}index.html#changelog`;
       }
     },
+    {
+      id: "open-journal",
+      devOnly: false,
+      title: { en: "Open Traveler's Journal", zh: "打开白玉楼旅人手帐", ja: "白玉楼の旅人手帳を開く" },
+      keywords: ["journal", "achievements", "badges", "旅人手帐", "成就", "実績", "手帳"],
+      run: () => {
+        if (window.SaigyoujiAchievements && typeof window.SaigyoujiAchievements.openModal === "function") {
+          window.SaigyoujiAchievements.openModal();
+        } else {
+          const btn = document.getElementById("journal-open");
+          if (btn) btn.click();
+        }
+      }
+    },
     // --- Hidden Developer Mode / Easter Egg Commands (strictly read-only) ---
     {
       id: "dev-ask-assistant",
@@ -569,6 +589,7 @@
       keywords: ["sakura", "storm", "petals", "easter", "樱花", "暴风雨", "彩蛋", "桜吹雪"],
       run: () => {
         const copy = UI_COPY[getLang()] || UI_COPY.en;
+        window.SaigyoujiAchievements?.track("sakura_storm");
         const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (reduced) {
           notify(copy.stormReduced);
@@ -982,6 +1003,9 @@
   }
 
   function triggerSakuraFromTerminal(ctx) {
+    if (isBrowser) {
+      window.SaigyoujiAchievements?.track("sakura_storm");
+    }
     const reduced = (ctx && typeof ctx.reducedMotion === "boolean")
       ? ctx.reducedMotion
       : Boolean(isBrowser && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -1551,6 +1575,40 @@
           }
         };
       }
+    },
+    {
+      name: "achievements",
+      aliases: ["ach", "journal"],
+      help: {
+        en: "Traveler's Journal [list|open]",
+        zh: "白玉楼旅人手帐 [list|open]",
+        ja: "白玉楼の旅人手帳 [list|open]"
+      },
+      run: (args, ctx) => {
+        const lang = (ctx && ctx.lang) || getLang();
+        const sub = (args && args[0] ? String(args[0]).toLowerCase() : "");
+        const api = (ctx && ctx.achievements) || (isBrowser ? window.SaigyoujiAchievements : null);
+        if (sub === "open") {
+          if (ctx && typeof ctx.close === "function") ctx.close();
+          if (api && typeof api.openModal === "function") api.openModal();
+          return lang === "zh"
+            ? ["已打开白玉楼旅人手帐。"]
+            : lang === "ja"
+              ? ["白玉楼の旅人手帳を開きました。"]
+              : ["Opened Traveler's Journal."];
+        }
+        if (!api) {
+          return lang === "zh"
+            ? ["旅人手帐模块尚未加载。"]
+            : lang === "ja"
+              ? ["旅人手帳モジュールが読み込まれていません。"]
+              : ["Traveler's Journal module is unavailable."];
+        }
+        if (sub === "list") {
+          return api.formatTerminalList(lang);
+        }
+        return api.formatTerminalSummary(lang);
+      }
     }
   ];
 
@@ -1623,6 +1681,10 @@
       return { lines: [msg], isError: true, empty: false };
     }
     const result = await cmd.run(parsed.args, { ...ctx, lang });
+    const isErr = Boolean(result && !Array.isArray(result) && typeof result === "object" && result.isError);
+    if (!isErr && isBrowser && window.SaigyoujiAchievements) {
+      window.SaigyoujiAchievements.track("terminal_command", { command: cmd.name });
+    }
     if (result && !Array.isArray(result) && typeof result === "object") {
       const lines = Array.isArray(result.lines) ? result.lines.map(String) : [];
       return {
@@ -1652,7 +1714,7 @@
       const matches = visibleNames.filter((n) => n.startsWith(prefix));
       if (matches.length === 0) return { value: raw, candidates: [] };
       if (matches.length === 1) {
-        const needsArg = ["ls", "cat", "theme", "season", "lang"].includes(matches[0]);
+        const needsArg = ["ls", "cat", "theme", "season", "lang", "achievements"].includes(matches[0]);
         return { value: `${matches[0]}${needsArg ? " " : ""}`, candidates: matches };
       }
       let common = matches[0];
@@ -1671,7 +1733,8 @@
       cat: ["now", "blog"],
       theme: ["dark", "light", "toggle"],
       season: ["auto", "spring", "summer", "autumn", "winter"],
-      lang: ["en", "zh", "ja"]
+      lang: ["en", "zh", "ja"],
+      achievements: ["list", "open"]
     };
     if (argTargets[cmdKey]) {
       const matches = argTargets[cmdKey].filter((t) => t.startsWith(argPrefix));

@@ -191,6 +191,7 @@
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       localStorage.setItem("saigyouji-theme", next);
+      window.SaigyoujiAchievements?.track("theme_change", { theme: next });
     });
   }
 
@@ -461,6 +462,7 @@
       currentLang = next;
       localStorage.setItem("saigyouji-lang", currentLang);
       applyLang();
+      window.SaigyoujiAchievements?.track("lang_change", { lang: currentLang });
     });
   });
 

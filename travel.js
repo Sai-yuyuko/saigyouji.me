@@ -244,6 +244,9 @@
     if (wasHidden && lightboxClose) {
       requestAnimationFrame(() => lightboxClose.focus());
     }
+    window.SaigyoujiAchievements?.track("photo_view", {
+      id: `${lbCode}:${photo.src || lbIndex}`
+    });
   }
 
   function getRegionSummaryForCode(code) {
@@ -264,17 +267,25 @@
       showToast(loc.randomAllCleared || "All 47 prefectures cleared!");
       return;
     }
-    renderDetail(nextCode);
+    window.SaigyoujiAchievements?.track("random_prefecture");
+    renderDetail(nextCode, { track: true });
     if (mapStage && typeof mapStage.scrollIntoView === "function") {
       const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       mapStage.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
     }
   }
-  function renderDetail(code) {
+  function renderDetail(code, { track = false } = {}) {
     selectedCode = code;
     const loc = getLoc();
     const record = visited[code];
     const isVisited = Boolean(record);
+    if (track) {
+      window.SaigyoujiAchievements?.track("prefecture_view", {
+        code,
+        visited: isVisited,
+        totalVisited: visitedCodes.length
+      });
+    }
     const wishRecord = !isVisited ? wishlist[code] : null;
     const isWishlist = Boolean(wishRecord);
 
@@ -440,7 +451,7 @@
       btn.dataset.code = String(code);
       btn.textContent = getPrefName(code);
       if (code === selectedCode) btn.classList.add("is-selected");
-      btn.addEventListener("click", () => renderDetail(code));
+      btn.addEventListener("click", () => renderDetail(code, { track: true }));
       row.appendChild(btn);
     });
   }
@@ -495,7 +506,7 @@
     if (visited[code]) g.classList.add("is-visited");
     else if (wishlist[code]) g.classList.add("is-wishlist");
 
-    g.addEventListener("click", () => renderDetail(code));
+    g.addEventListener("click", () => renderDetail(code, { track: true }));
 
     g.addEventListener("pointerenter", () => {
       if (!tooltip) return;
@@ -535,6 +546,7 @@
       currentLang = next;
       localStorage.setItem("saigyouji-lang", currentLang);
       renderPage();
+      window.SaigyoujiAchievements?.track("lang_change", { lang: currentLang });
     });
   });
 
@@ -751,6 +763,7 @@
       root.setAttribute("data-theme", next);
       localStorage.setItem("saigyouji-theme", next);
       showToast(next === "dark" ? "Dark" : "Light");
+      window.SaigyoujiAchievements?.track("theme_change", { theme: next });
     });
   }
 

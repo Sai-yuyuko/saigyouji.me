@@ -353,6 +353,7 @@
       currentLang = next;
       localStorage.setItem("saigyouji-lang", currentLang);
       render();
+      window.SaigyoujiAchievements?.track("lang_change", { lang: currentLang });
     });
   });
 
@@ -368,6 +369,7 @@
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       localStorage.setItem("saigyouji-theme", next);
+      window.SaigyoujiAchievements?.track("theme_change", { theme: next });
     });
   }
 

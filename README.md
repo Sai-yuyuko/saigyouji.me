@@ -18,11 +18,12 @@
 
 ## Features
 
+- **Traveler's Journal** — 20 local-only commemorative achievements across 5 series (with silent retroactive backfill for Moonlit Steps records), accessible from the homepage footer, `Ctrl+K`, or `achievements [list|open]` in the terminal.
 - **Command palette** — Press `Ctrl+K` or `/` to jump between pages.
 - **Site assistant** — Preset answers run locally in the browser. After verification, visitors can also ask Gemini a question in their own words.
 - **Live status** — The homepage shows a manual update, the game I’m playing on Steam, or the track I’m listening to via ListenBrainz.
 - **Share cards** — Turn the Angya map and travel progress into a square or landscape PNG to download or share.
-- **Languages and themes** — Switch between English, Chinese, and Japanese, and choose Midnight Sakura or Spring Sakura.
+- **Languages and themes** — Switch between English, Chinese, and Japanese, and pair the Four Seasons of Hakugyokurou (Spring, Summer, Autumn, Winter) independently with Dark and Light modes.
 
 ## Architecture
 
@@ -50,6 +51,7 @@ GitHub Actions runs [unit tests](.github/workflows/test.yml) on every push and p
 | To update | Edit |
 | --- | --- |
 | Profile, links, music, quotes, and changelog | [`config.js`](config.js) |
+| Traveler's Journal achievements & copy | [`achievements-data.js`](achievements-data.js) |
 | Works showcase | [`projects-data.js`](projects-data.js) |
 | Rhythm game timeline | [`arcade-data.js`](arcade-data.js) |
 | Travel map, notes, and albums | [`travel-data.js`](travel-data.js) — run [`scripts/sync-angya-photos.py`](scripts/sync-angya-photos.py) to strip EXIF/GPS metadata, export WebP pairs, upload to R2, and append entries |

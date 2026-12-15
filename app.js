@@ -369,6 +369,12 @@
     setText("quote-refresh", loc.shuffleBtn);
     setText("gallery-title", loc.galleryTitle);
     setText("changelog-open", loc.changelogBtn || "Changelog");
+    const journalOpenBtn = document.getElementById("journal-open");
+    if (journalOpenBtn) {
+      const dot = journalOpenBtn.querySelector(".journal-unread-dot");
+      journalOpenBtn.textContent = loc.journalBtn || "Traveler's Journal";
+      if (dot) journalOpenBtn.appendChild(dot);
+    }
     setText("colophon-link", loc.colophonBtn || "Colophon");
     setText("cmd-trigger-label", loc.quickNavBtn || "Quick nav");
     setText("changelog-title", loc.changelogTitle || "Site Updates");
@@ -496,6 +502,7 @@
       localStorage.setItem("saigyouji-lang", currentLang);
       renderLocalizedContent();
       showToast((getLocale().ui || {}).langSwitched);
+      window.SaigyoujiAchievements?.track("lang_change", { lang: currentLang });
     });
   });
 
@@ -791,6 +798,7 @@
       el.play().then(() => {
         setBgmVisual(true);
         showToast((getLocale().ui || {}).bgmPlay);
+        window.SaigyoujiAchievements?.track("bgm_play");
       }).catch(() => {
         showToast("Audio playback blocked by browser");
       });
@@ -815,6 +823,7 @@
 
       setBgmVisual(true);
       showToast((getLocale().ui || {}).bgmPlay);
+      window.SaigyoujiAchievements?.track("bgm_play");
     }
   }
 
@@ -856,6 +865,7 @@
       localStorage.setItem("saigyouji-theme", next);
       const ui = getLocale().ui || {};
       showToast(next === "dark" ? ui.themeDark : ui.themeLight);
+      window.SaigyoujiAchievements?.track("theme_change", { theme: next });
     });
   }
 

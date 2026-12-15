@@ -180,11 +180,18 @@ function mount(chart, lang, onExit) {
     autoResume = false;
   }
 
+  function dispatchAchievement(event, payload = {}) {
+    window.dispatchEvent(new CustomEvent("saigyouji:achievement", {
+      detail: { event, payload }
+    }));
+  }
+
   function exit() {
     lifetime.abort();
     stop();
     dialog.close();
     dialog.remove();
+    dispatchAchievement("game_exit");
     if (bgm && !bgm.classList.contains("is-playing")) bgm.click();
     onExit();
   }
@@ -202,6 +209,12 @@ function mount(chart, lang, onExit) {
     const { stats } = run;
     record = bestRecord(record, stats);
     saveLocal(recordKey, record);
+    dispatchAchievement("game_complete", {
+      perfect: stats.Perfect,
+      good: stats.Good,
+      miss: stats.Miss,
+      total: chart.notes.length
+    });
     find("#total").textContent = stats.score.toLocaleString();
     find("#best").textContent = stats.maxCombo;
     for (const grade of ["Perfect", "Good", "Miss"]) find("#" + grade).textContent = stats[grade];
@@ -287,6 +300,7 @@ function mount(chart, lang, onExit) {
       find(".pads").inert = false;
       show("stage", calibrate ? "#listen" : "#pause");
       phase = "active";
+      if (!calibrate) dispatchAchievement("game_start");
       if (document.hidden) pause(true);
       else tick();
     } catch {
