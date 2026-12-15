@@ -16,7 +16,7 @@
       arch: [
         'Frontend: Zero-build static HTML, CSS, and vanilla JavaScript hosted on GitHub Pages (<a href="https://github.com/Sai-yuyuko/saigyouji.me" target="_blank" rel="noopener noreferrer">saigyouji.me</a>).',
         'Backend API: Serverless Cloudflare Workers + KV (<a href="https://github.com/Sai-yuyuko/saigyouji-api" target="_blank" rel="noopener noreferrer">saigyouji-api</a>) powering live status (authenticated mobile presets, Steam in-game, ListenBrainz now-playing), GitHub Release sync, and anonymous aggregate views.',
-        'Automation: GitHub Actions runs zero-dependency Node unit tests, Cloudflare deploys with post-deploy smoke checks, and weekly automated broken-link scans via lychee.'
+        'Automation: GitHub Actions runs automated tests using Node.js’s built-in test runner and happy-dom for DOM integration tests, Cloudflare deploys with post-deploy smoke checks, and weekly automated broken-link scans via lychee.'
       ],
       designTitle: "Palette & Typography",
       design: [
@@ -52,7 +52,7 @@
       arch: [
         '前端：纯静态零构建的原生 HTML / CSS / JavaScript，托管于 GitHub Pages（<a href="https://github.com/Sai-yuyuko/saigyouji.me" target="_blank" rel="noopener noreferrer">saigyouji.me</a>）。',
         '后端 API：基于 Cloudflare Workers + KV 的 Serverless 服务（<a href="https://github.com/Sai-yuyuko/saigyouji-api" target="_blank" rel="noopener noreferrer">saigyouji-api</a>），负责实时状态（手机密钥预设 / Steam 游戏中 / ListenBrainz 正在听）、GitHub Release 自动同步与匿名访问计数。',
-        '工程自动化：通过 GitHub Actions 完成零依赖 Node 单元测试、Cloudflare 自动部署与上线冒烟检查，以及每周定时全站失效外链巡检（lychee）。'
+        '工程自动化：通过 GitHub Actions 使用 Node.js 内置测试框架与 happy-dom 进行单元测试及 DOM 集成测试，并完成 Cloudflare 自动部署与上线冒烟检查，以及每周定时全站失效外链巡检（lychee）。'
       ],
       designTitle: "配色与字体",
       design: [
@@ -88,7 +88,7 @@
       arch: [
         'フロントエンド：ゼロビルドの純粋な HTML / CSS / JavaScript で構築し、GitHub Pages で配信（<a href="https://github.com/Sai-yuyuko/saigyouji.me" target="_blank" rel="noopener noreferrer">saigyouji.me</a>）。',
         'バックエンド API：Cloudflare Workers + KV（<a href="https://github.com/Sai-yuyuko/saigyouji-api" target="_blank" rel="noopener noreferrer">saigyouji-api</a>）により、リアルタイムステータス（手動プリセット／Steam／ListenBrainz）、GitHub Release 自動同期、匿名カウンターを稼働。',
-        '自動化：GitHub Actions によるユニットテスト、Cloudflare 自動デプロイ＆スモークテスト、週次リンク切れ巡回（lychee）を運用。'
+        '自動化：GitHub Actions で Node.js 標準テストランナーと happy-dom によるユニット・DOM 統合テスト、Cloudflare 自動デプロイ＆スモークテスト、週次リンク切れ巡回（lychee）を運用。'
       ],
       designTitle: "配色とタイポグラフィ",
       design: [
