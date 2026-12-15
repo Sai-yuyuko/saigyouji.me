@@ -45,7 +45,7 @@ window.PROJECTS_DATA = {
       categories: ["web"],
       stack: ["TypeScript", "React", "Vite", "WebAssembly", "SQLite"],
       repoUrl: "https://github.com/Sai-yuyuko/ArcSF",
-      preview: "./assets/arcsf-preview.jpg",
+      preview: "./assets/arcsf-preview.webp",
       extraLink: {
         url: "https://sai-yuyuko.github.io/ArcSF/",
         label: { en: "Open Live Tool ↗", zh: "在线使用 ↗", ja: "オンラインで使う ↗" }

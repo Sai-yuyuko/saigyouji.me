@@ -6,7 +6,7 @@
 window.SITE_CONFIG = {
   brandText: "saigyouji.me",
   email: "uuz@saigyouji.me",
-  avatar: "./assets/avatar.jpg",
+  avatar: "./assets/avatar.webp",
   defaultLang: "en",             // Fallback if visitor browser language is not zh/ja
   showGallery: false,            // Set to true when you want to display VRChat snapshots
 
@@ -31,8 +31,8 @@ window.SITE_CONFIG = {
   // Leave audioUrl empty to use the built-in soft Hakugyokurou music-box synth,
   // or drop an MP3 into assets/ and set audioUrl: "./assets/bgm.mp3"
   bgm: {
-    audioUrl: "./assets/bgm.mp3",
-    cover: "./assets/bgm-cover.jpg"
+    audioUrl: "./assets/bgm.m4a",
+    cover: "./assets/bgm-cover.webp"
   },
 
   // Shared social links (descriptions are localized inside i18n.linksDesc)

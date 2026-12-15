@@ -156,15 +156,24 @@ def collect_serif_chars() -> list[str]:
 
 
 def build_inter() -> None:
-    """Download Inter Variable TTF + OFL and build Latin-subsetted WOFF2."""
+    """Download Inter Variable TTF + OFL, pin opsz=14, and build Latin-subsetted WOFF2."""
     inter_ttf = download_file(INTER_TTF_URL, CACHE_DIR / "Inter[opsz,wght].ttf")
     download_file(INTER_OFL_URL, LICENSES_DIR / "Inter-OFL.txt")
+    inter_wght_ttf = CACHE_DIR / "Inter-wght.ttf"
+    if not inter_wght_ttf.exists() or inter_wght_ttf.stat().st_size == 0:
+        print("[instantiate] Inter opsz=14 ...")
+        tt = TTFont(inter_ttf)
+        instantiated = instantiateVariableFont(tt, {"opsz": 14})
+        instantiated.save(inter_wght_ttf)
+        print(f"[saved] {inter_wght_ttf.name} ({inter_wght_ttf.stat().st_size:,} bytes)")
+    else:
+        print(f"[cache] {inter_wght_ttf.name} ({inter_wght_ttf.stat().st_size:,} bytes)")
     out_woff2 = FONTS_DIR / "Inter-Variable.woff2"
     run_pyftsubset([
-        str(inter_ttf),
+        str(inter_wght_ttf),
         f"--unicodes={INTER_UNICODES}",
         "--flavor=woff2",
-        "--layout-features=*",
+        "--layout-features=kern,liga,calt,tnum",
         f"--output-file={out_woff2}",
     ])
     print(f"[built] {out_woff2.relative_to(ROOT)} ({out_woff2.stat().st_size:,} bytes)")

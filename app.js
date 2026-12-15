@@ -644,10 +644,16 @@
   let masterGain = null;
   let noteStep = 0;
 
-  if (bgmCfg.audioUrl) {
-    audioEl = new Audio(encodeURI(bgmCfg.audioUrl));
+  if (!bgmCfg.audioUrl && bgmProgressRow) {
+    bgmProgressRow.hidden = true;
+  }
+
+  function ensureAudioEl() {
+    if (audioEl || !bgmCfg.audioUrl) return audioEl;
+    audioEl = new Audio();
     audioEl.loop = true;
-    audioEl.preload = "metadata";
+    audioEl.preload = "none";
+    audioEl.src = encodeURI(bgmCfg.audioUrl);
     audioEl.addEventListener("loadedmetadata", () => {
       if (bgmDuration) bgmDuration.textContent = formatTime(audioEl.duration);
     });
@@ -656,8 +662,7 @@
       if (bgmCurrent) bgmCurrent.textContent = formatTime(audioEl.currentTime);
       if (bgmSeek) bgmSeek.value = String((audioEl.currentTime / audioEl.duration) * 100);
     });
-  } else if (bgmProgressRow) {
-    bgmProgressRow.hidden = true;
+    return audioEl;
   }
 
   if (bgmSeek) {
@@ -723,9 +728,11 @@
 
   function startBgm() {
     const vol = bgmVolume ? parseFloat(bgmVolume.value) : 0.45;
-    if (bgmCfg.audioUrl && audioEl) {
-      audioEl.volume = vol;
-      audioEl.play().then(() => {
+    if (bgmCfg.audioUrl) {
+      const el = ensureAudioEl();
+      if (!el) return;
+      el.volume = vol;
+      el.play().then(() => {
         setBgmVisual(true);
         showToast((getLocale().ui || {}).bgmPlay);
       }).catch(() => {

@@ -52,7 +52,7 @@ window.ARCADE_DATA = {
         { name: "Eternal", color: "#818cf8" }
       ],
       rank: "#193",
-      rankFrame: "./assets/arcaea-rank-frame.png",
+      rankFrame: "./assets/arcaea-rank-frame.webp",
       rankLabel: { en: "PEAK WORLD RANK", zh: "历史最高排名", ja: "自己ベスト順位" },
       badges: [],
       servers: [

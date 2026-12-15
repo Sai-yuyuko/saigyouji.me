@@ -33,6 +33,9 @@
   <meta name="twitter:image:alt" content="Saigyouji UUZ personal website preview card with midnight sakura theme and avatar" />
 
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=10" />
+  <link rel="preload" href="./assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/Exo-Light.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/GeosansLight.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./styles.css?v=67" />
 </head>
 <body>
@@ -84,7 +87,7 @@
     <section class="card hero-card" aria-label="Profile">
       <div class="hero-top">
         <div class="avatar-wrap">
-          <img id="profile-avatar" src="./assets/avatar.jpg" alt="Saigyouji UUZ Avatar" class="avatar" />
+          <img id="profile-avatar" src="./assets/avatar.webp" alt="Saigyouji UUZ Avatar" class="avatar" fetchpriority="high" decoding="async" />
           <span class="avatar-ring" aria-hidden="true"></span>
         </div>
 
@@ -143,7 +146,7 @@
         <div class="bgm-top">
           <div class="bgm-left">
             <div id="bgm-disc" class="bgm-disc" aria-hidden="true">
-              <img id="bgm-cover" src="./assets/bgm-cover.jpg" alt="" />
+              <img id="bgm-cover" src="./assets/bgm-cover.webp" alt="" />
               <span class="bgm-disc-hole"></span>
             </div>
             <div class="bgm-info">
@@ -248,8 +251,8 @@
     <p id="lightbox-caption" class="lightbox-caption"></p>
   </div>
 
-  <script src="./config.js?v=61"></script>
-  <script src="./app.js?v=60"></script>
-  <script src="./palette.js?v=70"></script>
+  <script src="./config.js?v=62" defer></script>
+  <script src="./app.js?v=61" defer></script>
+  <script src="./palette.js?v=72" defer></script>
 </body>
 </html>
