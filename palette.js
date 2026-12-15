@@ -557,9 +557,9 @@
       id: "works",
       question: { en: "What projects have you built?", zh: "你做过哪些项目？", ja: "どんな制作物がありますか？" },
       answer: {
-        en: "8 featured works across VRChat tools, computer vision, AI, and Web: vrchat-whisper-osc (offline Faster-Whisper OSC captions), ArcSF (TypeScript/Wasm Arcaea score tracker), cv-screen-trigger, VRChatCaptureTranslator, gemini-adk-labs, angya-photo-sync (privacy-first EXIF-stripping & R2 photo CLI), web-rhythm-sync (Web Audio sync & calibration note), and the saigyouji.me ecosystem.",
-        zh: "共收录 8 组代表作品，涵盖 VRChat 工具、计算机视觉、AI 与 Web：vrchat-whisper-osc（本地离线语音转 OSC 字幕）、ArcSF（TypeScript + Wasm Arcaea 查分器）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（隐私优先 EXIF 清理与 R2 照片同步 CLI）、web-rhythm-sync（Web Audio 时钟同步与延迟校准短文及演示）以及 saigyouji.me 四仓库生态。",
-        ja: "VRChat ツール・画像処理・AI・Web にまたがる8作品を公開中：vrchat-whisper-osc、ArcSF（TypeScript/Wasm 製 Arcaea スコア管理）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（EXIF 削除＆R2 同期 CLI）、web-rhythm-sync（Web Audio 同期・校正記事＆デモ）、saigyouji.me エコシステム。"
+        en: "9 featured works & articles across VRChat tools, computer vision, AI, and Web: vrchat-whisper-osc (offline Faster-Whisper OSC captions), ArcSF (TypeScript/Wasm Arcaea score tracker), cv-screen-trigger, VRChatCaptureTranslator, gemini-adk-labs, angya-photo-sync (privacy-first EXIF-stripping & R2 photo CLI), web-rhythm-sync (Web Audio sync & calibration note), an R2 travel photo pipeline write-up, and the saigyouji.me ecosystem.",
+        zh: "共收录 9 组代表作品与技术短文，涵盖 VRChat 工具、计算机视觉、AI 与 Web：vrchat-whisper-osc（本地离线语音转 OSC 字幕）、ArcSF（TypeScript + Wasm Arcaea 查分器）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（隐私优先 EXIF 清理与 R2 照片同步 CLI）、web-rhythm-sync（Web Audio 时钟同步与延迟校准短文及演示）、Cloudflare R2 旅拍隐私处理流程长文，以及 saigyouji.me 四仓库生态。",
+        ja: "VRChat ツール・画像処理・AI・Web にまたがる9件の作品・技術記事を公開中：vrchat-whisper-osc、ArcSF（TypeScript/Wasm 製 Arcaea スコア管理）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（EXIF 削除＆R2 同期 CLI）、web-rhythm-sync（Web Audio 同期・校正記事＆デモ）、Cloudflare R2 旅写真パイプライン解説記事、saigyouji.me エコシステム。"
       },
       link: { path: "projects.html", label: { en: "Open Works →", zh: "逛逛作品页 →", ja: "制作物ページへ →" } }
     },
@@ -645,6 +645,7 @@
     { id: "gemini-adk-labs", name: "gemini-adk-labs", language: "Python", stack: ["Gemini API", "Function Calling", "ADK"] },
     { id: "angya-photo-sync", name: "angya-photo-sync", language: "Python", stack: ["Python", "Pillow", "Cloudflare R2"] },
     { id: "web-rhythm-sync", name: "Audio Clock Synchronization and Latency Calibration in the Browser", language: "Article", stack: ["Web Audio", "Rhythm Game", "Latency"] },
+    { id: "angya-photo-pipeline-article", name: "Building a Privacy-Conscious Travel Photo Pipeline with Cloudflare R2", language: "Article", stack: ["Cloudflare R2", "Pillow", "WebP", "Privacy"] },
     { id: "saigyouji.me", name: "saigyouji.me Ecosystem", language: "JavaScript", stack: ["Cloudflare Workers", "Workers KV", "GitHub Pages"] }
   ];
 
@@ -811,7 +812,13 @@
         "  Real measurements: PC USB (-47 ms) vs Android Speaker (-34 ms) vs Bluetooth (+212 ms)",
         "  Article : https://github.com/Sai-yuyuko/web-rhythm-sync/blob/main/ARTICLE.md",
         "  LiveDemo: https://sai-yuyuko.github.io/web-rhythm-sync/",
-        "  Repo    : https://github.com/Sai-yuyuko/web-rhythm-sync"
+        "  Repo    : https://github.com/Sai-yuyuko/web-rhythm-sync",
+        "",
+        "- Building a Privacy-Conscious Travel Photo Pipeline with Cloudflare R2",
+        "  637.05 MB raw originals -> 35.96 MB dual-size WebP on R2 (94.4% smaller, RIFF-verified clean)",
+        "  Article : https://github.com/Sai-yuyuko/angya-photo-sync/blob/main/ARTICLE.md",
+        "  Gallery : https://saigyouji.me/travel.html",
+        "  Repo    : https://github.com/Sai-yuyuko/angya-photo-sync"
       ],
       zh: [
         "# blog — 技术笔记",
@@ -819,7 +826,13 @@
         "  实测中位数：PC USB（-47 ms）· 手机外放（-34 ms）· 蓝牙耳机（+212 ms）",
         "  短文地址：https://github.com/Sai-yuyuko/web-rhythm-sync/blob/main/ARTICLE.md",
         "  在线演示：https://sai-yuyuko.github.io/web-rhythm-sync/",
-        "  代码仓库：https://github.com/Sai-yuyuko/web-rhythm-sync"
+        "  代码仓库：https://github.com/Sai-yuyuko/web-rhythm-sync",
+        "",
+        "- 使用 Cloudflare R2 构建注重隐私的个人旅行照片处理流程",
+        "  实测压缩：637.05 MB 原图 -> 35.96 MB 双尺寸 WebP（节省 94.4%，RIFF 字节级零 EXIF/GPS 校验）",
+        "  文章地址：https://github.com/Sai-yuyuko/angya-photo-sync/blob/main/ARTICLE.md",
+        "  实装相册：https://saigyouji.me/travel.html",
+        "  代码仓库：https://github.com/Sai-yuyuko/angya-photo-sync"
       ],
       ja: [
         "# blog — 技術ノート",
@@ -827,7 +840,13 @@
         "  実測中央値: PC USB (-47 ms) · スマホスピーカー (-34 ms) · Bluetooth (+212 ms)",
         "  記事    : https://github.com/Sai-yuyuko/web-rhythm-sync/blob/main/ARTICLE.md",
         "  デモ    : https://sai-yuyuko.github.io/web-rhythm-sync/",
-        "  リポジトリ: https://github.com/Sai-yuyuko/web-rhythm-sync"
+        "  リポジトリ: https://github.com/Sai-yuyuko/web-rhythm-sync",
+        "",
+        "- Cloudflare R2 で構築するプライバシー重視の旅写真パイプライン",
+        "  実測データ: 637.05 MB の元画像 -> 35.96 MB の WebP（94.4% 削減・RIFF メタデータ検証済み）",
+        "  記事    : https://github.com/Sai-yuyuko/angya-photo-sync/blob/main/ARTICLE.md",
+        "  ギャラリー: https://saigyouji.me/travel.html",
+        "  リポジトリ: https://github.com/Sai-yuyuko/angya-photo-sync"
       ]
     },
     "/etc/shiroyuki": {

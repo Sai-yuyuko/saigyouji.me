@@ -153,6 +153,34 @@ window.PROJECTS_DATA = {
       }
     },
     {
+      id: "angya-photo-pipeline-article",
+      type: "article",
+      articleLang: "EN",
+      featured: false,
+      name: "Building a Privacy-Conscious Travel Photo Pipeline with Cloudflare R2",
+      language: "Article",
+      langColor: "#9ec5f8",
+      categories: ["article", "web"],
+      stack: ["Cloudflare R2", "Pillow", "WebP", "Privacy"],
+      repoUrl: "https://github.com/Sai-yuyuko/angya-photo-sync/blob/main/ARTICLE.md",
+      repoLabel: { en: "Read article ↗", zh: "阅读文章 ↗", ja: "記事を読む ↗" },
+      extraLinks: [
+        {
+          url: "./travel.html",
+          label: { en: "Live gallery →", zh: "查看实装相册 →", ja: "実装ギャラリー →" }
+        },
+        {
+          url: "https://github.com/Sai-yuyuko/angya-photo-sync",
+          label: { en: "Source ↗", zh: "源码 ↗", ja: "ソース ↗" }
+        }
+      ],
+      summary: {
+        en: "End-to-end travel photo pipeline: EXIF-first orientation, RIFF-verified metadata stripping, dHash deduplication, dual-size WebP on Cloudflare R2, and real-world storage numbers.",
+        zh: "基于 Cloudflare R2 的个人旅行照片隐私处理全流程：先校正方向再剥离并校验 EXIF/GPS、dHash 去重、双尺寸 WebP 压缩与实际存储性能数据。",
+        ja: "Cloudflare R2 を用いたプライバシー重視の旅写真パイプライン解説：EXIF 回転適用後のメタデータ完全削除・RIFF 検証、dHash 重複除外、WebP 配信と実測データ。"
+      }
+    },
+    {
       id: "saigyouji.me",
       featured: false,
       name: "saigyouji.me Ecosystem",
