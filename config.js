@@ -506,7 +506,13 @@ window.SITE_CONFIG = {
       navTravel: "Angya",
       name: "Saigyouji UUZ",
       statusText: "Wandering under sakura",
-      bio: "Hi, I'm UUZ! A Touhou & rhythm game enthusiast who enjoys tinkering in Unity and taking snapshots around VRChat. Off-screen, you'll probably find me brewing coffee or cooking something good. Feel free to say hi!",
+      bio: "Hi, I'm UUZ! I enjoy coding, tinkering with Unity, and capturing scenery in VRChat and the real world. A Touhou and rhythm game enthusiast, I'm slowly exploring all 47 prefectures of Japan. In my downtime, you'll find me brewing coffee or experimenting in the kitchen.",
+      seasonWelcomes: {
+        spring: "The sakura are in bloom — make yourself at home in Hakugyokurou!",
+        summer: "Fireflies are glowing in the garden — come cool off in Hakugyokurou.",
+        autumn: "Autumn leaves are turning crimson — come share a cup of warm tea in Hakugyokurou.",
+        winter: "Snow is settling in the garden — come grab a warm coffee in Hakugyokurou."
+      },
       tags: ["Unity", "Photography", "Cooking", "Coffee", "Touhou", "Rhythm Games"],
       clockTzSuffix: "My Time",
       languagesLabel: "Languages:",
@@ -605,7 +611,13 @@ window.SITE_CONFIG = {
       navTravel: "全国行脚",
       name: "Saigyouji UUZ",
       statusText: "在白玉楼赏樱中",
-      bio: "你好，我是 UUZ！平时喜欢在 VRChat 里到处拍照、折腾 Unity，也是东方和音游爱好者。线下的话，大概率在煮咖啡或者研究做饭。欢迎随时来找我玩！",
+      bio: "你好，我是 UUZ！喜欢写代码、折腾 Unity，也喜欢在 VRChat 与现实世界里记录风景。东方和音游爱好者，正在慢慢点亮日本的 47 个都道府县。闲暇时煮煮咖啡、研究料理。",
+      seasonWelcomes: {
+        spring: "樱花正好，欢迎来白玉楼坐坐！",
+        summer: "庭院里流萤正盛，来白玉楼乘个凉吧。",
+        autumn: "红叶渐染，来白玉楼喝杯热茶吧。",
+        winter: "庭院落雪了，来白玉楼喝杯热咖啡吧。"
+      },
       tags: ["Unity", "拍照", "烹饪", "咖啡", "东方 Project", "音游"],
       clockTzSuffix: "当地时间",
       languagesLabel: "交流语言：",
@@ -704,7 +716,13 @@ window.SITE_CONFIG = {
       navTravel: "全国行脚",
       name: "Saigyouji UUZ",
       statusText: "白玉楼で夜桜見物中",
-      bio: "こんにちは、UUZ です！VRChat での写真撮影や Unity いじりが好きな、東方＆音ゲー好きです。オフラインではだいたいコーヒーを淹れたり料理したりしています。気軽に話しかけてくださいね！",
+      bio: "こんにちは、UUZ です！コードを書いたり、Unity を触ったり、VRChat や現実の世界で風景を撮ったりしています。東方と音ゲーが好きで、のんびり全国47都道府県を行脚中。暇なときはコーヒーを淹れたり、料理を研究したりしています。",
+      seasonWelcomes: {
+        spring: "桜が見頃です。白玉楼でごゆっくりどうぞ！",
+        summer: "庭に蛍が舞っています。白玉楼で涼んでいってくださいね。",
+        autumn: "紅葉が色づいてきました。白玉楼で温かいお茶でもどうぞ。",
+        winter: "庭に雪が降ってきました。白玉楼で温かいコーヒーでもどうぞ。"
+      },
       tags: ["Unity", "写真撮影", "料理", "コーヒー", "東方Project", "音ゲー"],
       clockTzSuffix: "現地時間",
       languagesLabel: "対応言語：",

@@ -297,6 +297,25 @@
     }
   }
 
+  function renderBio(loc) {
+    const base = (loc && loc.bio) || "";
+    const welcomes = (loc && loc.seasonWelcomes) || null;
+    if (!welcomes) {
+      setText("profile-bio", base);
+      return;
+    }
+    const season = (window.SiteCore && typeof window.SiteCore.getSeasonState === "function")
+      ? window.SiteCore.getSeasonState().season
+      : (document.documentElement.getAttribute("data-season") || "spring");
+    const welcome = welcomes[season] || welcomes.spring || "";
+    if (!welcome) {
+      setText("profile-bio", base);
+      return;
+    }
+    const sep = currentLang === "en" ? " " : "";
+    setText("profile-bio", `${base}${sep}${welcome}`);
+  }
+
   function renderLocalizedContent() {
     const loc = getLocale();
     const ui = loc.ui || {};
@@ -312,7 +331,7 @@
     setText("nav-travel", loc.navTravel || "Angya");
     setText("profile-subtitle", loc.subtitle);
     applyStatusPill();
-    setText("profile-bio", loc.bio);
+    renderBio(loc);
     setText("languages-label", loc.languagesLabel || "Languages:");
     setText("languages-value", cfg.languagesText || "中文 · EN · 日本語");
     setText("clock-tz", `${cfg.timezoneLabel || "UTC+9"} · ${getTimezoneDiffText()}`);
@@ -820,7 +839,14 @@
       onToggle: (enabled) => {
         const ui = getLocale().ui || {};
         showToast(enabled ? ui.petalsOn : ui.petalsOff);
+      },
+      onSeasonChange: () => {
+        renderBio(getLocale());
       }
+    });
+  } else {
+    window.addEventListener("saigyouji:season-change", () => {
+      renderBio(getLocale());
     });
   }
 })();

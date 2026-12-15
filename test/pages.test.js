@@ -655,3 +655,69 @@ test("projects.js partitions articles into Writing section, formats dynamic coun
   assert.equal(doc.getElementById("articles-section").hidden, true);
   assert.ok(!doc.getElementById("works-count").textContent.includes("Article"));
 });
+
+test("config.js defines trilingual seasonal welcomes and app.js updates #profile-bio on season change", (t) => {
+  const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  const configJs = fs.readFileSync(path.join(rootDir, "config.js"), "utf8");
+  const siteCoreJs = fs.readFileSync(path.join(rootDir, "site-core.js"), "utf8");
+  const appJs = fs.readFileSync(path.join(rootDir, "app.js"), "utf8");
+
+  const win = new Window({
+    url: "https://saigyouji.me/?lang=zh",
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+  });
+  t.after(() => win.happyDOM.abort());
+  win.document.write(indexHtml);
+  win.document.close();
+
+  const noop = () => {};
+  const canvas = win.document.getElementById("sakura-canvas");
+  canvas.getContext = () => ({
+    clearRect: noop, save: noop, restore: noop, translate: noop, rotate: noop,
+    beginPath: noop, closePath: noop, arc: noop, moveTo: noop, lineTo: noop,
+    quadraticCurveTo: noop, bezierCurveTo: noop, fill: noop, stroke: noop
+  });
+
+  vm.runInNewContext(configJs, { window: win });
+  for (const lang of ["en", "zh", "ja"]) {
+    const loc = win.SITE_CONFIG.i18n[lang];
+    assert.ok(loc && typeof loc.bio === "string" && loc.bio.length > 0, `missing bio for ${lang}`);
+    for (const s of ["spring", "summer", "autumn", "winter"]) {
+      assert.ok(loc.seasonWelcomes && typeof loc.seasonWelcomes[s] === "string" && loc.seasonWelcomes[s].length > 0, `missing ${lang}.${s} welcome`);
+    }
+  }
+
+  vm.runInNewContext(siteCoreJs, {
+    window: win,
+    document: win.document,
+    localStorage: win.localStorage,
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame: noop
+  });
+
+  win.SiteCore.setSeason("winter", { silent: true });
+  vm.runInNewContext(appJs, {
+    window: win,
+    document: win.document,
+    localStorage: win.localStorage,
+    navigator: win.navigator,
+    URLSearchParams: win.URLSearchParams,
+    Intl,
+    setTimeout,
+    clearTimeout,
+    setInterval: () => 1,
+    clearInterval: noop
+  });
+
+  const bioEl = win.document.getElementById("profile-bio");
+  assert.ok(bioEl.textContent.includes("热咖啡"));
+
+  win.SiteCore.setSeason("autumn");
+  assert.ok(bioEl.textContent.includes("热茶"));
+
+  win.document.querySelector('.lang-btn[data-lang="ja"]').click();
+  assert.ok(bioEl.textContent.includes("温かいお茶"));
+
+  win.SiteCore.setSeason("summer");
+  assert.ok(bioEl.textContent.includes("蛍"));
+});
