@@ -793,9 +793,9 @@ test("all main HTML pages include #journal-open footer entry and auto-localize i
   assert.equal(btn.textContent, "Traveler's Journal");
 });
 
-test("all 23 secrets (21 + Memory + UUZ) and 5 memory fragments have valid trilingual copy and icons", () => {
+test("all 24 secrets (22 + Memory + UUZ) and 5 memory fragments have valid trilingual copy and icons", () => {
   assert.equal(DATA.ACHIEVEMENTS.length, 20);
-  assert.equal(DATA.SECRETS.length, 23);
+  assert.equal(DATA.SECRETS.length, 24);
   assert.equal(DATA.MEMORY_FRAGMENTS.length, 5);
   const bySeries = { rhythm: 0, vrchat: 0, touhou: 0, zombies: 0, memory: 0, ultimate: 0 };
   for (const s of DATA.SECRETS) {
@@ -806,7 +806,7 @@ test("all 23 secrets (21 + Memory + UUZ) and 5 memory fragments have valid trili
     assert.ok(s.flavor.en && s.flavor.zh && s.flavor.ja, `Missing trilingual flavor for ${s.id}`);
     bySeries[s.secretSeries] += 1;
   }
-  assert.deepEqual(bySeries, { rhythm: 9, vrchat: 4, touhou: 4, zombies: 4, memory: 1, ultimate: 1 });
+  assert.deepEqual(bySeries, { rhythm: 10, vrchat: 4, touhou: 4, zombies: 4, memory: 1, ultimate: 1 });
   for (const f of DATA.MEMORY_FRAGMENTS) {
     assert.ok(f.label.en && f.label.zh && f.label.ja);
     assert.ok(f.quote.en && f.quote.zh && f.quote.ja);
@@ -1078,14 +1078,19 @@ test("Recollection of Hakugyokurou fragments, terminal command, Memory card, and
     clearTimeout
   });
   let completed = false;
+  let kaleidoCompleted = false;
   win.SaigyoujiRecollection.open({
     lang: "zh",
     cachedLetter: { salutation: "致旅人", paragraphs: ["测试来信。"], signature: "—— UUZ" },
+    onKaleidoscopeComplete: () => { kaleidoCompleted = true; },
     onComplete: () => { completed = true; }
   });
   await new Promise((r) => setTimeout(r, 20));
   assert.ok(win.document.getElementById("recollection-overlay"));
+  assert.equal(kaleidoCompleted, true);
   assert.equal(completed, true);
+  engine.track("kaleidoscope_complete");
+  assert.equal(engine.isUnlocked("prism_kaleidoscope"), true);
   win.SaigyoujiRecollection.close();
   assert.equal(win.document.getElementById("recollection-overlay"), null);
 });

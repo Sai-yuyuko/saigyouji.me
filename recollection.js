@@ -8,10 +8,13 @@
   "use strict";
 
   const GEM_COLORS = ["#f5a9c7", "#7ec8f2", "#c3a1ee", "#f0be6e", "#e2e0f7"];
+  const SIX_COLORS = ["#f5a9c7", "#7ec8f2", "#c3a1ee", "#f0be6e", "#e2e0f7", "#ffffff"];
 
   const UI_CHROME = {
     zh: {
       introSub: "五片记忆碎片",
+      introLine1: "还有一片记忆，未曾被记录。",
+      introLine2: "那便是，你来到这里的这一天。",
       titleLoc: "白玉楼的记忆",
       skip: "跳过动画",
       mute: "静音",
@@ -32,6 +35,8 @@
     },
     en: {
       introSub: "Recollection of Hakugyokurou",
+      introLine1: "One fragment of memory has yet to be recorded.",
+      introLine2: "It is the day you arrived here.",
       titleLoc: "Memories of the Courtyard",
       skip: "Skip",
       mute: "Mute",
@@ -52,6 +57,8 @@
     },
     ja: {
       introSub: "五つの記憶のかけら",
+      introLine1: "もうひとつ、まだ記されていない記憶がある。",
+      introLine2: "それは、あなたがここへ訪れた今日という日。",
       titleLoc: "白玉楼の記憶",
       skip: "スキップ",
       mute: "ミュート",
@@ -294,6 +301,10 @@
     canvas.className = "rec-canvas";
     canvas.setAttribute("aria-hidden", "true");
 
+    const kaleidoCanvas = document.createElement("canvas");
+    kaleidoCanvas.className = "rec-kaleido-canvas";
+    kaleidoCanvas.setAttribute("aria-hidden", "true");
+
     const mountains = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     mountains.setAttribute("class", "rec-mountains");
     mountains.setAttribute("viewBox", "0 0 1440 220");
@@ -343,10 +354,10 @@
     introCaption.className = "rec-intro-caption";
     const introEn = document.createElement("p");
     introEn.className = "rec-intro-en";
-    introEn.textContent = "Five fragments of memory.";
+    introEn.textContent = chrome.introLine1;
     const introSub = document.createElement("p");
     introSub.className = "rec-intro-sub";
-    introSub.textContent = chrome.introSub;
+    introSub.textContent = "";
     introCaption.append(introEn, introSub);
     intro.append(constellation, introCaption);
 
@@ -400,7 +411,7 @@
     main.append(header, letter, footer);
     scroll.appendChild(main);
 
-    overlay.append(canvas, mountains, controls, intro, scroll);
+    overlay.append(canvas, mountains, kaleidoCanvas, controls, intro, scroll);
     document.body.appendChild(overlay);
     document.documentElement.classList.add("modal-open");
     document.body.classList.add("modal-open");
@@ -529,9 +540,254 @@
       });
     }
 
+    // 10-fold PRiSM Kaleidoscope opening renderer (Canvas 2D, 0-8s, stops on completion)
+    let kaleidoRaf = 0;
+    let kaleidoDone = false;
+    const kCtx = kaleidoCanvas.getContext ? kaleidoCanvas.getContext("2d") : null;
+    const clamp01 = (x) => Math.max(0, Math.min(1, x));
+    const easeOut = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+    const easeInOut = (x) => {
+      const t = clamp01(x);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+
+    function sizeKaleido() {
+      if (!kCtx) return { w: 1280, h: 720 };
+      const vw = rootScope.innerWidth || 1280;
+      const vh = rootScope.innerHeight || 720;
+      const dpr = Math.min(rootScope.devicePixelRatio || 1, vw <= 640 ? 1.25 : 1.5);
+      kaleidoCanvas.width = Math.round(vw * dpr);
+      kaleidoCanvas.height = Math.round(vh * dpr);
+      kCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: vw, h: vh };
+    }
+
+    function drawKaleidoFrame(sec) {
+      if (!kCtx) return;
+      const { w, h } = sizeKaleido();
+      const cx = w / 2;
+      const cy = h / 2;
+      const R = Math.min(w, h) * 0.38;
+
+      kCtx.clearRect(0, 0, w, h);
+      kCtx.save();
+      kCtx.translate(cx, cy);
+
+      // 6-vertex hexagon: 5 collected crystals + 6th visitor crystal at bottom (+90 deg)
+      const sixthIn = easeOut((sec - 4.0) / 1.1);
+      const prismIn = easeOut((sec - 5.2) / 1.3);
+      const sakuraBloom = easeInOut((sec - 7.0) / 1.5);
+      const converge = easeInOut((sec - 8.4) / 1.0);
+      const fadeOut = 1 - easeOut((sec - 9.3) / 0.9);
+      const masterAlpha = clamp01(fadeOut);
+      if (masterAlpha <= 0.005) {
+        kCtx.restore();
+        return;
+      }
+      kCtx.globalAlpha = masterAlpha;
+      kCtx.globalCompositeOperation = "lighter";
+
+      // Hexagonal vertex angles: top(-90), upper-right(-30), lower-right(30), lower-left(150), upper-left(210), bottom(90 = 6th visitor)
+      const hexAngles = [-Math.PI / 2, -Math.PI / 6, Math.PI / 6, (5 * Math.PI) / 6, (7 * Math.PI) / 6, Math.PI / 2];
+      const crystalScale = 1 - converge * 0.86;
+
+      // Subtle dashed outline for the missing 6th crystal before it awakens
+      if (sixthIn < 0.95 && sec > 1.2) {
+        const emptyAlpha = easeOut((sec - 1.4) / 0.6) * (1 - sixthIn);
+        const ex = Math.cos(hexAngles[5]) * R * 0.44;
+        const ey = Math.sin(hexAngles[5]) * R * 0.44;
+        kCtx.save();
+        kCtx.translate(ex, ey);
+        kCtx.globalAlpha = masterAlpha * emptyAlpha * 0.45;
+        kCtx.strokeStyle = "#e2e0f7";
+        kCtx.lineWidth = 1.2;
+        kCtx.setLineDash([3, 3]);
+        kCtx.beginPath();
+        kCtx.moveTo(0, -11);
+        kCtx.lineTo(7, 0);
+        kCtx.lineTo(0, 11);
+        kCtx.lineTo(-7, 0);
+        kCtx.closePath();
+        kCtx.stroke();
+        kCtx.restore();
+      }
+
+      // Draw 5 collected crystals + 6th iridescent visitor crystal
+      for (let i = 0; i < 6; i += 1) {
+        const appear = i < 5
+          ? easeOut((sec - (0.8 + i * 0.22)) / 0.65)
+          : sixthIn;
+        if (appear <= 0) continue;
+        const ang = hexAngles[i] + prismIn * 0.32;
+        const dist = R * 0.44 * crystalScale * (1 + sakuraBloom * 0.1);
+        const px = Math.cos(ang) * dist;
+        const py = Math.sin(ang) * dist;
+        const col = SIX_COLORS[i];
+
+        kCtx.save();
+        kCtx.translate(px, py);
+        kCtx.rotate(ang + Math.PI / 2);
+        kCtx.globalAlpha = masterAlpha * appear * (1 - converge * 0.6);
+        const haloR = i === 5 ? 36 : 26;
+        const halo = kCtx.createRadialGradient(0, 0, 1, 0, 0, haloR);
+        halo.addColorStop(0, col);
+        halo.addColorStop(0.45, i === 5 ? "rgba(245, 169, 199, 0.45)" : "rgba(0,0,0,0)");
+        halo.addColorStop(1, "rgba(0,0,0,0)");
+        kCtx.fillStyle = halo;
+        kCtx.beginPath();
+        kCtx.arc(0, 0, haloR, 0, Math.PI * 2);
+        kCtx.fill();
+
+        kCtx.fillStyle = col;
+        kCtx.beginPath();
+        kCtx.moveTo(0, i === 5 ? -13 : -11);
+        kCtx.lineTo(i === 5 ? 8.5 : 7, 0);
+        kCtx.lineTo(0, i === 5 ? 13 : 11);
+        kCtx.lineTo(i === 5 ? -8.5 : -7, 0);
+        kCtx.closePath();
+        kCtx.fill();
+        kCtx.restore();
+      }
+
+      // 5.2-8.8s: 6-fold counter-rotating PRiSM kaleidoscope rings
+      const kaleidoAlpha = prismIn * (1 - converge * 0.92);
+      if (kaleidoAlpha > 0.01) {
+        const ringScale = (0.35 + prismIn * 0.65) * (1 - converge * 0.72);
+
+        // Outer 6-fold hexagonal prism ring (clockwise)
+        kCtx.save();
+        kCtx.rotate(sec * 0.28);
+        for (let i = 0; i < 6; i += 1) {
+          kCtx.save();
+          kCtx.rotate((i * Math.PI * 2) / 6);
+          const col = SIX_COLORS[i];
+          const r1 = R * 0.24 * ringScale;
+          const r2 = R * (0.9 + sakuraBloom * 0.14) * ringScale;
+          kCtx.globalAlpha = masterAlpha * kaleidoAlpha * 0.22;
+          kCtx.fillStyle = col;
+          kCtx.beginPath();
+          kCtx.moveTo(0, -r1);
+          kCtx.lineTo(r2 * 0.3, -r2 * 0.64);
+          kCtx.lineTo(0, -r2);
+          kCtx.lineTo(-r2 * 0.3, -r2 * 0.64);
+          kCtx.closePath();
+          kCtx.fill();
+
+          kCtx.globalAlpha = masterAlpha * kaleidoAlpha * 0.48;
+          kCtx.strokeStyle = col;
+          kCtx.lineWidth = 1.1;
+          kCtx.stroke();
+          kCtx.restore();
+        }
+        kCtx.restore();
+
+        // Inner 6-fold counter-rotating glass triangles
+        kCtx.save();
+        kCtx.rotate(-sec * 0.36);
+        for (let i = 0; i < 6; i += 1) {
+          kCtx.save();
+          kCtx.rotate((i * Math.PI * 2) / 6 + Math.PI / 6);
+          const col = SIX_COLORS[(i + 2) % 6];
+          const rIn = R * 0.14 * ringScale;
+          const rOut = R * 0.6 * ringScale;
+          kCtx.globalAlpha = masterAlpha * kaleidoAlpha * 0.26;
+          kCtx.fillStyle = col;
+          kCtx.beginPath();
+          kCtx.moveTo(0, -rIn);
+          kCtx.lineTo(rOut * 0.28, -rOut);
+          kCtx.lineTo(-rOut * 0.28, -rOut);
+          kCtx.closePath();
+          kCtx.fill();
+          kCtx.restore();
+        }
+        kCtx.restore();
+
+        // Center geometric hexagonal mandala
+        kCtx.save();
+        kCtx.rotate(sec * 0.16);
+        for (let i = 0; i < 6; i += 1) {
+          kCtx.save();
+          kCtx.rotate((i * Math.PI * 2) / 6);
+          kCtx.globalAlpha = masterAlpha * kaleidoAlpha * 0.36;
+          kCtx.strokeStyle = SIX_COLORS[i];
+          kCtx.lineWidth = 1.2;
+          kCtx.beginPath();
+          kCtx.ellipse(0, -R * 0.18 * ringScale, R * 0.065 * ringScale, R * 0.16 * ringScale, 0, 0, Math.PI * 2);
+          kCtx.stroke();
+          kCtx.restore();
+        }
+        kCtx.restore();
+      }
+
+      // 7.0-8.8s: Unfolding luminous 6-fold sakura-prism bloom
+      const petalAlpha = sakuraBloom * (1 - converge * 0.88);
+      if (petalAlpha > 0.01) {
+        const pScale = (0.45 + sakuraBloom * 0.55) * (1 - converge * 0.78);
+        kCtx.save();
+        kCtx.rotate(sec * 0.1);
+        for (let i = 0; i < 6; i += 1) {
+          kCtx.save();
+          kCtx.rotate(-Math.PI / 2 + (i * Math.PI * 2) / 6);
+          const col = SIX_COLORS[i];
+          const len = R * 0.96 * pScale;
+          const wid = R * 0.3 * pScale;
+          kCtx.globalAlpha = masterAlpha * petalAlpha * 0.24;
+          kCtx.fillStyle = col;
+          kCtx.beginPath();
+          kCtx.moveTo(0, 0);
+          kCtx.bezierCurveTo(wid, -len * 0.32, wid * 0.88, -len * 0.82, len * 0.05, -len);
+          kCtx.lineTo(0, -len * 0.88);
+          kCtx.lineTo(-len * 0.05, -len);
+          kCtx.bezierCurveTo(-wid * 0.88, -len * 0.82, -wid, -len * 0.32, 0, 0);
+          kCtx.closePath();
+          kCtx.fill();
+
+          kCtx.globalAlpha = masterAlpha * petalAlpha * 0.5;
+          kCtx.strokeStyle = col;
+          kCtx.lineWidth = 1.1;
+          kCtx.stroke();
+          kCtx.restore();
+        }
+        kCtx.restore();
+      }
+
+      // 8.4-10.0s: Converging light coalesces into the radiant full moon
+      if (converge > 0.01) {
+        const moonR = 26 + converge * 16;
+        const glowR = moonR * 3.4;
+        const grad = kCtx.createRadialGradient(0, 0, moonR * 0.2, 0, 0, glowR);
+        grad.addColorStop(0, "rgba(255, 252, 246, 0.95)");
+        grad.addColorStop(0.32, "rgba(245, 214, 238, 0.52)");
+        grad.addColorStop(0.65, "rgba(165, 198, 255, 0.18)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        kCtx.globalAlpha = masterAlpha * converge;
+        kCtx.fillStyle = grad;
+        kCtx.beginPath();
+        kCtx.arc(0, 0, glowR, 0, Math.PI * 2);
+        kCtx.fill();
+      }
+
+      kCtx.restore();
+    }
+
+    function stopKaleidoscope(markDone) {
+      if (kaleidoRaf) {
+        cancelAnimationFrame(kaleidoRaf);
+        kaleidoRaf = 0;
+      }
+      if (markDone && !kaleidoDone) {
+        kaleidoDone = true;
+        if (typeof options.onKaleidoscopeComplete === "function") {
+          options.onKaleidoscopeComplete();
+        }
+      }
+    }
+
     function skipAll() {
       skipped = true;
       introFinished = true;
+      stopKaleidoscope(false);
+      kaleidoCanvas.classList.add("is-done");
       for (const t of timers) clearTimeout(t);
       timers.length = 0;
       intro.classList.add("is-done");
@@ -544,20 +800,47 @@
     fetchLetterNow();
 
     if (reduced) {
-      skipAll();
+      // Static 6-fold prism mandala for reduced-motion visitors; still unlocks PRiSM
+      kaleidoCanvas.classList.add("is-static");
+      drawKaleidoFrame(7.4);
+      stopKaleidoscope(true);
+      introFinished = true;
+      skipped = true;
+      intro.classList.add("is-done");
+      intro.hidden = true;
+      main.classList.add("is-visible");
+      skipBtn.hidden = true;
+      if (letterData) renderLetter(true);
     } else {
-      gemEls.forEach((el, idx) => {
-        addTimer(() => el.classList.add("is-lit"), 350 + idx * 520);
-      });
-      addTimer(() => introCaption.classList.add("is-lit"), 2200);
-      addTimer(() => constellation.classList.add("is-converging"), 4300);
+      const startTime = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      const tickKaleido = (now) => {
+        if (closed || skipped) return;
+        const cur = (typeof performance !== "undefined" && performance.now) ? now : Date.now();
+        const sec = (cur - startTime) / 1000;
+        drawKaleidoFrame(sec);
+        if (sec < 10.2) {
+          kaleidoRaf = requestAnimationFrame(tickKaleido);
+        } else {
+          kaleidoCanvas.classList.add("is-done");
+          stopKaleidoscope(true);
+        }
+      };
+      kaleidoRaf = requestAnimationFrame(tickKaleido);
+
+      addTimer(() => introCaption.classList.add("is-lit"), 2100);
+      addTimer(() => { introSub.textContent = chrome.introLine2; }, 3900);
+      addTimer(() => introCaption.classList.remove("is-lit"), 5600);
       addTimer(() => {
         introFinished = true;
         intro.classList.add("is-done");
         main.classList.add("is-visible");
         if (letterData && !letterRevealed) renderLetter(skipped);
-      }, 5300);
-      addTimer(() => { intro.hidden = true; }, 6200);
+      }, 9200);
+      addTimer(() => {
+        intro.hidden = true;
+        kaleidoCanvas.classList.add("is-done");
+        stopKaleidoscope(true);
+      }, 10300);
     }
 
     skipBtn.addEventListener("click", skipAll);
@@ -581,6 +864,7 @@
 
     activeCleanup = () => {
       closed = true;
+      stopKaleidoscope(false);
       for (const t of timers) clearTimeout(t);
       timers.length = 0;
       if (rafId) cancelAnimationFrame(rafId);

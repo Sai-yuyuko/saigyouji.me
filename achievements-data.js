@@ -277,6 +277,11 @@
       '<circle cx="19.5" cy="7.5" r="0.8" fill="currentColor"/>',
       '<circle cx="7" cy="19.5" r="0.8" fill="currentColor"/>',
       '<circle cx="17" cy="19.5" r="0.8" fill="currentColor"/>'
+    ].join(""),
+    prism_hex: [
+      '<polygon points="12 2.5 20 7.2 20 16.8 12 21.5 4 16.8 4 7.2"/>',
+      '<polygon points="12 6.5 16.5 9.2 16.5 14.8 12 17.5 7.5 14.8 7.5 9.2"/>',
+      '<path d="M12 2.5v4M20 7.2l-3.5 2M20 16.8l-3.5-2M12 21.5v-4M4 16.8l3.5-2M4 7.2l3.5 2"/>'
     ].join("")
   };
 
@@ -924,6 +929,20 @@
         ja: "あとほんの少し。本当に、あと一音だけだったのに。"
       }
     },
+    {
+      id: "prism_kaleidoscope", series: "secret", secretSeries: "rhythm", icon: "prism_hex",
+      title: { en: "PRiSM", zh: "PRiSM", ja: "PRiSM" },
+      desc: {
+        en: "Watch the kaleidoscope opening of Recollection of Hakugyokurou to the end.",
+        zh: "完整观看一次《白玉楼的记忆》万花筒开场动画。",
+        ja: "「白玉楼の記憶」の万華鏡オープニングを最後まで見届ける。"
+      },
+      flavor: {
+        en: "Every beam of light carries a color of its own.",
+        zh: "每一束光，都有属于自己的颜色。",
+        ja: "すべての光に、それぞれの色がある。"
+      }
+    },
 
     // VRChat
     {
@@ -1181,6 +1200,9 @@
       memorySection: "Fragments of Memory",
       memoryScattered: "Some memories still lie scattered somewhere in the courtyard.",
       memoryComplete: "All memories have been restored.",
+      memorySixthLabel: "Encounter",
+      memorySixthQuote: "It is the day you arrived here.",
+      memoryBadgeComplete: "Complete",
       memoryReadAgain: "Read letter again →",
       memoryCrystalLabel: "Floating fragment of memory"
     },
@@ -1224,6 +1246,9 @@
       memorySection: "记忆碎片 · Fragments of Memory",
       memoryScattered: "有些记忆，仍散落在庭院的某处。",
       memoryComplete: "记忆已经完整。",
+      memorySixthLabel: "相遇之忆",
+      memorySixthQuote: "那便是，你来到这里的这一天。",
+      memoryBadgeComplete: "记忆完整",
       memoryReadAgain: "重读来信 →",
       memoryCrystalLabel: "漂浮的记忆碎片"
     },
@@ -1267,6 +1292,9 @@
       memorySection: "記憶のかけら · Fragments of Memory",
       memoryScattered: "いくつかの記憶が、まだ庭園のどこかに散らばっている。",
       memoryComplete: "すべての記憶が揃った。",
+      memorySixthLabel: "出会いの記憶",
+      memorySixthQuote: "それは、あなたがここへ訪れた今日という日。",
+      memoryBadgeComplete: "記憶完結",
       memoryReadAgain: "手紙を読み返す →",
       memoryCrystalLabel: "宙に漂う記憶のかけら"
     }

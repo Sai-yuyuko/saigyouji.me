@@ -570,6 +570,7 @@
 [data-secret="testify"] { --ach-accent: #e5e7eb; }
 [data-secret="last_moment"] { --ach-accent: #f2b8d0; }
 [data-secret="last_eternity"] { --ach-accent: #ddd9f5; }
+[data-secret="prism_kaleidoscope"] { --ach-accent: #a5e6ff; }
 
 [data-secret="mirror_dweller"] { --ach-accent: #5eead4; }
 [data-secret="youre_on_mute"] { --ach-accent: #38bdf8; }
@@ -598,6 +599,7 @@
 [data-theme="light"] [data-secret="testify"] { --ach-accent: #374151; }
 [data-theme="light"] [data-secret="last_moment"] { --ach-accent: #b84b7a; }
 [data-theme="light"] [data-secret="last_eternity"] { --ach-accent: #6f6a8a; }
+[data-theme="light"] [data-secret="prism_kaleidoscope"] { --ach-accent: #2575a8; }
 
 [data-theme="light"] [data-secret="mirror_dweller"] { --ach-accent: #0f766e; }
 [data-theme="light"] [data-secret="youre_on_mute"] { --ach-accent: #0369a1; }
@@ -660,6 +662,29 @@
     linear-gradient(145deg, color-mix(in srgb, #f3cf7a 14%, var(--surface-strong)), var(--surface-strong)) padding-box,
     linear-gradient(135deg, #f3cf7a, #f9a8d4, #8dbdf7) border-box;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24), 0 0 16px rgba(243, 207, 122, 0.18);
+}
+
+/* PRiSM — flowing iridescent gradient border */
+.ach-card.is-unlocked[data-secret="prism_kaleidoscope"],
+.ach-toast[data-secret="prism_kaleidoscope"] {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, #7ec8f2 10%, var(--surface-strong)), var(--surface-strong)) padding-box,
+    linear-gradient(120deg, #f5a9c7, #7ec8f2, #c3a1ee, #f0be6e, #e2e0f7, #f5a9c7) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: prism-border-flow 6s linear infinite;
+}
+
+@keyframes prism-border-flow {
+  0% { background-position: 0 0, 0% 50%; }
+  100% { background-position: 0 0, 200% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ach-card.is-unlocked[data-secret="prism_kaleidoscope"],
+  .ach-toast[data-secret="prism_kaleidoscope"] {
+    animation: none;
+  }
 }
 
 /* Recollection of Hakugyokurou — 5-fragment gradient fine border */
@@ -743,6 +768,14 @@
 .ach-memory-gem.is-missing {
   opacity: 0.42;
   cursor: default;
+}
+
+.ach-memory-gem.is-sixth {
+  background: linear-gradient(135deg, #f5a9c7, #7ec8f2, #c3a1ee, #f0be6e, #ffffff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 8px rgba(245, 169, 199, 0.72));
 }
 
 .ach-memory-quote {

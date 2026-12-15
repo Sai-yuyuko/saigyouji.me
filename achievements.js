@@ -656,6 +656,8 @@
         if (state.progress.memoryFragments.length >= VALID_MEMORIES.length) {
           addUnlock("recollection_hakugyokurou");
         }
+      } else if (eventName === "kaleidoscope_complete") {
+        addUnlock("prism_kaleidoscope");
       } else if (eventName === "random_prefecture") {
         addUnlock("with_the_wind");
         if (Number(dataObj.streak) >= 10) {
@@ -1497,9 +1499,12 @@
         const memTitle = document.createElement("span");
         memTitle.className = "ach-secrets-title ach-memory-title";
         memTitle.textContent = `✦ ${copy.memorySection || "Fragments of Memory"}`;
+        const memUnlocked = previewAll || engine.isUnlocked("recollection_hakugyokurou");
         const memCount = document.createElement("span");
         memCount.className = "ach-secrets-count";
-        memCount.textContent = `${memState.collected.length} / ${memState.total}`;
+        memCount.textContent = memUnlocked
+          ? (copy.memoryBadgeComplete || "Complete")
+          : `${memState.collected.length} / ${memState.total}`;
         memHead.append(memTitle, memCount);
 
         const diamondsRow = document.createElement("div");
@@ -1542,6 +1547,33 @@
             dBtn.setAttribute("aria-hidden", "true");
           }
           diamondsRow.appendChild(dBtn);
+        }
+
+        if (memUnlocked) {
+          const sixthBtn = document.createElement("button");
+          sixthBtn.type = "button";
+          sixthBtn.className = "ach-memory-gem is-collected is-sixth";
+          sixthBtn.dataset.fragmentId = "encounter";
+          sixthBtn.textContent = "✧";
+          const sixthLabel = copy.memorySixthLabel || "Encounter";
+          const sixthQuote = copy.memorySixthQuote || "It is the day you arrived here.";
+          sixthBtn.setAttribute("aria-label", sixthLabel);
+          sixthBtn.title = sixthLabel;
+          sixthBtn.addEventListener("click", () => {
+            if (activeQuoteId === "encounter") {
+              activeQuoteId = null;
+              quoteBox.hidden = true;
+              quoteBox.textContent = "";
+              sixthBtn.classList.remove("is-selected");
+            } else {
+              activeQuoteId = "encounter";
+              diamondsRow.querySelectorAll(".ach-memory-gem").forEach((el) => el.classList.remove("is-selected"));
+              sixthBtn.classList.add("is-selected");
+              quoteBox.textContent = `${sixthLabel} — 「${sixthQuote}」`;
+              quoteBox.hidden = false;
+            }
+          });
+          diamondsRow.appendChild(sixthBtn);
         }
 
         const memStatus = document.createElement("p");
@@ -1911,12 +1943,12 @@
         if (!document.querySelector('link[data-recollection-css]')) {
           const link = document.createElement("link");
           link.rel = "stylesheet";
-          link.href = `${base}recollection.css?v=1`;
+          link.href = `${base}recollection.css?v=2`;
           link.setAttribute("data-recollection-css", "1");
           document.head.appendChild(link);
         }
         const script = document.createElement("script");
-        script.src = `${base}recollection.js?v=1`;
+        script.src = `${base}recollection.js?v=2`;
         script.onload = () => {
           if (window.SaigyoujiRecollection && typeof window.SaigyoujiRecollection.open === "function") {
             resolve(window.SaigyoujiRecollection);
@@ -2020,6 +2052,12 @@
             const latest = loadRecollectionCreds();
             latest.cachedLetters[l] = letterObj;
             saveRecollectionCreds(latest);
+          },
+          onKaleidoscopeComplete: () => {
+            if (!isPreview) {
+              engine.track("kaleidoscope_complete");
+              syncUnreadDot();
+            }
           },
           onComplete: () => {
             if (!isPreview) {
