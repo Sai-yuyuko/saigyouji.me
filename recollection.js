@@ -80,13 +80,12 @@
   };
 
   // Gentle 72 BPM original music-box & felt-piano arrangement echoing Moonlit Steps
-  function createRecollectionAudio() {
+  function createRecollectionAudio(schedule) {
     const AudioCtx = rootScope.AudioContext || rootScope.webkitAudioContext;
     if (!AudioCtx) return null;
 
     let ctx = null;
     let master = null;
-    let stepTimer = null;
     let muted = false;
     let step = 0;
 
@@ -158,7 +157,9 @@
     }
 
     function tick() {
-      if (!ctx || !master || muted) return;
+      if (!ctx || !master) return;
+      schedule(tick, 417, true);
+      if (muted) return;
       const now = ctx.currentTime + 0.02;
       const idx = step % MELODY.length;
       if (CHORDS[idx]) playPadChord(CHORDS[idx], now);
@@ -176,9 +177,10 @@
           if (ctx.state === "suspended") ctx.resume().catch(() => {});
           step = 0;
           tick();
-          stepTimer = setInterval(tick, 417);
-          if (stepTimer && typeof stepTimer.unref === "function") stepTimer.unref();
         } catch { /* ignore audio block */ }
+      },
+      setPaused(paused) {
+        if (ctx) (paused ? ctx.suspend() : ctx.resume()).catch(() => {});
       },
       setMuted(flag) {
         muted = Boolean(flag);
@@ -188,7 +190,6 @@
       },
       isMuted() { return muted; },
       stop() {
-        if (stepTimer) { clearInterval(stepTimer); stepTimer = null; }
         if (ctx) { ctx.close().catch(() => {}); ctx = null; master = null; }
       }
     };
@@ -264,13 +265,29 @@
     const lang = UI_CHROME[options.lang] ? options.lang : "en";
     const chrome = UI_CHROME[lang];
     const reduced = Boolean(rootScope.matchMedia && rootScope.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    const timers = [];
-    const addTimer = (fn, ms) => {
-      const t = setTimeout(fn, ms);
-      if (t && typeof t.unref === "function") t.unref();
-      timers.push(t);
-      return t;
-    };
+    // One visible-time clock keeps captions, music steps and the letter in sync.
+    const now = () => rootScope.performance.now();
+    let startTime = now();
+    let pausedAt = null;
+    const elapsed = () => (pausedAt ?? now()) - startTime;
+    const timers = new Set();
+    function arm(timer) {
+      timer.id = setTimeout(() => {
+        if (pausedAt === null && timers.delete(timer)) timer.fn();
+      }, Math.max(0, timer.due - elapsed()));
+    }
+    function addTimer(fn, ms, keepOnSkip = false) {
+      const timer = { fn, due: elapsed() + ms, keepOnSkip };
+      timers.add(timer);
+      if (pausedAt === null) arm(timer);
+    }
+    function clearTimers(skipping = false) {
+      for (const timer of timers) {
+        if (skipping && timer.keepOnSkip) continue;
+        clearTimeout(timer.id);
+        timers.delete(timer);
+      }
+    }
 
     const bgmToggle = document.getElementById("bgm-toggle");
     const resumeBgm = Boolean(bgmToggle && bgmToggle.classList.contains("is-playing"));
@@ -415,12 +432,15 @@
     document.body.appendChild(overlay);
     document.documentElement.classList.add("modal-open");
     document.body.classList.add("modal-open");
-    requestAnimationFrame(() => overlay.classList.add("is-open"));
+    const revealFrame = requestAnimationFrame(() => overlay.classList.add("is-open"));
 
-    const audio = createRecollectionAudio();
+    const audio = createRecollectionAudio(addTimer);
     if (audio) audio.start();
 
     let rafId = 0;
+    let drawPetals;
+    let lastDraw = 0;
+    let nextDraw = 0;
     const ctx2d = !reduced && canvas.getContext ? canvas.getContext("2d") : null;
     const petals = [];
     const resizeCanvas = () => {
@@ -442,12 +462,24 @@
           alpha: 0.32 + Math.random() * 0.45
         });
       }
-      const draw = () => {
+      const nav = rootScope.navigator;
+      const lowPower = rootScope.matchMedia?.("(pointer: coarse)").matches ||
+        nav?.hardwareConcurrency <= 4 || nav?.deviceMemory <= 4;
+      const interval = 1000 / (lowPower ? 30 : 60);
+      drawPetals = () => {
+        if (closed || pausedAt !== null) return;
+        rafId = requestAnimationFrame(drawPetals);
+        const t = elapsed();
+        if (t + 0.5 < nextDraw) return;
+        // Retain fractional time on displays whose refresh isn't a multiple of 60.
+        nextDraw = (Math.floor((t + 0.5) / interval) + 1) * interval;
+        const dt = Math.min(100, t - lastDraw) * 0.06;
+        lastDraw = t;
         ctx2d.clearRect(0, 0, canvas.width, canvas.height);
         for (const p of petals) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.rot += p.vrot;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vrot * dt;
           if (p.y > canvas.height + 12) { p.y = -12; p.x = Math.random() * canvas.width; }
           if (p.x < -12) p.x = canvas.width + 12;
           ctx2d.save();
@@ -459,9 +491,8 @@
           ctx2d.fill();
           ctx2d.restore();
         }
-        rafId = requestAnimationFrame(draw);
       };
-      rafId = requestAnimationFrame(draw);
+      rafId = requestAnimationFrame(drawPetals);
       rootScope.addEventListener("resize", resizeCanvas);
     }
 
@@ -540,7 +571,7 @@
       });
     }
 
-    // 10-fold PRiSM Kaleidoscope opening renderer (Canvas 2D, 0-8s, stops on completion)
+    // Six-fold PRiSM opening, followed by a static letter on reduced motion.
     let kaleidoRaf = 0;
     let kaleidoDone = false;
     const kCtx = kaleidoCanvas.getContext ? kaleidoCanvas.getContext("2d") : null;
@@ -556,8 +587,10 @@
       const vw = rootScope.innerWidth || 1280;
       const vh = rootScope.innerHeight || 720;
       const dpr = Math.min(rootScope.devicePixelRatio || 1, vw <= 640 ? 1.25 : 1.5);
-      kaleidoCanvas.width = Math.round(vw * dpr);
-      kaleidoCanvas.height = Math.round(vh * dpr);
+      const width = Math.round(vw * dpr);
+      const height = Math.round(vh * dpr);
+      if (kaleidoCanvas.width !== width) kaleidoCanvas.width = width;
+      if (kaleidoCanvas.height !== height) kaleidoCanvas.height = height;
       kCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       return { w: vw, h: vh };
     }
@@ -783,18 +816,67 @@
       }
     }
 
+    function releaseKaleidoscope() {
+      kaleidoCanvas.width = 0;
+      kaleidoCanvas.height = 0;
+      kaleidoCanvas.remove();
+    }
+
+    function fadeKaleidoscope() {
+      if (kaleidoCanvas.classList.contains("is-done")) return;
+      kaleidoCanvas.classList.add("is-done");
+      // Keep the last frame through the 900 ms CSS fade, including on skip.
+      addTimer(releaseKaleidoscope, 950, true);
+    }
+
     function skipAll() {
       skipped = true;
       introFinished = true;
       stopKaleidoscope(false);
-      kaleidoCanvas.classList.add("is-done");
-      for (const t of timers) clearTimeout(t);
-      timers.length = 0;
+      clearTimers(true);
+      fadeKaleidoscope();
       intro.classList.add("is-done");
       intro.hidden = true;
       main.classList.add("is-visible");
       skipBtn.hidden = true;
       if (letterData) renderLetter(true);
+    }
+
+    function tickKaleido() {
+      if (closed || skipped || pausedAt !== null) return;
+      const sec = elapsed() / 1000;
+      drawKaleidoFrame(sec);
+      if (sec < 10.2) {
+        kaleidoRaf = requestAnimationFrame(tickKaleido);
+      } else {
+        fadeKaleidoscope();
+        stopKaleidoscope(true);
+      }
+    }
+
+    const pausedAnimations = [];
+    function syncVisibility() {
+      if (document.hidden === (pausedAt !== null)) return;
+      if (document.hidden) {
+        pausedAt = now();
+        for (const timer of timers) clearTimeout(timer.id);
+        cancelAnimationFrame(rafId);
+        cancelAnimationFrame(kaleidoRaf);
+        for (const animation of overlay.getAnimations?.({ subtree: true }) || []) {
+          if (animation.playState !== "running") continue;
+          animation.pause();
+          pausedAnimations.push(animation);
+        }
+      } else {
+        startTime += now() - pausedAt;
+        pausedAt = null;
+        for (const timer of timers) arm(timer);
+        for (const animation of pausedAnimations) animation.play();
+        pausedAnimations.length = 0;
+        if (drawPetals) rafId = requestAnimationFrame(drawPetals);
+        if (!skipped && !kaleidoDone) kaleidoRaf = requestAnimationFrame(tickKaleido);
+      }
+      audio?.setPaused(document.hidden);
     }
 
     fetchLetterNow();
@@ -812,19 +894,6 @@
       skipBtn.hidden = true;
       if (letterData) renderLetter(true);
     } else {
-      const startTime = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-      const tickKaleido = (now) => {
-        if (closed || skipped) return;
-        const cur = (typeof performance !== "undefined" && performance.now) ? now : Date.now();
-        const sec = (cur - startTime) / 1000;
-        drawKaleidoFrame(sec);
-        if (sec < 10.2) {
-          kaleidoRaf = requestAnimationFrame(tickKaleido);
-        } else {
-          kaleidoCanvas.classList.add("is-done");
-          stopKaleidoscope(true);
-        }
-      };
       kaleidoRaf = requestAnimationFrame(tickKaleido);
 
       addTimer(() => introCaption.classList.add("is-lit"), 2100);
@@ -838,11 +907,13 @@
       }, 9200);
       addTimer(() => {
         intro.hidden = true;
-        kaleidoCanvas.classList.add("is-done");
+        fadeKaleidoscope();
         stopKaleidoscope(true);
       }, 10300);
     }
 
+    document.addEventListener("visibilitychange", syncVisibility);
+    syncVisibility();
     skipBtn.addEventListener("click", skipAll);
     muteBtn.addEventListener("click", () => {
       if (!audio) return;
@@ -865,8 +936,10 @@
     activeCleanup = () => {
       closed = true;
       stopKaleidoscope(false);
-      for (const t of timers) clearTimeout(t);
-      timers.length = 0;
+      document.removeEventListener("visibilitychange", syncVisibility);
+      clearTimers();
+      cancelAnimationFrame(revealFrame);
+      releaseKaleidoscope();
       if (rafId) cancelAnimationFrame(rafId);
       if (ctx2d) rootScope.removeEventListener("resize", resizeCanvas);
       document.removeEventListener("keydown", onKeyDown);

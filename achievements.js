@@ -1948,7 +1948,7 @@
           document.head.appendChild(link);
         }
         const script = document.createElement("script");
-        script.src = `${base}recollection.js?v=2`;
+        script.src = `${base}recollection.js?v=3`;
         script.onload = () => {
           if (window.SaigyoujiRecollection && typeof window.SaigyoujiRecollection.open === "function") {
             resolve(window.SaigyoujiRecollection);
