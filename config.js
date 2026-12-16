@@ -97,6 +97,16 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.5.1",
+      date: "2026.12.16",
+      type: "improve",
+      items: {
+        zh: ["全站补齐「跳转到正文」快捷入口、当前导航 aria-current 与 ARIA 地标修复，并将 axe-core 与四季 × 亮暗八种配色 WCAG 对比度检查接入 CI。", "命令面板、终端与 AI 助手改为按需懒加载，全站首屏 Gzip 体积减少约 40 KiB（首页降至 157.5 KiB）。"],
+        en: ["Added trilingual Skip-to-Content links, aria-current=\"page\" navigation markers, and ARIA landmark fixes across all pages, with axe-core and 8-theme WCAG contrast checks wired into CI.", "Split the command palette, terminal, and AI assistant into an on-demand bundle, trimming ~40 KiB Gzip from initial page loads (home down to 157.5 KiB)."],
+        ja: ["全ページに「本文へスキップ」リンクと現在ページの aria-current を追加し、ARIA ランドマークを整備。axe-core と四季×明暗8テーマの WCAG コントラスト検証を CI に組み込みました。", "コマンドパレット・ターミナル・AI アシスタントをオンデマンド読み込みに分離し、初回読み込みの Gzip 容量を約 40 KiB 削減しました（ホームは 157.5 KiB へ）。"]
+      }
+    },
+    {
       version: "v2.5.0",
       date: "2026.12.16",
       type: "new",

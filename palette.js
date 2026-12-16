@@ -3581,6 +3581,19 @@
 
   openTerminalModalFn = openTerminalModal;
 
+  window.__saiPalette = {
+    openPalette,
+    togglePalette: () => {
+      if (backdrop && !backdrop.hidden) closePalette();
+      else openPalette();
+    },
+    openAskModal,
+    openTerminalModal,
+    isSubmodalOpen: () => Boolean((askBackdrop && !askBackdrop.hidden) || (termBackdrop && !termBackdrop.hidden))
+  };
+
+  if (window.__saiPaletteLoader) return;
+
   // Direct #ask hash entry on any page (initial load + in-page links like Changelog)
   function checkAskHash() {
     if (window.location.hash === "#ask") {

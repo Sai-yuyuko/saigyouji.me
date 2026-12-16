@@ -56,7 +56,7 @@ test("public references resolve with exact casing and consistent cache versions"
       }
     }
   }
-  for (const name of ["anomaly.js", "journal-backup.js", "almanac-effects.js", "recollection.js", "recollection.css",
+  for (const name of ["palette.js", "anomaly.js", "journal-backup.js", "almanac-effects.js", "recollection.js", "recollection.css",
     "rhythm/local.js", "rhythm/game.js", "rhythm/game.css", "rhythm/chart.json",
     "assets/moon-full.webp", "assets/moon-farside.webp"]) verify("dynamic", name);
 });
@@ -80,4 +80,44 @@ test("page resources stay within the pre-offline transfer budgets", t => {
   const fonts = fs.readdirSync(path.join(root, "assets/fonts")).filter(f => f.endsWith(".woff2"));
   budget("Fonts", fonts.reduce((n, file) => n + read("assets/fonts/" + file).length, 0), 350);
   for (const side of ["full", "farside"]) budget(side, read("assets/moon-" + side + ".webp").length, 60);
+});
+
+test("palette-loader defers palette.js until triggered by click or Ctrl+K", async (t) => {
+  const vm = require("node:vm");
+  const { Window } = require("happy-dom");
+  const win = new Window({
+    url: "https://saigyouji.me/index.html",
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+  });
+  t.after(() => win.happyDOM.abort());
+  const doc = win.document;
+  doc.write(read("index.html").toString("utf8"));
+  doc.close();
+  vm.runInNewContext(read("palette-loader.js").toString("utf8"), {
+    window: win,
+    document: doc,
+    navigator: win.navigator,
+    history: win.history,
+    performance: win.performance,
+    setTimeout,
+    clearTimeout
+  });
+  assert.equal(typeof win.SaiUtil.formatRelativeTime, "function");
+  assert.equal(doc.querySelector('script[src*="palette.js"]'), null);
+  let injected = null;
+  const origAppend = doc.head.appendChild.bind(doc.head);
+  doc.head.appendChild = (node) => {
+    if (node && node.tagName === "SCRIPT" && String(node.src || "").includes("palette.js?v=94")) {
+      injected = node;
+      return node;
+    }
+    return origAppend(node);
+  };
+  doc.getElementById("cmd-trigger").click();
+  assert.ok(injected, "Expected palette-loader to inject palette.js on click");
+  let opened = 0;
+  win.__saiPalette = { openPalette() { opened += 1; } };
+  injected.onload();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(opened, 1);
 });

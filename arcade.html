@@ -36,12 +36,13 @@
   <link rel="preload" href="./assets/fonts/Exo-Light.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/GeosansLight.woff2" as="font" type="font/woff2" crossorigin />
   <script src="./theme-init.js?v=3"></script>
-  <link rel="stylesheet" href="./styles.css?v=78" />
+  <link rel="stylesheet" href="./styles.css?v=79" />
   <link rel="stylesheet" href="./arcade.css?v=32" />
   <link rel="stylesheet" href="./achievements.css?v=16" />
   <link rel="stylesheet" href="./almanac.css?v=3" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content"><span data-initial-lang="en">Skip to content</span><span data-initial-lang="zh">跳转到正文</span><span data-initial-lang="ja">本文へスキップ</span></a>
   <div class="bg-orb bg-orb-sakura" aria-hidden="true"></div>
   <div class="bg-orb bg-orb-cerulean" aria-hidden="true"></div>
   <canvas id="sakura-canvas" aria-hidden="true"></canvas>
@@ -55,7 +56,7 @@
     <nav class="topbar-nav" aria-label="Site navigation">
       <a id="nav-home" class="nav-link" href="./index.html">Home</a>
       <a id="nav-projects" class="nav-link" href="./projects.html">Works</a>
-      <a id="nav-arcade" class="nav-link is-active" href="./arcade.html">Play</a>
+      <a id="nav-arcade" class="nav-link is-active" href="./arcade.html" aria-current="page">Play</a>
       <a id="nav-travel" class="nav-link" href="./travel.html">Angya</a>
       <a id="nav-kitchen" class="nav-link" href="./kitchen.html">Kitchen</a>
     </nav>
@@ -86,14 +87,14 @@
     </div>
   </header>
 
-  <main class="container container--works">
+  <main id="main-content" class="container container--works" tabindex="-1">
     <!-- 01 / PROFILE -->
     <section class="card rj-hero" aria-labelledby="arcade-title">
       <div class="rj-hero-copy">
         <span id="profile-eyebrow" class="section-eyebrow">01 / PROFILE · RHYTHM JOURNEY</span>
         <h1 id="arcade-title" class="rj-hero-title">Play &amp; Rhythm Journey</h1>
         <p id="arcade-subtitle" class="rj-hero-subtitle"></p>
-        <div id="rj-stats" class="rj-stats" aria-label="Rhythm journey summary"></div>
+        <div id="rj-stats" class="rj-stats"></div>
       </div>
       <div class="rj-hero-art-wrap" aria-hidden="true">
         <svg class="rj-hero-art" viewBox="0 0 340 190" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -149,7 +150,7 @@
         </div>
         <div id="filter-row" class="filter-row rj-filter-row" role="group" aria-label="Platform filters"></div>
       </div>
-      <div id="games-stack" class="rj-timeline" aria-label="Rhythm games timeline"></div>
+      <div id="games-stack" class="rj-timeline"></div>
     </section>
 
     <!-- 04 / BEYOND -->
@@ -203,6 +204,6 @@
   <script src="./achievements-data.js?v=14" defer></script>
   <script src="./achievements.js?v=29" defer></script>
   <script src="./arcade.js?v=38" defer></script>
-  <script src="./palette.js?v=93" defer></script>
+  <script src="./palette-loader.js?v=1" defer></script>
 </body>
 </html>

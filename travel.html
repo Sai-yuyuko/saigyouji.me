@@ -36,12 +36,13 @@
   <link rel="preload" href="./assets/fonts/Exo-Light.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/GeosansLight.woff2" as="font" type="font/woff2" crossorigin />
   <script src="./theme-init.js?v=3"></script>
-  <link rel="stylesheet" href="./styles.css?v=78" />
+  <link rel="stylesheet" href="./styles.css?v=79" />
   <link rel="stylesheet" href="./travel.css?v=33" />
   <link rel="stylesheet" href="./achievements.css?v=16" />
   <link rel="stylesheet" href="./almanac.css?v=3" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content"><span data-initial-lang="en">Skip to content</span><span data-initial-lang="zh">跳转到正文</span><span data-initial-lang="ja">本文へスキップ</span></a>
   <div class="bg-orb bg-orb-sakura" aria-hidden="true"></div>
   <div class="bg-orb bg-orb-cerulean" aria-hidden="true"></div>
   <canvas id="sakura-canvas" aria-hidden="true"></canvas>
@@ -57,7 +58,7 @@
       <a id="nav-home" class="nav-link" href="./index.html">Home</a>
       <a id="nav-projects" class="nav-link" href="./projects.html">Works</a>
       <a id="nav-arcade" class="nav-link" href="./arcade.html">Play</a>
-      <a id="nav-travel" class="nav-link is-active" href="./travel.html">Angya</a>
+      <a id="nav-travel" class="nav-link is-active" href="./travel.html" aria-current="page">Angya</a>
       <a id="nav-kitchen" class="nav-link" href="./kitchen.html">Kitchen</a>
     </nav>
 
@@ -87,7 +88,7 @@
     </div>
   </header>
 
-  <main class="container container--wide">
+  <main id="main-content" class="container container--wide" tabindex="-1">
     <!-- Angya Progress Header -->
     <section class="card angya-header">
       <div class="angya-header-top">
@@ -131,7 +132,7 @@
             <button id="share-card-open" class="map-action-btn share-card-trigger" type="button">Share Card</button>
           </div>
         </div>
-        <div id="map-stage" class="map-stage" aria-label="Interactive map of Japan's 47 prefectures"></div>
+        <div id="map-stage" class="map-stage" role="region" aria-label="Interactive map of Japan's 47 prefectures"></div>
       </div>
 
       <aside id="detail-card" class="card detail-card" aria-live="polite">
@@ -230,6 +231,6 @@
   <script src="./achievements-data.js?v=14" defer></script>
   <script src="./achievements.js?v=29" defer></script>
   <script src="./travel.js?v=47" defer></script>
-  <script src="./palette.js?v=93" defer></script>
+  <script src="./palette-loader.js?v=1" defer></script>
 </body>
 </html>

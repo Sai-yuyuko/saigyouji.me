@@ -36,12 +36,13 @@
   <link rel="preload" href="./assets/fonts/Exo-Light.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/GeosansLight.woff2" as="font" type="font/woff2" crossorigin />
   <script src="./theme-init.js?v=3"></script>
-  <link rel="stylesheet" href="./styles.css?v=78" />
+  <link rel="stylesheet" href="./styles.css?v=79" />
   <link rel="stylesheet" href="./kitchen.css?v=4" />
   <link rel="stylesheet" href="./achievements.css?v=16" />
   <link rel="stylesheet" href="./almanac.css?v=3" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content"><span data-initial-lang="en">Skip to content</span><span data-initial-lang="zh">跳转到正文</span><span data-initial-lang="ja">本文へスキップ</span></a>
   <div class="bg-orb bg-orb-sakura" aria-hidden="true"></div>
   <div class="bg-orb bg-orb-cerulean" aria-hidden="true"></div>
   <canvas id="sakura-canvas" aria-hidden="true"></canvas>
@@ -57,7 +58,7 @@
       <a id="nav-projects" class="nav-link" href="./projects.html">Works</a>
       <a id="nav-arcade" class="nav-link" href="./arcade.html">Play</a>
       <a id="nav-travel" class="nav-link" href="./travel.html">Angya</a>
-      <a id="nav-kitchen" class="nav-link is-active" href="./kitchen.html">Kitchen</a>
+      <a id="nav-kitchen" class="nav-link is-active" href="./kitchen.html" aria-current="page">Kitchen</a>
     </nav>
 
     <div class="topbar-actions">
@@ -86,7 +87,7 @@
     </div>
   </header>
 
-  <main class="container container--kitchen">
+  <main id="main-content" class="container container--kitchen" tabindex="-1">
     <section class="card kitchen-header">
       <div class="kitchen-header-top">
         <div>
@@ -131,18 +132,18 @@
     </footer>
   </main>
 
-  <div id="recipe-modal" class="recipe-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="recipe-modal-title" hidden>
+  <div id="recipe-modal" class="recipe-modal-backdrop" role="dialog" aria-modal="true" aria-label="Recipe details" hidden>
     <div class="recipe-modal card">
       <button id="recipe-modal-close" class="recipe-modal-close" type="button" aria-label="Close recipe">✕</button>
       <div id="recipe-modal-body" class="recipe-modal-body"></div>
       <label id="recipe-manual-copy" hidden>
         <span role="status"></span>
-        <input type="text" readonly>
+        <input type="text" readonly aria-label="Recipe link">
       </label>
       <div class="recipe-modal-footer">
-        <button id="recipe-prev" class="recipe-nav-btn" type="button"></button>
-        <button id="recipe-copy-link" class="recipe-nav-btn recipe-nav-btn--accent" type="button"></button>
-        <button id="recipe-next" class="recipe-nav-btn" type="button"></button>
+        <button id="recipe-prev" class="recipe-nav-btn" type="button">Previous recipe</button>
+        <button id="recipe-copy-link" class="recipe-nav-btn recipe-nav-btn--accent" type="button">Copy link</button>
+        <button id="recipe-next" class="recipe-nav-btn" type="button">Next recipe</button>
       </div>
     </div>
   </div>
@@ -154,6 +155,6 @@
   <script src="./achievements-data.js?v=14" defer></script>
   <script src="./achievements.js?v=29" defer></script>
   <script src="./kitchen.js?v=3" defer></script>
-  <script src="./palette.js?v=93" defer></script>
+  <script src="./palette-loader.js?v=1" defer></script>
 </body>
 </html>
