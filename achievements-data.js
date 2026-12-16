@@ -148,6 +148,7 @@
       '<path d="M7 9.5h10M7 13.5h10"/>',
       '<path d="M12 17.5V21"/>'
     ].join(""),
+    rewind_bloom: '<path d="M4 6v5h5M4 11a8 8 0 1 1 2 7M12 7v5l3 2M3 17q-2-4 3-4 1 4-3 4Z"/>',
     hourglass: [
       '<path d="M6.5 4h11M6.5 20h11"/>',
       '<path d="M7.5 4c0 4.2 4.5 5.2 4.5 8s-4.5 3.8-4.5 8"/>',
@@ -849,6 +850,7 @@
   ];
   const sample = "Only feels like nothing could be better…";
   const SECRETS = [
+
     // Rhythm
     {
       id: "xterfusion", series: "secret", secretSeries: "rhythm", icon: "pulse",
@@ -1089,6 +1091,18 @@
         zh: "漫天春樱之下，每一枚音符都恰如其分地绽放。",
         ja: "舞い散る春桜のもと、すべての音符が完璧に咲き誇った。"
       }
+    },
+    {
+      id: "yesterday_hakugyokurou", series: "secret", secretSeries: "touhou", icon: "rewind_bloom",
+      title: { zh: "昨日的白玉楼", en: "Yesterday’s Hakugyokurou", ja: "昨日の白玉楼" },
+      desc: { zh: "穿过异象，找到了白玉楼最初的模样。", en: "Followed the anomaly to the original home.", ja: "異象をくぐり、かつての白玉楼にたどり着いた。" },
+      flavor: { zh: "时间不会倒流，但有人悄悄保存了那一天。", en: "Time won’t turn back. But someone quietly kept that day alive.", ja: "時は戻らない。けれど、誰かがあの日をそっと残してくれた。" }
+    },
+    {
+      id: "tadaima", series: "secret", secretSeries: "touhou", ultimateExcluded: true, icon: "hourglass",
+      title: { zh: "ただいま", en: "I’m Home", ja: "ただいま" },
+      desc: { zh: "从昨日的白玉楼回到了今天。", en: "Returned to today from yesterday’s garden.", ja: "昨日の白玉楼から、今日に帰ってきた。" },
+      flavor: { zh: "绕了一圈，还是回到了这里。欢迎回来。", en: "All that way, and here you are again. Welcome home.", ja: "遠回りして、またここへ。おかえりなさい。" }
     },
     {
       id: "other_side_moon", series: "secret", secretSeries: "touhou", icon: "lunar_orbit",

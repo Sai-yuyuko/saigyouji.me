@@ -62,6 +62,18 @@
   let liveArtist = null;
   let siteViews = null;
   let bgmPlaying = false;
+  // The two real pages exchange one-use, tab-local tickets, never unlocks in a URL.
+  const pastLink = document.getElementById("classic-home");
+  const returnLink = document.getElementById("return-home");
+  const passageKey = "saigyouji-anomaly-trip";
+  const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const journal = () => window.SaigyoujiAchievements;
+  let sceneActive = false;
+  let anomalyHint = false;
+  let passageQuote = null;
+  let hintTimer;
+
+  let hintQuote = false;
   let mutedPlayStreak = 0;
   let changelogExpanded = false;
   let kronoriumMode = false;
@@ -288,6 +300,18 @@
   let lastLightboxTrigger = null;
 
   function renderQuote() {
+    const special = passageQuote || (hintQuote && "hint");
+    document.getElementById("quote-text")?.classList.toggle("anomaly-line", Boolean(special));
+    if (special) {
+      const lines = {
+        hint: { zh: "你还记得，这里最初的模样吗？", ja: "ここの最初の姿を、覚えていますか。", en: "Do you remember how this place first looked?" },
+        past: { zh: "那时的白玉楼，还没有这么多房间。", ja: "あの頃の白玉楼には、まだこんなに部屋がなかった。", en: "Back then, Hakugyokurou had fewer rooms." },
+        present: { zh: "绕了一圈，还是回到了这里。欢迎回来。", ja: "遠回りして、またここへ。おかえりなさい。", en: "All that way, and here you are again. Welcome home." }
+      };
+      setText("quote-text", "“" + lines[special][currentLang] + "”");
+      setText("quote-source", special === "hint" ? "2026.12.??" : special === "past" ? "2026.12.11" : "ただいま");
+      return;
+    }
     const loc = getLocale();
     const quotes = Array.isArray(loc.quotes) && loc.quotes.length > 0 ? loc.quotes : [];
     if (!quotes.length) return;
@@ -644,6 +668,8 @@
     quoteBtn.addEventListener("click", () => {
       const quotes = getLocale().quotes || [];
       if (quotes.length > 0) {
+        passageQuote = null;
+        hintQuote = false;
         quoteIndex = (quoteIndex + 1) % quotes.length;
         renderQuote();
         showToast((getLocale().ui || {}).quoteRefreshed);
@@ -815,8 +841,9 @@
   // Live Clock (fixed to owner's timezone in config.js)
   let clockFormatter;
   function updateClock() {
-    if (document.hidden) return;
+    if (document.hidden || sceneActive) return;
     const now = new Date();
+    if (anomalyHint && now.getSeconds() === 42 && !reducedMotion()) now.setSeconds(40);
     try {
       clockFormatter ??= new Intl.DateTimeFormat("en-GB", {
         timeZone: cfg.timezone || "Asia/Tokyo",
@@ -970,6 +997,7 @@
 
   function setBgmVisual(playing) {
     bgmPlaying = playing;
+    syncHint();
     if (bgmToggle) bgmToggle.classList.toggle("is-playing", playing);
     if (bgmDisc) bgmDisc.classList.toggle("is-playing", playing);
     if (bgmBars) bgmBars.classList.toggle("is-playing", playing);
@@ -1075,6 +1103,161 @@
       });
     });
   }
+
+  function syncHint() {
+    const progress = journal()?.anomaly?.();
+    const next = Boolean(pastLink && progress?.ready && !progress.earned && bgmPlaying && audioEl?.paused !== true && !journal().isPreview());
+    if (next === anomalyHint) return;
+    anomalyHint = next;
+    hintQuote = next;
+    pastLink.classList.toggle("anomaly-ready", next);
+    renderQuote();
+    clearTimeout(hintTimer);
+    if (sceneActive) return;
+    root.toggleAttribute("data-rewind", next && !reducedMotion());
+    if (next) hintTimer = setTimeout(() => {
+      if (!sceneActive) root.removeAttribute("data-rewind");
+    }, 1500);
+  }
+
+  // Keep the final frame opaque while the browser loads the other document.
+  function passageLight(arriving) {
+    const light = document.createElement("div");
+    light.setAttribute("aria-hidden", "true");
+    light.className = "anomaly-light";
+    light.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#fffafd;pointer-events:none";
+    document.body.append(light);
+    const remove = () => light.remove();
+    if (arriving && light.animate) {
+      const animation = light.animate({ opacity: [1, 0] }, { duration: 1100, easing: "ease-in-out", fill: "forwards" });
+      animation.onfinish = animation.oncancel = remove;
+    } else if (arriving) remove();
+    else {
+      window.addEventListener("pagehide", remove, { once: true });
+      setTimeout(remove, 5000);
+    }
+  }
+
+  function writePassage(phase, epoch, preview, light = false) {
+    try {
+      window.sessionStorage.setItem(passageKey, JSON.stringify({ phase, epoch, preview, light, time: Date.now() }));
+      return true;
+    } catch { return false; }
+  }
+
+  function readPassage() {
+    try {
+      const value = JSON.parse(window.sessionStorage.getItem(passageKey));
+      window.sessionStorage.removeItem(passageKey);
+      if (value && Date.now() - value.time < 120000 && value.epoch === journal()?.anomaly?.().epoch) return value;
+    } catch {}
+    return null;
+  }
+
+  function loadScene() {
+    if (window.HakugyokurouAnomaly) return Promise.resolve(window.HakugyokurouAnomaly);
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "./anomaly.js?v=2";
+      const timer = setTimeout(() => reject(Error("Scene timed out")), 4000);
+      script.onerror = () => { clearTimeout(timer); reject(Error("Scene unavailable")); };
+      script.onload = () => { clearTimeout(timer); resolve(window.HakugyokurouAnomaly); };
+      document.head.appendChild(script);
+    });
+  }
+
+  async function rewind(replay = false) {
+    const progress = journal()?.anomaly?.();
+    if (sceneActive || !pastLink || !progress) return;
+    const preview = journal().isPreview();
+    if (preview ? !replay : (replay ? !progress.earned : !anomalyHint)) return;
+    sceneActive = true;
+    clearTimeout(hintTimer);
+    root.removeAttribute("data-rewind");
+    const level = audioEl?.volume ?? 1;
+    const gain = masterGain?.gain.value;
+    const fade = scale => {
+      if (audioEl) audioEl.volume = level * scale;
+      if (gain != null) masterGain.gain.setValueAtTime(gain * scale, audioCtx.currentTime);
+    };
+    const reset = () => {
+      sceneActive = false;
+      root.removeAttribute("data-rewind");
+      fade(1);
+      updateClock();
+    };
+    let abandoned = false;
+    let completed = false;
+    const leave = () => { abandoned = true; reset(); };
+    window.addEventListener("pagehide", leave, { once: true });
+    try {
+      if (!reducedMotion()) {
+        const play = await loadScene();
+        if (abandoned) return;
+        const result = await play({ lang: currentLang, fade });
+        completed = result === "complete";
+        if (result === false) {
+          reset();
+          return;
+        }
+      }
+    } catch {
+      // A blocked or missing scene must never take away the classic homepage.
+    } finally {
+      window.removeEventListener("pagehide", leave);
+    }
+    if (abandoned) return;
+    if (completed) passageLight(false);
+    writePassage("past", progress.epoch, preview || journal().isPreview(), completed);
+    if (audioEl && bgmPlaying) audioEl.pause();
+    window.addEventListener("pageshow", () => {
+      reset();
+      if (bgmPlaying && audioEl?.paused) setBgmVisual(false);
+      syncHint();
+    }, { once: true });
+    window.location.href = pastLink.href;
+  }
+
+  function initAnomaly() {
+    if (!journal()?.anomaly) return;
+    const ticket = readPassage();
+    if (returnLink && ticket?.phase === "past") {
+      if (ticket.light && !reducedMotion()) passageLight(true);
+      if (!ticket.preview) journal().track("anomaly_arrive", ticket);
+      if (ticket.preview || journal().anomaly().earned) {
+        passageQuote = "past";
+        renderQuote();
+        returnLink.addEventListener("click", e => {
+          if (!e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey)
+            writePassage("present", ticket.epoch, ticket.preview);
+        });
+      }
+    }
+    if (!pastLink) return;
+    if (ticket?.phase === "present" && (ticket.preview || journal().anomaly().earned)) {
+      if (!ticket.preview) journal().track("anomaly_return", ticket);
+      passageQuote = "present";
+      renderQuote();
+      showToast({ zh: "欢迎回来。", ja: "おかえりなさい。", en: "Welcome home." }[currentLang]);
+    }
+    pastLink.addEventListener("click", event => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      syncHint();
+      if (!anomalyHint && !sceneActive) return;
+      event.preventDefault();
+      rewind();
+    });
+    window.addEventListener("saigyouji:journal-sync", syncHint);
+    window.addEventListener("saigyouji:anomaly-replay", () => rewind(true));
+    window.addEventListener("pageshow", syncHint);
+    syncHint();
+    if (window.location.hash === "#anomaly-replay") {
+      try { window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search); } catch {}
+      rewind(true);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initAnomaly, { once: true });
+  else initAnomaly();
 
   // Lightweight Seasonal Particles & Spirit Motes Canvas
   if (window.SiteCore && window.SiteCore.initSakura) {

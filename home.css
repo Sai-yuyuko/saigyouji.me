@@ -263,3 +263,12 @@
   .bgm-volume { width: 35%; }
   .bgm-card { gap: 8px; }
 }
+
+#classic-home.anomaly-ready {
+  color: var(--sakura);
+  text-shadow: 0 0 10px var(--cerulean), 0 0 18px #a27cfa;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #classic-home.anomaly-ready { animation: date-echo 3s ease-in-out infinite alternate; }
+  @keyframes date-echo { to { text-shadow: 0 0 4px var(--sakura); } }
+}

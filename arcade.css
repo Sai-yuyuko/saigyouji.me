@@ -448,3 +448,773 @@
     padding: 18px 16px;
   }
 }
+
+/* ==========================================================================
+   Rhythm Journey Hall Preview Stylesheet (Only loaded by arcade-preview.html)
+   Desktop content width matches Works & Kitchen (1004px via container--works)
+   ========================================================================== */
+
+.rj-section {
+  margin-top: 28px;
+}
+
+.rj-section-title {
+  margin: 0;
+  font-family: "GeosansLight", var(--font-sans-cjk);
+  font-size: 1.32rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+/* 01 / PROFILE Hero Card */
+.rj-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 28px 30px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.95fr);
+  align-items: center;
+  gap: 24px;
+  background:
+    radial-gradient(ellipse 64% 120% at 92% 48%, var(--cerulean-soft), transparent 72%),
+    radial-gradient(ellipse 52% 100% at 10% 10%, var(--sakura-soft), transparent 68%),
+    var(--surface);
+}
+
+.rj-hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.rj-hero-title {
+  margin: 8px 0 0;
+  font-family: "GeosansLight", var(--font-sans-cjk);
+  font-size: 2.15rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.22;
+  color: var(--text-primary);
+}
+
+.rj-hero-subtitle {
+  margin: 10px 0 0;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  max-width: 56ch;
+  text-wrap: pretty;
+}
+
+.rj-stats {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rj-stat-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+}
+
+.rj-stat-num {
+  font-family: "ExoLight", "GeosansLight", sans-serif;
+  font-size: 1.06rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rj-stat-label {
+  font-family: "ExoLight", var(--font-sans-cjk);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.rj-hero-art-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.rj-hero-art {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  color: var(--cerulean);
+  opacity: 0.78;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.rj-hero:hover .rj-hero-art {
+  opacity: 0.96;
+}
+
+/* 02 / HIGHLIGHTS Grid */
+.rj-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rj-hi-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 184px;
+  padding: 20px 22px;
+  text-align: left;
+  color: var(--text-primary);
+  cursor: pointer;
+  font: inherit;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.rj-hi-card:is(:hover, :focus-visible) {
+  transform: translateY(-2px);
+}
+
+.rj-hi-card--arcaea {
+  --hi-accent: #c084fc;
+  background:
+    radial-gradient(ellipse 85% 110% at 92% 18%, rgba(168, 85, 247, 0.2), transparent 68%),
+    radial-gradient(ellipse 70% 90% at 10% 95%, rgba(196, 86, 146, 0.14), transparent 70%),
+    var(--surface);
+  border-color: rgba(192, 132, 252, 0.34);
+}
+
+.rj-hi-card--arcaea:is(:hover, :focus-visible) {
+  border-color: rgba(192, 132, 252, 0.68);
+}
+
+.rj-hi-card--chunithm {
+  --hi-accent: #f6c758;
+  background:
+    radial-gradient(ellipse 90% 110% at 92% 16%, rgba(141, 189, 247, 0.18), transparent 64%),
+    radial-gradient(ellipse 80% 90% at 50% 95%, rgba(246, 199, 88, 0.13), transparent 68%),
+    radial-gradient(ellipse 75% 85% at 8% 12%, rgba(245, 169, 199, 0.16), transparent 66%),
+    var(--surface);
+  border-color: rgba(246, 199, 88, 0.34);
+}
+
+.rj-hi-card--chunithm::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(245, 169, 199, 0.85), rgba(246, 199, 88, 0.85), rgba(110, 231, 183, 0.8), rgba(141, 189, 247, 0.85), rgba(192, 132, 252, 0.85));
+  opacity: 0.78;
+}
+
+.rj-hi-card--chunithm:is(:hover, :focus-visible) {
+  border-color: rgba(246, 199, 88, 0.65);
+}
+
+.rj-hi-card--maimai {
+  --hi-accent: #f6c758;
+  background:
+    radial-gradient(ellipse 88% 110% at 90% 18%, rgba(246, 199, 88, 0.2), transparent 68%),
+    radial-gradient(ellipse 70% 90% at 10% 95%, rgba(245, 169, 199, 0.12), transparent 70%),
+    var(--surface);
+  border-color: rgba(246, 199, 88, 0.34);
+}
+
+.rj-hi-card--maimai:is(:hover, :focus-visible) {
+  border-color: rgba(246, 199, 88, 0.68);
+}
+
+[data-theme="light"] .rj-hi-card--arcaea {
+  --hi-accent: #7e22ce;
+  border-color: rgba(126, 34, 206, 0.28);
+}
+
+[data-theme="light"] .rj-hi-card--chunithm,
+[data-theme="light"] .rj-hi-card--maimai {
+  --hi-accent: #a86c05;
+  border-color: rgba(168, 108, 5, 0.28);
+}
+
+.rj-hi-art {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  width: 136px;
+  height: 108px;
+  z-index: -1;
+  color: var(--hi-accent);
+  opacity: 0.28;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.rj-hi-card:hover .rj-hi-art {
+  opacity: 0.48;
+  transform: scale(1.04);
+}
+
+.rj-hi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rj-hi-game {
+  font-family: "GeosansLight", "ExoLight", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.rj-hi-jump {
+  font-size: 0.8rem;
+  color: var(--hi-accent);
+  opacity: 0.72;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.rj-hi-card:hover .rj-hi-jump {
+  opacity: 1;
+  transform: translateY(2px);
+}
+
+.rj-hi-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 88px;
+}
+
+.rj-hi-card .arcaea-rank-badge {
+  width: 184px;
+  height: 88px;
+}
+
+.rj-hi-card .arcaea-rank-num {
+  font-size: 1.24rem;
+}
+
+.rj-hi-value {
+  font-family: "ExoLight", "GeosansLight", var(--font-sans-cjk);
+  font-size: 2.35rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rj-hi-value--gold {
+  font-size: 2.25rem;
+  color: #f6c758;
+  text-shadow: 0 0 18px rgba(246, 199, 88, 0.26);
+}
+
+.rj-hi-rating {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.rj-hi-rating-label {
+  font-family: "ExoLight", "GeosansLight", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--text-secondary);
+}
+
+.rj-hi-value--rainbow {
+  background: linear-gradient(
+    95deg,
+    #ff7eb3 0%,
+    #ffd166 26%,
+    #6ee7b7 52%,
+    #60c5ff 76%,
+    #c084fc 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(125, 211, 252, 0.22));
+}
+
+[data-theme="light"] .rj-hi-value--rainbow {
+  background: linear-gradient(
+    95deg,
+    #d6286e 0%,
+    #b76e00 26%,
+    #0e8a5f 52%,
+    #1d6fe2 76%,
+    #7e22ce 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: none;
+}
+
+[data-theme="light"] .rj-hi-value--gold {
+  color: #a16207;
+  text-shadow: none;
+}
+
+.rj-hi-sub {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+/* 03 / JOURNEY Header & Filters */
+.rj-journey-head {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.rj-filter-row {
+  margin-top: 0;
+}
+
+/* Wide Two-Column Timeline (Left Year Rail + Right Wide Game Card) */
+.rj-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rj-timeline::before {
+  content: "";
+  position: absolute;
+  left: 136px;
+  top: 24px;
+  bottom: 24px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--sakura), var(--cerulean), rgba(246, 199, 88, 0.7));
+  opacity: 0.48;
+}
+
+.rj-entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+  scroll-margin-top: 86px;
+  animation: cardFadeIn 0.24s ease both;
+}
+
+.rj-year-col {
+  padding-top: 22px;
+  text-align: right;
+  font-family: "ExoLight", "GeosansLight", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.rj-entry--highlight .rj-year-col {
+  color: var(--sakura);
+}
+
+.rj-node {
+  position: absolute;
+  left: 131px;
+  top: 26px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg-base);
+  border: 2px solid var(--game-accent, var(--sakura));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--game-accent, var(--sakura)) 70%, transparent);
+  z-index: 1;
+}
+
+/* Redesigned Wide Game Card with Background SVG Art */
+.rj-game-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 22px 26px;
+  background:
+    radial-gradient(ellipse 56% 125% at 96% 42%, color-mix(in srgb, var(--game-accent, var(--sakura)) 14%, transparent), transparent 72%),
+    var(--surface);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.28s ease;
+}
+
+.rj-game-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--game-accent, var(--border-hover)) 55%, var(--border));
+}
+
+.rj-game-card.is-flash {
+  border-color: var(--game-accent, var(--sakura));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--game-accent, var(--sakura)) 36%, transparent), 0 12px 28px rgba(0, 0, 0, 0.24);
+}
+
+.rj-game-art {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 204px;
+  height: 140px;
+  z-index: -1;
+  color: var(--game-accent, var(--cerulean));
+  opacity: 0.28;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.rj-game-card:hover .rj-game-art {
+  opacity: 0.52;
+  transform: translateY(-50%) scale(1.04);
+}
+
+[data-theme="light"] .rj-game-art {
+  opacity: 0.34;
+}
+
+[data-theme="light"] .rj-game-card:hover .rj-game-art {
+  opacity: 0.58;
+}
+
+.rj-game-content {
+  position: relative;
+  z-index: 1;
+  max-width: calc(100% - 196px);
+}
+
+.rj-game-card--has-plates .rj-game-content {
+  max-width: 100%;
+}
+
+.rj-game-card--has-plates .game-top {
+  max-width: calc(100% - 196px);
+}
+
+.rj-game-card--has-plates .rj-game-art {
+  top: 14px;
+  transform: none;
+  width: 170px;
+  height: 118px;
+  opacity: 0.22;
+}
+
+.rj-game-card--has-plates:hover .rj-game-art {
+  opacity: 0.42;
+  transform: scale(1.04);
+}
+
+.rj-game-card .game-year-inline {
+  display: none;
+}
+
+/* Lightweight hairline metadata list (no nested boxes) */
+.rj-game-card .server-list {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
+}
+
+.rj-game-card .server-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 8px 2px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
+}
+
+.rj-game-card .server-label {
+  min-width: 108px;
+  flex-shrink: 0;
+  font-size: 0.76rem;
+  color: var(--sakura);
+  opacity: 0.92;
+}
+
+.rj-game-card .server-val {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.rj-game-card .game-note {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.rj-game-card .plates-row {
+  max-width: 640px;
+}
+
+/* Light-mode readable game accents */
+[data-theme="light"] .rj-entry[data-game="maimai"] { --game-accent: #b47308; }
+[data-theme="light"] .rj-entry[data-game="infalsus"] { --game-accent: #3b6fd8; }
+[data-theme="light"] .rj-entry[data-game="sdvx"] { --game-accent: #0284c7; }
+[data-theme="light"] .rj-entry[data-game="chunithm"] { --game-accent: #2563eb; }
+[data-theme="light"] .rj-entry[data-game="arcaea"] { --game-accent: #7e22ce; }
+[data-theme="light"] .rj-entry[data-game="bangdream"] { --game-accent: #c0266a; }
+[data-theme="light"] .rj-entry[data-game="beatsaber"] { --game-accent: #be123c; }
+
+/* 04 / BEYOND Banner */
+.rj-beyond-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  text-decoration: none;
+  color: var(--text-primary);
+  background:
+    radial-gradient(ellipse 64% 130% at 86% 50%, var(--cerulean-soft), transparent 70%),
+    radial-gradient(ellipse 46% 100% at 8% 20%, rgba(246, 199, 88, 0.1), transparent 72%),
+    var(--surface);
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.rj-beyond-banner:is(:hover, :focus-visible) {
+  transform: translateY(-2px);
+  border-color: rgba(246, 199, 88, 0.55);
+}
+
+.rj-beyond-art {
+  position: absolute;
+  right: 110px;
+  bottom: -4px;
+  width: 240px;
+  height: 144px;
+  z-index: -1;
+  color: var(--cerulean);
+  opacity: 0.24;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.rj-beyond-banner:hover .rj-beyond-art {
+  opacity: 0.44;
+  transform: scale(1.04);
+}
+
+.rj-beyond-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 520px;
+}
+
+.rj-beyond-quote {
+  margin: 0;
+  font-family: "GeosansLight", var(--font-sans-cjk);
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.rj-beyond-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rj-beyond-meta {
+  font-family: "ExoLight", var(--font-sans-cjk);
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rj-beyond-progress {
+  width: 148px;
+  height: 5px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--cerulean-soft);
+  appearance: none;
+}
+
+.rj-beyond-progress::-webkit-progress-bar { background: transparent; }
+.rj-beyond-progress::-webkit-progress-value { background: var(--cerulean); border-radius: 999px; }
+.rj-beyond-progress::-moz-progress-bar { background: var(--cerulean); border-radius: 999px; }
+
+.rj-beyond-cta {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 860px) {
+  .rj-hero {
+    grid-template-columns: 1fr;
+    padding: 24px 22px;
+  }
+
+  .rj-hero-art-wrap {
+    position: absolute;
+    right: 8px;
+    bottom: 6px;
+    width: 220px;
+    opacity: 0.28;
+    z-index: 0;
+  }
+
+  .rj-highlights-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rj-hi-card:last-child {
+    grid-column: 1 / -1;
+    min-height: 132px;
+  }
+
+  .rj-game-content,
+  .rj-game-card--has-plates .game-top {
+    max-width: 100%;
+  }
+
+  .rj-game-art {
+    width: 156px;
+    height: 108px;
+    top: 14px;
+    transform: none;
+    opacity: 0.12;
+  }
+
+  .rj-game-card:hover .rj-game-art {
+    opacity: 0.24;
+    transform: scale(1.03);
+  }
+}
+
+@media (max-width: 680px) {
+  .rj-highlights-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rj-hi-card:last-child {
+    grid-column: auto;
+  }
+
+  .rj-timeline {
+    padding-left: 22px;
+  }
+
+  .rj-timeline::before {
+    left: 6px;
+  }
+
+  .rj-entry {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .rj-year-col {
+    display: none;
+  }
+
+  .rj-node {
+    left: -21px;
+    top: 24px;
+    width: 10px;
+    height: 10px;
+  }
+
+  .rj-game-card {
+    padding: 18px 16px;
+  }
+
+  .rj-game-card .game-year-inline {
+    display: inline-block;
+  }
+
+  .rj-hi-card {
+    min-height: 152px;
+  }
+
+  .rj-hi-main {
+    min-height: 76px;
+  }
+
+  .rj-hi-card .arcaea-rank-badge {
+    width: 164px;
+    height: 78px;
+  }
+
+  .rj-hi-card .arcaea-rank-num {
+    font-size: 1.12rem;
+  }
+
+  .rj-game-card .server-row {
+    gap: 4px 12px;
+  }
+
+  .rj-game-card .server-label {
+    min-width: 88px;
+  }
+
+  .rj-beyond-banner {
+    padding: 20px 18px;
+  }
+
+  .rj-beyond-art {
+    right: 6px;
+    width: 170px;
+    height: 104px;
+    opacity: 0.18;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rj-hero-art,
+  .rj-hi-card,
+  .rj-hi-art,
+  .rj-hi-jump,
+  .rj-game-card,
+  .rj-game-art,
+  .rj-beyond-banner,
+  .rj-beyond-art {
+    transition: none;
+    animation: none;
+  }
+}

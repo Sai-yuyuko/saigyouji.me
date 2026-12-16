@@ -3184,3 +3184,5 @@ body.modal-open {
 }
 .image-unavailable { visibility: hidden; }
 .lightbox-stage:has(.image-unavailable) { min-width: min(70vw, 320px); }
+
+.quote-text.anomaly-line { font-family: "GeosansLight", var(--font-sans-cjk); }

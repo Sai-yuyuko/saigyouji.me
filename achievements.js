@@ -110,6 +110,16 @@
     return out;
   }
 
+  function anomalyProgress(state) {
+    const p = state.progress;
+    const days = p.anomalyDays.length;
+    const pages = ["works", "play", "angya"].filter(k => p.pages.includes(k)).length + Number(p.kitchenVisited);
+    const earned = Object.hasOwn(state.unlocked, "yesterday_hakugyokurou");
+    const ready = days >= 3 && pages === 4;
+    const percent = earned ? 100 : ready ? 75 : days >= 3 ? 50 : days >= 2 ? 25 : 0;
+    return { days, pages, ready, earned, percent, epoch: state.resetEpoch };
+  }
+
   function createEmptyState(today) {
     return {
       version: 1,
@@ -122,6 +132,8 @@
       prefs: { toasts: true },
       progress: {
         pages: [],
+        anomalyDays: [],
+        kitchenVisited: false,
         languages: [],
         seasons: [],
         naturalSeasons: [],
@@ -199,12 +211,19 @@
 
     if (raw.progress && typeof raw.progress === "object") {
       base.progress.pages = uniqStrings(raw.progress.pages, (p) => VALID_PAGES.includes(p));
+      // Old journals provide evidence of visits only on dated entries, not intervening days.
+      const days = Array.isArray(raw.progress.anomalyDays) ? raw.progress.anomalyDays :
+        [base.firstVisit, ...Object.values(base.unlocked)];
+      base.progress.anomalyDays = uniqStrings(days, d => DATE_RE.test(d) && d <= today &&
+        Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d).sort().slice(0, 3);
+      base.progress.kitchenVisited = raw.progress.kitchenVisited === true;
       base.progress.languages = uniqStrings(raw.progress.languages, (l) => VALID_LANGS.includes(l));
       base.progress.seasons = uniqStrings(raw.progress.seasons, (s) => VALID_SEASONS.includes(s));
       base.progress.naturalSeasons = uniqStrings(raw.progress.naturalSeasons, (s) => VALID_SEASONS.includes(s));
       base.progress.prefectures = uniqNumbers(raw.progress.prefectures);
       const menu = getData();
       base.progress.recipes = uniqStrings(raw.progress.recipes, id => menu.KITCHEN_MENU.some(item => item.id === id));
+      if (base.progress.recipes.length) base.progress.kitchenVisited = true;
       base.progress.summerRecipes = uniqStrings(raw.progress.summerRecipes, id => menu.FESTIVAL_MENU.includes(id));
       base.progress.photos = uniqStrings(raw.progress.photos, (p) => p.length > 0);
       base.progress.shards = uniqStrings(raw.progress.shards, (p) => VALID_SHARDS.includes(p));
@@ -283,6 +302,8 @@
         : { toasts: localState.prefs ? Boolean(localState.prefs.toasts) : true },
       progress: {
         pages: mergeUnique(localState.progress?.pages, remoteState.progress?.pages),
+        anomalyDays: mergeUnique(localState.progress?.anomalyDays, remoteState.progress?.anomalyDays).sort().slice(0, 3),
+        kitchenVisited: Boolean(localState.progress?.kitchenVisited || remoteState.progress?.kitchenVisited),
         languages: mergeUnique(localState.progress?.languages, remoteState.progress?.languages),
         seasons: mergeUnique(localState.progress?.seasons, remoteState.progress?.seasons),
         naturalSeasons: mergeUnique(localState.progress?.naturalSeasons, remoteState.progress?.naturalSeasons),
@@ -534,6 +555,15 @@
 
       if (eventName === "page_visit") {
         addUnlock("first_visit", { silentOverride: true });
+        const p = state.progress;
+        if (p.anomalyDays.length < 3 && !p.anomalyDays.includes(todayStr())) {
+          p.anomalyDays.push(todayStr());
+          dirty = true;
+        }
+        if (dataObj.page === "kitchen" && !p.kitchenVisited) {
+          p.kitchenVisited = true;
+          dirty = true;
+        }
 
         if (pushUniqueString(state.progress.pages, dataObj.page, (p) => VALID_PAGES.includes(p))) {
           dirty = true;
@@ -681,6 +711,10 @@
         if (Number(dataObj.streak) >= 10) {
           addUnlock("just_one_more_world");
         }
+      } else if (eventName === "anomaly_arrive" && dataObj.epoch === state.resetEpoch && anomalyProgress(state).ready) {
+        addUnlock("yesterday_hakugyokurou");
+      } else if (eventName === "anomaly_return" && dataObj.epoch === state.resetEpoch && isUnlocked("yesterday_hakugyokurou")) {
+        addUnlock("tadaima");
       } else if (eventName === "bgm_play") {
         addUnlock("courtyard_echo");
         const hour = Number.isInteger(dataObj.localHour) ? dataObj.localHour : new Date(nowFn()).getHours();
@@ -989,6 +1023,7 @@
 
     return {
       getState: () => JSON.parse(JSON.stringify(state)),
+      getAnomalyProgress: () => anomalyProgress(state),
       isUnlocked,
       track,
       backfillRhythmRecord,
@@ -1016,6 +1051,7 @@
     if (typeof window === "undefined" || !window.location) return null;
     const path = String(window.location.pathname || "/").toLowerCase();
     if (path === "/" || path.endsWith("/index.html")) return "home";
+    if (path.endsWith("/kitchen.html") || path.endsWith("/kitchen")) return "kitchen";
     if (path.endsWith("/projects.html") || path.endsWith("/projects")) return "works";
     if (path.endsWith("/arcade.html") || path.endsWith("/arcade")) return "play";
     if (path.endsWith("/travel.html") || path.endsWith("/travel")) return "angya";
@@ -1249,7 +1285,7 @@
       if (typeof window.JournalBackup?.open === "function") return Promise.resolve(window.JournalBackup);
       if (!backupLoading) {
         const script = document.createElement("script");
-        script.src = assetPrefix() + "journal-backup.js?v=5";
+        script.src = assetPrefix() + "journal-backup.js?v=6";
         backupLoading = loadJournalAsset(script, () => typeof window.JournalBackup?.open === "function")
           .then(() => window.JournalBackup)
           .finally(() => { backupLoading = null; });
@@ -1487,6 +1523,44 @@
       // Grid
       const body = document.createElement("div");
       body.className = "ach-body";
+
+      if ((activePage === "achievements" && activeSeries === "all") || activePage === "secret") {
+        const trace = anomalyProgress(state);
+        const [unknown, clock, date, melody, name, replay, days, rooms] = {
+          zh: ["???", "钟影渐渐清晰", "2026.12.??", "让旋律陪你回到首页的那一天", "昨日的白玉楼", "重播异象", "来访", "足迹"],
+          en: ["???", "A clock takes shape", "2026.12.??", "Follow the music to the date on the homepage", "Yesterday’s Hakugyokurou", "Replay", "Days", "Places"],
+          ja: ["???", "時計の影が浮かぶ", "2026.12.??", "旋律とともにホームの日付へ", "昨日の白玉楼", "異象を再生", "訪問日", "足跡"]
+        }[lang];
+        const entry = document.createElement("section");
+        entry.className = "ach-anomaly";
+        const label = document.createElement("span");
+        label.textContent = [unknown, clock, date, melody, name][trace.percent / 25];
+        const meter = document.createElement("progress");
+        meter.max = 100;
+        meter.value = trace.percent;
+        meter.setAttribute("aria-label", label.textContent);
+        const info = document.createElement("small");
+        info.textContent = trace.percent + "% · " + days + " " + trace.days + "/3 · " + rooms + " " + trace.pages + "/4";
+        const text = document.createElement("div");
+        text.append(label, meter, info);
+        entry.append(createSvgIcon(data, trace.percent ? "rewind_bloom" : "lock", 24), text);
+        if (previewAll ? document.getElementById("classic-home") : trace.earned) {
+          const link = document.createElement("a");
+          link.className = "ach-reread-btn";
+          link.href = assetPrefix() + "index.html#anomaly-replay";
+          link.textContent = previewAll ? ({ zh: "预览异象", ja: "演出を確認", en: "Preview" })[lang] : replay;
+          link.addEventListener("click", e => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            closeModal();
+            if (document.getElementById("classic-home")) {
+              e.preventDefault();
+              window.dispatchEvent(new window.Event("saigyouji:anomaly-replay"));
+            }
+          });
+          entry.append(link);
+        }
+        body.appendChild(entry);
+      }
 
       function buildCard(def) {
         const earned = engine.isUnlocked(def.id);
@@ -2127,15 +2201,19 @@
       }
     });
 
-    window.addEventListener("storage", (e) => {
-      if (e && e.key !== null && e.key !== STORAGE_KEY) return;
+    function refreshJournal() {
       if (engine.syncFromStorage()) {
+        window.dispatchEvent(new window.Event("saigyouji:journal-sync"));
         syncUnreadDot();
         if (modalBackdrop && !modalBackdrop.hidden) {
           renderModal({ preserveScroll: true });
         }
       }
+    }
+    window.addEventListener("storage", e => {
+      if (e.key === null || e.key === STORAGE_KEY) refreshJournal();
     });
+    window.addEventListener("pageshow", e => { if (e.persisted) refreshJournal(); });
 
     // Bind footer trigger if present
     const journalBtn = document.getElementById("journal-open");
@@ -2691,6 +2769,7 @@
         : engine.getMemoryState()),
       isPreview: () => previewAll,
       getState: () => engine.getState(),
+      anomaly: engine.getAnomalyProgress,
       isUnlocked: (id) => engine.isUnlocked(id),
       hasUnseen: () => engine.hasUnseen(),
       reset: () => {
@@ -2726,7 +2805,7 @@
   }
 
   const exportsObj = {
-    sanitizeState,
+    sanitizeState, anomalyProgress,
     STORAGE_KEY,
     RHYTHM_RECORD_KEY,
     daysBetweenDates,

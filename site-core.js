@@ -260,7 +260,7 @@
     const root = document.documentElement;
     const isReducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-    const OVERLAY_SELECTOR = ".recipe-modal-backdrop:not([hidden]), #achievements-modal:not([hidden]), .modal-backdrop:not([hidden]), .almanac-modal-backdrop:not([hidden]), .lightbox:not([hidden]), .term-backdrop:not([hidden]), .ask-backdrop:not([hidden]), .cmd-backdrop:not([hidden]), dialog[open]";
+    const OVERLAY_SELECTOR = ".recipe-modal-backdrop:not([hidden]), #achievements-modal:not([hidden]), .modal-backdrop:not([hidden]), .almanac-modal-backdrop:not([hidden]), .lightbox:not([hidden]), .term-backdrop:not([hidden]), .ask-backdrop:not([hidden]), .cmd-backdrop:not([hidden]), dialog[open]:not(.anomaly-scene)";
     const WATCHED_OVERLAY_SELECTOR = ".recipe-modal-backdrop, #achievements-modal, .modal-backdrop, .almanac-modal-backdrop, .lightbox, .term-backdrop, .ask-backdrop, .cmd-backdrop, dialog";
 
     function isOverlayOpen() {
@@ -601,6 +601,7 @@
       ctx.clearRect(0, 0, width, height);
       const isDark = root.getAttribute("data-theme") !== "light";
 
+      const reverse = root.hasAttribute("data-rewind");
       for (let i = 0; i < petals.length; i++) {
         const p = petals[i];
         p.sway += (p.season === "autumn" ? 0.024 : 0.015) * stepScale;
@@ -608,7 +609,8 @@
           p.pulse += (p.pulseSpeed || 0.025) * stepScale;
         }
         const swayAmp = p.season === "autumn" ? 0.65 : (p.season === "summer" ? 0.45 : 0.35);
-        p.y += p.speedY * stepScale;
+        p.y += p.speedY * stepScale * (reverse ? -3 : 1);
+        if (reverse && (p.y < -28 || p.y > height + 28)) p.y = p.speedY > 0 ? height + 20 : -20;
         p.x += (p.speedX + Math.sin(p.sway) * swayAmp) * stepScale;
         p.angle += p.spin * stepScale;
 

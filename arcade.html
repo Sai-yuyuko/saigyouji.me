@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://awmc-verify-deploy.onrender.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https://img.saigyouji.me https://awmc-verify-deploy.onrender.com data: blob:; connect-src 'self' https://saigyouji-status.saigyouji.workers.dev https://awmc-verify-deploy.onrender.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <title>Play · Rhythm Game Journey · Saigyouji UUZ</title>
-  <meta name="description" content="Rhythm game timeline (2020–2026) across Mobile, Arcade, Controller, and PC/VR: Arcaea, maimai DX, CHUNITHM, SOUND VOLTEX, Beat Saber, and more." />
+  <meta name="description" content="Rhythm game timeline (2020–2026) across Mobile, Arcade, Controller, and PC/VR: Arcaea, maimai DX, CHUNITHM, SOUND VOLTEX, Beat Saber, and In Falsus." />
   <meta name="theme-color" content="#f5a9c7" />
   <link rel="canonical" href="https://saigyouji.me/arcade.html" />
   <link rel="alternate" hreflang="en" href="https://saigyouji.me/arcade.html?lang=en" />
@@ -21,14 +21,14 @@
   <meta property="og:locale:alternate" content="zh_CN" />
   <meta property="og:locale:alternate" content="ja_JP" />
   <meta property="og:title" content="Play — 2020–2026 Rhythm Game Timeline · Saigyouji UUZ" />
-  <meta property="og:description" content="Arcaea Peak #193, maimai DX, CHUNITHM Rainbow Rating, SOUND VOLTEX & Beat Saber across Mobile, Arcade, Controller, and VR." />
+  <meta property="og:description" content="Arcaea Peak #193, maimai DX, CHUNITHM Rainbow Rating 16.76, SOUND VOLTEX & Beat Saber across Mobile, Arcade, Controller, and VR." />
   <meta property="og:image" content="https://saigyouji.me/assets/og-play.png?v=2" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Rhythm game journey preview card featuring 7 titles and difficulty color dots" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Play — 2020–2026 Rhythm Game Timeline · Saigyouji UUZ" />
-  <meta name="twitter:description" content="Arcaea Peak #193, maimai DX, CHUNITHM Rainbow Rating, SOUND VOLTEX & Beat Saber across Mobile, Arcade, Controller, and VR." />
+  <meta name="twitter:description" content="Arcaea Peak #193, maimai DX, CHUNITHM Rainbow Rating 16.76, SOUND VOLTEX & Beat Saber across Mobile, Arcade, Controller, and VR." />
   <meta name="twitter:image" content="https://saigyouji.me/assets/og-play.png?v=2" />
   <meta name="twitter:image:alt" content="Rhythm game journey preview card featuring 7 titles and difficulty color dots" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=10" />
@@ -36,9 +36,9 @@
   <link rel="preload" href="./assets/fonts/Exo-Light.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/GeosansLight.woff2" as="font" type="font/woff2" crossorigin />
   <script src="./theme-init.js?v=3"></script>
-  <link rel="stylesheet" href="./styles.css?v=77" />
-  <link rel="stylesheet" href="./arcade.css?v=31" />
-  <link rel="stylesheet" href="./achievements.css?v=15" />
+  <link rel="stylesheet" href="./styles.css?v=78" />
+  <link rel="stylesheet" href="./arcade.css?v=32" />
+  <link rel="stylesheet" href="./achievements.css?v=16" />
   <link rel="stylesheet" href="./almanac.css?v=3" />
 </head>
 <body>
@@ -46,7 +46,7 @@
   <div class="bg-orb bg-orb-cerulean" aria-hidden="true"></div>
   <canvas id="sakura-canvas" aria-hidden="true"></canvas>
 
-  <header class="topbar">
+  <header class="topbar topbar--works">
     <a class="brand" href="./index.html" aria-label="saigyouji.me · Back to home">
       <span class="brand-dot" aria-hidden="true"></span>
       <span>saigyouji.me</span>
@@ -86,23 +86,95 @@
     </div>
   </header>
 
-  <main class="container">
-    <section class="card arcade-header">
-      <span id="arcade-eyebrow" class="section-eyebrow">RHYTHM GAME JOURNEY</span>
-      <h1 id="arcade-title" class="arcade-title">Play & Rhythm Log</h1>
-      <p id="arcade-subtitle" class="arcade-subtitle"></p>
-      <div id="filter-row" class="filter-row" role="group" aria-label="Platform filters"></div>
+  <main class="container container--works">
+    <!-- 01 / PROFILE -->
+    <section class="card rj-hero" aria-labelledby="arcade-title">
+      <div class="rj-hero-copy">
+        <span id="profile-eyebrow" class="section-eyebrow">01 / PROFILE · RHYTHM JOURNEY</span>
+        <h1 id="arcade-title" class="rj-hero-title">Play &amp; Rhythm Journey</h1>
+        <p id="arcade-subtitle" class="rj-hero-subtitle"></p>
+        <div id="rj-stats" class="rj-stats" aria-label="Rhythm journey summary"></div>
+      </div>
+      <div class="rj-hero-art-wrap" aria-hidden="true">
+        <svg class="rj-hero-art" viewBox="0 0 340 190" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Emerging perspective highway flowing out of the cabinet screen -->
+          <path opacity=".32" d="M228 58Q144 82 14 138M224 86Q178 118 156 176"/>
+          <path opacity=".2" d="M227 67Q155 94 61 151M225 77Q166 106 108 164"/>
+          <path opacity=".28" d="M175 74 202 104M133 90 184 125M78 111 168 149"/>
+          <!-- Judgment line -->
+          <path d="M26 132 158 171" stroke="var(--sakura)" stroke-width="2.2" opacity=".75"/>
+          <!-- Floating sky arc & rhythm notes -->
+          <path d="M234 64C182 42 126 62 76 96" stroke="var(--sakura)" stroke-width="2" opacity=".72"/>
+          <path d="M153 96 171 108" stroke="var(--cerulean)" stroke-width="5.5" opacity=".88"/>
+          <path d="M96 108 121 120" stroke="var(--sakura)" stroke-width="6.5" opacity=".9"/>
+          <path d="M116 141 143 153" stroke="var(--cerulean)" stroke-width="6" opacity=".85"/>
+          <polygon points="146,56 152,63 146,70 140,63" fill="var(--sakura-soft)" stroke="var(--sakura)" stroke-width="1.4"/>
+          <!-- Arcade cabinet on the right -->
+          <g>
+            <path opacity=".28" d="M198 158h114"/>
+            <path fill="var(--sakura-soft)" opacity=".55" d="M216 44 224 28h62l8 16zM214 96h82l10 16H204z"/>
+            <path d="M218 44h74v52h-74zM224 50h62v40h-62zM204 112v6h102v-6M214 118l5 36h72l5-36"/>
+            <path opacity=".42" d="M226 120l3 24h52l3-24M242 132h26M234 36h12m20 0h12"/>
+            <path d="M212 52h-6l-4 5v35h10zM298 52h6l4 5v35h-10z"/>
+            <path stroke="var(--sakura)" stroke-width="2" d="M207 60v22m96-22v22"/>
+            <!-- Highway continuation inside screen -->
+            <path opacity=".5" d="M228 58 274 64M224 86 278 78M256 68h20"/>
+            <!-- Ground slider dividers -->
+            <path d="M220 100l-4 10m18-10-2 10m16-10-1 10m15-10 1 10m14-10 2 10m14-10 4 10"/>
+          </g>
+          <!-- Musical note & sparkles -->
+          <path d="M46 62V38l20-6v24" stroke="var(--sakura)"/>
+          <ellipse cx="41" cy="63" rx="5" ry="3.5" fill="var(--sakura-soft)" stroke="var(--sakura)"/>
+          <ellipse cx="61" cy="57" rx="5" ry="3.5" fill="var(--sakura-soft)" stroke="var(--sakura)"/>
+          <path opacity=".75" d="M24 88h10m-5-5v10M136 40h10m-5-5v10M318 30h12m-6-6v12M190 24h8m-4-4v8"/>
+        </svg>
+      </div>
     </section>
 
-    <section id="games-stack" class="games-stack" aria-label="Rhythm games timeline"></section>
-
-    <a class="card angya-banner" href="./travel.html">
-      <div>
-        <span id="angya-banner-eyebrow" class="section-eyebrow">LINKED PROGRESS</span>
-        <div id="angya-banner-title" class="angya-banner-title">Nationwide Angya Map · 14 / 47 Prefectures</div>
+    <!-- 02 / HIGHLIGHTS -->
+    <section class="rj-section" aria-labelledby="highlights-title">
+      <div class="section-head">
+        <span class="section-eyebrow">02 / HIGHLIGHTS</span>
+        <h2 id="highlights-title" class="rj-section-title">Signature Records</h2>
       </div>
-      <span id="angya-banner-btn" class="angya-banner-btn">View Map →</span>
-    </a>
+      <div id="highlights-grid" class="rj-highlights-grid"></div>
+    </section>
+
+    <!-- 03 / JOURNEY -->
+    <section class="rj-section" aria-labelledby="journey-title">
+      <div class="section-head rj-journey-head">
+        <div>
+          <span class="section-eyebrow">03 / JOURNEY</span>
+          <h2 id="journey-title" class="rj-section-title">Six-Year Timeline</h2>
+        </div>
+        <div id="filter-row" class="filter-row rj-filter-row" role="group" aria-label="Platform filters"></div>
+      </div>
+      <div id="games-stack" class="rj-timeline" aria-label="Rhythm games timeline"></div>
+    </section>
+
+    <!-- 04 / BEYOND -->
+    <section class="rj-section" aria-labelledby="beyond-title">
+      <div class="section-head">
+        <span class="section-eyebrow">04 / BEYOND</span>
+        <h2 id="beyond-title" class="rj-section-title">From Arcades to Across Japan</h2>
+      </div>
+      <a class="card rj-beyond-banner" href="./travel.html">
+        <svg class="rj-beyond-art" aria-hidden="true" viewBox="0 0 200 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="119" cy="41" r="26" fill="currentColor" opacity=".14"/>
+          <path opacity=".5" d="M12 78Q57 66 85 29h10q26 33 70 48M67 49l13-5 4 5 8-9 9 7 9-2M21 86h155m-129 7h48m22 0h39m-90 7h29m9 0h18"/>
+          <path d="M96 44q33 6 68 0m-64 4q30 5 60 0m-55 11h50m-40-8-3 34m32-34 3 34m-17-34v8" stroke-width="2.8"/>
+          <path d="M31 41q5-2 10 3 2-6 9-7m1-11q4-1 7 2 2-4 6-4"/>
+        </svg>
+        <div class="rj-beyond-copy">
+          <p id="beyond-quote" class="rj-beyond-quote">Starting from one arcade cabinet, slowly lighting up all of Japan.</p>
+          <div class="rj-beyond-progress-row">
+            <span id="angya-banner-title" class="rj-beyond-meta">14 / 47 Prefectures Visited</span>
+            <progress class="rj-beyond-progress" value="14" max="47" aria-hidden="true"></progress>
+          </div>
+        </div>
+        <span id="angya-banner-btn" class="angya-banner-btn rj-beyond-cta">View Map →</span>
+      </a>
+    </section>
 
     <footer class="footer footer--stacked">
       <div class="footer-row">
@@ -125,12 +197,12 @@
   </main>
 
   <script src="./arcade-data.js?v=33" defer></script>
-  <script src="./site-core.js?v=9" defer></script>
+  <script src="./site-core.js?v=10" defer></script>
   <script src="./almanac-data.js?v=2" defer></script>
   <script src="./almanac.js?v=6" defer></script>
-  <script src="./achievements-data.js?v=13" defer></script>
-  <script src="./achievements.js?v=28" defer></script>
-  <script src="./arcade.js?v=37" defer></script>
+  <script src="./achievements-data.js?v=14" defer></script>
+  <script src="./achievements.js?v=29" defer></script>
+  <script src="./arcade.js?v=38" defer></script>
   <script src="./palette.js?v=93" defer></script>
 </body>
 </html>

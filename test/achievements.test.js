@@ -820,9 +820,9 @@ test("all main HTML pages include #journal-open footer entry and auto-localize i
   assert.equal(btn.textContent, "Traveler's Journal");
 });
 
-test("all 35 secrets and 5 memory fragments have valid trilingual copy and icons", () => {
+test("all 37 secrets and 5 memory fragments have valid trilingual copy and icons", () => {
   assert.equal(DATA.ACHIEVEMENTS.length, 20);
-  assert.equal(DATA.SECRETS.length, 35);
+  assert.equal(DATA.SECRETS.length, 37);
   assert.equal(DATA.MEMORY_FRAGMENTS.length, 5);
   const bySeries = { kitchen: 0, rhythm: 0, vrchat: 0, touhou: 0, zombies: 0, memory: 0, ultimate: 0 };
   for (const s of DATA.SECRETS) {
@@ -833,7 +833,7 @@ test("all 35 secrets and 5 memory fragments have valid trilingual copy and icons
     assert.ok(s.flavor.en && s.flavor.zh && s.flavor.ja, `Missing trilingual flavor for ${s.id}`);
     bySeries[s.secretSeries] += 1;
   }
-  assert.deepEqual(bySeries, { kitchen: 8, rhythm: 12, vrchat: 4, touhou: 5, zombies: 4, memory: 1, ultimate: 1 });
+  assert.deepEqual(bySeries, { kitchen: 8, rhythm: 12, vrchat: 4, touhou: 7, zombies: 4, memory: 1, ultimate: 1 });
   for (const f of DATA.MEMORY_FRAGMENTS) {
     assert.ok(f.label.en && f.label.zh && f.label.ja);
     assert.ok(f.quote.en && f.quote.zh && f.quote.ja);

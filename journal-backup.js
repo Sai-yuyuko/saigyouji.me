@@ -19,9 +19,9 @@
     const festivals = new Set([...events.EVENTS, ...events.PERSONAL_EVENTS].map(e => e.id));
     const fortunes = new Map(events.OMIKUJI_FORTUNES.map(f => [f.id, f]));
     const phase = v => typeof v === "string" && Object.hasOwn(events.MOON_PHASES, v);
-    const fields = ["pages", "languages", "seasons", "naturalSeasons", "prefectures",
+    const fields = ["anomalyDays", "pages", "languages", "seasons", "naturalSeasons", "prefectures",
       "photos", "recipes", "summerRecipes", "shards", "memoryFragments", "worksViewed", "photoPrefectures"];
-    const flags = ["moonTodayObserved", "moonFarSideRevealed"];
+    const flags = ["kitchenVisited", "moonTodayObserved", "moonFarSideRevealed"];
 
     function read() {
       const raw = api.keys.map(k => storage.getItem(k));
@@ -53,7 +53,7 @@
         almanac: alm
       };
       if (includeScore && score) payload.rhythm = { score: score.score, maxCombo: score.maxCombo };
-      const file = { format: FORMAT, schemaVersion: 1, siteVersion: "2.2.2",
+      const file = { format: FORMAT, schemaVersion: 1, siteVersion: "2.4.0",
         exportedAt: new Date().toISOString(), data: payload };
       const text = JSON.stringify(file, null, 2);
       check(new TextEncoder().encode(text).length <= LIMIT, "large");
@@ -102,6 +102,10 @@
       for (const [id, when] of entries(a.unlocked)) check(ids.has(id) && (when === null || date(when)));
       const progress = {};
       for (const k of fields) {
+        if (k === "anomalyDays" && !Object.hasOwn(a.progress, k)) {
+          progress[k] = sanitize(a, today(), ids).progress.anomalyDays;
+          continue;
+        }
         // Pre-kitchen backups have neither list.
         const optional = k === "recipes" || k === "summerRecipes";
         const list = optional && !Object.hasOwn(a.progress, k) ? [] : a.progress[k];
@@ -113,6 +117,10 @@
         progress[k] = list;
       }
       for (const k of flags) {
+        if (k === "kitchenVisited" && !Object.hasOwn(a.progress, k)) {
+          progress[k] = progress.recipes.length > 0;
+          continue;
+        }
         check(typeof a.progress[k] === "boolean");
         progress[k] = a.progress[k];
       }

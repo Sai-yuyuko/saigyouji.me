@@ -56,7 +56,7 @@ test("public references resolve with exact casing and consistent cache versions"
       }
     }
   }
-  for (const name of ["journal-backup.js", "almanac-effects.js", "recollection.js", "recollection.css",
+  for (const name of ["anomaly.js", "journal-backup.js", "almanac-effects.js", "recollection.js", "recollection.css",
     "rhythm/local.js", "rhythm/game.js", "rhythm/game.css", "rhythm/chart.json",
     "assets/moon-full.webp", "assets/moon-farside.webp"]) verify("dynamic", name);
 });
@@ -74,6 +74,7 @@ test("page resources stay within the pre-offline transfer budgets", t => {
     }
     return [...assets].reduce((total, file) => total + gzipSync(read(file)).length, 0);
   }
+  budget("Anomaly on demand", gzipSync(read("anomaly.js")).length, 6);
   budget("Home gzip", weight(["index.html"]), 220);
   budget("All pages gzip, deduplicated", weight(pages), 350);
   const fonts = fs.readdirSync(path.join(root, "assets/fonts")).filter(f => f.endsWith(".woff2"));

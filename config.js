@@ -97,6 +97,26 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.5.0",
+      date: "2026.12.16",
+      type: "new",
+      items: {
+        zh: ["音游页全新升级为「音游履历馆」，桌面端宽度统一至 1004px，顶部新增一体化街机轨道插画与六年统计。", "新增三张可点击的高光成绩卡（Arcaea #193、CHUNITHM 虹 Rating 16.76、maimai DX 舞極），搭配光剪影与街机实机线稿。", "重塑六年时间轴与七款游戏专属线稿，底部以「从音游到全国行脚」横幅自然衔接行脚地图。"],
+        en: ["Redesigned the Play page into the Rhythm Journey Hall at 1004px desktop width, with an emerging arcade-highway Hero illustration and six-year stats.", "Added three interactive highlight cards (Arcaea #193, CHUNITHM Rainbow Rating 16.76, maimai DX 舞極) featuring a vectorized Hikari silhouette and arcade cabinet line-art.", "Refreshed the six-year timeline with custom SVG motifs for all seven titles and a Fuji & torii banner bridging into the Japan Angya map."],
+        ja: ["音ゲーページを「音ゲーの歩み」展示館として刷新。デスクトップ幅を1004pxに統一し、筐体からレーンが伸びるヒーローイラストと6年間の記録を配置しました。", "クリックで該当ゲームへ移動できる3枚のハイライトカード（Arcaea #193・CHUNITHM 虹レート 16.76・maimai DX 舞極）を追加し、光のシルエットと実機筐体の線画を描き下ろしました。", "6年間のタイムラインと7作品の専用SVGモチーフを一新し、下部バナーから全国行脚マップへ自然につながる構成にしました。"]
+      }
+    },
+    {
+      version: "v2.4.0",
+      date: "2026.12.16",
+      type: "new",
+      items: {
+        zh: ["异象 · 昨日的白玉楼。旅人手帐里出现了一个模糊的日期，四季的风景偶尔也会倒流。", "新增两项秘藏。异象可跳过、解锁后可重播，并遵循减少动态效果设置。"],
+        en: ["Anomaly · Yesterday’s Hakugyokurou. A date is taking shape in the journal. Sometimes even the seasons run backwards.", "Two new secrets await. Skip the scene or replay it after unlocking it. Reduced motion is supported."],
+        ja: ["異象・昨日の白玉楼。旅人手帳に日付が浮かび始めました。四季の風景も、ときどき時をさかのぼります。", "秘蔵実績を2つ追加。演出はスキップでき、解放後は再生できます。視差効果を減らす設定にも対応しました。"]
+      }
+    },
+    {
       version: "v2.3.0",
       date: "2026.12.16",
       type: "new",

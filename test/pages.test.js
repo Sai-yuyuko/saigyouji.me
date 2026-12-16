@@ -772,7 +772,7 @@ test("site-core.js initSakura pauses on open overlays without clearing canvas an
   const siteCoreJs = fs.readFileSync(path.join(rootDir, "site-core.js"), "utf8");
   const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
 
-  const runSakura = ({ coarse = false, cores = 8, targetFps } = {}) => {
+  const runSakura = ({ coarse = false, cores = 8, targetFps, season } = {}) => {
     const win = new Window({
       url: "https://saigyouji.me/",
       settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
@@ -781,12 +781,14 @@ test("site-core.js initSakura pauses on open overlays without clearing canvas an
     win.document.write(indexHtml);
     win.document.close();
 
+    const ys = [];
+    if (season) win.document.documentElement.dataset.season = season;
     let clearCalls = 0;
     const noop = () => {};
     const canvas = win.document.getElementById("sakura-canvas");
     canvas.getContext = () => ({
-      clearRect: () => { clearCalls += 1; },
-      save: noop, restore: noop, translate: noop, rotate: noop,
+      clearRect: () => { clearCalls += 1; ys.length = 0; },
+      save: noop, restore: noop, translate: (_, y) => ys.push(y), rotate: noop,
       beginPath: noop, closePath: noop, arc: noop, moveTo: noop, lineTo: noop,
       quadraticCurveTo: noop, bezierCurveTo: noop, fill: noop, stroke: noop
     });
@@ -803,6 +805,7 @@ test("site-core.js initSakura pauses on open overlays without clearing canvas an
       document: win.document,
       localStorage: win.localStorage,
       navigator: { hardwareConcurrency: cores },
+      Math: Object.assign(Object.create(Math), { random: () => 0.5 }),
       MutationObserver: win.MutationObserver,
       requestAnimationFrame: (fn) => { const id = nextId++; rafQueue.push({ id, fn }); return id; },
       cancelAnimationFrame: (id) => { rafQueue = rafQueue.filter((item) => item.id !== id); }
@@ -816,9 +819,25 @@ test("site-core.js initSakura pauses on open overlays without clearing canvas an
       stepFrame: (ts) => {
         const next = rafQueue.shift();
         if (next) next.fn(ts);
+        return ys[0];
       }
     };
   };
+
+  for (const season of ["spring", "summer", "autumn", "winter"]) {
+    const { win, stepFrame } = runSakura({ season });
+    const root = win.document.documentElement;
+    const direction = season === "summer" ? -1 : 1;
+    const start = stepFrame(1000);
+    const normal = stepFrame(1020);
+    root.setAttribute("data-rewind", "");
+    const back = stepFrame(1040);
+    root.removeAttribute("data-rewind");
+    const resumed = stepFrame(1060);
+    assert.equal(Math.sign(normal - start), direction, season);
+    assert.equal(Math.sign(back - normal), -direction, season);
+    assert.equal(Math.sign(resumed - back), direction, season);
+  }
 
   // Coarse pointer defaults to 30 FPS and skips < 30ms frames
   const lowPower = runSakura({ coarse: true, cores: 8 });

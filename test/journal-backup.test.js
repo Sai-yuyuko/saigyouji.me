@@ -285,3 +285,15 @@ test("legacy files, validation and merged summer kitchen progress", () => {
   assert.equal(merged.unlocked.summer_stall, "2026-12-16");
   assert.deepEqual(merged.progress.recipes, ["yakisoba","yakitori"]);
 });
+test("anomaly history survives backup and older files remain readable", () => {
+  const {local, store, file, decode} = setup();
+  const p = file.data.achievements.progress;
+  p.anomalyDays = ["2026-07-07", "2026-07-10"];
+  p.kitchenVisited = true;
+  const merged = store.plan(local, decode()).a.progress;
+  assert.deepEqual(merged.anomalyDays, p.anomalyDays);
+  assert.equal(merged.kitchenVisited, true);
+  delete p.anomalyDays;
+  delete p.kitchenVisited;
+  assert.doesNotThrow(() => store.plan(local, decode()));
+});
