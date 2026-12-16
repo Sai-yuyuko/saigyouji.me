@@ -54,6 +54,12 @@
   color: var(--sakura);
   opacity: .8;
 }
+.vrc-season { display: none; }
+:root:not([data-season]) .vrc-season--spring,
+[data-season="spring"] .vrc-season--spring,
+[data-season="summer"] .vrc-season--summer,
+[data-season="autumn"] .vrc-season--autumn,
+[data-season="winter"] .vrc-season--winter { display: inline; }
 @keyframes vrc-starlight {
   0%, 100% { opacity: .38; }
   50% { opacity: 1; }

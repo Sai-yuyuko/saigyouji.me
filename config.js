@@ -97,6 +97,16 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.5.2",
+      date: "2026.12.16",
+      type: "improve",
+      items: {
+        zh: ["首页铭牌新增四季限定装饰：春樱枝、夏风铃与萤火、秋月见与枫叶银杏、冬积雪与六角冰晶，纯 CSS 随季节自动切换。"],
+        en: ["Added seasonal SVG decorations to the homepage nameplate—cherry branches in spring, wind chime & fireflies in summer, harvest moon & maple/ginkgo in autumn, and snowdrifts & ice crystals in winter."],
+        ja: ["ホームのネームプレートに四季限定の装飾を追加。春は桜枝、夏は風鈴と蛍、秋は月見と紅葉・銀杏、冬は積雪と雪の結晶が季節に合わせて切り替わります。"]
+      }
+    },
+    {
       version: "v2.5.1",
       date: "2026.12.16",
       type: "improve",

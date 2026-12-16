@@ -1240,7 +1240,8 @@ test("home links to the classic layout without preloading it", t => {
   assert.equal(doc.querySelectorAll('[href="./classic.html"]').length, 1);
   assert.equal(doc.querySelectorAll(".explore-card svg.explore-art").length, 4);
   assert.ok(doc.querySelector(".vrc-plate #profile-avatar"));
-  assert.equal(doc.querySelectorAll(".vrc-star").length, 3);
+  assert.equal(doc.querySelectorAll(".vrc-season").length, 4);
+  assert.equal(doc.querySelectorAll(".vrc-season--spring .vrc-star").length, 3);
   assert.equal(doc.querySelector(".vrc-rank"), null);
   assert.ok(doc.querySelector(".status-pill").disabled);
 });

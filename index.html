@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="./styles.css?v=79" />
   <link rel="stylesheet" href="./achievements.css?v=16" />
   <link rel="stylesheet" href="./almanac.css?v=3" />
-  <link rel="stylesheet" href="./home.css?v=2" />
+  <link rel="stylesheet" href="./home.css?v=3" />
 </head>
 <body>
   <a class="skip-link" href="#top"><span data-initial-lang="en">Skip to content</span><span data-initial-lang="zh">跳转到正文</span><span data-initial-lang="ja">本文へスキップ</span></a>
@@ -96,12 +96,59 @@
           <div class="vrc-stack">
             <div class="vrc-plate">
               <svg class="vrc-motif" viewBox="0 0 160 100" fill="currentColor" aria-hidden="true">
-                <path d="M8 0Q33 30 66 12T133 0M19 0Q38 23 67 9T109 0" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".32"/>
-                <path class="vrc-star" d="M114 42q2 10 11 12-9 2-11 12-2-10-11-12 9-2 11-12"/>
-                <path class="vrc-star" d="M79 27q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7"/>
-                <path class="vrc-star" d="M53 84q1 4 5 5-4 1-5 5-1-4-5-5 4-1 5-5"/>
-                <path d="M135 30l2 3-2 3-2-3z"/>
-                <path d="M82 83Q80 67 95 63L93 68 99 66Q96 81 82 83M39 38Q27 33 30 23L34 26 35 21Q44 27 39 38" opacity=".72"/>
+                <!-- Spring: Sakura branch, petals & starlight -->
+                <g class="vrc-season vrc-season--spring">
+                  <path d="M160 10Q122 28 76 18M124 22Q108 38 92 46M142 16Q134 32 126 42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".42"/>
+                  <path d="M8 0Q33 30 66 12T133 0" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".26"/>
+                  <path class="vrc-star" d="M114 44q2 9 10 11-8 2-10 11-2-9-10-11 8-2 10-11"/>
+                  <path class="vrc-star" d="M78 26q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6"/>
+                  <path class="vrc-star" d="M52 82q1 4 5 5-4 1-5 5-1-4-5-5 4-1 5-5"/>
+                  <path d="M82 83Q80 67 95 63L93 68 99 66Q96 81 82 83M39 38Q27 33 30 23L34 26 35 21Q44 27 39 38M136 28Q126 24 128 16L131 19 133 15Q140 20 136 28" opacity=".76"/>
+                </g>
+                <!-- Summer: Wind chime (Furin) & fireflies -->
+                <g class="vrc-season vrc-season--summer">
+                  <path d="M10 12Q46 32 82 14T154 12" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".24"/>
+                  <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".72">
+                    <path d="M114 0v13"/>
+                    <path d="M101 30a13 15 0 0 1 26 0q-13 3-26 0z" fill="currentColor" fill-opacity=".14"/>
+                    <path d="M114 31v10"/>
+                    <path d="M109 41h10l-2 27h-10z" fill="currentColor" fill-opacity=".1"/>
+                    <path d="M113 48v12" opacity=".55"/>
+                  </g>
+                  <circle class="vrc-star" cx="76" cy="30" r="3.4"/>
+                  <circle class="vrc-star" cx="54" cy="76" r="2.8"/>
+                  <circle class="vrc-star" cx="140" cy="48" r="3.2"/>
+                  <circle cx="88" cy="68" r="2" opacity=".55"/>
+                  <circle cx="136" cy="78" r="2.2" opacity=".48"/>
+                </g>
+                <!-- Autumn: Harvest moon (Tsukimi), mist & maple/ginkgo leaves -->
+                <g class="vrc-season vrc-season--autumn">
+                  <circle cx="118" cy="32" r="19" opacity=".24"/>
+                  <circle cx="118" cy="32" r="14" opacity=".18"/>
+                  <path d="M84 38q18-5 36 0t36-1M98 46q16-4 34 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".38"/>
+                  <!-- Maple leaf -->
+                  <path d="M76 84v-7l-9 2 3-5-7-6 8 1-2-7 5 4 2-8 2 8 5-4-2 7 8-1-7 6 3 5-9-2v7z" opacity=".72"/>
+                  <!-- Ginkgo leaf -->
+                  <path d="M46 42q-10-10-4-18 5 4 8 0 6 8-4 18zm0 0v6" fill="currentColor" fill-opacity=".55" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".72"/>
+                  <path class="vrc-star" d="M62 22q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6"/>
+                  <path class="vrc-star" d="M138 74q1 4 5 5-4 1-5 5-1-4-5-5 4-1 5-5"/>
+                </g>
+                <!-- Winter: Soft snowdrifts & hexagonal ice crystals -->
+                <g class="vrc-season vrc-season--winter">
+                  <path d="M86 0q36 14 74 5V0zM46 100q52-18 114-10v10z" opacity=".18"/>
+                  <!-- Main 6-point snowflake -->
+                  <g transform="translate(114 48)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".78">
+                    <path d="M0-20v40M-17-10l34 20M-17 10l34-20"/>
+                    <path d="M-4-14 0-10 4-14M-4 14 0 10 4 14M-13-12-9-5-15-4M13 12 9 5 15 4M-15 4-9 5-13 12M15-4 9-5 13-12"/>
+                  </g>
+                  <!-- Secondary ice crystal -->
+                  <g transform="translate(72 28) scale(.55)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".58">
+                    <path d="M0-16v32M-14-8l28 16M-14 8l28-16"/>
+                  </g>
+                  <path class="vrc-star" d="M54 78q1 4 5 5-4 1-5 5-1-4-5-5 4-1 5-5"/>
+                  <path class="vrc-star" d="M142 26q1 4 5 5-4 1-5 5-1-4-5-5 4-1 5-5"/>
+                  <circle cx="88" cy="70" r="2" opacity=".5"/>
+                </g>
               </svg>
               <div class="avatar-wrap">
                 <img id="profile-avatar" src="./assets/avatar.webp" alt="Saigyouji UUZ Avatar" class="avatar" width="88" height="88" fetchpriority="high" decoding="async" />
