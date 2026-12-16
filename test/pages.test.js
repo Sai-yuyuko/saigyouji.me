@@ -28,6 +28,9 @@ function mount404(t, { url = "https://saigyouji.me/missing?q=1#top", lang = "en"
     addListener() {},
     removeListener() {}
   });
+  vm.runInNewContext(fs.readFileSync(path.join(rootDir, "site-core.js"), "utf8"), {
+    window, document: window.document, localStorage: window.localStorage
+  });
   vm.runInNewContext(notFoundJs, {
     window,
     document: window.document,
@@ -849,6 +852,13 @@ test("site-core.js initSakura pauses on open overlays without clearing canvas an
 
   lightbox.hidden = true;
   await new Promise((r) => setImmediate(r));
+  const detail = doc.createElement("div");
+  detail.className = "recipe-modal-backdrop";
+  doc.body.appendChild(detail);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(desktop.handle.isRunning(), false);
+  detail.hidden = true;
+  await new Promise(resolve => setImmediate(resolve));
   assert.equal(desktop.handle.isPausedByOverlay(), false);
   assert.equal(desktop.handle.isRunning(), true);
 });
@@ -1041,8 +1051,12 @@ test("kitchen.js renders 10 recipes, filters categories, switches languages, che
   assert.equal(new Set(recipes.map(recipe => recipe.cover)).size, recipes.length);
   for (const recipe of recipes) {
     const image = doc.querySelector('[data-recipe-id="' + recipe.id + '"] .recipe-cover img');
-    assert.equal(image.getAttribute("src"), recipe.cover);
-    assert.equal(image.alt, recipe.alt.zh);
+    const thumb = recipe.cover.replace("/kitchen/", "/kitchen/thumbs/");
+    assert.equal(image.getAttribute("src"), thumb);
+    assert.ok(fs.statSync(path.join(rootDir, thumb)).size < fs.statSync(path.join(rootDir, recipe.cover)).size);
+    assert.equal(doc.querySelector(".recipe-ai-tag, #kitchen-art-note"), null);
+    assert.equal(image.alt, "");
+    assert.equal(image.closest("button").getAttribute("aria-haspopup"), "dialog");
     assert.ok(fs.existsSync(path.join(rootDir, recipe.cover)), recipe.cover);
   }
 
@@ -1051,6 +1065,7 @@ test("kitchen.js renders 10 recipes, filters categories, switches languages, che
   assert.equal(modal.hidden, false);
   assert.ok(doc.getElementById("recipe-modal-title").textContent.includes("Verona Mocha"));
 
+  assert.equal(modal.querySelector(".recipe-modal-hero img").alt, recipes.find(r => r.id === "verona-mocha").alt.zh);
   assert.equal(modal.querySelector(".recipe-modal-hero img").getAttribute("src"),
     recipes.find(recipe => recipe.id === "verona-mocha").cover);
 
@@ -1093,4 +1108,103 @@ test("kitchen.js renders 10 recipes, filters categories, switches languages, che
   doc.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   assert.equal(modal.hidden, true);
   assert.equal(doc.activeElement, firstTrigger);
+});
+
+function mountKitchenTest(t, { blocked = false, clipboard, saved } = {}) {
+  const win = new Window({
+    url: "https://saigyouji.me/kitchen.html",
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+  });
+  t.after(() => win.happyDOM.abort());
+  const doc = win.document;
+  doc.write(fs.readFileSync(path.join(rootDir, "kitchen.html"), "utf8"));
+  doc.close();
+  if (saved) win.sessionStorage.setItem(...saved);
+  const fail = () => { throw Error("Storage unavailable"); };
+  if (blocked) Object.defineProperty(win, "sessionStorage", {get: fail});
+  const ctx = vm.createContext({
+    window: win, document: doc, URLSearchParams, URL, navigator: { language: "zh", clipboard },
+    localStorage: blocked ? { getItem: fail, setItem: fail } : win.localStorage,
+    setTimeout: () => 0
+  });
+  for (const name of ["site-core", "kitchen-data", "kitchen"]) {
+    if (win.SiteCore) win.SiteCore.initSakura = () => {};
+    vm.runInContext(fs.readFileSync(path.join(rootDir, name + ".js"), "utf8"), ctx);
+  }
+  return {win, doc, get: id => doc.getElementById(id)};
+}
+
+test("kitchen works without persistent or session storage and offers manual copy", async t => {
+  const {win, doc, get} = mountKitchenTest(t, { blocked: true });
+  assert.equal(doc.querySelectorAll(".recipe-card").length, 10);
+  doc.querySelector('[data-lang="ja"]').click();
+  assert.equal(win.SiteCore.getStorage("saigyouji-lang"), "ja");
+  doc.querySelector(".recipe-card-trigger").click();
+  const row = doc.querySelector(".recipe-ingredient-row");
+  row.click();
+  assert.equal(row.getAttribute("aria-checked"), "true");
+  get("recipe-copy-link").click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(get("recipe-manual-copy").hidden, false);
+  assert.equal(get("recipe-manual-copy").querySelector("input").value, "https://saigyouji.me/kitchen.html?lang=ja#tuna-pasta");
+  assert.equal(get("recipe-copy-link").textContent, "リンクをコピー");
+});
+
+test("kitchen history, focus loop, successful copy and tab-local ingredients", async t => {
+  let copied;
+  const {win, doc, get} = mountKitchenTest(t, { clipboard: { writeText(url) { copied = url; } } });
+  const first = doc.querySelector(".recipe-card-trigger");
+  const length = win.history.length;
+  first.click();
+  assert.equal(win.history.length, length + 1);
+  assert.ok(doc.querySelector("main").hasAttribute("inert"));
+  const tab = shiftKey => doc.dispatchEvent(new win.KeyboardEvent("keydown", {key:"Tab", shiftKey, cancelable:true}));
+  tab(true);
+  assert.equal(doc.activeElement.id, "recipe-next");
+  tab(false);
+  assert.equal(doc.activeElement.id, "recipe-modal-close");
+  get("recipe-copy-link").click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(copied, "https://saigyouji.me/kitchen.html?lang=zh#tuna-pasta");
+  assert.equal(get("recipe-copy-link").textContent, "已复制 ✓");
+  doc.querySelector(".recipe-ingredient-row").click();
+  const key = "saigyouji-ingredients-v1:tuna-pasta";
+  const reload = mountKitchenTest(t, {saved: [key, win.sessionStorage.getItem(key)]});
+  reload.doc.querySelector(".recipe-card-trigger").click();
+  assert.equal(reload.doc.querySelector(".recipe-ingredient-row").getAttribute("aria-checked"), "true");
+  get("recipe-next").click();
+  assert.equal(win.history.length, length + 1);
+  assert.equal(win.location.hash, "#pancakes");
+  const back = new Promise(resolve => win.addEventListener("popstate", resolve, {once:true}));
+  win.history.back();
+  await back;
+  assert.equal(get("recipe-modal").hidden, true);
+  assert.ok(doc.activeElement === first);
+  assert.ok(!doc.querySelector("main").hasAttribute("inert"));
+  const forward = new Promise(resolve => win.addEventListener("popstate", resolve, {once:true}));
+  win.history.forward();
+  await forward;
+  assert.equal(get("recipe-modal").hidden, false);
+  assert.equal(win.location.hash, "#pancakes");
+});
+
+test("kitchen recommendations stay in category and terminal cook restores the full menu", async t => {
+  const {win, doc, get} = mountKitchenTest(t, { clipboard: { writeText: async () => { throw Error("Permission denied"); } } });
+  doc.querySelectorAll("#filter-row button")[1].click();
+  const ids = [...doc.querySelectorAll(".recipe-card")].map(el => el.dataset.recipeId);
+  assert.equal(ids.length, 5);
+  for (let i=0;i<20;i++) {
+    get("recipe-random").click();
+    assert.ok(ids.includes(get("recipe-pick").hash.slice(1)));
+  }
+  doc.querySelectorAll("#filter-row button")[2].click();
+  assert.equal(get("recipe-pick").hidden, true);
+  win.dispatchEvent(new win.CustomEvent("saigyouji:open-recipe", {detail:"verona-mocha"}));
+  assert.equal(doc.querySelectorAll(".recipe-card").length,10);
+  get("recipe-copy-link").click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(get("recipe-manual-copy").hidden,false);
+  get("recipe-next").click();
+  assert.equal(get("recipe-manual-copy").hidden,true);
+  assert.equal(win.location.hash, "#yakitori");
 });

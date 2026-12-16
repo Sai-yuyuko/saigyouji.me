@@ -97,6 +97,16 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.2.3",
+      date: "2026.12.16",
+      type: "improve",
+      items: {
+        zh: ["厨房保留水彩插画，列表使用轻量缩略图。随机推荐跟随分类，食材勾选在当前标签页刷新后保留。", "从列表打开食谱后可用返回键关闭。优化键盘操作与复制链接提示，查看详情时暂停背景粒子。", "浏览器限制本地存储时仍可浏览各页面。"],
+        en: ["Kitchen keeps its watercolors with lighter thumbnails. Suggestions follow the selected category and checked ingredients survive a tab refresh.", "Use Back to close a recipe opened from the list. Improved keyboard navigation and link copying. Particles pause while a recipe is open.", "Pages remain usable when browser storage is blocked."],
+        ja: ["白玉楼キッチンの水彩画を軽量なサムネイルで表示。選択中のカテゴリからおすすめを選び、同じタブで再読み込みしても食材のチェックが残ります。", "一覧から開いたレシピは戻る操作で閉じられます。キー操作とリンクのコピーを改善し、詳細表示中は背景の演出を一時停止します。", "ブラウザの保存機能が制限されていても各ページを閲覧できます。"]
+      }
+    },
+    {
       version: "v2.2.2",
       date: "2026.12.16",
       type: "improve",

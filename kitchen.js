@@ -22,7 +22,7 @@
   function detectLang() {
     const param = new URLSearchParams(window.location.search).get("lang");
     if (param && i18nMap[param]) return param;
-    const saved = localStorage.getItem("saigyouji-lang");
+    const saved = window.SiteCore?.getStorage?.("saigyouji-lang");
     if (saved && i18nMap[saved]) return saved;
     const nav = (navigator.language || "").toLowerCase();
     if (nav.startsWith("zh")) return "zh";
@@ -73,14 +73,17 @@
     const trigger = document.createElement("button");
     trigger.type = "button";
     trigger.className = "recipe-card-trigger";
-    trigger.setAttribute("aria-label", `${pick(recipe.title, currentLang)} — ${loc.openRecipe}`);
+    trigger.setAttribute("aria-haspopup", "dialog");
 
     const cover = document.createElement("div");
     cover.className = "recipe-cover";
 
     const img = document.createElement("img");
-    img.src = recipe.cover;
-    img.alt = pick(recipe.alt, currentLang) || pick(recipe.title, currentLang);
+    img.width = 640;
+    img.height = 480;
+    img.addEventListener("error", () => { img.src = recipe.cover; }, { once: true });
+    img.src = recipe.cover.replace("/kitchen/", "/kitchen/thumbs/");
+    img.alt = ""; // The adjacent title already names the dish.
     img.loading = "lazy";
     img.decoding = "async";
     cover.appendChild(img);
@@ -94,11 +97,6 @@
     badges.appendChild(codePill);
     badges.appendChild(createStatusBadge(recipe.status, loc));
     cover.appendChild(badges);
-
-    const aiTag = document.createElement("span");
-    aiTag.className = "recipe-ai-tag";
-    aiTag.textContent = loc.aiTag || "AI Illustration";
-    cover.appendChild(aiTag);
 
     const body = document.createElement("div");
     body.className = "recipe-card-body";
@@ -157,8 +155,12 @@
   function renderIngredientList(items, recipeId, groupKey) {
     const ul = document.createElement("ul");
     ul.className = "recipe-ingredients";
+    const storageKey = "saigyouji-ingredients-v1:" + recipeId;
     if (!checkedByRecipe.has(recipeId)) {
-      checkedByRecipe.set(recipeId, new Set());
+      let saved;
+      try { saved = JSON.parse(window.sessionStorage.getItem(storageKey)); } catch {}
+      checkedByRecipe.set(recipeId, new Set(Array.isArray(saved) ?
+        saved.filter(key => typeof key === "string" && /^(main|sub\d+):\d+$/.test(key)) : []));
     }
     const checkedSet = checkedByRecipe.get(recipeId);
 
@@ -184,6 +186,10 @@
         const next = !checkedSet.has(key);
         if (next) checkedSet.add(key);
         else checkedSet.delete(key);
+        try {
+          if (checkedSet.size) window.sessionStorage.setItem(storageKey, JSON.stringify([...checkedSet]));
+          else window.sessionStorage.removeItem(storageKey);
+        } catch { /* Keep the in-memory checklist when storage is unavailable. */ }
         li.classList.toggle("is-checked", next);
         li.setAttribute("aria-checked", String(next));
       };
@@ -214,10 +220,6 @@
     img.src = recipe.cover;
     img.alt = pick(recipe.alt, currentLang) || pick(recipe.title, currentLang);
     hero.appendChild(img);
-    const captionTag = document.createElement("span");
-    captionTag.className = "recipe-ai-tag";
-    captionTag.textContent = loc.aiCaption || "AI-generated illustration · 4:3";
-    hero.appendChild(captionTag);
     modalBody.appendChild(hero);
 
     const content = document.createElement("div");
@@ -361,13 +363,28 @@
     // Update modal footer buttons
     if (prevBtn) prevBtn.textContent = loc.prevRecipe || "← Prev";
     if (nextBtn) nextBtn.textContent = loc.nextRecipe || "Next →";
-    if (copyBtn) copyBtn.textContent = loc.copyLink || "Copy link";
+    resetCopy();
     if (modalClose) modalClose.setAttribute("aria-label", loc.closeLabel || "Close recipe");
+  }
+
+  const manualCopy = document.getElementById("recipe-manual-copy");
+  const background = document.querySelectorAll("body > header, body > main");
+  let copyAttempt = 0;
+  let previousOverflow;
+  function resetCopy() {
+    copyAttempt++;
+    manualCopy.hidden = true;
+    copyBtn.textContent = getLoc().copyLink;
   }
 
   function openRecipe(recipeId, { updateHash = true } = {}) {
     const recipe = recipes.find((r) => r.id === recipeId);
     if (!recipe || !modal) return;
+    const opening = modal.hidden;
+    if (opening) {
+      previousOverflow = document.body.style.overflow;
+      background.forEach(el => el.setAttribute("inert", ""));
+    }
     activeRecipeId = recipe.id;
     const visit = { id: recipe.id, season: document.documentElement.dataset.season };
     const record = () => {
@@ -380,14 +397,14 @@
     renderModalContent(recipe);
     modal.hidden = false;
     document.body.style.overflow = "hidden";
-    if (updateHash && window.history && typeof window.history.replaceState === "function") {
+    if (updateHash) {
       try {
         const url = new URL(window.location.href);
         url.hash = recipe.id;
-        window.history.replaceState(null, "", url.toString());
-      } catch {
-        // Ignore history restrictions in sandboxed origins
-      }
+        // One history entry per open dialog, regardless of how many recipes are viewed.
+        if (opening) window.history.pushState({ kitchenDetail: true }, "", url.href);
+        else window.history.replaceState(window.history.state, "", url.href);
+      } catch { /* file:// and restricted history still support the dialog. */ }
     }
     if (modalClose && typeof modalClose.focus === "function") {
       modalClose.focus();
@@ -396,23 +413,37 @@
 
   function closeRecipe({ clearHash = true } = {}) {
     if (!modal || modal.hidden) return;
+    const id = activeRecipeId;
     modal.hidden = true;
     activeRecipeId = null;
-    document.body.style.overflow = "";
-    if (clearHash && window.history && typeof window.history.replaceState === "function") {
+    resetCopy();
+    document.body.style.overflow = previousOverflow;
+    background.forEach(el => el.removeAttribute("inert"));
+    if (clearHash) {
       try {
-        const url = new URL(window.location.href);
-        url.hash = "";
-        window.history.replaceState(null, "", url.toString());
-      } catch {
-        // Ignore
-      }
+        if (window.history.state?.kitchenDetail) window.history.back();
+        else {
+          const url = new URL(window.location.href);
+          url.hash = "";
+          window.history.replaceState(window.history.state, "", url.href);
+        }
+      } catch { /* No history available. */ }
     }
-    if (lastTrigger && typeof lastTrigger.focus === "function") {
-      lastTrigger.focus();
-    }
+    const trigger = lastTrigger?.isConnected ? lastTrigger :
+      document.querySelector('[data-recipe-id="' + id + '"] .recipe-card-trigger');
+    trigger?.focus({ preventScroll: true });
     lastTrigger = null;
   }
+
+  function syncRecipeLocation() {
+    const id = window.location.hash.slice(1);
+    if (id === activeRecipeId) return;
+    if (!recipes.some(r => r.id === id)) return closeRecipe({ clearHash: false });
+    if (!getFilteredRecipes().some(r => r.id === id)) selectFilter("all");
+    openRecipe(id, { updateHash: false });
+  }
+  window.addEventListener("popstate", syncRecipeLocation);
+  window.addEventListener("hashchange", syncRecipeLocation);
 
   function stepRecipe(delta) {
     if (!activeRecipeId) return;
@@ -431,31 +462,51 @@
   }
   if (prevBtn) prevBtn.addEventListener("click", () => stepRecipe(-1));
   if (nextBtn) nextBtn.addEventListener("click", () => stepRecipe(1));
-  if (copyBtn) {
-    copyBtn.addEventListener("click", async () => {
-      if (!activeRecipeId) return;
-      const loc = getLoc();
-      try {
-        const url = new URL(window.location.href);
-        url.hash = activeRecipeId;
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          await navigator.clipboard.writeText(url.toString());
-        }
-        copyBtn.textContent = loc.copiedLink || "Copied ✓";
-        setTimeout(() => {
-          if (copyBtn && activeRecipeId) copyBtn.textContent = getLoc().copyLink || "Copy link";
-        }, 1600);
-      } catch {
-        // Silent fallback
-      }
-    });
-  }
+  copyBtn.addEventListener("click", async () => {
+    if (!activeRecipeId) return;
+    resetCopy();
+    const attempt = copyAttempt;
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = activeRecipeId;
+    url.searchParams.set("lang", currentLang);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      if (copyAttempt !== attempt) return;
+      copyBtn.textContent = getLoc().copiedLink;
+      setTimeout(() => { if (copyAttempt === attempt) resetCopy(); }, 1600);
+    } catch {
+      if (copyAttempt !== attempt) return;
+      manualCopy.querySelector("span").textContent = getLoc().manualCopy;
+      const input = manualCopy.querySelector("input");
+      input.value = url.href;
+      manualCopy.hidden = false;
+      input.focus();
+      input.select();
+    }
+  });
 
   document.addEventListener("keydown", (e) => {
-    if (!modal || modal.hidden) return;
+    if (!modal || modal.hidden || e.isComposing || e.defaultPrevented) return;
+    if (e.key === "Tab") {
+      const controls = [...modal.querySelectorAll('button:not(:disabled), input, [tabindex="0"]')]
+        .filter(el => !el.closest("[hidden]"));
+      const first = controls[0], last = controls.at(-1);
+      if (!modal.contains(document.activeElement) || document.activeElement === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+      return;
+    }
+    if (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      return;
+    }
     if (e.key === "Escape") {
       closeRecipe();
-    } else if (e.key === "ArrowLeft") {
+    } else if (e.altKey || e.metaKey || e.ctrlKey || e.target?.tagName === "INPUT") return;
+    else if (e.key === "ArrowLeft") {
       stepRecipe(-1);
     } else if (e.key === "ArrowRight") {
       stepRecipe(1);
@@ -472,7 +523,9 @@
     pickLink.hidden = false;
   }
   randomButton?.addEventListener("click", () => {
-    suggestion = window.ACHIEVEMENTS_DATA?.pickRecipe?.() || recipes[Math.floor(Math.random() * recipes.length)];
+    const pool = getFilteredRecipes();
+    if (!pool.length) return;
+    suggestion = pool[Math.floor(Math.random() * pool.length)];
     showSuggestion();
     const journal = window.SaigyoujiAchievements;
     if (!journal?.isPreview?.()) journal?.track("recipe_suggest");
@@ -482,7 +535,21 @@
     lastTrigger = pickLink;
     openRecipe(suggestion.id);
   });
-  window.addEventListener("saigyouji:open-recipe", event => openRecipe(event.detail));
+  window.addEventListener("saigyouji:open-recipe", event => {
+    if (!recipes.some(r => r.id === event.detail)) return;
+    selectFilter("all");
+    openRecipe(event.detail);
+  });
+
+  function selectFilter(id) {
+    if (activeFilter === id) return;
+    activeFilter = id;
+    suggestion = null;
+    pickLink.hidden = true;
+    pickLink.removeAttribute("href");
+    pickLink.textContent = "";
+    render();
+  }
 
   function render() {
     setText("recipe-random", { zh: "今天吃什么？", ja: "今日は何食べる？", en: "Surprise me" }[currentLang]);
@@ -500,7 +567,6 @@
     setText("kitchen-eyebrow", loc.eyebrow);
     setText("kitchen-title", loc.title);
     setText("kitchen-subtitle", loc.subtitle);
-    setText("kitchen-art-note", loc.artNote);
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.lang === currentLang);
@@ -517,8 +583,8 @@
         btn.setAttribute("aria-pressed", String(f.id === activeFilter));
         btn.textContent = pick(f.label, currentLang);
         btn.addEventListener("click", () => {
-          activeFilter = f.id;
-          render();
+          selectFilter(f.id);
+          filterRow.querySelector(".is-active")?.focus({ preventScroll: true });
         });
         filterRow.appendChild(btn);
       });
@@ -545,7 +611,7 @@
       const next = btn.dataset.lang;
       if (!next || !i18nMap[next] || next === currentLang) return;
       currentLang = next;
-      localStorage.setItem("saigyouji-lang", currentLang);
+      window.SiteCore?.setStorage?.("saigyouji-lang", currentLang);
       render();
       window.SaigyoujiAchievements?.track("lang_change", { lang: currentLang });
     });
@@ -553,7 +619,7 @@
 
   // Theme Toggle
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem("saigyouji-theme");
+  const savedTheme = window.SiteCore?.getStorage?.("saigyouji-theme");
   if (savedTheme === "light" || savedTheme === "dark") {
     root.setAttribute("data-theme", savedTheme);
   }
@@ -562,7 +628,7 @@
     themeToggle.addEventListener("click", () => {
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
-      localStorage.setItem("saigyouji-theme", next);
+      window.SiteCore?.setStorage?.("saigyouji-theme", next);
       window.SaigyoujiAchievements?.track("theme_change", { theme: next });
     });
   }
@@ -577,9 +643,5 @@
 
   render();
 
-  // Deep-link support: open recipe if hash matches a recipe ID
-  const initialHash = (window.location.hash || "").replace(/^#/, "");
-  if (initialHash && recipes.some((r) => r.id === initialHash)) {
-    openRecipe(initialHash, { updateHash: false });
-  }
+  syncRecipeLocation();
 })();

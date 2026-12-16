@@ -95,7 +95,9 @@
     }
   };
 
+  const temporarySettings = new Map();
   function getStorage(key) {
+    if (temporarySettings.has(key)) return temporarySettings.get(key);
     try {
       return localStorage.getItem(key);
     } catch {
@@ -106,8 +108,10 @@
   function setStorage(key, value) {
     try {
       localStorage.setItem(key, value);
+      temporarySettings.delete(key);
       return true;
     } catch {
+      temporarySettings.set(key, String(value));
       return false;
     }
   }
@@ -256,8 +260,8 @@
     const root = document.documentElement;
     const isReducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-    const OVERLAY_SELECTOR = "#achievements-modal:not([hidden]), .modal-backdrop:not([hidden]), .almanac-modal-backdrop:not([hidden]), .lightbox:not([hidden]), .term-backdrop:not([hidden]), .ask-backdrop:not([hidden]), .cmd-backdrop:not([hidden]), dialog[open]";
-    const WATCHED_OVERLAY_SELECTOR = "#achievements-modal, .modal-backdrop, .almanac-modal-backdrop, .lightbox, .term-backdrop, .ask-backdrop, .cmd-backdrop, dialog";
+    const OVERLAY_SELECTOR = ".recipe-modal-backdrop:not([hidden]), #achievements-modal:not([hidden]), .modal-backdrop:not([hidden]), .almanac-modal-backdrop:not([hidden]), .lightbox:not([hidden]), .term-backdrop:not([hidden]), .ask-backdrop:not([hidden]), .cmd-backdrop:not([hidden]), dialog[open]";
+    const WATCHED_OVERLAY_SELECTOR = ".recipe-modal-backdrop, #achievements-modal, .modal-backdrop, .almanac-modal-backdrop, .lightbox, .term-backdrop, .ask-backdrop, .cmd-backdrop, dialog";
 
     function isOverlayOpen() {
       if (root.classList.contains("modal-open")) return true;

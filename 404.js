@@ -192,7 +192,7 @@
   }
 
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem("saigyouji-theme");
+  const savedTheme = window.SiteCore?.getStorage?.("saigyouji-theme");
   if (savedTheme === "light" || savedTheme === "dark") {
     root.setAttribute("data-theme", savedTheme);
   }
@@ -202,13 +202,13 @@
     themeBtn.addEventListener("click", () => {
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
-      localStorage.setItem("saigyouji-theme", next);
+      window.SiteCore?.setStorage?.("saigyouji-theme", next);
       window.SaigyoujiAchievements?.track("theme_change", { theme: next });
     });
   }
 
   function detectLang() {
-    const saved = localStorage.getItem("saigyouji-lang");
+    const saved = window.SiteCore?.getStorage?.("saigyouji-lang");
     if (saved && COPY[saved]) return saved;
     const browser = (navigator.language || "").toLowerCase();
     if (browser.startsWith("zh")) return "zh";
@@ -476,7 +476,7 @@
       const next = btn.dataset.lang;
       if (!next || !COPY[next] || next === currentLang) return;
       currentLang = next;
-      localStorage.setItem("saigyouji-lang", currentLang);
+      window.SiteCore?.setStorage?.("saigyouji-lang", currentLang);
       applyLang();
       window.SaigyoujiAchievements?.track("lang_change", { lang: currentLang });
     });
