@@ -7,7 +7,7 @@ const { Window } = require("happy-dom");
 const source = fs.readFileSync(require.resolve("../recollection.js"), "utf8");
 
 // Independent frame and timeout queues so background time can pass without rendering.
-async function mount(t, { coarse = false, reduced = false } = {}) {
+async function mount(t, { coarse = false, reduced = false, options = {} } = {}) {
   const win = new Window();
   const doc = win.document;
   let time = 0, id = 0, hidden = false;
@@ -54,7 +54,7 @@ async function mount(t, { coarse = false, reduced = false } = {}) {
   const api = win.SaigyoujiRecollection;
   t.after(() => { api.close(); win.close(); });
   api.open({
-    cachedLetter: { paragraphs: ["Example"] },
+    cachedLetter: { paragraphs: ["Example"] }, ...options,
     onKaleidoscopeComplete() { stats.prism++; },
     onComplete() { stats.complete++; }
   });
@@ -142,4 +142,22 @@ test("hidden time pauses music, captions, PRiSM and letter timers without replay
   hide(false);
   assert.equal(frames.size + timers.size, 0);
   assert.deepEqual(stats.audio, ["pause", "resume", "pause", "resume", "pause", "close"]);
+});
+
+test("letter times out, can retry, and aborts on exit", async t => {
+  const signals = [];
+  const { advance, doc, api } = await mount(t, { reduced: true, options: {
+    cachedLetter: null,
+    fetch(url, { signal }) {
+      signals.push(signal);
+      return new Promise((_, reject) => signal.addEventListener("abort", () => reject(Error("aborted"))));
+    }
+  } });
+  advance(10001);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(signals[0].aborted);
+  doc.querySelector(".rec-letter button").click();
+  assert.equal(signals.length, 2);
+  api.close();
+  assert.ok(signals[1].aborted);
 });

@@ -185,10 +185,11 @@ test("export downloads readable JSON without unchecked fields or credentials", a
   await new Promise(resolve => setImmediate(resolve));
   const dialog = doc.querySelector(".journal-backup");
   for (const box of dialog.querySelectorAll('input[type="checkbox"]')) box.click();
-  let release, revoked;
+  let release, revoked, ready;
+  const downloaded = new Promise(resolve => { ready = resolve; });
   const timer = w.setTimeout;
   w.setTimeout = (fn, delay, ...args) => {
-    if (delay === 30000) { release = fn; return 1; }
+    if (delay === 30000) { release = fn; ready(); return 1; }
     return timer.call(w, fn, delay, ...args);
   };
   w.URL.revokeObjectURL = url => { revoked = url; };
@@ -198,6 +199,7 @@ test("export downloads readable JSON without unchecked fields or credentials", a
   panel.querySelector("#ach-export-before-clear").click();
   assert.equal(w.localStorage.getItem(keys[2]), local.raw[2]);
   assert.ok(panel.open);
+  await downloaded;
   w.setTimeout = timer;
   release();
   assert.equal(revoked, "blob:local");
@@ -254,4 +256,17 @@ test("journal opens local backup dialog in all three languages, previews changes
     await new Promise(resolve => setImmediate(resolve));
     api.closeModal();
   }
+});
+
+test("journal file verifies SHA-256 before preview, accepting older unsigned files", async () => {
+  const { store, local, file } = setup();
+  file.siteVersion = "2.2.0";
+  assert.ok(await store.decodeFile(JSON.stringify(file)));
+  const signed = JSON.parse(await store.encodeFile(local));
+  assert.match(signed.sha256, /^[a-f0-9]{64}$/);
+  assert.ok(await store.decodeFile(JSON.stringify(signed)));
+  signed.data.achievements.firstVisit = "2026-07-06";
+  await assert.rejects(store.decodeFile(JSON.stringify(signed)), /corrupt/);
+  signed.sha256 = null;
+  await assert.rejects(store.decodeFile(JSON.stringify(signed)), /corrupt/);
 });

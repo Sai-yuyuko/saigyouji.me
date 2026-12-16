@@ -195,50 +195,68 @@
     };
   }
 
-  function loadLocalPreviewLetter(assetBase, lang, fallback) {
+  function loadLocalPreviewLetter(assetBase, lang, fallback, signal) {
     if (rootScope.RECOLLECTION_PREVIEW_LETTER && rootScope.RECOLLECTION_PREVIEW_LETTER[lang]) {
       return Promise.resolve(rootScope.RECOLLECTION_PREVIEW_LETTER[lang]);
     }
     return new Promise((resolve) => {
       const script = document.createElement("script");
       script.src = `${assetBase || "./"}recollection-preview.local.js`;
+      const cancel = () => finish(fallback);
+      const timer = setTimeout(cancel, 10000);
+      function finish(value) {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", cancel);
+        script.onload = script.onerror = null;
+        script.remove();
+        resolve(value);
+      }
+      signal.addEventListener("abort", cancel, { once: true });
       script.onload = () => {
         const map = rootScope.RECOLLECTION_PREVIEW_LETTER;
-        resolve((map && (map[lang] || map.en)) || fallback);
+        finish((map && (map[lang] || map.en)) || fallback);
       };
-      script.onerror = () => resolve(fallback);
+      script.onerror = cancel;
       document.body.appendChild(script);
     });
   }
 
-  async function resolveLetter(options, lang, chrome) {
+  async function resolveLetter(options, lang, chrome, controller) {
     if (options.cachedLetter && Array.isArray(options.cachedLetter.paragraphs)) {
       return options.cachedLetter;
     }
     if (options.preview) {
-      return loadLocalPreviewLetter(options.assetBase, lang, chrome.previewFallback);
+      return loadLocalPreviewLetter(options.assetBase, lang, chrome.previewFallback, controller.signal);
     }
     const apiBase = options.apiBase || "https://saigyouji-status.saigyouji.workers.dev";
     const ensured = typeof options.onEnsureReceipts === "function"
-      ? await options.onEnsureReceipts()
+      ? await options.onEnsureReceipts(controller.signal)
       : { visitorId: options.visitorId || "", receipts: options.receipts || [] };
     const fetchFn = options.fetch || rootScope.fetch;
     if (typeof fetchFn !== "function") {
       throw new Error("Fetch unavailable");
     }
-    const res = await fetchFn(`${apiBase}/recollection/letter`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        visitorId: ensured.visitorId,
-        lang,
-        receipts: ensured.receipts
-      })
-    });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
+    if (!ensured || controller.signal.aborted) throw new Error("Receipts unavailable");
+    const timer = setTimeout(() => controller.abort(), 10000);
+    let payload;
+    try {
+      const res = await fetchFn(`${apiBase}/recollection/letter`, {
+        method: "POST", signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          visitorId: ensured.visitorId,
+          lang,
+          receipts: ensured.receipts
+        })
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      payload = await res.json();
+      if (controller.signal.aborted) throw new Error("Cancelled");
+    } finally {
+      clearTimeout(timer);
     }
-    const payload = await res.json();
     if (!payload || !payload.letter || !Array.isArray(payload.letter.paragraphs)) {
       throw new Error("Invalid letter payload");
     }
@@ -559,16 +577,22 @@
       footer.classList.add("is-shown");
     }
 
+    let pendingLetter;
+    let deadline;
+    let letterFailed = false;
     function fetchLetterNow() {
-      resolveLetter(options, lang, chrome).then((data) => {
+      letterFailed = false;
+      const controller = pendingLetter = new rootScope.AbortController();
+      deadline = setTimeout(() => controller.abort(), 15000);
+      resolveLetter(options, lang, chrome, controller).then((data) => {
         if (closed) return;
         letterData = data;
         if (introFinished) renderLetter(skipped);
       }).catch(() => {
         if (closed) return;
+        letterFailed = true;
         if (introFinished) renderFetchError();
-        else addTimer(() => { if (!letterData && !closed) renderFetchError(); }, 5400);
-      });
+      }).finally(() => clearTimeout(deadline));
     }
 
     // Six-fold PRiSM opening, followed by a static letter on reduced motion.
@@ -840,6 +864,7 @@
       main.classList.add("is-visible");
       skipBtn.hidden = true;
       if (letterData) renderLetter(true);
+      else if (letterFailed) renderFetchError();
     }
 
     function tickKaleido() {
@@ -893,6 +918,7 @@
       main.classList.add("is-visible");
       skipBtn.hidden = true;
       if (letterData) renderLetter(true);
+      else if (letterFailed) renderFetchError();
     } else {
       kaleidoRaf = requestAnimationFrame(tickKaleido);
 
@@ -904,6 +930,7 @@
         intro.classList.add("is-done");
         main.classList.add("is-visible");
         if (letterData && !letterRevealed) renderLetter(skipped);
+        else if (letterFailed) renderFetchError();
       }, 9200);
       addTimer(() => {
         intro.hidden = true;
@@ -935,6 +962,8 @@
 
     activeCleanup = () => {
       closed = true;
+      clearTimeout(deadline);
+      pendingLetter?.abort();
       stopKaleidoscope(false);
       document.removeEventListener("visibilitychange", syncVisibility);
       clearTimers();

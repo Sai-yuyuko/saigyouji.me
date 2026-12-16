@@ -3033,17 +3033,21 @@
   }
 
   async function openRhythmGame(lang) {
-    gameLoad = new AbortController();
-    const { signal } = gameLoad;
+    const controller = gameLoad = new AbortController();
+    const { signal } = controller;
+    const timer = setTimeout(() => controller.abort(new DOMException("Game load timed out", "TimeoutError")), 15000);
+    const cancelled = new Promise((_, reject) => {
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+    });
     try {
       const base = new URL("./rhythm/", paletteUrl || document.baseURI);
-      const { openGame, chart } = base.protocol === "file:"
-        ? await loadLocalGame(base, signal)
-        : await import("./rhythm/game.js");
+      const module = base.protocol === "file:" ? loadLocalGame(base, signal) : import("./rhythm/game.js");
+      const { openGame, chart } = await Promise.race([module, cancelled]);
       signal.throwIfAborted();
-      await openGame(lang, signal, () => termInputEl.focus(), base, chart);
+      await Promise.race([openGame(lang, signal, () => termInputEl.focus(), base, chart), cancelled]);
     } finally {
-      gameLoad = null;
+      clearTimeout(timer);
+      if (gameLoad === controller) gameLoad = null;
     }
   }
 

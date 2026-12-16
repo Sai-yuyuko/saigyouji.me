@@ -135,6 +135,7 @@
     if (!url || preloadedUrls.has(url)) return;
     preloadedUrls.add(url);
     const img = new Image();
+    img.onerror = () => preloadedUrls.delete(url);
     img.src = url;
   }
 
@@ -171,11 +172,12 @@
         const posLabel = tpl.replace("{i}", String(i + 1)).replace("{n}", String(photos.length));
         btn.setAttribute("aria-label", cap ? `${posLabel}: ${cap}` : posLabel);
         const thumbImg = document.createElement("img");
-        thumbImg.src = p.thumb || p.src;
+
         thumbImg.alt = "";
-        thumbImg.loading = i < 6 ? "eager" : "lazy";
+        thumbImg.loading = i < 6 && !window.SiteCore.saveDataMode() ? "eager" : "lazy";
         thumbImg.decoding = "async";
         btn.appendChild(thumbImg);
+        window.SiteCore.loadPreview(btn, thumbImg, p.thumb || p.src);
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           openLightbox(photos, i, code);
@@ -198,8 +200,19 @@
     }
   }
 
+  // Keep at most one pending view. Switching or closing invalidates it.
+  let pendingPhotoView = null;
+  function recordVisiblePhoto() {
+    if (document.hidden || !pendingPhotoView || lightbox.hidden) return;
+    const id = pendingPhotoView;
+    pendingPhotoView = null;
+    window.SaigyoujiAchievements?.track("photo_view", { id });
+  }
+  document.addEventListener("visibilitychange", recordVisiblePhoto);
+
   function openLightbox(photos, idx, code, triggerEl) {
     if (!lightbox || !lightboxImg || !photos.length) return;
+    pendingPhotoView = null;
     const wasHidden = lightbox.hidden;
     if (wasHidden) {
       lbTriggerEl = triggerEl || document.activeElement;
@@ -211,8 +224,6 @@
     lbIndex = (idx + photos.length) % photos.length;
     const photo = lbPhotos[lbIndex];
     const cap = getPhotoCaption(photo);
-    lightboxImg.src = photo.src;
-    lightboxImg.alt = cap || getPrefName(lbCode);
     if (lightboxCaption) {
       lightboxCaption.textContent = "";
       const titleSpan = document.createElement("span");
@@ -234,19 +245,17 @@
     lightbox.hidden = false;
     renderLightboxStrip(lbPhotos, lbCode, lbIndex, wasHidden);
 
-    // Preload adjacent full-size image(s) for instant next/prev navigation
-    if (lbPhotos.length > 1) {
-      preloadPhoto(lbPhotos[(lbIndex + 1) % lbPhotos.length].src);
-      if (lbPhotos.length > 2) {
-        preloadPhoto(lbPhotos[(lbIndex - 1 + lbPhotos.length) % lbPhotos.length].src);
+    window.SiteCore.showLightboxImage(lightbox, {
+      src: photo.src, thumb: photo.thumb, alt: cap || getPrefName(lbCode),
+      onFullLoad() {
+        pendingPhotoView = `${lbCode}:${photo.src || lbIndex}`;
+        recordVisiblePhoto();
+        if (document.hidden || lbPhotos.length < 2 || window.SiteCore.saveDataMode()) return;
+        preloadPhoto(lbPhotos[(lbIndex + 1) % lbPhotos.length].src);
+        if (lbPhotos.length > 2) preloadPhoto(lbPhotos[(lbIndex - 1 + lbPhotos.length) % lbPhotos.length].src);
       }
-    }
-    if (wasHidden && lightboxClose) {
-      requestAnimationFrame(() => lightboxClose.focus());
-    }
-    window.SaigyoujiAchievements?.track("photo_view", {
-      id: `${lbCode}:${photo.src || lbIndex}`
     });
+    if (wasHidden && lightboxClose) requestAnimationFrame(() => lightboxClose.focus());
   }
 
   function getRegionSummaryForCode(code) {
@@ -344,10 +353,10 @@
               : (cap || `${getPrefName(code)} ${idx + 1}`)
           );
           const img = document.createElement("img");
-          img.src = photo.thumb || photo.src;
           img.alt = cap || getPrefName(code);
           img.loading = "lazy";
           item.appendChild(img);
+          window.SiteCore.loadPreview(item, img, photo.thumb || photo.src);
           if (isMoreTile) {
             const overlay = document.createElement("span");
             overlay.className = "album-more-overlay";
@@ -607,6 +616,7 @@
   // Lightbox (focus trap, restore focus, scroll lock, mobile swipe)
   function closeLightbox() {
     if (!lightbox || lightbox.hidden) return;
+    pendingPhotoView = null;
     lightbox.hidden = true;
     document.body.style.overflow = lbPrevOverflow;
     if (lbTriggerEl && document.contains(lbTriggerEl) && typeof lbTriggerEl.focus === "function") {

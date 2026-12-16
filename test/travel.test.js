@@ -67,6 +67,8 @@ function mountTravel(t, { wishlistOverride, lang = "zh" } = {}) {
   const mapStage = window.document.getElementById("map-stage");
   mapStage.scrollIntoView = (opts) => { scrolledOpts = opts; };
 
+  window.eval(fs.readFileSync(path.join(rootDir, "site-core.js"), "utf8"));
+  window.SiteCore.initSakura = () => {};
   vm.runInNewContext(travelJsSource, {
     window,
     document: window.document,
@@ -132,4 +134,68 @@ test("random prefecture button selects an unvisited prefecture and scrolls map c
   const code = Number(selectedEl.dataset.code);
   assert.ok(!visited[code], `expected unvisited prefecture, got ${code}`);
   assert.deepEqual(JSON.parse(JSON.stringify(getScrolledOpts())), { block: "nearest", behavior: "smooth" });
+});
+
+test("only the current visible original advances the journal, including after retry", t => {
+  const { window: w } = mountTravel(t);
+  const find = selector => w.document.querySelector(selector);
+  const views = [];
+  w.SaigyoujiAchievements = { track(name, data) { if (name === "photo_view") views.push(data.id); } };
+  Object.defineProperty(w.navigator, "connection", { value: { saveData: true } });
+  const tile = find(".album-thumb");
+  tile.querySelector("img").dispatchEvent(new w.Event("error"));
+  assert.ok(tile.querySelector(".image-placeholder"));
+  tile.click();
+  const current = () => find("#lightbox-img");
+  const first = current();
+  const src = first.src;
+  first.dispatchEvent(new w.Event("error"));
+  assert.notEqual(first.src, src);
+  first.dispatchEvent(new w.Event("load"));
+  find(".image-recovery button").click();
+  assert.equal(current().src, src);
+  const stale = current();
+  find("#lightbox-close").click();
+  tile.click();
+  stale.dispatchEvent(new w.Event("load"));
+  assert.equal(views.length, 0);
+  assert.equal(w.SiteCore.saveDataMode(), true);
+  current().dispatchEvent(new w.Event("load"));
+  current().dispatchEvent(new w.Event("load"));
+  assert.equal(views.length, 1);
+  assert.ok(views[0].endsWith(":" + src));
+});
+
+test("background originals count once on return only if still open and current", t => {
+  const { window: w } = mountTravel(t);
+  const doc = w.document;
+  let hidden = true;
+  Object.defineProperty(doc, "hidden", { get: () => hidden });
+  function visibility(value) {
+    hidden = value;
+    doc.dispatchEvent(new w.Event("visibilitychange"));
+  }
+  const views = [];
+  w.SaigyoujiAchievements = { track(name, data) { if (name === "photo_view") views.push(data.id); } };
+  const open = () => doc.querySelector(".album-thumb").click();
+  const load = () => doc.querySelector("#lightbox-img").dispatchEvent(new w.Event("load"));
+  open();
+  load();
+  doc.querySelector("#lightbox-close").click();
+  visibility(false);
+  assert.equal(views.length, 0);
+  visibility(true);
+  open();
+  load();
+  doc.querySelector("#lightbox-next").click();
+  visibility(false);
+  assert.equal(views.length, 0);
+  visibility(true);
+  load();
+  assert.equal(views.length, 0);
+  visibility(false);
+  visibility(true);
+  visibility(false);
+  assert.equal(views.length, 1);
+  assert.ok(views[0].endsWith(doc.querySelector("#lightbox-img").src));
 });

@@ -1192,17 +1192,38 @@
     const pageScrollTop = { achievements: 0, secret: 0, memories: 0, almanac: 0 };
     // Document-local rendering override only. Never unlock or save synthetic records.
     let previewAll = false;
+    // Scripts and styles have no native timeout. Remove failed nodes so retry
+    // always starts a fresh request and ignore any late events from that attempt.
+    function loadJournalAsset(node, ready = () => true, signal) {
+      return new Promise((resolve, reject) => {
+        const fail = () => finish(false);
+        function finish(ok) {
+          window.clearTimeout(timer);
+          signal?.removeEventListener("abort", fail);
+          node.onload = node.onerror = null;
+          if (ok) resolve();
+          else {
+            node.remove();
+            reject(new Error("Journal resource unavailable"));
+          }
+        }
+        const timer = window.setTimeout(fail, 10000);
+        node.onload = () => finish(ready());
+        node.onerror = fail;
+        signal?.addEventListener("abort", fail, { once: true });
+        document.head.appendChild(node);
+      });
+    }
+
     let backupLoading;
     function loadBackup() {
-      if (window.JournalBackup) return Promise.resolve(window.JournalBackup);
+      if (typeof window.JournalBackup?.open === "function") return Promise.resolve(window.JournalBackup);
       if (!backupLoading) {
-        backupLoading = new Promise((resolve, reject) => {
-          const script = document.createElement("script");
-          script.src = assetPrefix() + "journal-backup.js?v=2";
-          script.onload = () => window.JournalBackup ? resolve(window.JournalBackup) : reject();
-          script.onerror = () => { script.remove(); reject(); };
-          document.head.append(script);
-        }).finally(() => { backupLoading = null; });
+        const script = document.createElement("script");
+        script.src = assetPrefix() + "journal-backup.js?v=3";
+        backupLoading = loadJournalAsset(script, () => typeof window.JournalBackup?.open === "function")
+          .then(() => window.JournalBackup)
+          .finally(() => { backupLoading = null; });
       }
       return backupLoading;
     }
@@ -1971,13 +1992,16 @@
       backup.type = "button";
       backup.id = "ach-backup-btn";
       backup.className = "ach-reset-btn";
-      backup.textContent = { en: "Manage backups", zh: "管理存档", ja: "データ管理" }[lang];
+      const backupLabel = { en: "Manage backups", zh: "管理存档", ja: "データ管理" }[lang];
+      backup.textContent = backupLabel;
       backup.disabled = previewAll;
       backup.addEventListener("click", async () => {
         if (previewAll || backup.disabled) return;
         backup.disabled = true;
+        backup.textContent = { en: "Loading…", zh: "加载中…", ja: "読み込み中…" }[lang];
         try {
           const manager = await loadBackup();
+          backup.textContent = backupLabel;
           if (previewAll || !backup.isConnected || modalBackdrop.hidden) return;
           manager.open({
             clearLabel: copy.clearBtn, credentialKey: RECOLLECTION_CRED_KEY,
@@ -2257,37 +2281,59 @@
       return p.endsWith("/404.html") || detectPageId() === "404" ? "/" : "./";
     }
 
-    function loadRecollectionAssets() {
-      if (window.SaigyoujiRecollection && typeof window.SaigyoujiRecollection.open === "function") {
-        return Promise.resolve(window.SaigyoujiRecollection);
+    async function loadRecollectionAssets() {
+      const base = assetPrefix();
+      const controller = new window.AbortController();
+      const tasks = [];
+      const moduleReady = () => typeof window.SaigyoujiRecollection?.open === "function";
+      if (!document.querySelector('link[data-recollection-css]')) {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = `${base}recollection.css?v=3`;
+        link.setAttribute("data-recollection-css", "1");
+        tasks.push(loadJournalAsset(link, undefined, controller.signal));
       }
-      if (recollectionLoading) return recollectionLoading;
-      recollectionLoading = new Promise((resolve, reject) => {
-        const base = assetPrefix();
-        if (!document.querySelector('link[data-recollection-css]')) {
-          const link = document.createElement("link");
-          link.rel = "stylesheet";
-          link.href = `${base}recollection.css?v=3`;
-          link.setAttribute("data-recollection-css", "1");
-          document.head.appendChild(link);
-        }
+      if (!moduleReady()) {
         const script = document.createElement("script");
-        script.src = `${base}recollection.js?v=3`;
-        script.onload = () => {
-          if (window.SaigyoujiRecollection && typeof window.SaigyoujiRecollection.open === "function") {
-            resolve(window.SaigyoujiRecollection);
-          } else {
-            recollectionLoading = null;
-            reject(new Error("Recollection module failed to initialize"));
-          }
+        script.src = `${base}recollection.js?v=5`;
+        tasks.push(loadJournalAsset(script, moduleReady, controller.signal));
+      }
+      try {
+        await Promise.all(tasks);
+        return window.SaigyoujiRecollection;
+      } catch (error) {
+        controller.abort();
+        throw error;
+      }
+    }
+
+    function showLetterLoadError(lang, preview) {
+      const [message, retry, close] = {
+        zh: ["来信页面加载失败，请检查网络后重试。", "重试", "返回庭院"],
+        en: ["The letter could not load. Check your connection and try again.", "Retry", "Return to the garden"],
+        ja: ["手紙を読み込めませんでした。接続を確認して再試行してください。", "再試行", "庭に戻る"]
+      }[lang];
+      const dialog = document.createElement("dialog");
+      dialog.className = "ach-letter-error";
+      dialog.setAttribute("aria-labelledby", "ach-letter-message");
+      const text = document.createElement("p");
+      text.id = "ach-letter-message";
+      text.textContent = message;
+      dialog.append(text);
+      for (const label of [retry, close]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "ach-reset-btn";
+        button.textContent = label;
+        button.onclick = () => {
+          dialog.close();
+          if (label === retry) openRecollection({ preview });
         };
-        script.onerror = () => {
-          recollectionLoading = null;
-          reject(new Error("Failed to load recollection.js"));
-        };
-        document.body.appendChild(script);
-      });
-      return recollectionLoading;
+        dialog.append(button);
+      }
+      dialog.addEventListener("close", () => dialog.remove(), { once: true });
+      document.body.append(dialog);
+      dialog.showModal();
     }
 
     // Signed Recollection credentials (visitorId + HMAC receipts + cached letter after legitimate unlock)
@@ -2329,36 +2375,47 @@
       } catch { /* ignore */ }
     }
 
-    async function mintFragmentReceipt(fragmentId) {
+    async function mintFragmentReceipt(fragmentId, signal) {
       if (typeof fetch !== "function" || !VALID_MEMORIES.includes(fragmentId)) return null;
       const creds = loadRecollectionCreds();
       if (creds.receipts[fragmentId]) return creds.receipts[fragmentId];
+      if (signal?.aborted) return null;
+      const controller = new window.AbortController();
+      const cancel = () => controller.abort();
+      const timer = window.setTimeout(cancel, 5000);
+      signal?.addEventListener("abort", cancel, { once: true });
       try {
         const res = await fetch(`${RECOLLECTION_API_BASE}/recollection/fragment`, {
+          signal: controller.signal,
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ visitorId: creds.visitorId, fragment: fragmentId })
         });
         if (!res.ok) return null;
         const payload = await res.json();
-        if (payload && payload.ok && payload.receipt && isCurrentVisitor(creds)) {
+        if (!controller.signal.aborted && payload && payload.ok && payload.receipt && isCurrentVisitor(creds)) {
           const latest = loadRecollectionCreds();
           latest.receipts[fragmentId] = payload.receipt;
           saveRecollectionCreds(latest);
           return payload.receipt;
         }
       } catch { /* offline; will retry when opening recollection */ }
+      finally {
+        window.clearTimeout(timer);
+        signal?.removeEventListener("abort", cancel);
+      }
       return null;
     }
 
-    async function ensureAllFragmentReceipts() {
+    async function ensureAllFragmentReceipts(signal) {
       const collected = engine.getMemoryState().collected;
       const creds = loadRecollectionCreds();
       for (const id of collected) {
         if (!isCurrentVisitor(creds)) return null;
         if (!creds.receipts[id]) {
-          const receipt = await mintFragmentReceipt(id);
-          if (receipt) creds.receipts[id] = receipt;
+          const receipt = await mintFragmentReceipt(id, signal);
+          if (!receipt) return null;
+          creds.receipts[id] = receipt;
         }
       }
       if (!isCurrentVisitor(creds)) return null;
@@ -2370,17 +2427,18 @@
     }
 
     function openRecollection({ preview = false } = {}) {
+      if (recollectionLoading) return recollectionLoading;
       const isPreview = Boolean(preview || previewAll);
       const lang = getDocLang();
       const creds = loadRecollectionCreds();
-      return loadRecollectionAssets().then((mod) => {
+      recollectionLoading = loadRecollectionAssets().then((mod) => {
         mod.open({
           lang,
           preview: isPreview,
           apiBase: RECOLLECTION_API_BASE,
           assetBase: assetPrefix(),
           cachedLetter: !isPreview ? (creds.cachedLetters[lang] || null) : null,
-          onEnsureReceipts: () => isCurrentVisitor(creds) ? ensureAllFragmentReceipts() : Promise.resolve(null),
+          onEnsureReceipts: signal => isCurrentVisitor(creds) ? ensureAllFragmentReceipts(signal) : Promise.resolve(null),
           onCacheLetter: (l, letterObj) => {
             if (isPreview || !letterObj || !isCurrentVisitor(creds)) return;
             const latest = loadRecollectionCreds();
@@ -2406,7 +2464,9 @@
             window.dispatchEvent(new CustomEvent("saigyouji:recollection-closed"));
           }
         });
-      }).catch(() => {});
+      }).catch(() => showLetterLoadError(lang, preview))
+        .finally(() => { recollectionLoading = null; });
+      return recollectionLoading;
     }
 
     // Floating Memory Crystal helper & 5-page watchers

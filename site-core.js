@@ -943,7 +943,75 @@
     activeParticlePreset = typeof preset === "string" && preset ? preset : "none";
   }
 
+  function saveDataMode() {
+    const nav = rootScope.navigator;
+    const connection = nav?.connection;
+    return nav?.onLine === false || !!connection?.saveData ||
+      ["slow-2g", "2g", "3g"].includes(connection?.effectiveType);
+  }
+
+  function imageCopy() {
+    const [failed, offline, retry, deferred] = {
+      zh: ["图片加载失败", "当前离线，联网后再试", "重试原图", "点击加载预览"],
+      en: ["Image unavailable", "Offline. Reconnect to load the image.", "Retry original", "Load preview"],
+      ja: ["画像を読み込めません", "オフラインです。接続後に再試行してください", "元画像を再試行", "プレビューを表示"]
+    }[getDocLang()];
+    return { failed: rootScope.navigator?.onLine === false ? offline : failed, retry, deferred };
+  }
+
+  function loadPreview(button, img, url, defer = false) {
+    const hint = document.createElement("span");
+    hint.className = "image-placeholder";
+    function placeholder(text) {
+      img.style.visibility = "hidden";
+      hint.textContent = text;
+      button.appendChild(hint);
+    }
+    img.onerror = () => placeholder(imageCopy().failed);
+    if (defer) placeholder(imageCopy().deferred);
+    else img.src = url;
+  }
+
+  function showLightboxImage(box, { src, thumb, alt, onFullLoad }) {
+    box.querySelector(".image-recovery")?.remove();
+    // Give each attempt a distinct event target, even when retrying the same URL.
+    const img = document.createElement("img");
+    img.id = "lightbox-img";
+    img.alt = alt;
+    box.querySelector("#lightbox-img").replaceWith(img);
+    const current = () => img.isConnected && !box.hidden;
+    img.onload = () => {
+      img.onload = null;
+      if (current()) onFullLoad?.();
+    };
+    img.onerror = () => {
+      img.onload = img.onerror = null;
+      if (!current()) return;
+      const copy = imageCopy();
+      const notice = document.createElement("div");
+      notice.className = "image-recovery";
+      notice.setAttribute("role", "status");
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.textContent = copy.retry;
+      retry.onclick = (event) => {
+        event.stopPropagation();
+        box.querySelector("#lightbox-close")?.focus();
+        showLightboxImage(box, { src, thumb, alt, onFullLoad });
+      };
+      notice.append(copy.failed, retry);
+      box.querySelector("#lightbox-caption").before(notice);
+      const hide = () => { img.classList.add("image-unavailable"); };
+      if (thumb && thumb !== src) {
+        img.onerror = hide;
+        img.src = thumb;
+      } else hide();
+    };
+    img.src = src;
+  }
+
   const api = {
+    saveDataMode, loadPreview, showLightboxImage,
     SEASONS,
     SEASON_META,
     getStorage,

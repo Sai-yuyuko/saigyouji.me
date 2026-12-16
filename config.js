@@ -97,6 +97,16 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.2.1",
+      date: "2026.12.16",
+      type: "improve",
+      items: {
+        zh: ["弱网下减少图片预加载，加载失败可重试。旅行照片仅在前台显示原图后计入手帐。", "实时状态过期后恢复日常问候，音乐播放失败、来信或存档管理加载超时后可重试。", "手帐导出支持 SHA-256 校验，导入时可发现文件损坏，仍兼容旧存档。"],
+        en: ["Fewer image preloads on slow connections. Retry failed images. Travel photos count only when you view the original in the foreground.", "Stale live status clears automatically. Retry failed music playback or a timeout when opening the letter or backup manager.", "Journal backups support SHA-256 checks for file damage. Older backups still work."],
+        ja: ["低速回線では画像の先読みを抑え、失敗時に再試行できます。旅の写真は表示中のタブで元画像を開いたときに記録します。", "古いステータスは自動で通常表示に戻ります。音楽の再生失敗や、手紙・データ管理の読み込みがタイムアウトしたときに再試行できます。", "手帳のバックアップに SHA-256 による破損チェックを追加しました。以前のファイルも読み込めます。"]
+      }
+    },
+    {
       version: "v2.2.0",
       date: "2026.12.16",
       type: "new",
@@ -742,6 +752,10 @@ window.SITE_CONFIG = {
         themeLight: "Light theme",
         petalsOn: "Background effects enabled",
         petalsOff: "Background effects paused",
+        bgmBlocked: "Playback blocked. Press play to retry.",
+        bgmOffline: "Offline. Reconnect and press play.",
+        bgmUnsupported: "Audio source or format unavailable. Try another browser.",
+        bgmFailed: "Could not load music. Press play to retry.",
         bgmPlay: "BGM playing ♪",
         bgmPause: "BGM paused",
         langSwitched: "Language: English"
@@ -854,6 +868,10 @@ window.SITE_CONFIG = {
         themeLight: "已切换到亮色模式",
         petalsOn: "已开启背景动效",
         petalsOff: "已暂停背景动效",
+        bgmBlocked: "浏览器阻止了播放，请再点一次播放。",
+        bgmOffline: "当前离线，联网后请重新播放。",
+        bgmUnsupported: "音源或格式不可用，请尝试其他浏览器。",
+        bgmFailed: "音乐加载失败，请点播放重试。",
         bgmPlay: "正在播放氛围音乐 ♪",
         bgmPause: "已暂停音乐",
         langSwitched: "已切换为简体中文"
@@ -966,6 +984,10 @@ window.SITE_CONFIG = {
         themeLight: "ライトテーマに切替",
         petalsOn: "背景エフェクトをオンにしました",
         petalsOff: "背景エフェクトを一時停止しました",
+        bgmBlocked: "再生がブロックされました。もう一度再生してください。",
+        bgmOffline: "オフラインです。接続後に再生してください。",
+        bgmUnsupported: "音源または形式が利用できません。別のブラウザをお試しください。",
+        bgmFailed: "音楽を読み込めません。再生ボタンで再試行してください。",
         bgmPlay: "BGM 再生中 ♪",
         bgmPause: "BGM を一時停止しました",
         langSwitched: "日本語に切り替えました"

@@ -1114,3 +1114,105 @@ test("Recollection of Hakugyokurou fragments, terminal command, Memory card, and
   win.SaigyoujiRecollection.close();
   assert.equal(win.document.getElementById("recollection-overlay"), null);
 });
+
+function holdJournalAssets(t, win) {
+  const head = win.document.head;
+  const timers = new Map();
+  const append = head.appendChild.bind(head);
+  // Keep requests pending until the test dispatches load/error.
+  t.mock.method(head, "appendChild", node => {
+    if (node.tagName === "SCRIPT") node.type = "application/x-test";
+    if (node.tagName === "LINK") node.rel = "test";
+    return append(node);
+  });
+  const schedule = win.setTimeout.bind(win);
+  t.mock.method(win, "setTimeout", (fn, delay, ...args) => {
+    if (delay !== 10000) return schedule(fn, delay, ...args);
+    timers.set(fn, fn);
+    return fn;
+  });
+  const clear = win.clearTimeout.bind(win);
+  t.mock.method(win, "clearTimeout", id => { if (!timers.delete(id)) clear(id); });
+  return timers;
+}
+
+test("journal backup timeout restores the button and allows a fresh request", async t => {
+  const { win, api } = mountSecrets(t);
+  api.openModal();
+  const timers = holdJournalAssets(t, win);
+  const button = win.document.querySelector("#ach-backup-btn");
+  const label = button.textContent;
+  button.click();
+  assert.equal(button.disabled, true);
+  const script = () => win.document.querySelector('script[src*="journal-backup.js"]');
+  const old = script();
+  assert.ok(old);
+  for (const expire of timers.values()) expire();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(old.isConnected, false);
+  assert.equal(button.disabled, false);
+  assert.match(button.textContent, /重试/);
+  button.click();
+  let opened = 0;
+  win.Almanac = { ALMANAC_STORAGE_KEY: "test" };
+  win.JournalBackup = { open() { opened++; } };
+  script().dispatchEvent(new win.Event("load"));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(opened, 1);
+  assert.equal(button.textContent, label);
+  assert.equal(timers.size, 0);
+});
+
+test("letter waits for CSS, handles script failure and retries only missing resources", async t => {
+  const { win, api } = mountSecrets(t);
+  const timers = holdJournalAssets(t, win);
+  const find = sel => win.document.querySelector(sel);
+  const script = () => find('script[src*="recollection.js"]');
+  const style = () => find("link[data-recollection-css]");
+  const first = api.openRecollection();
+  assert.equal(api.openRecollection(), first);
+  script().dispatchEvent(new win.Event("error"));
+  await first;
+  assert.ok(find(".ach-letter-error[open]"));
+  assert.equal(style(), null);
+  assert.equal(timers.size, 0);
+  find(".ach-letter-error button").click();
+  const second = api.openRecollection();
+  let opened = 0;
+  win.SaigyoujiRecollection = { open() { opened++; } };
+  script().dispatchEvent(new win.Event("load"));
+  assert.equal(opened, 0);
+  style().dispatchEvent(new win.Event("error"));
+  await second;
+  assert.equal(style(), null);
+  assert.equal(opened, 0);
+  find(".ach-letter-error[open] button").click();
+  const third = api.openRecollection();
+  assert.equal(timers.size, 1);
+  style().dispatchEvent(new win.Event("load"));
+  await third;
+  assert.equal(opened, 1);
+  assert.equal(timers.size, 0);
+});
+
+test("letter timeout removes both pending nodes and ignores late load events", async t => {
+  const { win, api } = mountSecrets(t);
+  const timers = holdJournalAssets(t, win);
+  const pending = api.openRecollection();
+  const nodes = [...win.document.querySelectorAll('link[data-recollection-css],script[src*="recollection.js"]')];
+  assert.equal(nodes.length, 2);
+  timers.values().next().value();
+  await pending;
+  assert.equal(timers.size, 0);
+  let opened = 0;
+  win.SaigyoujiRecollection = { open() { opened++; } };
+  for (const node of nodes) {
+    assert.equal(node.isConnected, false);
+    node.dispatchEvent(new win.Event("load"));
+  }
+  assert.equal(opened, 0);
+  const dialog = win.document.querySelector(".ach-letter-error[open]");
+  assert.match(dialog.textContent, /加载失败/);
+  dialog.querySelector("button:last-child").click();
+  assert.equal(dialog.open, false);
+});

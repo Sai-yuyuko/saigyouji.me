@@ -43,3 +43,18 @@
 - [ ] 用有线和蓝牙耳机各测一轮。确认应用校准后刷新仍保留偏移，重置后显示未校准。
 - [ ] 切到后台时音乐和判定暂停，返回后倒计时继续。校准暂停后从预备拍重来。
 - [ ] 结算后刷新仍显示最佳成绩，Esc 返回终端，原先播放的背景音乐恢复。
+
+## Network recovery and backup files (v2.2.1)
+
+- [ ] Block a travel original while allowing thumbnails. Check the fallback, retry, switch photos rapidly and close the viewer. Only successfully displayed originals count in the journal.
+- [ ] Emulate Save-Data or a 3G connection type. Check that adjacent originals and the remote Works GIF are not prefetched. Open the GIF manually.
+- [ ] Interrupt music during playback and try again after reconnecting. Check the error and play button in all three languages.
+- [ ] Disconnect after a live status update. Check the seasonal greeting after three minutes and refresh on reconnect or tab return.
+- [ ] Test the letter with slow requests, skip the intro, retry and exit with Esc. Check a previously cached letter with the viewer already loaded.
+- [ ] Import a v2.2.0 backup and a new backup. Change a value in the new file and verify rejection before preview. SHA-256 checks accidental changes only. Environments without Web Crypto export unsigned files and require HTTPS with Web Crypto to verify signed ones.
+
+- [ ] Switch tabs before an original loads. Returning to the same open image counts it once. Closing or switching images before returning discards the pending view.
+- [ ] On a fresh page, block the letter stylesheet and script separately. Check retry and return in all three languages. Stall a resource for 10 seconds, then reconnect and retry without reloading.
+- [ ] Stall the backup manager script for 10 seconds and retry. Check that a slow game startup returns control to the terminal after 15 seconds.
+
+The Node test suite checks local resource references and per-file gzip totals for direct HTML, CSS and JS. Budgets are 220 KiB for Home and 350 KiB for all six pages combined after deduplication. Local fonts have a separate 350 KiB budget and each moon texture has a 60 KiB budget. These figures exclude on-demand downloads and remote content.

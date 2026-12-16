@@ -541,6 +541,9 @@ test("projects.js sanitizes live release links, uses button previews, sets aria-
   }), { status: 200 });
 
   vm.runInNewContext(projectsDataJs, { window: win });
+  win.eval(fs.readFileSync(path.join(rootDir, "site-core.js"), "utf8"));
+  win.SiteCore.initSakura = () => {};
+  Object.defineProperty(win.navigator, "connection", { value: { effectiveType: "3g" } });
   vm.runInNewContext(projectsJs, {
     window: win,
     document: win.document,
@@ -572,6 +575,18 @@ test("projects.js sanitizes live release links, uses button previews, sets aria-
   assert.ok(filterBtns.length > 0);
   assert.equal(filterBtns[0].getAttribute("aria-pressed"), "true");
   assert.equal(filterBtns[1].getAttribute("aria-pressed"), "false");
+
+  const deferred = win.document.querySelector(".project-preview .image-placeholder");
+  assert.ok(deferred);
+  assert.equal(deferred.parentElement.querySelector("img").getAttribute("src"), null);
+  deferred.parentElement.click();
+  const gif = win.document.querySelector("#lightbox-img");
+  assert.match(gif.src, /\.gif$/);
+  gif.dispatchEvent(new win.Event("error"));
+  win.document.querySelector(".image-recovery button").click();
+  assert.equal(win.document.querySelector("#lightbox-img").src, gif.src);
+  assert.equal(win.document.querySelector(".image-recovery"), null);
+  win.document.querySelector("#lightbox-close").click();
 
   // Lightbox focus moves to close button on open and restores to trigger on close
   previewBtn.focus();
@@ -612,6 +627,8 @@ test("projects.js partitions articles into Writing section, formats dynamic coun
   win.document.close();
 
   vm.runInNewContext(projectsDataJs, { window: win });
+  win.eval(fs.readFileSync(path.join(rootDir, "site-core.js"), "utf8"));
+  win.SiteCore.initSakura = () => {};
   vm.runInNewContext(projectsJs, {
     window: win,
     document: win.document,
@@ -858,6 +875,8 @@ test("projects.js localizes preview aria-label, alt text, and lightbox labels ac
     clearTimeout
   };
   vm.runInNewContext(dataSrc, ctx);
+  win.eval(fs.readFileSync(path.join(rootDir, "site-core.js"), "utf8"));
+  win.SiteCore.initSakura = () => {};
   vm.runInNewContext(projectsSrc, ctx);
 
   const getArcBtn = () => [...win.document.querySelectorAll(".project-preview")]
@@ -887,3 +906,73 @@ test("projects.js localizes preview aria-label, alt text, and lightbox labels ac
   assert.equal(win.document.getElementById("lightbox").getAttribute("aria-label"), "プロジェクトのプレビュー");
   assert.equal(win.document.getElementById("lightbox-close").getAttribute("aria-label"), "プレビューを閉じる");
 });
+
+test("live status expires, refreshes on reconnect and foreground, and ignores out-of-order responses", async t => {
+  const { win, requests, timers, setNow } = mountNetworkHome(t);
+  const pill = win.document.querySelector(".status-pill");
+  const send = async (index, game) => {
+    requests[index]({ ok: true, json: async () => ({ active: true, game }) });
+    await new Promise(resolve => setImmediate(resolve));
+  };
+  await send(0, "One");
+  assert.match(pill.textContent, /One/);
+  setNow(180001);
+  timers.get(180000)();
+  assert.ok(!pill.classList.contains("is-live"));
+  win.dispatchEvent(new win.Event("online"));
+  win.document.dispatchEvent(new win.Event("visibilitychange"));
+  await send(2, "Latest");
+  await send(1, "Stale");
+  assert.match(pill.textContent, /Latest/);
+});
+
+test("BGM reports actionable errors, resets playing state and supports retry", async t => {
+  const { win, media } = mountNetworkHome(t);
+  const toggle = win.document.getElementById("bgm-toggle");
+  const ui = win.SITE_CONFIG.i18n.zh.ui;
+  const toast = win.document.getElementById("toast");
+  async function tryPlay(error, message) {
+    media.play = async () => { if (error) throw { name: error }; };
+    toggle.click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(toast.textContent, message);
+    assert.equal(toggle.classList.contains("is-playing"), !error);
+  }
+  await tryPlay("NotAllowedError", ui.bgmBlocked);
+  await tryPlay("NotSupportedError", ui.bgmUnsupported);
+  Object.defineProperty(win.navigator, "onLine", { value: false, configurable: true });
+  await tryPlay("NetworkError", ui.bgmOffline);
+  Object.defineProperty(win.navigator, "onLine", { value: true });
+  await tryPlay(null, ui.bgmPlay);
+  media.error = { code: 2 };
+  media.dispatchEvent(new win.Event("error"));
+  assert.equal(toast.textContent, ui.bgmFailed);
+  assert.ok(!toggle.classList.contains("is-playing"));
+  await tryPlay(null, ui.bgmPlay);
+  assert.equal(media.error, null);
+});
+
+function mountNetworkHome(t) {
+  const win = new Window({ url: "https://saigyouji.me/?lang=zh",
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true } });
+  t.after(() => win.close());
+  const source = name => fs.readFileSync(path.join(rootDir, name), "utf8");
+  win.document.write(source("index.html"));
+  win.document.close();
+  win.eval(source("config.js"));
+  win.SITE_CONFIG.viewsApi = "";
+  const timers = new Map();
+  const requests = [];
+  let now = 0;
+  const media = new win.EventTarget();
+  media.load = () => { media.error = null; };
+  vm.runInNewContext(source("app.js"), {
+    window: win, document: win.document, localStorage: win.localStorage, navigator: win.navigator,
+    URLSearchParams, Intl, AbortController, Date: class extends Date { static now() { return now; } },
+    fetch: () => new Promise(resolve => requests.push(resolve)),
+    Audio: function () { return media; },
+    setTimeout(fn, ms) { timers.set(ms, fn); return ms; }, clearTimeout(ms) { timers.delete(ms); },
+    setInterval() {}, clearInterval() {}
+  });
+  return { win, timers, requests, media, setNow(value) { now = value; } };
+}

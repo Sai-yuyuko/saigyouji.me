@@ -3038,3 +3038,29 @@ body.modal-open {
     animation-duration: 0.001ms !important;
   }
 }
+
+.project-preview:has(.image-placeholder), .lightbox-strip-btn:has(.image-placeholder),
+.album-thumb:has(.image-placeholder) { position: relative; }
+.image-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: .85rem;
+  overflow: hidden;
+}
+.lightbox-strip-btn .image-placeholder { font-size: 0; }
+.lightbox-strip-btn .image-placeholder::before { content: "…"; font-size: 1rem; }
+.image-recovery { color: white; text-align: center; }
+.image-recovery button {
+  margin-inline-start: .75rem;
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+  background: transparent;
+  color: inherit;
+  padding: .4rem .75rem;
+  cursor: pointer;
+}
+.image-unavailable { visibility: hidden; }
+.lightbox-stage:has(.image-unavailable) { min-width: min(70vw, 320px); }

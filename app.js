@@ -144,14 +144,30 @@
     });
   }
 
+  let statusRequest = 0;
+  let expiresAt = 0;
+  let expiryTimer;
+  function expireStatus() {
+    if (!expiresAt || Date.now() < expiresAt) return;
+    expiresAt = 0;
+    livePreset = liveGame = liveTrack = liveArtist = null;
+    applyStatusPill();
+  }
+
   async function fetchLiveStatus() {
+    expireStatus();
     if (!cfg.statusApi || document.hidden) return;
+    const request = ++statusRequest;
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
     try {
       const res = await fetch(cfg.statusApi, controller ? { signal: controller.signal } : {});
       if (!res.ok) return;
       const data = await res.json();
+      if (request !== statusRequest || controller?.signal.aborted) return;
+      clearTimeout(expiryTimer);
+      expiresAt = Date.now() + 180000;
+      expiryTimer = setTimeout(expireStatus, 180000);
       livePreset = data && data.active && typeof data.preset === "string" ? data.preset : null;
       liveGame = data && data.active && typeof data.game === "string" ? data.game : null;
       liveTrack = data && data.active && typeof data.track === "string" ? data.track : null;
@@ -607,6 +623,8 @@
   syncVisitCounter();
   fetchLiveStatus();
   setInterval(fetchLiveStatus, 60000);
+  window.addEventListener("online", fetchLiveStatus);
+  document.addEventListener("visibilitychange", fetchLiveStatus);
 
   // Quote shuffle button
   const quoteBtn = document.getElementById("quote-refresh");
@@ -845,6 +863,17 @@
 
   let isSeeking = false;
   let audioEl = null;
+  let playbackId = 0;
+  function audioFailed(error) {
+    ++playbackId;
+    setBgmVisual(false);
+    const ui = getLocale().ui;
+    const code = audioEl?.error?.code;
+    if (error?.name === "NotAllowedError") showToast(ui.bgmBlocked);
+    else if (window.navigator?.onLine === false) showToast(ui.bgmOffline);
+    else if (code === 4 || error?.name === "NotSupportedError") showToast(ui.bgmUnsupported);
+    else showToast(ui.bgmFailed);
+  }
   let audioCtx = null;
   let synthTimer = null;
   let masterGain = null;
@@ -857,6 +886,9 @@
   function ensureAudioEl() {
     if (audioEl || !bgmCfg.audioUrl) return audioEl;
     audioEl = new Audio();
+    audioEl.addEventListener("error", () => {
+      if (bgmPlaying) audioFailed(audioEl.error);
+    });
     audioEl.loop = true;
     audioEl.preload = "none";
     audioEl.src = encodeURI(bgmCfg.audioUrl);
@@ -932,7 +964,7 @@
     applyStatusPill();
   }
 
-  function startBgm() {
+  async function startBgm() {
     const vol = bgmVolume ? parseFloat(bgmVolume.value) : 0.45;
     if (vol <= 0.001) {
       mutedPlayStreak += 1;
@@ -945,16 +977,19 @@
       localHour: new Date().getHours()
     };
     if (bgmCfg.audioUrl) {
-      const el = ensureAudioEl();
-      if (!el) return;
-      el.volume = vol;
-      el.play().then(() => {
+      const id = ++playbackId;
+      try {
+        const el = ensureAudioEl();
+        if (el.error) el.load();
+        el.volume = vol;
+        await el.play();
+        if (id !== playbackId) return;
         setBgmVisual(true);
         showToast((getLocale().ui || {}).bgmPlay);
         window.SaigyoujiAchievements?.track("bgm_play", bgmCtx);
-      }).catch(() => {
-        showToast("Audio playback blocked by browser");
-      });
+      } catch (error) {
+        if (id === playbackId) audioFailed(error);
+      }
     } else {
       const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextCtor) return;
@@ -981,6 +1016,7 @@
   }
 
   function stopBgm() {
+    ++playbackId;
     if (audioEl) audioEl.pause();
     clearInterval(synthTimer);
     synthTimer = null;

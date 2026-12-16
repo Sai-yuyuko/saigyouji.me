@@ -802,33 +802,27 @@
       window.AlmanacEffects.mount(state);
       return;
     }
-    if (effectsLoading) {
-      effectsLoading.then(() => {
-        if (window.AlmanacEffects && typeof window.AlmanacEffects.mount === "function") {
-          window.AlmanacEffects.mount(currentState || state);
-        }
-      });
-      return;
-    }
-    effectsLoading = new Promise((resolve) => {
-      const script = document.createElement("script");
-      script.src = `${getAssetBase()}almanac-effects.js?v=3`;
-      script.defer = true;
-      script.onload = () => {
-        effectsLoading = null;
-        resolve();
-        if (window.AlmanacEffects && typeof window.AlmanacEffects.mount === "function") {
-          window.AlmanacEffects.mount(currentState || state);
-        }
-      };
-      script.onerror = () => {
-        effectsLoading = null;
+    if (effectsLoading) return;
+    const script = document.createElement("script");
+    effectsLoading = script;
+    script.src = `${getAssetBase()}almanac-effects.js?v=3`;
+    script.defer = true;
+    const timer = window.setTimeout(() => finish(false), 10000);
+    function finish(loaded) {
+      window.clearTimeout(timer);
+      script.onload = script.onerror = null;
+      effectsLoading = null;
+      if (!loaded || typeof window.AlmanacEffects?.mount !== "function") {
+        script.remove();
         mountedEffectSig = null;
-        if (script.parentNode) script.remove();
-        resolve();
-      };
-      document.head.appendChild(script);
-    });
+        return;
+      }
+      const latest = currentState || state;
+      if (getEffectSignature(latest)) window.AlmanacEffects.mount(latest);
+    }
+    script.onload = () => finish(true);
+    script.onerror = () => finish(false);
+    document.head.appendChild(script);
   }
 
   function applyDomAttributes(state) {

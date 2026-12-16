@@ -1413,3 +1413,15 @@
     max-height: 94dvh;
   }
 }
+
+.ach-letter-error {
+  max-width: min(26rem, 88vw);
+  padding: 1.5rem;
+  background: var(--surface-strong);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+.ach-letter-error::backdrop { background: rgba(10, 8, 20, .72); }
+.ach-letter-error p { margin: 0 0 1rem; }
+.ach-letter-error button { min-height: 40px; padding-inline: 1rem; margin-inline-end: .5rem; }

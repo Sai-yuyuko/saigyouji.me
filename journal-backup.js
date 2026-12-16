@@ -53,12 +53,41 @@
         almanac: alm
       };
       if (includeScore && score) payload.rhythm = { score: score.score, maxCombo: score.maxCombo };
-      const file = { format: FORMAT, schemaVersion: 1, siteVersion: "2.2.0",
+      const file = { format: FORMAT, schemaVersion: 1, siteVersion: "2.2.1",
         exportedAt: new Date().toISOString(), data: payload };
       const text = JSON.stringify(file, null, 2);
       check(new TextEncoder().encode(text).length <= LIMIT, "large");
       decode(text);
       return text;
+    }
+
+    // Hash the parsed JSON without the checksum, ignoring whitespace in the file.
+    async function checksum(file) {
+      check(root.crypto?.subtle, "cryptoUnavailable");
+      const bytes = new TextEncoder().encode(JSON.stringify(file));
+      const hash = await root.crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function encodeFile(...args) {
+      const text = encode(...args);
+      if (!root.crypto?.subtle) return text;
+      const file = JSON.parse(text);
+      file.sha256 = await checksum(file);
+      const result = JSON.stringify(file, null, 2);
+      check(new TextEncoder().encode(result).length <= LIMIT, "large");
+      return result;
+    }
+
+    async function decodeFile(text) {
+      check(new TextEncoder().encode(text).length <= LIMIT, "large");
+      let file;
+      try { file = JSON.parse(text); } catch { throw new Error("invalid"); }
+      if (object(file) && Object.hasOwn(file, "sha256")) {
+        const { sha256, ...content } = file;
+        check(typeof sha256 === "string" && sha256 === await checksum(content), "corrupt");
+      }
+      return decode(text);
     }
 
     function decode(text) {
@@ -254,7 +283,7 @@
       }
       writeBatch(local, updates);
     }
-    return { read, encode, decode, plan, commit, clear };
+    return { read, encode, decode, encodeFile, decodeFile, plan, commit, clear };
   }
 
   const copy = {
@@ -267,6 +296,8 @@
       current: "当前", after: "导入后", file: "存档", preview: "导入预览", merge: "合并记录", replace: "覆盖恢复",
       confirm: "我已备份或确认可以替换当前记录", apply: "确认导入", success: "欢迎回来，旅人。手帐已恢复。",
       warning: "覆盖会替换成就和岁时记，可能丢失当前记录。未包含的愿望和成绩会保留。",
+      corrupt: "存档校验失败，文件可能已损坏。请换一份备份。",
+      cryptoUnavailable: "此环境无法校验存档，请在 HTTPS 站点导入。",
       invalid: "无法读取这份存档，请检查文件内容。", version: "暂不支持该存档版本。", large: "文件超过 1 MB。",
       stale: "本地记录有变化，请重新打开存档管理。", conflict: "请逐项选择要保留的记录。",
       failed: "保存失败，已恢复原记录。请检查可用空间。", rollback: "恢复未完成，请保留备份，检查本地存储后重试。",
@@ -281,6 +312,8 @@
       current: "Current", after: "After import", file: "File", preview: "Import preview", merge: "Merge", replace: "Replace",
       confirm: "I have a backup or accept losing current records", apply: "Confirm import", success: "Welcome back, traveler. Journal restored.",
       warning: "Replacing can erase current achievements and almanac records. Wishes and scores omitted from the file will be kept.",
+      corrupt: "Checksum mismatch. Try a different backup.",
+      cryptoUnavailable: "Cannot verify this backup here. Import it on the HTTPS site.",
       invalid: "Cannot read this backup. Check the file.", version: "Unsupported backup version.", large: "File exceeds 1 MB.",
       stale: "Local records changed. Reopen backup management.", conflict: "Choose which entry to keep for each year.",
       failed: "Save failed. Original records restored. Check available space.", rollback: "Recovery incomplete. Keep your backup and check browser storage.",
@@ -295,6 +328,8 @@
       current: "現在", after: "読込後", file: "ファイル", preview: "読み込みの確認", merge: "統合", replace: "上書き",
       confirm: "バックアップ済み、または上書きに同意します", apply: "読み込みを確定", success: "おかえりなさい。手帳を復元しました。",
       warning: "上書きすると現在の実績と歳時記が置き換わります。ファイルに含まれない願い事とスコアは残ります。",
+      corrupt: "検証に失敗しました。別のバックアップをお試しください。",
+      cryptoUnavailable: "ここでは検証できません。HTTPS サイトで読み込んでください。",
       invalid: "ファイルの内容を確認してください。", version: "未対応の形式です。", large: "1 MB を超えています。",
       stale: "記録が変わりました。データ管理を開き直してください。", conflict: "残す記録を選んでください。",
       failed: "保存に失敗し、元に戻しました。空き容量を確認してください。", rollback: "復元が完了しませんでした。バックアップを保管し、保存領域をご確認ください。",
@@ -405,8 +440,8 @@
     const includeScore = toggle(dialog, t.score, true);
     const actions = el("div", undefined, "backup-actions");
     const preview = el("section");
-    function downloadFile() {
-      const text = store.encode(store.read(), wishes.checked, includeScore.checked);
+    async function downloadFile() {
+      const text = await store.encodeFile(store.read(), wishes.checked, includeScore.checked);
       const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
       const link = el("a");
       link.download = "Hakugyokurou-Journal-" + api.today() + ".json";
@@ -418,8 +453,8 @@
       }
       try { api.storage.setItem(lastKey, api.today()); updateLast(); } catch { /* optional metadata */ }
     }
-    const download = button(t.save, () => {
-      try { downloadFile(); } catch (err) { report(t[err.message] || t.local); }
+    const download = button(t.save, async () => {
+      try { await downloadFile(); } catch (err) { report(t[err.message] || t.local); }
     });
     const picker = el("input");
     picker.type = "file";
@@ -487,9 +522,9 @@
         row.append(input, details);
         fields.append(row);
       }
-      const save = button(c.save, () => {
+      const save = button(c.save, async () => {
         try {
-          downloadFile();
+          await downloadFile();
           notice.textContent = c.requested;
         } catch (err) { notice.textContent = t[err.message] || t.local; }
       });
@@ -582,7 +617,7 @@
       load.disabled = true;
       try {
         check(file.size <= LIMIT, "large");
-        const incoming = store.decode(await file.text());
+        const incoming = await store.decodeFile(await file.text());
         if (dialog.open) showPreview(incoming);
       } catch (err) { report(t[err.message] || t.invalid); }
       finally { load.disabled = false; }

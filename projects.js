@@ -116,7 +116,7 @@
       : [];
 
     const previewHtml = proj.preview
-      ? `<button type="button" class="project-preview" aria-label="${a11y.previewBtn(proj.name)}"><img src="${proj.preview}" alt="${a11y.previewAlt(proj.name)}" loading="lazy" /></button>`
+      ? `<button type="button" class="project-preview" aria-label="${a11y.previewBtn(proj.name)}"><img alt="${a11y.previewAlt(proj.name)}" loading="lazy" /></button>`
       : "";
 
     const highlightsHtml = highlights.length
@@ -211,10 +211,11 @@
 
     const previewBox = card.querySelector(".project-preview");
     if (previewBox && lightbox && lightboxImg) {
+      const defer = /^https?:.*\.gif(?:[?#]|$)/i.test(proj.preview) && window.SiteCore?.saveDataMode();
+      window.SiteCore?.loadPreview(previewBox, previewBox.querySelector("img"), proj.preview, defer);
       previewBox.addEventListener("click", () => {
         lastLightboxTrigger = document.activeElement;
-        lightboxImg.src = proj.preview;
-        lightboxImg.alt = getA11y().previewAlt(proj.name);
+        window.SiteCore.showLightboxImage(lightbox, { src: proj.preview, alt: getA11y().previewAlt(proj.name) });
         if (lightboxCaption) lightboxCaption.textContent = proj.name;
         lightbox.hidden = false;
         if (lightboxClose && typeof lightboxClose.focus === "function") {
