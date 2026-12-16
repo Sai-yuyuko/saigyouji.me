@@ -372,6 +372,7 @@
         firstVisit: parsed.firstVisit || null,
         firstVisitMoon: parsed.firstVisitMoon || null,
         firstVisitMoonDate: parsed.firstVisitMoonDate || null,
+        firstVisitMoonCleared: parsed.firstVisitMoonCleared === true,
         omikuji: parsed.omikuji && typeof parsed.omikuji === "object" ? parsed.omikuji : {},
         tanzaku: parsed.tanzaku && typeof parsed.tanzaku === "object" ? parsed.tanzaku : {},
         memories: Array.isArray(parsed.memories) ? parsed.memories : []
@@ -475,6 +476,7 @@
     if (isPreview || typeof localStorage === "undefined") return;
     try {
       const parsed = readAlmanacStore();
+      if (parsed.firstVisitMoonCleared) return;
       const jst = getJstParts(nowMs);
       const existingFirstVisit = readFirstVisitDate();
       const firstVisit = existingFirstVisit || parsed.firstVisit || jst.dateStr;

@@ -11,6 +11,21 @@ const { COMMANDS, matchCommands, execTerminalLine } = require("../palette.js");
 
 const rootDir = path.resolve(__dirname, "..");
 
+async function clearAchievements(win) {
+  for (const name of ["almanac-data", "almanac", "journal-backup"]) {
+    win.eval(fs.readFileSync(path.join(rootDir, name + ".js"), "utf8"));
+  }
+  const doc = win.document;
+  doc.getElementById("ach-backup-btn").click();
+  await new Promise(resolve => setImmediate(resolve));
+  doc.getElementById("ach-reset-btn").click();
+  doc.getElementById("ach-clear-achievements").click();
+  doc.getElementById("ach-reset-confirm").click();
+  await new Promise(resolve => setImmediate(resolve));
+  doc.querySelector(".journal-backup[open]").close();
+  await new Promise(resolve => setImmediate(resolve));
+}
+
 function mountSecrets(t, url = "https://saigyouji.me/", saved = null) {
   const win = new Window({
     url,
@@ -54,7 +69,7 @@ test("unlockall previews the full journal locally without changing records, pref
     assert.ok(closed);
     assert.match(doc.querySelector(".ach-eyebrow").textContent, /DEV/);
     assert.equal(doc.querySelectorAll(".ach-card.is-unlocked").length, DATA.ACHIEVEMENTS.length);
-    assert.ok(doc.querySelector("#ach-reset-btn").disabled);
+    assert.ok(doc.querySelector("#ach-backup-btn").disabled);
     assert.ok(doc.querySelector("#ach-toast-switch").disabled);
     doc.querySelector('.ach-tab[data-series="secret"]').click();
     assert.equal(doc.querySelectorAll(".ach-card.is-unlocked").length, DATA.SECRETS.length);
@@ -185,8 +200,7 @@ test("secret entries are absent before discovery, localized after unlock and hid
     assert.match(api.formatTerminalSummary(lang).join(" "), /\+3/);
     assert.match(api.formatTerminalList(lang).join(" "), /X X XXX.*727.*1 GOOD/);
   }
-  modal.querySelector("#ach-reset-btn").click();
-  modal.querySelector("#ach-reset-confirm").click();
+  await clearAchievements(win);
   assert.equal(modal.querySelectorAll(".ach-card").length, 20);
   assert.equal(modal.querySelector('[data-series="secret"]'), null);
 });
@@ -402,7 +416,7 @@ test("storage errors, corrupt JSON, toast preference, and reset are handled safe
   assert.equal(eCorrupt.getSummary().unlockedCount, 0);
 });
 
-test("Happy-DOM Journal modal renders tabs, masks hidden achievements, reveals on unlock, and supports 2-step reset", (t) => {
+test("Happy-DOM Journal modal renders tabs, masks hidden achievements, reveals on unlock, and supports scoped reset", async (t) => {
   const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
   const dataJs = fs.readFileSync(path.join(rootDir, "achievements-data.js"), "utf8");
   const achJs = fs.readFileSync(path.join(rootDir, "achievements.js"), "utf8");
@@ -468,10 +482,7 @@ test("Happy-DOM Journal modal renders tabs, masks hidden achievements, reveals o
   assert.equal(revealedCard.querySelector(".ach-card-title").textContent, "门扉之后");
   assert.equal(revealedCard.querySelector(".ach-rarity-pill").textContent, "稀有");
 
-  // 2-step reset
-  win.document.getElementById("ach-reset-btn").click();
-  assert.ok(win.document.getElementById("ach-reset-confirm"));
-  win.document.getElementById("ach-reset-confirm").click();
+  await clearAchievements(win);
   assert.equal(api.getSummary().unlockedCount, 0);
 
   // Escape closes modal and restores focus
@@ -631,7 +642,7 @@ test("modal renders 3px progress meter, unlocked checkmark, preserves tab focus,
   const closeBtn = win.document.getElementById("achievements-close");
   closeBtn.focus();
   win.document.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true }));
-  assert.equal(win.document.activeElement.id, "ach-reset-btn");
+  assert.equal(win.document.activeElement.id, "ach-backup-btn");
 });
 
 

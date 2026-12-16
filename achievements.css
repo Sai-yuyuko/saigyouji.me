@@ -401,6 +401,71 @@
   gap: 12px;
 }
 
+.journal-backup {
+  margin: auto;
+  width: min(94vw, 510px);
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 clamp(16px, 4vw, 26px) 22px;
+  border: 1px solid var(--border-hover);
+  border-radius: 20px;
+  background: var(--surface-strong);
+  color: var(--text-primary);
+  box-shadow: var(--shadow);
+  font: inherit;
+  font-size: .9rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.journal-backup::backdrop { background: rgba(10, 8, 20, .76); }
+.journal-backup header, .backup-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 0;
+}
+.journal-backup h2, .journal-backup h3 { font-size: 1.05rem; margin: 0; }
+.journal-backup h3 { margin-top: 20px; }
+.journal-backup table { width: 100%; font-variant-numeric: tabular-nums; }
+.journal-backup th { text-align: start; font-weight: 500; color: var(--text-secondary); }
+.journal-backup td, .journal-backup th:not(:first-child) { text-align: end; }
+.journal-backup td, .journal-backup th { padding: 4px 0; border-bottom: 1px solid var(--border); }
+.journal-backup small { display: block; color: var(--text-secondary); }
+.journal-backup label { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.journal-backup input { accent-color: var(--sakura); flex: none; }
+.journal-backup .ach-reset-btn, .journal-backup select { min-height: 38px; padding: 6px 15px; }
+.journal-backup select { margin: 12px 0; color: inherit; background: var(--surface-strong); border-radius: 10px; }
+.journal-backup fieldset { min-width: 0; border: 1px solid var(--border); border-radius: 12px; margin-block: 12px; }
+.journal-backup [role="status"] { color: var(--sakura); }
+.journal-backup [role="status"]:empty { margin: 0; }
+.backup-actions button { flex: 1; }
+.journal-backup section button { width: 100%; margin-top: 12px; }
+.journal-backup section button:disabled { opacity: .55; cursor: default; }
+.journal-backup footer { margin-top: 18px; padding-top: 12px; text-align: end; border-top: 1px solid var(--border); }
+.journal-clear { width: min(94vw, 430px); padding-bottom: 8px; }
+.journal-clear::backdrop { background: rgba(10, 8, 20, .58); }
+.journal-clear header { flex-wrap: nowrap; }
+.journal-clear header button { flex: none; width: 38px; padding: 0; }
+.journal-clear fieldset { margin-top: 0; padding: 6px 14px; }
+.journal-clear label { align-items: start; cursor: pointer; padding: 10px 0; }
+.journal-clear label + label { border-top: 1px solid var(--border); }
+.journal-clear input { width: 17px; height: 17px; margin: 3px 3px 0 0; }
+.journal-clear small { margin-top: 4px; font-size: .8rem; }
+.journal-clear .backup-actions { flex-wrap: wrap; }
+.journal-clear .backup-actions button { flex: 1 1 120px; }
+.journal-clear .ach-reset-danger:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+.journal-clear .ach-reset-danger:enabled { background: color-mix(in srgb, #d95369 12%, var(--surface)); }
+.journal-clear .ach-reset-danger:enabled:hover { background: color-mix(in srgb, #d95369 22%, var(--surface)); }
+
 .ach-toast-pref {
   display: inline-flex;
   align-items: center;
@@ -457,12 +522,6 @@
 .ach-switch-btn:hover {
   border-color: var(--border-hover);
   color: var(--text-primary);
-}
-
-.ach-reset-confirm {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .ach-reset-danger {
@@ -767,6 +826,8 @@
   cursor: pointer;
   text-shadow: 0 0 10px color-mix(in srgb, var(--mem-color, var(--sakura)) 65%, transparent);
 }
+
+.ach-memory-gem.is-archived { border: 1px dashed currentColor; }
 
 .ach-memory-gem.is-collected:hover,
 .ach-memory-gem.is-collected.is-selected {
@@ -1105,28 +1166,6 @@
   margin: 0;
   font-size: 0.82rem;
   color: var(--text-muted);
-}
-
-.ach-reset-scopes {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin: 0 4px;
-}
-
-.ach-reset-scope-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.ach-reset-scope-label input[type="checkbox"] {
-  accent-color: var(--sakura);
-  cursor: pointer;
 }
 
 /* ---- 4-Page Primary Navigation Tabs, Unified Height & Moon of First Encounter ---- */

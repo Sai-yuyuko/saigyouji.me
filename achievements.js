@@ -131,6 +131,7 @@
         pageSeq: [],
         seasonSeq: [],
         memoryFragments: [],
+        archivedFragments: [],
         memoryReady: [],
         moonTodayObserved: false,
         moonFarSideRevealed: false,
@@ -205,6 +206,8 @@
       base.progress.pageSeq = sanitizeSeq(raw.progress.pageSeq, (p) => VALID_PAGES.includes(p), 5);
       base.progress.seasonSeq = sanitizeSeq(raw.progress.seasonSeq, (s) => VALID_SEASONS.includes(s), 4);
       base.progress.memoryFragments = uniqStrings(raw.progress.memoryFragments, (m) => VALID_MEMORIES.includes(m));
+      base.progress.archivedFragments = uniqStrings(raw.progress.archivedFragments,
+        m => VALID_MEMORIES.includes(m) && !base.progress.memoryFragments.includes(m));
       base.progress.memoryReady = uniqStrings(raw.progress.memoryReady, (m) => VALID_MEMORIES.includes(m) && !base.progress.memoryFragments.includes(m));
       base.progress.moonTodayObserved = Boolean(raw.progress.moonTodayObserved);
       base.progress.moonFarSideRevealed = Boolean(raw.progress.moonFarSideRevealed);
@@ -288,6 +291,8 @@
           ? (Array.isArray(remoteState.progress?.seasonSeq) && remoteState.progress.seasonSeq.length ? [...remoteState.progress.seasonSeq] : [...(localState.progress?.seasonSeq || [])])
           : (Array.isArray(localState.progress?.seasonSeq) && localState.progress.seasonSeq.length ? [...localState.progress.seasonSeq] : [...(remoteState.progress?.seasonSeq || [])]),
         memoryFragments: mergeUnique(localState.progress?.memoryFragments, remoteState.progress?.memoryFragments),
+        archivedFragments: mergeUnique(localState.progress?.archivedFragments, remoteState.progress?.archivedFragments)
+          .filter(m => !localState.progress?.memoryFragments?.includes(m) && !remoteState.progress?.memoryFragments?.includes(m)),
         memoryReady: mergeUnique(localState.progress?.memoryReady, remoteState.progress?.memoryReady)
           .filter((m) => !mergeUnique(localState.progress?.memoryFragments, remoteState.progress?.memoryFragments).includes(m)),
         moonTodayObserved: Boolean(localState.progress?.moonTodayObserved || remoteState.progress?.moonTodayObserved),
@@ -435,7 +440,7 @@
       return true;
     }
 
-    function qualifiesForUltimate() {
+    function qualifiesForUltimate(unlocked = state.unlocked) {
       const requiredSeries = Array.isArray(data.SECRET_SERIES) && data.SECRET_SERIES.length
         ? data.SECRET_SERIES
         : ["rhythm", "vrchat", "touhou", "zombies"];
@@ -443,7 +448,7 @@
       for (const s of requiredSeries) counts[s] = 0;
       for (const def of secrets) {
         if (def.ultimate || !def.secretSeries) continue;
-        if (isUnlocked(def.id) && Object.prototype.hasOwnProperty.call(counts, def.secretSeries)) {
+        if (Object.hasOwn(unlocked, def.id) && Object.prototype.hasOwnProperty.call(counts, def.secretSeries)) {
           counts[def.secretSeries] += 1;
         }
       }
@@ -809,6 +814,7 @@
     }
 
     function reset() {
+      const previous = state;
       const nextEpoch = (state.resetEpoch || 0) + 1;
       const prevToasts = state.prefs ? Boolean(state.prefs.toasts) : true;
       const prevVisitedCount = state.visitedPrefectureCount || null;
@@ -817,9 +823,13 @@
       state.rhythmBackfilled = true;
       state.prefs.toasts = prevToasts;
       state.visitedPrefectureCount = prevVisitedCount;
+      if (!safeSetItem(storage, STORAGE_KEY, JSON.stringify(state))) {
+        state = previous;
+        return false;
+      }
       toastQueue.length = 0;
       deferring = false;
-      safeSetItem(storage, STORAGE_KEY, JSON.stringify(state));
+      return true;
     }
 
     function getProgressFor(def) {
@@ -956,6 +966,7 @@
       shiftToast,
       isDeferring: () => deferring,
       getQueueLength: () => toastQueue.length,
+      qualifiesForUltimate,
       markAllSeen,
       hasUnseen,
       setToastsEnabled,
@@ -1181,8 +1192,20 @@
     const pageScrollTop = { achievements: 0, secret: 0, memories: 0, almanac: 0 };
     // Document-local rendering override only. Never unlock or save synthetic records.
     let previewAll = false;
-    let confirmReset = false;
-    let clearScope = { ach: true, alm: true };
+    let backupLoading;
+    function loadBackup() {
+      if (window.JournalBackup) return Promise.resolve(window.JournalBackup);
+      if (!backupLoading) {
+        backupLoading = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = assetPrefix() + "journal-backup.js?v=2";
+          script.onload = () => window.JournalBackup ? resolve(window.JournalBackup) : reject();
+          script.onerror = () => { script.remove(); reject(); };
+          document.head.append(script);
+        }).finally(() => { backupLoading = null; });
+      }
+      return backupLoading;
+    }
     let prevFocusEl = null;
 
     function buildModal() {
@@ -1280,6 +1303,9 @@
       const memState = previewAll
         ? { collected: [...VALID_MEMORIES], ready: [], total: VALID_MEMORIES.length, complete: true }
         : engine.getMemoryState();
+      // Display archived diamonds without adding them to the receipt flow.
+      const archived = previewAll ? [] : state.progress.archivedFragments;
+      memState.collected = [...new Set([...memState.collected, ...archived])];
       const hasAlmanacTab = Boolean(window.Almanac && typeof window.Almanac.getJournalData === "function");
 
       const pageLabels = {
@@ -1313,7 +1339,6 @@
         pBtn.addEventListener("click", () => {
           const curBody = modalBackdrop.querySelector(".ach-body");
           if (curBody) pageScrollTop[activePage] = curBody.scrollTop;
-          confirmReset = false;
           activePage = p.id;
           renderModal({ focusSelector: `.ach-primary-tab[data-page="${p.id}"]` });
         });
@@ -1328,7 +1353,6 @@
           if (targetTab) {
             const curBody = modalBackdrop.querySelector(".ach-body");
             if (curBody) pageScrollTop[activePage] = curBody.scrollTop;
-            confirmReset = false;
             activePage = targetTab.dataset.page || "achievements";
             renderModal({ focusSelector: `.ach-primary-tab[data-page="${activePage}"]` });
           }
@@ -1385,7 +1409,6 @@
           btn.dataset.series = t.id;
           btn.textContent = t.label;
           btn.addEventListener("click", () => {
-            confirmReset = false;
             activeSeries = t.id;
             pageScrollTop.achievements = 0;
             renderModal({ focusSelector: `.ach-tab[data-series="${t.id}"]` });
@@ -1401,7 +1424,6 @@
               : (idx - 1 + list.length) % list.length;
             const targetTab = list[nextIdx];
             if (targetTab) {
-              confirmReset = false;
               activeSeries = targetTab.dataset.series || "all";
               pageScrollTop.achievements = 0;
               renderModal({ focusSelector: `.ach-tab[data-series="${activeSeries}"]` });
@@ -1483,7 +1505,7 @@
           dateSpan.className = "ach-card-date";
           dateSpan.textContent = !earned ? copy.previewLabel : dt ? formatDisplayDate(dt) : copy.earlierRecord;
 
-          if (def.memorySpecial) {
+          if (def.memorySpecial && memState.complete) {
             const rereadBtn = document.createElement("button");
             rereadBtn.type = "button";
             rereadBtn.className = "ach-reread-btn";
@@ -1572,7 +1594,7 @@
         const memTitle = document.createElement("span");
         memTitle.className = "ach-secrets-title ach-memory-title";
         memTitle.textContent = `✦ ${copy.memorySection || "Fragments of Memory"}`;
-        const memUnlocked = previewAll || engine.isUnlocked("recollection_hakugyokurou");
+        const memUnlocked = previewAll || (memState.complete && engine.isUnlocked("recollection_hakugyokurou"));
         const memCount = document.createElement("span");
         memCount.className = "ach-secrets-count";
         memCount.textContent = memUnlocked
@@ -1599,8 +1621,11 @@
           if (has) {
             const label = (frag.label && (frag.label[lang] || frag.label.en)) || frag.id;
             const quote = (frag.quote && (frag.quote[lang] || frag.quote.en)) || "";
-            dBtn.setAttribute("aria-label", label);
-            dBtn.title = label;
+            const archivedLabel = archived.includes(frag.id)
+              ? " · " + ({ zh: "纪念碎片", en: "Archived fragment", ja: "記念のかけら" })[lang] : "";
+            if (archivedLabel) dBtn.classList.add("is-archived");
+            dBtn.setAttribute("aria-label", label + archivedLabel);
+            dBtn.title = label + archivedLabel;
             dBtn.addEventListener("click", () => {
               if (activeQuoteId === frag.id) {
                 activeQuoteId = null;
@@ -1656,6 +1681,13 @@
           : (copy.memoryScattered || "Some memories still lie scattered somewhere in the courtyard.");
 
         memWrap.append(memHead, diamondsRow, quoteBox, memStatus);
+        if (archived.length) {
+          memStatus.textContent = ({
+            zh: "存档中有 " + archived.length + " 枚纪念碎片。请在此设备重新收集对应碎片，验证后即可阅读来信。",
+            ja: "記念のかけらが " + archived.length + " 個あります。手紙を読むにはこの端末で再収集し、認証してください。",
+            en: archived.length + " archived fragment(s). Collect them again on this device and verify to read the letter."
+          })[lang];
+        }
 
         if (memState.complete) {
           const launchBtn = document.createElement("button");
@@ -1935,111 +1967,40 @@
       toastPref.append(prefLabel, switchBtn);
       controls.appendChild(toastPref);
 
-      if (!confirmReset) {
-        const resetBtn = document.createElement("button");
-        resetBtn.type = "button";
-        resetBtn.id = "ach-reset-btn";
-        resetBtn.disabled = previewAll;
-        resetBtn.className = "ach-reset-btn";
-        resetBtn.textContent = copy.clearBtn;
-        resetBtn.addEventListener("click", () => {
-          confirmReset = true;
-          clearScope = { ach: true, alm: true };
-          renderModal({ focusSelector: "#ach-reset-confirm" });
-        });
-        controls.appendChild(resetBtn);
-      } else {
-        const confirmWrap = document.createElement("span");
-        confirmWrap.className = "ach-reset-confirm";
-
-        const promptSpan = document.createElement("span");
-        promptSpan.textContent = copy.clearConfirmPrompt;
-
-        const scopeCopy = {
-          en: { ach: "Achievements & exploration", alm: "Almanac & personal wishes" },
-          zh: { ach: "成就与探索记录", alm: "岁时记与个人愿望" },
-          ja: { ach: "実績と探索記録", alm: "歳時記と個人の願い事" }
-        }[lang] || { ach: "Achievements & exploration", alm: "Almanac & personal wishes" };
-
-        const scopesWrap = document.createElement("span");
-        scopesWrap.className = "ach-reset-scopes";
-
-        const achLabel = document.createElement("label");
-        achLabel.className = "ach-reset-scope-label";
-        const achCheck = document.createElement("input");
-        achCheck.type = "checkbox";
-        achCheck.id = "ach-clear-achievements";
-        achCheck.checked = clearScope.ach;
-        achLabel.append(achCheck, document.createTextNode(scopeCopy.ach));
-        scopesWrap.appendChild(achLabel);
-
-        let almCheck = null;
-        const hasAlmanac = Boolean(window.Almanac && typeof window.Almanac.clearJournalData === "function");
-        if (hasAlmanac) {
-          const almLabel = document.createElement("label");
-          almLabel.className = "ach-reset-scope-label";
-          almCheck = document.createElement("input");
-          almCheck.type = "checkbox";
-          almCheck.id = "ach-clear-almanac";
-          almCheck.checked = clearScope.alm;
-          almLabel.append(almCheck, document.createTextNode(scopeCopy.alm));
-          scopesWrap.appendChild(almLabel);
-        }
-
-        const yesBtn = document.createElement("button");
-        yesBtn.type = "button";
-        yesBtn.id = "ach-reset-confirm";
-        yesBtn.className = "ach-reset-btn ach-reset-danger";
-        yesBtn.textContent = copy.clearConfirmYes;
-
-        const syncYesDisabled = () => {
-          clearScope.ach = achCheck.checked;
-          clearScope.alm = Boolean(almCheck && almCheck.checked);
-          yesBtn.disabled = !clearScope.ach && !clearScope.alm;
-        };
-        syncYesDisabled();
-        achCheck.addEventListener("change", syncYesDisabled);
-        if (almCheck) almCheck.addEventListener("change", syncYesDisabled);
-
-        yesBtn.addEventListener("click", () => {
-          const clearAch = achCheck.checked;
-          const clearAlm = Boolean(almCheck && almCheck.checked);
-          if (!clearAch && !clearAlm) return;
-          let allOk = true;
-          if (clearAch) {
-            engine.reset();
-            clearActiveToast();
-          }
-          if (clearAlm && window.Almanac && typeof window.Almanac.clearJournalData === "function") {
-            const almOk = window.Almanac.clearJournalData();
-            if (!almOk) allOk = false;
-          }
-          confirmReset = false;
-          syncUnreadDot();
-          renderModal({ focusSelector: "#ach-reset-btn" });
-          if (window.SaiUtil && typeof window.SaiUtil.showToast === "function") {
-            const failMsg = lang === "zh"
-              ? "清除失败，请检查浏览器存储设置。"
-              : lang === "ja"
-                ? "記録を消去できませんでした。ブラウザのストレージ設定をご確認ください。"
-                : "Unable to clear records. Please check your browser storage settings.";
-            window.SaiUtil.showToast(allOk ? copy.clearedToast : failMsg);
-          }
-        });
-
-        const cancelBtn = document.createElement("button");
-        cancelBtn.type = "button";
-        cancelBtn.id = "ach-reset-cancel";
-        cancelBtn.className = "ach-reset-btn";
-        cancelBtn.textContent = copy.clearCancel;
-        cancelBtn.addEventListener("click", () => {
-          confirmReset = false;
-          renderModal({ focusSelector: "#ach-reset-btn" });
-        });
-
-        confirmWrap.append(promptSpan, scopesWrap, yesBtn, cancelBtn);
-        controls.appendChild(confirmWrap);
-      }
+      const backup = document.createElement("button");
+      backup.type = "button";
+      backup.id = "ach-backup-btn";
+      backup.className = "ach-reset-btn";
+      backup.textContent = { en: "Manage backups", zh: "管理存档", ja: "データ管理" }[lang];
+      backup.disabled = previewAll;
+      backup.addEventListener("click", async () => {
+        if (previewAll || backup.disabled) return;
+        backup.disabled = true;
+        try {
+          const manager = await loadBackup();
+          if (previewAll || !backup.isConnected || modalBackdrop.hidden) return;
+          manager.open({
+            clearLabel: copy.clearBtn, credentialKey: RECOLLECTION_CRED_KEY,
+            lang, data, almanac: window.Almanac, events: window.ALMANAC_DATA,
+            storage: window.localStorage, state: engine.getState, visited: getVisitedCount,
+            keys: [STORAGE_KEY, window.Almanac.ALMANAC_STORAGE_KEY, RHYTHM_RECORD_KEY],
+            sanitize: sanitizeState, merge: mergeStates, validScore: isValidRhythmRecord,
+            qualifiesForUltimate: engine.qualifiesForUltimate,
+            today: () => formatLocalDate(Date.now()), preview: () => previewAll,
+            onRestore() {
+              engine.syncFromStorage();
+              syncUnreadDot();
+              document.querySelectorAll(".mem-crystal-float").forEach(btn => btn.remove());
+              if (pageFragment) maybeShowMemoryCrystal(pageFragment.id);
+              renderModal({ preserveScroll: true });
+            },
+            onClose() { document.getElementById("ach-backup-btn")?.focus(); }
+          });
+        } catch {
+          backup.textContent = { en: "Backup unavailable · Retry", zh: "存档暂不可用 · 重试", ja: "データ管理を再試行" }[lang];
+        } finally { backup.disabled = previewAll; }
+      });
+      controls.appendChild(backup);
 
       modalFoot.append(note, controls);
       card.appendChild(modalFoot);
@@ -2063,7 +2024,6 @@
     function openModal(triggerEl) {
       buildModal();
       prevFocusEl = triggerEl || document.activeElement;
-      confirmReset = false;
       if (!previewAll) engine.markAllSeen();
       syncUnreadDot();
       renderModal();
@@ -2081,7 +2041,6 @@
       modalBackdrop.hidden = true;
       // Each open builds a fresh localized view. Only retain the dialog shell.
       modalBackdrop.querySelector(".ach-modal-card")?.replaceChildren();
-      confirmReset = false;
       document.documentElement.classList.remove("modal-open");
       document.body.classList.remove("modal-open");
       if (prevFocusEl && typeof prevFocusEl.focus === "function") {
@@ -2091,7 +2050,7 @@
     }
 
     document.addEventListener("keydown", (e) => {
-      if (!modalBackdrop || modalBackdrop.hidden) return;
+      if (!modalBackdrop || modalBackdrop.hidden || document.querySelector(".journal-backup[open]")) return;
       if (e.key === "Escape") {
         e.preventDefault();
         closeModal();
@@ -2356,7 +2315,15 @@
       return parsed;
     }
 
+    // Ignore responses that arrive after the visitor cleared their journal.
+    function isCurrentVisitor(creds) {
+      try {
+        return JSON.parse(window.localStorage.getItem(RECOLLECTION_CRED_KEY))?.visitorId === creds.visitorId;
+      } catch { return false; }
+    }
+
     function saveRecollectionCreds(creds) {
+      if (!isCurrentVisitor(creds)) return;
       try {
         window.localStorage.setItem(RECOLLECTION_CRED_KEY, JSON.stringify(creds));
       } catch { /* ignore */ }
@@ -2374,7 +2341,7 @@
         });
         if (!res.ok) return null;
         const payload = await res.json();
-        if (payload && payload.ok && payload.receipt) {
+        if (payload && payload.ok && payload.receipt && isCurrentVisitor(creds)) {
           const latest = loadRecollectionCreds();
           latest.receipts[fragmentId] = payload.receipt;
           saveRecollectionCreds(latest);
@@ -2388,11 +2355,13 @@
       const collected = engine.getMemoryState().collected;
       const creds = loadRecollectionCreds();
       for (const id of collected) {
+        if (!isCurrentVisitor(creds)) return null;
         if (!creds.receipts[id]) {
           const receipt = await mintFragmentReceipt(id);
           if (receipt) creds.receipts[id] = receipt;
         }
       }
+      if (!isCurrentVisitor(creds)) return null;
       saveRecollectionCreds(creds);
       return {
         visitorId: creds.visitorId,
@@ -2411,21 +2380,21 @@
           apiBase: RECOLLECTION_API_BASE,
           assetBase: assetPrefix(),
           cachedLetter: !isPreview ? (creds.cachedLetters[lang] || null) : null,
-          onEnsureReceipts: ensureAllFragmentReceipts,
+          onEnsureReceipts: () => isCurrentVisitor(creds) ? ensureAllFragmentReceipts() : Promise.resolve(null),
           onCacheLetter: (l, letterObj) => {
-            if (isPreview || !letterObj) return;
+            if (isPreview || !letterObj || !isCurrentVisitor(creds)) return;
             const latest = loadRecollectionCreds();
             latest.cachedLetters[l] = letterObj;
             saveRecollectionCreds(latest);
           },
           onKaleidoscopeComplete: () => {
-            if (!isPreview) {
+            if (!isPreview && isCurrentVisitor(creds)) {
               engine.track("kaleidoscope_complete");
               syncUnreadDot();
             }
           },
           onComplete: () => {
-            if (!isPreview) {
+            if (!isPreview && isCurrentVisitor(creds)) {
               engine.track("recollection_complete");
               syncUnreadDot();
               try {
@@ -2667,6 +2636,7 @@
   }
 
   const exportsObj = {
+    sanitizeState,
     STORAGE_KEY,
     RHYTHM_RECORD_KEY,
     daysBetweenDates,

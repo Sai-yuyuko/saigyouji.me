@@ -381,7 +381,15 @@ test("Traveler's Journal renders independent 4th Almanac section without rarity 
   win.happyDOM.close();
 });
 
-test("Journal reset supports clearing achievements and Almanac/wishes independently or together", () => {
+async function requestReset(win) {
+  if (!win.JournalBackup) win.eval(fs.readFileSync(path.join(ROOT, "journal-backup.js"), "utf8"));
+  if (!win.document.querySelector(".journal-backup[open]")) win.document.getElementById("ach-backup-btn").click();
+  await new Promise(resolve => setImmediate(resolve));
+  win.document.querySelector("dialog.journal-backup[open] #ach-reset-btn").click();
+  await new Promise(resolve => setImmediate(resolve));
+}
+
+test("Journal reset supports clearing achievements and Almanac/wishes independently or together", async () => {
   const win = createAlmanacDom();
   win.eval(fs.readFileSync(path.join(ROOT, "achievements-data.js"), "utf8"));
   win.eval(fs.readFileSync(path.join(ROOT, "achievements.js"), "utf8"));
@@ -392,24 +400,31 @@ test("Journal reset supports clearing achievements and Almanac/wishes independen
   win.Almanac.recordMemory({ year: 2027, date: "2027-07-07", eventId: "tanabata", note: "我的私人七夕愿望" }, false);
 
   win.SaigyoujiAchievements.openModal();
-  win.document.getElementById("ach-reset-btn").click();
+  await requestReset(win);
 
-  // Case 1: uncheck achievements, clear ONLY Almanac & wishes
+  // Case 1: select only Almanac & wishes
   const achCheck = win.document.getElementById("ach-clear-achievements");
   const almCheck = win.document.getElementById("ach-clear-almanac");
-  assert.equal(achCheck.checked, true);
-  assert.equal(almCheck.checked, true);
-  achCheck.checked = false;
-  achCheck.dispatchEvent(new win.Event("change"));
+  assert.equal(achCheck.checked, false);
+  assert.equal(almCheck.checked, false);
+  assert.equal(win.document.getElementById("ach-reset-confirm").disabled, true);
+  almCheck.click();
   win.document.getElementById("ach-reset-confirm").click();
 
   assert.equal(win.AlmanacEffects.readSavedTanzaku(2027), null, "Tanabata wish cleared");
   assert.equal(win.Almanac.getJournalData().memories.length, 0, "Almanac memories cleared");
+  win.Almanac.ensureFirstVisitMoonStored(Date.now(), false);
+  assert.equal(win.Almanac.getJournalData().firstVisitMoon, null, "Refresh must not recreate the cleared moon");
   assert.equal(win.SaigyoujiAchievements.isUnlocked("day_and_night"), true, "Achievements preserved when unchecked");
 
-  // Case 2: full clear (both checked by default) clears both
+  // Case 2: explicitly check both scopes
   win.AlmanacEffects.saveTanzaku(2027, "第二条愿望", "2027-07-07");
-  win.document.getElementById("ach-reset-btn").click();
+  await new Promise(resolve => setImmediate(resolve));
+  win.document.querySelector(".journal-backup[open]").close();
+  await new Promise(resolve => setImmediate(resolve));
+  await requestReset(win);
+  win.document.getElementById("ach-clear-achievements").click();
+  win.document.getElementById("ach-clear-almanac").click();
   win.document.getElementById("ach-reset-confirm").click();
   assert.equal(win.AlmanacEffects.readSavedTanzaku(2027), null, "Full clear removes Tanabata wishes");
   assert.equal(win.SaigyoujiAchievements.isUnlocked("day_and_night"), false, "Full clear resets achievements");
@@ -461,27 +476,26 @@ test("CI guard: Tsukimi lunar date table maintains at least 2 years of runway", 
   );
 });
 
-test("Switching Journal tabs exits reset confirmation, and clear failure shows honest toast", () => {
+test("Clearing is opt-in and Escape closes only the active dialog", async () => {
   const win = createAlmanacDom();
-  win.eval(fs.readFileSync(path.join(ROOT, "achievements-data.js"), "utf8"));
-  win.eval(fs.readFileSync(path.join(ROOT, "achievements.js"), "utf8"));
-
-  const toasts = [];
-  win.SaiUtil = { showToast: (msg) => toasts.push(msg) };
-
+  for (const name of ["achievements-data", "achievements"]) win.eval(fs.readFileSync(path.join(ROOT, name + ".js"), "utf8"));
   win.SaigyoujiAchievements.openModal();
-  win.document.getElementById("ach-reset-btn").click();
-  assert.ok(win.document.getElementById("ach-reset-confirm"), "Reset confirmation shown");
-
-  // Switching primary tab exits reset confirmation so checkboxes cannot silently reset
-  win.document.querySelector('.ach-primary-tab[data-page="almanac"]').click();
-  assert.equal(win.document.getElementById("ach-reset-confirm"), null, "Tab switch exits reset confirmation");
-
-  // Simulate clearJournalData failure -> toast reports failure honestly
-  win.Almanac.clearJournalData = () => false;
-  win.document.getElementById("ach-reset-btn").click();
-  win.document.getElementById("ach-reset-confirm").click();
-  assert.ok(toasts.some((t) => t.includes("清除失败")), "Failure toast shown when clearJournalData returns false");
+  await requestReset(win);
+  const doc = win.document;
+  const panel = doc.querySelector(".journal-clear");
+  assert.equal(doc.activeElement.id, "ach-reset-cancel");
+  assert.equal(panel.querySelectorAll("input:checked").length, 0);
+  assert.equal(panel.querySelectorAll("input").length, 3);
+  const key = win.SaigyoujiAchievements.STORAGE_KEY;
+  const before = win.localStorage.getItem(key);
+  doc.getElementById("ach-clear-achievements").click();
+  doc.activeElement.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(win.localStorage.getItem(key), before);
+  assert.equal(panel.open, false);
+  assert.equal(doc.activeElement.id, "ach-reset-btn");
+  assert.ok(doc.querySelector(".journal-backup[open]"));
+  assert.equal(doc.getElementById("achievements-modal").hidden, false);
   win.happyDOM.close();
 });
 
@@ -547,16 +561,15 @@ test("Secret 'other_side_moon' unlocks by observing today's moon and rotating Mo
   win.happyDOM.close();
 });
 
-test("Toggling notifications while reset confirmation is open preserves unchecked clear-scope boxes", () => {
+test("Toggling notifications while reset confirmation is open preserves unchecked clear-scope boxes", async () => {
   const win = createAlmanacDom();
   win.eval(fs.readFileSync(path.join(ROOT, "achievements-data.js"), "utf8"));
   win.eval(fs.readFileSync(path.join(ROOT, "achievements.js"), "utf8"));
 
   win.SaigyoujiAchievements.openModal();
-  win.document.getElementById("ach-reset-btn").click();
+  await requestReset(win);
   const achCheck = win.document.getElementById("ach-clear-achievements");
-  achCheck.checked = false;
-  achCheck.dispatchEvent(new win.Event("change"));
+  win.document.getElementById("ach-clear-almanac").click();
 
   // Toggle Unlock Notifications switch -> re-renders modal
   win.document.getElementById("ach-toast-switch").click();

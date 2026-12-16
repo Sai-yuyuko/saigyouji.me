@@ -97,6 +97,28 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.2.0",
+      date: "2026.12.16",
+      type: "new",
+      items: {
+        en: [
+          "Open Manage backups in the Traveler’s Journal to export a local JSON file. You can leave out private Tanabata wishes and Moonlit Steps records.",
+          "Preview changes before merging or replacing records. If two wishes or fortunes differ for the same year, you can choose which to keep. Imported fragments remain keepsakes. Collect them again on a new device to verify access to the letter.",
+          "Clear achievements and exploration, the Almanac, or game records separately. The confirmation dialog starts with nothing selected and lets you export a backup first."
+        ],
+        zh: [
+          "在旅人手帐中打开「管理存档」，就能将旅途记录导出为本地 JSON 文件。七夕愿望和 Moonlit Steps 最佳成绩可自行选择是否包含。",
+          "导入前可以预览变化，再选择合并或覆盖。同一年的短册或御神签有冲突时，可逐项选择保留哪一份。导入的记忆碎片会作为纪念保存，换设备后需重新收集并验证才能阅读来信。",
+          "成就与探索记录、岁时记、音游成绩可以分别清除。确认弹窗默认不勾选任何项目，也可以先导出存档。"
+        ],
+        ja: [
+          "旅人手帳の「データ管理」から、旅の記録を JSON ファイルに書き出せます。七夕の願い事と Moonlit Steps の自己ベストは、含めるかどうかを選べます。",
+          "読み込み前に変更内容を確認し、統合か上書きかを選べます。同じ年の短冊やおみくじが異なる場合は、残す記録を選べます。読み込んだ記憶のかけらは記念に残ります。新しい端末で手紙を読むには、再収集と認証が必要です。",
+          "実績と探索記録、歳時記、ゲームの成績を個別に消去できます。確認画面では初めは何も選択されていません。消去前にバックアップも取れます。"
+        ]
+      }
+    },
+    {
       version: "v2.1.0",
       date: "2026.12.16",
       type: "new",
