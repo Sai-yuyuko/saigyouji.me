@@ -20,7 +20,7 @@
     const fortunes = new Map(events.OMIKUJI_FORTUNES.map(f => [f.id, f]));
     const phase = v => typeof v === "string" && Object.hasOwn(events.MOON_PHASES, v);
     const fields = ["pages", "languages", "seasons", "naturalSeasons", "prefectures",
-      "photos", "shards", "memoryFragments", "worksViewed", "photoPrefectures"];
+      "photos", "recipes", "summerRecipes", "shards", "memoryFragments", "worksViewed", "photoPrefectures"];
     const flags = ["moonTodayObserved", "moonFarSideRevealed"];
 
     function read() {
@@ -53,7 +53,7 @@
         almanac: alm
       };
       if (includeScore && score) payload.rhythm = { score: score.score, maxCombo: score.maxCombo };
-      const file = { format: FORMAT, schemaVersion: 1, siteVersion: "2.2.1",
+      const file = { format: FORMAT, schemaVersion: 1, siteVersion: "2.2.2",
         exportedAt: new Date().toISOString(), data: payload };
       const text = JSON.stringify(file, null, 2);
       check(new TextEncoder().encode(text).length <= LIMIT, "large");
@@ -102,7 +102,9 @@
       for (const [id, when] of entries(a.unlocked)) check(ids.has(id) && (when === null || date(when)));
       const progress = {};
       for (const k of fields) {
-        const list = a.progress[k];
+        // Pre-kitchen backups have neither list.
+        const optional = k === "recipes" || k === "summerRecipes";
+        const list = optional && !Object.hasOwn(a.progress, k) ? [] : a.progress[k];
         check(Array.isArray(list) && list.length <= 10000);
         for (const item of list) {
           if (k === "prefectures" || k === "photoPrefectures") check(Number.isInteger(item));
@@ -174,6 +176,9 @@
           const target = def.dynamicTarget ? a.visitedPrefectureCount : def.target;
           if (target && def.progressKey && p[def.progressKey].length >= target &&
               !Object.hasOwn(a.unlocked, def.id)) a.unlocked[def.id] = today();
+        }
+        for (const id of data.kitchenAwards(p)) {
+          if (!Object.hasOwn(a.unlocked, id)) a.unlocked[id] = today();
         }
         if (!Object.hasOwn(a.unlocked, "uuz") && api.qualifiesForUltimate(a.unlocked)) {
           a.unlocked.uuz = today();

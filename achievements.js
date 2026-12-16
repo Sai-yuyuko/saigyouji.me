@@ -126,6 +126,8 @@
         seasons: [],
         naturalSeasons: [],
         prefectures: [],
+        recipes: [],
+        summerRecipes: [],
         photos: [],
         shards: [],
         pageSeq: [],
@@ -201,6 +203,9 @@
       base.progress.seasons = uniqStrings(raw.progress.seasons, (s) => VALID_SEASONS.includes(s));
       base.progress.naturalSeasons = uniqStrings(raw.progress.naturalSeasons, (s) => VALID_SEASONS.includes(s));
       base.progress.prefectures = uniqNumbers(raw.progress.prefectures);
+      const menu = getData();
+      base.progress.recipes = uniqStrings(raw.progress.recipes, id => menu.KITCHEN_MENU.some(item => item.id === id));
+      base.progress.summerRecipes = uniqStrings(raw.progress.summerRecipes, id => menu.FESTIVAL_MENU.includes(id));
       base.progress.photos = uniqStrings(raw.progress.photos, (p) => p.length > 0);
       base.progress.shards = uniqStrings(raw.progress.shards, (p) => VALID_SHARDS.includes(p));
       base.progress.pageSeq = sanitizeSeq(raw.progress.pageSeq, (p) => VALID_PAGES.includes(p), 5);
@@ -282,6 +287,8 @@
         seasons: mergeUnique(localState.progress?.seasons, remoteState.progress?.seasons),
         naturalSeasons: mergeUnique(localState.progress?.naturalSeasons, remoteState.progress?.naturalSeasons),
         prefectures: mergeUnique(localState.progress?.prefectures, remoteState.progress?.prefectures),
+        recipes: mergeUnique(localState.progress?.recipes, remoteState.progress?.recipes),
+        summerRecipes: mergeUnique(localState.progress?.summerRecipes, remoteState.progress?.summerRecipes),
         photos: mergeUnique(localState.progress?.photos, remoteState.progress?.photos),
         shards: mergeUnique(localState.progress?.shards, remoteState.progress?.shards),
         pageSeq: preferRemotePrefs
@@ -340,6 +347,8 @@
     const validIds = new Set(byId.keys());
 
     let state = null;
+    let suggestions = 0;
+    let suggestionEpoch;
     let deferring = false;
     const toastQueue = [];
 
@@ -441,13 +450,11 @@
     }
 
     function qualifiesForUltimate(unlocked = state.unlocked) {
-      const requiredSeries = Array.isArray(data.SECRET_SERIES) && data.SECRET_SERIES.length
-        ? data.SECRET_SERIES
-        : ["rhythm", "vrchat", "touhou", "zombies"];
+      const requiredSeries = data.ULTIMATE_SERIES;
       const counts = {};
       for (const s of requiredSeries) counts[s] = 0;
       for (const def of secrets) {
-        if (def.ultimate || !def.secretSeries) continue;
+        if (def.ultimate || def.ultimateExcluded || !def.secretSeries) continue;
         if (Object.hasOwn(unlocked, def.id) && Object.prototype.hasOwnProperty.call(counts, def.secretSeries)) {
           counts[def.secretSeries] += 1;
         }
@@ -747,9 +754,31 @@
         addUnlock("xterfusion");
       } else if (eventName === "dev_unlock") {
         addUnlock("behind_the_gate");
+      } else if (eventName === "recipe_suggest") {
+        if (suggestionEpoch !== state.resetEpoch) suggestions = 0;
+        suggestionEpoch = state.resetEpoch;
+        if (++suggestions >= 10) addUnlock("indecisive");
+      } else if (eventName === "recipe_view" && data.KITCHEN_MENU.some(item => item.id === dataObj.id)) {
+        suggestions = 0;
+        const { id, season } = dataObj;
+        const hour = Number.isInteger(dataObj.localHour) ? dataObj.localHour : new Date(nowFn()).getHours();
+        if (!state.progress.recipes.includes(id)) {
+          state.progress.recipes.push(id);
+          dirty = true;
+        }
+        if (season === "summer" && data.FESTIVAL_MENU.includes(id) && !state.progress.summerRecipes.includes(id)) {
+          state.progress.summerRecipes.push(id);
+          dirty = true;
+        }
+        for (const award of data.kitchenAwards(state.progress)) addUnlock(award);
+        if (id === "oshiruko" && season === "winter") addUnlock("snow_zenzai");
+        if (id === "verona-mocha" && hour === 15) addUnlock("coffee_break");
+        if (hour >= 0 && hour < 4) addUnlock("midnight_diner");
       } else if (eventName === "terminal_command") {
         const cmd = String(dataObj.command || "").toLowerCase();
         addUnlock("netherworld_terminal");
+        if (cmd === "neweye") addUnlock(isUnlocked("nullified") ? "no_rewind" : "nullified");
+        if (cmd === "hungry") addUnlock("empty_fridge");
         if (cmd === "727") addUnlock("wysi");
         if (cmd === "anomaly") {
           if (dataObj.theme === "light") addUnlock("fracture_ray");
@@ -1220,7 +1249,7 @@
       if (typeof window.JournalBackup?.open === "function") return Promise.resolve(window.JournalBackup);
       if (!backupLoading) {
         const script = document.createElement("script");
-        script.src = assetPrefix() + "journal-backup.js?v=3";
+        script.src = assetPrefix() + "journal-backup.js?v=5";
         backupLoading = loadJournalAsset(script, () => typeof window.JournalBackup?.open === "function")
           .then(() => window.JournalBackup)
           .finally(() => { backupLoading = null; });

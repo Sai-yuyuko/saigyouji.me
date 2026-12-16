@@ -2,20 +2,6 @@
    Selected Works / Projects Page Stylesheet (Local Preview)
    ========================================================================== */
 
-.topbar--works {
-  width: min(1040px, calc(100% - 28px));
-}
-
-.container--works {
-  max-width: 1040px;
-}
-
-@media (max-width: 640px) {
-  .topbar--works {
-    width: calc(100% - 24px);
-  }
-}
-
 .works-header {
   padding: 24px 26px;
 }

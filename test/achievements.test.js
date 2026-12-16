@@ -811,11 +811,11 @@ test("all main HTML pages include #journal-open footer entry and auto-localize i
   assert.equal(btn.textContent, "Traveler's Journal");
 });
 
-test("all 25 secrets (23 + Memory + UUZ) and 5 memory fragments have valid trilingual copy and icons", () => {
+test("all 35 secrets and 5 memory fragments have valid trilingual copy and icons", () => {
   assert.equal(DATA.ACHIEVEMENTS.length, 20);
-  assert.equal(DATA.SECRETS.length, 25);
+  assert.equal(DATA.SECRETS.length, 35);
   assert.equal(DATA.MEMORY_FRAGMENTS.length, 5);
-  const bySeries = { rhythm: 0, vrchat: 0, touhou: 0, zombies: 0, memory: 0, ultimate: 0 };
+  const bySeries = { kitchen: 0, rhythm: 0, vrchat: 0, touhou: 0, zombies: 0, memory: 0, ultimate: 0 };
   for (const s of DATA.SECRETS) {
     assert.equal(s.series, "secret");
     assert.ok(DATA.ICONS[s.icon], `Missing icon ${s.icon} for secret ${s.id}`);
@@ -824,7 +824,7 @@ test("all 25 secrets (23 + Memory + UUZ) and 5 memory fragments have valid trili
     assert.ok(s.flavor.en && s.flavor.zh && s.flavor.ja, `Missing trilingual flavor for ${s.id}`);
     bySeries[s.secretSeries] += 1;
   }
-  assert.deepEqual(bySeries, { rhythm: 10, vrchat: 4, touhou: 5, zombies: 4, memory: 1, ultimate: 1 });
+  assert.deepEqual(bySeries, { kitchen: 8, rhythm: 12, vrchat: 4, touhou: 5, zombies: 4, memory: 1, ultimate: 1 });
   for (const f of DATA.MEMORY_FRAGMENTS) {
     assert.ok(f.label.en && f.label.zh && f.label.ja);
     assert.ok(f.quote.en && f.quote.zh && f.quote.ja);
@@ -1215,4 +1215,60 @@ test("letter timeout removes both pending nodes and ignores late load events", a
   assert.match(dialog.textContent, /加载失败/);
   dialog.querySelector("button:last-child").click();
   assert.equal(dialog.open, false);
+});
+
+test("NEWEYE unlocks one secret per visit, even across reloads, without changing UUZ", async () => {
+  const storage = ACH.createMemoryStorage();
+  const create = () => ACH.createEngine({storage, data: DATA});
+  const ctx = {lang: "zh", achievements: create()};
+  assert.deepEqual((await execTerminalLine("NEWEYE", ctx)).lines, ["NEWEYE · The Nullified"]);
+  assert.equal(ctx.achievements.isUnlocked("nullified"), true);
+  assert.equal(ctx.achievements.isUnlocked("no_rewind"), false);
+  ctx.achievements = create();
+  for (let i = 0; i < 2; i++) {
+    assert.deepEqual((await execTerminalLine("neweye", ctx)).lines, ["时间不会倒流。"]);
+    assert.equal(ctx.achievements.isUnlocked("no_rewind"), true);
+  }
+  const earned = Object.fromEntries(DATA.SECRETS.filter(d => d.secretSeries !== "rhythm" || ["xterfusion","nullified","no_rewind"].includes(d.id)).map(d => [d.id, true]));
+  assert.equal(ctx.achievements.qualifiesForUltimate(earned), false);
+});
+
+test("kitchen recipe progress follows original menu, season and local hour", () => {
+  const win = {};
+  vm.runInNewContext(fs.readFileSync(path.join(rootDir, "kitchen-data.js"), "utf8"), {window: win});
+  const menu = win.KITCHEN_DATA.recipes.map(r => ({id:r.id, noodles:r.category === "noodles", title:r.title}));
+  assert.deepEqual(JSON.parse(JSON.stringify(menu)), DATA.KITCHEN_MENU);
+  const storage = ACH.createMemoryStorage();
+  let engine = ACH.createEngine({storage, data:DATA});
+  const view = (id, season="spring", localHour=4) => engine.track("recipe_view", {id, season, localHour});
+  view("unknown", "winter", 0);
+  for (const r of menu.filter(r => r.noodles)) view(r.id);
+  assert.ok(engine.isUnlocked("noodle_master"));
+  assert.ok(!engine.isUnlocked("ghost_appetite"));
+  view("yakitori","summer");
+  engine = ACH.createEngine({storage, data:DATA});
+  for (const r of menu) view(r.id);
+  assert.ok(engine.isUnlocked("ghost_appetite"));
+  for (const id of ["summer_stall","snow_zenzai","coffee_break","midnight_diner"]) assert.ok(!engine.isUnlocked(id));
+  view("yakisoba","summer",3);
+  view("oshiruko","winter");
+  view("verona-mocha","winter",15);
+  for (const id of ["summer_stall","snow_zenzai","coffee_break","midnight_diner"]) assert.ok(engine.isUnlocked(id));
+  assert.equal(engine.getState().progress.recipes.length,10);
+});
+
+test("hungry and cook share a transient suggestion streak with the kitchen button", async () => {
+  const engine = ACH.createEngine({storage:ACH.createMemoryStorage(), data:DATA});
+  const ctx = {lang:"ja", achievements:engine};
+  await execTerminalLine("hungry",ctx);
+  assert.ok(engine.isUnlocked("empty_fridge"));
+  for (let i=0;i<9;i++) engine.track("recipe_suggest");
+  engine.track("recipe_view",{id:"pancakes"});
+  for (let i=0;i<9;i++) {
+    const result = await execTerminalLine("cook",ctx);
+    assert.equal(result.lines[0],DATA.KITCHEN_MENU.find(r=>r.id===result.recipeId).title.ja);
+  }
+  assert.ok(!engine.isUnlocked("indecisive"));
+  engine.track("recipe_suggest");
+  assert.ok(engine.isUnlocked("indecisive"));
 });

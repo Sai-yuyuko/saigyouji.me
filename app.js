@@ -468,6 +468,7 @@
     setText("nav-projects", loc.navProjects || "Works");
     setText("nav-arcade", loc.navArcade || "Play");
     setText("nav-travel", loc.navTravel || "Angya");
+    setText("nav-kitchen", loc.navKitchen || "Kitchen");
     setText("profile-subtitle", loc.subtitle);
     applyStatusPill();
     renderBio(loc);

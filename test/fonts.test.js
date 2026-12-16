@@ -10,6 +10,7 @@ const HTML_PAGES = [
   "arcade.html",
   "projects.html",
   "travel.html",
+  "kitchen.html",
   "colophon.html",
   "404.html"
 ];
@@ -18,7 +19,8 @@ const CSS_FILES = [
   "styles.css",
   "arcade.css",
   "projects.css",
-  "travel.css"
+  "travel.css",
+  "kitchen.css"
 ];
 
 function extractBracedBlock(text, marker) {

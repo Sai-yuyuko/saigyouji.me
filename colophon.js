@@ -8,7 +8,7 @@
     en: {
       htmlLang: "en",
       pageTitle: "Colophon · saigyouji.me",
-      navHome: "Home", navProjects: "Works", navArcade: "Play", navTravel: "Angya",
+      navHome: "Home", navProjects: "Works", navArcade: "Play", navTravel: "Angya", navKitchen: "Kitchen",
       footerHome: "Back to Home",
       title: "About This Site",
       subtitle: "How saigyouji.me is built, where the map, fonts, and music come from, how licenses are split, and how visitor privacy is respected.",
@@ -45,7 +45,7 @@
     zh: {
       htmlLang: "zh-CN",
       pageTitle: "关于本站 · 幽幽子的白玉楼",
-      navHome: "主页", navProjects: "作品", navArcade: "音游", navTravel: "全国行脚",
+      navHome: "主页", navProjects: "作品", navArcade: "音游", navTravel: "全国行脚", navKitchen: "厨房",
       footerHome: "返回主页",
       title: "关于本站（Colophon）",
       subtitle: "记录 saigyouji.me 的技术架构、视觉字体、地图与音乐素材署名、各部分许可证边界以及隐私承诺。",
@@ -82,7 +82,7 @@
     ja: {
       htmlLang: "ja",
       pageTitle: "サイトについて · 幽々子の白玉楼",
-      navHome: "ホーム", navProjects: "制作物", navArcade: "音ゲー", navTravel: "全国行脚",
+      navHome: "ホーム", navProjects: "制作物", navArcade: "音ゲー", navTravel: "全国行脚", navKitchen: "キッチン",
       footerHome: "ホームへ戻る",
       title: "サイトについて（Colophon）",
       subtitle: "saigyouji.me の技術構成、フォント・配色、地図や音楽のクレジット、ライセンス範囲、プライバシー方針をまとめています。",
@@ -251,6 +251,7 @@
     set("nav-projects", loc.navProjects);
     set("nav-arcade", loc.navArcade);
     set("nav-travel", loc.navTravel);
+    set("nav-kitchen", loc.navKitchen);
     set("footer-home", loc.footerHome);
     set("col-title", loc.title);
     set("col-subtitle", loc.subtitle);

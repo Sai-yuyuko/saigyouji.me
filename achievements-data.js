@@ -760,7 +760,31 @@
   // Separate from the public collection so totals and locked entries never reveal bonuses.
   const SECRET_LABEL = { en: "Secret", zh: "秘藏", ja: "秘蔵" };
   const MEMORY_LABEL = { en: "Memory", zh: "追忆", ja: "追憶" };
-  const SECRET_SERIES = ["rhythm", "vrchat", "touhou", "zombies"];
+  const ULTIMATE_SERIES = ["rhythm", "vrchat", "touhou", "zombies"];
+  const SECRET_SERIES = [...ULTIMATE_SERIES, "kitchen"];
+
+  // Small index for offline terminal suggestions without loading recipe details.
+  const KITCHEN_MENU = [
+    { id: "tuna-pasta", noodles: true, title: {"en":"Japanese Garlic Soy Tuna Pasta","zh":"日式蒜香酱油金枪鱼意面","ja":"和風にんにく醤油ツナパスタ"} },
+    { id: "pancakes", noodles: false, title: {"en":"Japanese Skillet Pancakes","zh":"日式松饼","ja":"ホットケーキ"} },
+    { id: "oshiruko", noodles: false, title: {"en":"Oshiruko (Red Bean Mochi Soup)","zh":"日式红豆年糕汤","ja":"おしるこ"} },
+    { id: "clam-miso", noodles: false, title: {"en":"Clam, Shimeji & Mochi Miso Soup","zh":"蛤蜊蟹味菇年糕味噌汤","ja":"あさりとぶなしめじのお餅入り味噌汁"} },
+    { id: "yakisoba", noodles: true, title: {"en":"Festival-Style Garlic Pork Yakisoba","zh":"祭典风蒜香猪肉炒面","ja":"お祭り風にんにく豚肉焼きそば"} },
+    { id: "naporitan", noodles: true, title: {"en":"Japanese Naporitan Pasta","zh":"日式拿坡里意面","ja":"ナポリタン"} },
+    { id: "cheese-ham-pasta", noodles: true, title: {"en":"Creamy Cheese & Ham Pasta","zh":"芝士奶香火腿意面","ja":"チーズクリームハムパスタ"} },
+    { id: "verona-mocha", noodles: false, title: {"en":"Verona Mocha","zh":"Verona Mocha 摩卡咖啡","ja":"ヴェローナ・モカ"} },
+    { id: "yakitori", noodles: false, title: {"en":"Pan-Seared Yakitori (Shio / Tare)","zh":"盐味／照烧烧鸟","ja":"焼き鳥（塩／たれ）"} },
+    { id: "gochujang-yakisoba", noodles: true, title: {"en":"Gochujang Pork Yakisoba","zh":"韩式辣酱炒面","ja":"コチュジャン焼きそば"} }
+  ];
+  const FESTIVAL_MENU = ["yakisoba", "yakitori"];
+  function kitchenAwards(progress) {
+    const ids = [];
+    const seen = item => progress.recipes.includes(item.id);
+    if (KITCHEN_MENU.every(seen)) ids.push("ghost_appetite");
+    if (KITCHEN_MENU.filter(item => item.noodles).every(seen)) ids.push("noodle_master");
+    if (FESTIVAL_MENU.every(id => progress.summerRecipes.includes(id))) ids.push("summer_stall");
+    return ids;
+  }
   const MEMORY_FRAGMENTS = [
     {
       id: "origin",
@@ -1081,6 +1105,69 @@
       }
     },
 
+    {
+      id: "nullified", series: "secret", secretSeries: "rhythm", ultimateExcluded: true, icon: "lunar_orbit",
+      title: { en: "Nullified", zh: "Nullified", ja: "Nullified" },
+      desc: { en: "Type neweye in the terminal.", zh: "在终端输入 neweye。", ja: "端末で neweye と入力する。" },
+      flavor: { en: "The Nullified was already waiting in the room.", zh: "房间里，The Nullified 早已在等你。", ja: "部屋ではすでに The Nullified が待っていた。" }
+    },
+    {
+      id: "no_rewind", series: "secret", secretSeries: "rhythm", ultimateExcluded: true, icon: "hourglass",
+      title: { en: "Time Won’t Turn Back", zh: "时间不会倒流", ja: "刻まれた時は戻らない" },
+      desc: { en: "Type neweye again after Nullified.", zh: "解锁 Nullified 后，再次输入 neweye。", ja: "Nullified 解放後、もう一度 neweye と入力する。" },
+      flavor: { en: "The room code is the same. The moment is gone.", zh: "房间码没有变。那一刻却已留在了过去。", ja: "ルームコードは同じ。あの瞬間はもう過去に。" }
+    },
+
+    // Kitchen
+    {
+      id: "ghost_appetite", series: "secret", secretSeries: "kitchen", icon: "butterfly",
+      title: { en: "亡霊令嬢の食欲", zh: "亡霊令嬢の食欲", ja: "亡霊令嬢の食欲" },
+      desc: { en: "Open the ten original recipes.", zh: "查看厨房最初的十道食谱。", ja: "最初のレシピ十品をすべて開く。" },
+      flavor: { en: "Only the menu cover remains.", zh: "菜单只剩封面了。", ja: "お品書きは表紙だけになった。" }
+    },
+    {
+      id: "noodle_master", series: "secret", secretSeries: "kitchen", icon: "wind",
+      title: { en: "麺類制覇", zh: "麺類制覇", ja: "麺類制覇" },
+      desc: { en: "Explore all five original noodle dishes.", zh: "翻过五道面食的食谱。", ja: "最初の麺料理五品をすべて開く。" },
+      flavor: { en: "Still torn between pasta and yakisoba.", zh: "今天也没能在意面和炒面之间做出选择。", ja: "今日もパスタと焼きそばで迷う。" }
+    },
+    {
+      id: "summer_stall", series: "secret", secretSeries: "kitchen", icon: "lantern",
+      title: { en: "夏祭り", zh: "夏祭り", ja: "夏祭り" },
+      desc: { en: "Open festival yakisoba and yakitori in the summer theme.", zh: "夏季主题下查看祭典炒面和烧鸟。", ja: "夏のテーマで屋台の焼きそばと焼き鳥を開く。" },
+      flavor: { en: "My hands were full before the first firework.", zh: "烟花还没响，手里已经拿满了。", ja: "花火が上がる前に、両手がふさがった。" }
+    },
+    {
+      id: "snow_zenzai", series: "secret", secretSeries: "kitchen", icon: "snowflake",
+      title: { en: "雪見ぜんざい", zh: "雪見ぜんざい", ja: "雪見ぜんざい" },
+      desc: { en: "Open oshiruko in the winter theme.", zh: "冬季主题下查看红豆年糕汤。", ja: "冬のテーマでおしるこを開く。" },
+      flavor: { en: "Warm bowl in hand, waiting for snow.", zh: "捧着碗，等第一片雪。", ja: "お椀を抱えて初雪を待つ。" }
+    },
+    {
+      id: "coffee_break", series: "secret", secretSeries: "kitchen", icon: "hourglass",
+      title: { en: "Coffee Break", zh: "Coffee Break", ja: "Coffee Break" },
+      desc: { en: "Open Verona Mocha between 3 and 4 pm local time.", zh: "当地时间下午三点到四点之间查看 Verona Mocha。", ja: "現地時間の15時台に Verona Mocha を開く。" },
+      flavor: { en: "Minimize the editor for a while.", zh: "先把编辑器最小化吧。", ja: "少しだけエディタを閉じよう。" }
+    },
+    {
+      id: "midnight_diner", series: "secret", secretSeries: "kitchen", icon: "moon",
+      title: { en: "深夜食堂", zh: "深夜食堂", ja: "深夜食堂" },
+      desc: { en: "Open a recipe from midnight to before 4 am local time.", zh: "当地时间零点至凌晨四点前查看食谱。", ja: "現地時間の午前0時から4時前にレシピを開く。" },
+      flavor: { en: "Hungry at this hour too?", zh: "这么晚了，你也饿了吗？", ja: "こんな時間に、お腹すいたの？" }
+    },
+    {
+      id: "empty_fridge", series: "secret", secretSeries: "kitchen", icon: "terminal",
+      title: { en: "空っぽの冷蔵庫", zh: "空っぽの冷蔵庫", ja: "空っぽの冷蔵庫" },
+      desc: { en: "Type hungry in the terminal.", zh: "在终端输入 hungry。", ja: "端末で hungry と入力する。" },
+      flavor: { en: "Another grocery run for Youmu.", zh: "妖梦又要出门采购了。", ja: "妖夢はまた買い出しへ。" }
+    },
+    {
+      id: "indecisive", series: "secret", secretSeries: "kitchen", icon: "cycle",
+      title: { en: "優柔不断", zh: "優柔不断", ja: "優柔不断" },
+      desc: { en: "Roll ten suggestions on one page without opening a recipe.", zh: "在同一页连续随机推荐十次，期间不打开食谱。", ja: "同じページでレシピを開かず、おすすめを10回引く。" },
+      flavor: { en: "Let’s go with the first one.", zh: "还是第一道吧。", ja: "やっぱり最初のにしよう。" }
+    },
+
     // COD Zombies
     {
       id: "cycle_continues", series: "secret", secretSeries: "zombies", icon: "cycle",
@@ -1329,7 +1416,8 @@
     ICONS,
     ACHIEVEMENTS,
     SECRETS,
-    SECRET_SERIES,
+    pickRecipe: () => KITCHEN_MENU[Math.floor(Math.random() * KITCHEN_MENU.length)],
+    SECRET_SERIES, ULTIMATE_SERIES, KITCHEN_MENU, FESTIVAL_MENU, kitchenAwards,
     SECRET_LABEL,
     MEMORY_LABEL,
     MEMORY_FRAGMENTS,

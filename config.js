@@ -97,6 +97,16 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.2.2",
+      date: "2026.12.16",
+      type: "improve",
+      items: {
+        zh: ["白玉楼厨房收录了 10 道食谱，可勾选食材、复制链接，也可以让厨房随机推荐一道菜。", "旅人手帐新增厨房与音游秘藏，存档支持合并厨房探索进度。", "首页首次显示时即可看到简介、兴趣标签和社交链接，并为问候语预留空间，减少音乐播放器在加载时的跳动。"],
+        en: ["Explore ten Kitchen recipes, check off ingredients, share links or ask for a random pick.", "New Kitchen and rhythm secrets await in the journal. Backups can now merge Kitchen progress.", "The homepage now includes the bio, interests and social links from the first paint and reserves space for the greeting to keep the music player in place."],
+        ja: ["白玉楼の台所にレシピを10品掲載しました。食材のチェック、リンクのコピー、ランダムなおすすめが使えます。", "旅人手帳に料理と音楽ゲームの秘蔵実績を追加し、バックアップの統合時にレシピの閲覧記録も引き継げるようにしました。", "ホームの初回表示から自己紹介、趣味、SNS リンクを表示し、挨拶のスペースを確保して音楽プレーヤーの位置ずれを抑えました。"]
+      }
+    },
+    {
       version: "v2.2.1",
       date: "2026.12.16",
       type: "improve",
@@ -653,6 +663,7 @@ window.SITE_CONFIG = {
       navProjects: "Works",
       navArcade: "Play",
       navTravel: "Angya",
+      navKitchen: "Kitchen",
       name: "Saigyouji UUZ",
       statusText: "Admiring sakura at Hakugyokurou",
       seasonStatus: {
@@ -769,6 +780,7 @@ window.SITE_CONFIG = {
       navProjects: "作品",
       navArcade: "音游",
       navTravel: "全国行脚",
+      navKitchen: "厨房",
       name: "Saigyouji UUZ",
       statusText: "在白玉楼赏樱中",
       seasonStatus: {
@@ -885,6 +897,7 @@ window.SITE_CONFIG = {
       navProjects: "制作物",
       navArcade: "音ゲー",
       navTravel: "全国行脚",
+      navKitchen: "キッチン",
       name: "Saigyouji UUZ",
       statusText: "白玉楼でお花見中",
       seasonStatus: {

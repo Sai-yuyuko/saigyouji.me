@@ -50,7 +50,7 @@ GitHub Actions runs [unit tests](.github/workflows/test.yml) on every push and p
 
 | To update | Edit |
 | --- | --- |
-| Profile, links, music, quotes, and changelog | [`config.js`](config.js) |
+| Profile, links, music, quotes, and changelog | [`config.js`](config.js) — run `node scripts/sync-home.cjs` after changing the bio, tags or social links to refresh the initial HTML |
 | Traveler's Journal achievements & copy | [`achievements-data.js`](achievements-data.js) |
 | Works showcase | [`projects-data.js`](projects-data.js) |
 | Rhythm game timeline | [`arcade-data.js`](arcade-data.js) |

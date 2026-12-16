@@ -528,6 +528,7 @@
     setText("nav-projects", loc.navProjects || "Works");
     setText("nav-arcade", loc.navArcade || "Play");
     setText("nav-travel", loc.navTravel);
+    setText("nav-kitchen", loc.navKitchen || "Kitchen");
     setText("angya-eyebrow", loc.eyebrow);
     setText("angya-title", loc.title);
     setText("angya-subtitle", loc.subtitle);

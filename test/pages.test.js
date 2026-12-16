@@ -78,7 +78,7 @@ function mountColophon(t, { lang = "en", fetchImpl } = {}) {
 }
 
 test("no HTML page contains inline <script> blocks or inline on*= event handlers", () => {
-  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "colophon.html", "404.html"];
+  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "kitchen.html", "colophon.html", "404.html"];
   for (const file of htmlFiles) {
     const html = fs.readFileSync(path.join(rootDir, file), "utf8");
     assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)/i, `${file} should not contain inline <script>`);
@@ -219,7 +219,7 @@ test("colophon keeps API build info hidden silently on fetch failure", async (t)
 });
 
 test("every HTML page defines a strict <meta> CSP without unsafe-inline script-src", () => {
-  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "colophon.html", "404.html"];
+  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "kitchen.html", "colophon.html", "404.html"];
   for (const file of htmlFiles) {
     const html = fs.readFileSync(path.join(rootDir, file), "utf8");
     const match = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);
@@ -238,7 +238,7 @@ test("every HTML page defines a strict <meta> CSP without unsafe-inline script-s
 });
 
 test("shared assets use consistent ?v= cache-busting versions across all HTML pages", () => {
-  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "colophon.html", "404.html"];
+  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "kitchen.html", "colophon.html", "404.html"];
   const versionsByAsset = new Map();
 
   for (const file of htmlFiles) {
@@ -279,7 +279,7 @@ test("static HTML does not hardcode stale dynamic counts on Works and Angya", ()
 });
 
 test("theme-init.js loads synchronously before styles.css and safely applies theme and lang", (t) => {
-  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "colophon.html", "404.html"];
+  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "kitchen.html", "colophon.html", "404.html"];
   const themeInitJs = fs.readFileSync(path.join(rootDir, "theme-init.js"), "utf8");
 
   for (const file of htmlFiles) {
@@ -485,7 +485,7 @@ test("site-core.js initSakura respects reduced motion, pauses rAF when off, and 
 });
 
 test("all 6 HTML pages wire seasonal canvas/popover, and 404 & colophon support seasons", (t) => {
-  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "colophon.html", "404.html"];
+  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "kitchen.html", "colophon.html", "404.html"];
   for (const file of htmlFiles) {
     const html = fs.readFileSync(path.join(rootDir, file), "utf8");
     assert.match(html, /id="sakura-canvas"/, `${file} missing #sakura-canvas`);
@@ -976,3 +976,121 @@ function mountNetworkHome(t) {
   });
   return { win, timers, requests, media, setNow(value) { now = value; } };
 }
+
+test("first paint contains the localized profile, tags and full social grid before BGM", t => {
+  const { syncHome } = require("../scripts/sync-home.cjs");
+  const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  assert.equal(syncHome(html), html, "Run node scripts/sync-home.cjs after updating config.js");
+  const win = new Window({ settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true } });
+  t.after(() => win.close());
+  const doc = win.document;
+  doc.write(html);
+  doc.close();
+  vm.runInNewContext(fs.readFileSync(path.join(rootDir, "config.js"), "utf8"), { window: win });
+  const { links, i18n } = win.SITE_CONFIG;
+  const cards = [...doc.querySelectorAll("#links-grid > .link-card")];
+  assert.equal(cards.length, links.length);
+  assert.ok(cards.length > 0);
+  assert.ok(html.indexOf('id="links-grid"') < html.indexOf('class="card bgm-card"'));
+  assert.equal(doc.querySelector("#profile-season-welcome").hidden, false);
+  for (const lang of ["en", "zh", "ja"]) {
+    const selector = '[data-initial-lang="' + lang + '"]';
+    assert.equal(doc.querySelector("#profile-bio " + selector).textContent, i18n[lang].bio);
+    assert.deepEqual([...doc.querySelectorAll("#profile-tags " + selector + " .tag")].map(el => el.textContent),
+      Array.from(i18n[lang].tags, tag => "# " + tag));
+    cards.forEach((card, i) => {
+      assert.equal(card.querySelector(".link-name").textContent, links[i].name);
+      assert.equal(card.querySelector(".link-desc " + selector).textContent, i18n[lang].linksDesc[links[i].id]);
+    });
+  }
+});
+
+test("kitchen.js renders 10 recipes, filters categories, switches languages, checks ingredients, and manages modal focus", (t) => {
+  const kitchenHtml = fs.readFileSync(path.join(rootDir, "kitchen.html"), "utf8");
+  const kitchenDataJs = fs.readFileSync(path.join(rootDir, "kitchen-data.js"), "utf8");
+  const kitchenJs = fs.readFileSync(path.join(rootDir, "kitchen.js"), "utf8");
+
+  const win = new Window({
+    url: "https://saigyouji.me/kitchen.html?lang=zh#verona-mocha",
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+  });
+  t.after(() => win.happyDOM.abort());
+  win.document.write(kitchenHtml);
+  win.document.close();
+
+  vm.runInNewContext(kitchenDataJs, { window: win });
+  win.SiteCore = { initSakura: () => {} };
+  const kitchenEvents = [];
+  win.SaigyoujiAchievements = {track: (name, payload) => kitchenEvents.push([name, payload?.id])};
+  vm.runInNewContext(kitchenJs, {
+    window: win,
+    document: win.document,
+    localStorage: win.localStorage,
+    navigator: win.navigator,
+    URLSearchParams: win.URLSearchParams,
+    URL,
+    setTimeout,
+    clearTimeout
+  });
+
+  const doc = win.document;
+  assert.equal(doc.querySelectorAll("#recipes-grid .recipe-card").length, 10);
+  assert.equal(doc.getElementById("kitchen-count").textContent, "10 道食谱");
+
+  const recipes = win.KITCHEN_DATA.recipes;
+  assert.equal(new Set(recipes.map(recipe => recipe.cover)).size, recipes.length);
+  for (const recipe of recipes) {
+    const image = doc.querySelector('[data-recipe-id="' + recipe.id + '"] .recipe-cover img');
+    assert.equal(image.getAttribute("src"), recipe.cover);
+    assert.equal(image.alt, recipe.alt.zh);
+    assert.ok(fs.existsSync(path.join(rootDir, recipe.cover)), recipe.cover);
+  }
+
+  // Deep-link hash #verona-mocha opens the recipe modal automatically
+  const modal = doc.getElementById("recipe-modal");
+  assert.equal(modal.hidden, false);
+  assert.ok(doc.getElementById("recipe-modal-title").textContent.includes("Verona Mocha"));
+
+  assert.equal(modal.querySelector(".recipe-modal-hero img").getAttribute("src"),
+    recipes.find(recipe => recipe.id === "verona-mocha").cover);
+
+  // Ingredient check-off toggles aria-checked
+  const firstIng = doc.querySelector(".recipe-ingredient-row");
+  assert.ok(firstIng);
+  assert.equal(firstIng.getAttribute("aria-checked"), "false");
+  firstIng.click();
+  assert.equal(firstIng.getAttribute("aria-checked"), "true");
+
+  // Close modal via close button
+  doc.getElementById("recipe-modal-close").click();
+  assert.equal(modal.hidden, true);
+
+  assert.deepEqual(kitchenEvents[0], ["recipe_view", "verona-mocha"]);
+  doc.getElementById("recipe-random").click();
+  const pick = doc.getElementById("recipe-pick");
+  assert.equal(pick.hidden, false);
+  assert.equal(kitchenEvents.at(-1)[0], "recipe_suggest");
+  pick.click();
+  assert.deepEqual(kitchenEvents.at(-1), ["recipe_view", pick.hash.slice(1)]);
+  doc.getElementById("recipe-modal-close").click();
+
+  // Switch to EN and filter by Sweets & Drinks
+  doc.querySelector('.lang-btn[data-lang="en"]').click();
+  assert.equal(doc.getElementById("kitchen-count").textContent, "10 Recipes");
+  const filterBtns = [...doc.querySelectorAll("#filter-row button")];
+  const sweetsBtn = filterBtns.find((b) => b.textContent === "Sweets & Drinks");
+  assert.ok(sweetsBtn);
+  sweetsBtn.click();
+  assert.equal(doc.querySelectorAll("#recipes-grid .recipe-card").length, 3);
+  assert.equal(doc.getElementById("kitchen-count").textContent, "3 Recipes");
+
+  // Open a card and verify focus moves to close button & restores on Escape
+  const firstTrigger = doc.querySelector(".recipe-card-trigger");
+  firstTrigger.focus();
+  firstTrigger.click();
+  assert.equal(modal.hidden, false);
+  assert.equal(doc.activeElement, doc.getElementById("recipe-modal-close"));
+  doc.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.equal(modal.hidden, true);
+  assert.equal(doc.activeElement, firstTrigger);
+});

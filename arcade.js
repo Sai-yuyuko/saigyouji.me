@@ -37,6 +37,7 @@
     setText("nav-projects", loc.navProjects);
     setText("nav-arcade", loc.navArcade);
     setText("nav-travel", loc.navTravel);
+    setText("nav-kitchen", loc.navKitchen || "Kitchen");
     setText("arcade-eyebrow", loc.eyebrow);
     setText("arcade-title", loc.title);
     setText("arcade-subtitle", loc.subtitle);

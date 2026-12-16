@@ -620,6 +620,26 @@
 }
 
 /* Per-secret color accents (Rhythm / VRChat / Touhou / Zombies / UUZ) */
+[data-secret="nullified"] { --ach-accent: #82e6ff; }
+[data-theme="light"] [data-secret="nullified"] { --ach-accent: #036489; }
+[data-secret="no_rewind"] { --ach-accent: #f394bb; }
+[data-theme="light"] [data-secret="no_rewind"] { --ach-accent: #942558; }
+[data-secret="ghost_appetite"] { --ach-accent: #ffacd1; }
+[data-theme="light"] [data-secret="ghost_appetite"] { --ach-accent: #a33261; }
+[data-secret="noodle_master"] { --ach-accent: #ffdb82; }
+[data-theme="light"] [data-secret="noodle_master"] { --ach-accent: #865405; }
+[data-secret="summer_stall"] { --ach-accent: #ff9078; }
+[data-theme="light"] [data-secret="summer_stall"] { --ach-accent: #aa3824; }
+[data-secret="snow_zenzai"] { --ach-accent: #b8eaff; }
+[data-theme="light"] [data-secret="snow_zenzai"] { --ach-accent: #24678a; }
+[data-secret="coffee_break"] { --ach-accent: #edb585; }
+[data-theme="light"] [data-secret="coffee_break"] { --ach-accent: #88502e; }
+[data-secret="midnight_diner"] { --ach-accent: #adaaff; }
+[data-theme="light"] [data-secret="midnight_diner"] { --ach-accent: #5145a3; }
+[data-secret="empty_fridge"] { --ach-accent: #93e6ce; }
+[data-theme="light"] [data-secret="empty_fridge"] { --ach-accent: #126954; }
+[data-secret="indecisive"] { --ach-accent: #e3aafa; }
+[data-theme="light"] [data-secret="indecisive"] { --ach-accent: #823697; }
 [data-secret="xterfusion"] { --ach-accent: #bd99ff; }
 [data-secret="one_good"] { --ach-accent: #ffc263; }
 [data-secret="wysi"] { --ach-accent: #ff91ba; }

@@ -421,6 +421,13 @@
       run: () => { window.location.href = `${navBase()}travel.html`; }
     },
     {
+      id: "nav-kitchen",
+      devOnly: false,
+      title: { en: "Go to Hakugyokurou Kitchen", zh: "前往白玉楼厨房", ja: "白玉楼キッチンへ" },
+      keywords: ["kitchen", "recipe", "recipes", "cook", "cooking", "food", "pasta", "coffee", "厨房", "食谱", "料理", "キッチン", "レシピ"],
+      run: () => { window.location.href = `${navBase()}kitchen.html`; }
+    },
+    {
       id: "nav-colophon",
       devOnly: false,
       title: { en: "Go to Colophon (About Site)", zh: "查看关于本站 (Colophon)", ja: "サイトについて (Colophon)" },
@@ -1876,6 +1883,28 @@
         return { lines: [], isError: false, empty: false };
       }
     }
+    if (!parsed.args.length && ["neweye", "hungry", "cook"].includes(parsed.name)) {
+      const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
+      const local = (en, zh, ja) => ({ en, zh, ja })[lang] || en;
+      const preview = journal?.isPreview?.();
+      const unlocked = preview ? [] : journal?.track?.("terminal_command", { command: parsed.name });
+      if (parsed.name === "neweye") {
+        const first = unlocked?.some(item => item.id === "nullified");
+        return { lines: [first ? "NEWEYE · The Nullified" : local("Time won’t turn back.", "时间不会倒流。", "刻まれた時は戻らない。")], isError: false };
+      }
+      if (parsed.name === "hungry") {
+        return { lines: [
+          local("Fridge inventory · 0", "冰箱库存 · 0", "冷蔵庫の在庫 · 0"),
+          local("Last visitor · Yuyuko Saigyouji", "最后访问者 · 西行寺幽幽子", "最後の訪問者 · 西行寺幽々子"),
+          local("Youmu: I just went shopping yesterday…", "妖梦：我明明昨天才去采购过啊……", "妖夢「昨日買い出しに行ったばかりなのに……」")
+        ], isError: false };
+      }
+      const data = isBrowser ? window.ACHIEVEMENTS_DATA : require("./achievements-data.js");
+      const recipe = data?.pickRecipe?.();
+      if (!recipe) return { lines: [local("Kitchen closed.", "厨房暂未开放。", "準備中です。")], isError: true };
+      if (!preview) journal?.track?.("recipe_suggest");
+      return { lines: [recipe.title[lang] || recipe.title.en], recipeId: recipe.id, isError: false };
+    }
     if (parsed.raw === "727") {
       const journal = ctx.achievements || (isBrowser && window.SaigyoujiAchievements);
       journal?.track?.("terminal_command", { command: "727" });
@@ -3168,7 +3197,21 @@
       if (result.twoColumn) {
         appendTermTwoColumn(result.twoColumn);
       } else {
-        result.lines.forEach((l) => appendTermLine(l, result.isError ? "error" : ""));
+        if (result.recipeId) {
+          const link = document.createElement("a");
+          link.textContent = result.lines[0];
+          link.href = navBase() + "kitchen.html?lang=" + getLang() + "#" + result.recipeId;
+          link.style.textDecoration = "underline";
+          if (document.getElementById("recipes-grid")) {
+            link.addEventListener("click", event => {
+              event.preventDefault();
+              closeTerminalModal();
+              window.dispatchEvent(new CustomEvent("saigyouji:open-recipe", { detail: result.recipeId }));
+            });
+          }
+          appendTermLine("").appendChild(link);
+          termLogEl.scrollTop = termLogEl.scrollHeight;
+        } else result.lines.forEach((l) => appendTermLine(l, result.isError ? "error" : ""));
       }
     } finally {
       if (loadingLine && loadingLine.parentNode) loadingLine.remove();

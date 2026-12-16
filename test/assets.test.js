@@ -7,7 +7,7 @@ const { gzipSync } = require("node:zlib");
 const { execFileSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file));
-const pages = ["index", "404", "arcade", "projects", "travel", "colophon"].map(p => p + ".html");
+const pages = ["index", "404", "arcade", "projects", "travel", "kitchen", "colophon"].map(p => p + ".html");
 const local = (from, url) => {
   const origin = "https://saigyouji.me";
   const u = new URL(url, origin + "/" + from);

@@ -37,8 +37,8 @@
   <link rel="preload" href="./assets/fonts/Exo-Light.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/GeosansLight.woff2" as="font" type="font/woff2" crossorigin />
   <script src="./theme-init.js?v=3"></script>
-  <link rel="stylesheet" href="./styles.css?v=74" />
-  <link rel="stylesheet" href="./achievements.css?v=14" />
+  <link rel="stylesheet" href="./styles.css?v=76" />
+  <link rel="stylesheet" href="./achievements.css?v=15" />
   <link rel="stylesheet" href="./almanac.css?v=3" />
 </head>
 <body>
@@ -58,6 +58,7 @@
       <a id="nav-projects" class="nav-link" href="./projects.html">Works</a>
       <a id="nav-arcade" class="nav-link" href="./arcade.html">Play</a>
       <a id="nav-travel" class="nav-link" href="./travel.html">Angya</a>
+      <a id="nav-kitchen" class="nav-link" href="./kitchen.html">Kitchen</a>
     </nav>
     <div class="topbar-actions">
       <div class="lang-switch" role="group" aria-label="Language switcher">
@@ -90,7 +91,7 @@
     <section class="card hero-card" aria-label="Profile">
       <div class="hero-top">
         <div class="avatar-wrap">
-          <img id="profile-avatar" src="./assets/avatar.webp" alt="Saigyouji UUZ Avatar" class="avatar" fetchpriority="high" decoding="async" />
+          <img id="profile-avatar" src="./assets/avatar.webp" alt="Saigyouji UUZ Avatar" class="avatar" width="88" height="88" fetchpriority="high" decoding="async" />
           <span class="avatar-ring" aria-hidden="true"></span>
         </div>
 
@@ -118,8 +119,9 @@
         </div>
       </div>
 
-      <p id="profile-bio" class="profile-bio"></p>
-      <p id="profile-season-welcome" class="profile-season-welcome" hidden></p>
+      <!-- Initial localized content is synced from config.js by scripts/sync-home.cjs. -->
+      <p id="profile-bio" class="profile-bio"><span data-initial-lang="en">Hi, I'm UUZ! I enjoy coding, tinkering with Unity, and capturing scenery in VRChat and the real world. A Touhou and rhythm game enthusiast, I'm slowly exploring all 47 prefectures of Japan. In my downtime, you'll find me brewing coffee or experimenting in the kitchen.</span><span data-initial-lang="zh">你好，我是 UUZ！喜欢写代码、折腾 Unity，也喜欢在 VRChat 与现实世界里记录风景。东方和音游爱好者，正在慢慢点亮日本的 47 个都道府县。闲暇时煮煮咖啡、研究料理。</span><span data-initial-lang="ja">こんにちは、UUZ です！コードを書いたり、Unity を触ったり、VRChat や現実の世界で風景を撮ったりしています。東方と音ゲーが好きで、のんびり全国47都道府県を行脚中。暇なときはコーヒーを淹れたり、料理を研究したりしています。</span></p>
+      <p id="profile-season-welcome" class="profile-season-welcome"></p>
 
       <div id="profile-meta-strip" class="meta-strip" aria-label="Languages">
         <span class="meta-chip">
@@ -132,7 +134,7 @@
         </span>
       </div>
 
-      <div id="profile-tags" class="tags-row" aria-label="Interests"></div>
+      <div id="profile-tags" class="tags-row" aria-label="Interests"><span data-initial-lang="en"><span class="tag"># Unity</span><span class="tag"># Photography</span><span class="tag"># Cooking</span><span class="tag"># Coffee</span><span class="tag"># Touhou</span><span class="tag"># Rhythm Games</span></span><span data-initial-lang="zh"><span class="tag"># Unity</span><span class="tag"># 拍照</span><span class="tag"># 烹饪</span><span class="tag"># 咖啡</span><span class="tag"># 东方 Project</span><span class="tag"># 音游</span></span><span data-initial-lang="ja"><span class="tag"># Unity</span><span class="tag"># 写真撮影</span><span class="tag"># 料理</span><span class="tag"># コーヒー</span><span class="tag"># 東方Project</span><span class="tag"># 音ゲー</span></span></div>
     </section>
 
     <!-- Social Links Grid -->
@@ -141,7 +143,56 @@
         <span class="section-eyebrow">01 / LINKS</span>
         <h2 id="links-title" class="section-title">Find Me Here</h2>
       </div>
-      <div id="links-grid" class="links-grid"></div>
+      <div id="links-grid" class="links-grid">
+        <a class="link-card" data-accent="sakura" href="https://vrchat.com/home/user/usr_580eb207-7eda-4b2d-9dca-74e80f0c4b38" target="_blank" rel="noopener noreferrer">
+          <span class="link-icon" aria-hidden="true"></span>
+          <span class="link-body">
+            <span class="link-name">VRChat</span>
+            <span class="link-desc"><span data-initial-lang="en">Add me / View profile</span><span data-initial-lang="zh">加好友 / 查看主页</span><span data-initial-lang="ja">プロフィール / フレンド申請</span></span>
+          </span>
+          <span class="link-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="link-card" data-accent="cerulean" href="https://x.com/uuz_arcadexr" target="_blank" rel="noopener noreferrer">
+          <span class="link-icon" aria-hidden="true"></span>
+          <span class="link-body">
+            <span class="link-name">X</span>
+            <span class="link-desc"><span data-initial-lang="en">Photos &amp; daily posts</span><span data-initial-lang="zh">日常 / VRC 照片与动态</span><span data-initial-lang="ja">写真や日常のポスト</span></span>
+          </span>
+          <span class="link-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="link-card" data-accent="cerulean" href="https://discord.com/users/1346426737222877196" target="_blank" rel="noopener noreferrer">
+          <span class="link-icon" aria-hidden="true"></span>
+          <span class="link-body">
+            <span class="link-name">Discord</span>
+            <span class="link-desc"><span data-initial-lang="en">View profile / Add friend</span><span data-initial-lang="zh">查看主页 / 添加好友</span><span data-initial-lang="ja">プロフィール / フレンド申請</span></span>
+          </span>
+          <span class="link-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="link-card" data-accent="sakura" href="https://line.me/ti/p/cDgYkKmQtM" target="_blank" rel="noopener noreferrer">
+          <span class="link-icon" aria-hidden="true"></span>
+          <span class="link-body">
+            <span class="link-name">LINE</span>
+            <span class="link-desc"><span data-initial-lang="en">Add me on LINE</span><span data-initial-lang="zh">添加 LINE 好友</span><span data-initial-lang="ja">LINE で友だち追加</span></span>
+          </span>
+          <span class="link-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="link-card" data-accent="sakura" href="https://steamcommunity.com/profiles/76561199182283731/" target="_blank" rel="noopener noreferrer">
+          <span class="link-icon" aria-hidden="true"></span>
+          <span class="link-body">
+            <span class="link-name">Steam</span>
+            <span class="link-desc"><span data-initial-lang="en">Let's play together</span><span data-initial-lang="zh">一起联机打游戏</span><span data-initial-lang="ja">一緒にゲームしよう</span></span>
+          </span>
+          <span class="link-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="link-card" data-accent="cerulean" href="https://github.com/Sai-yuyuko" target="_blank" rel="noopener noreferrer">
+          <span class="link-icon" aria-hidden="true"></span>
+          <span class="link-body">
+            <span class="link-name">GitHub</span>
+            <span class="link-desc"><span data-initial-lang="en">Repos &amp; source · See Works</span><span data-initial-lang="zh">源码仓库 · 详见作品页</span><span data-initial-lang="ja">ソースコード・制作物ページへ</span></span>
+          </span>
+          <span class="link-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
     </section>
 
     <!-- Mini BGM Player -->
@@ -257,13 +308,13 @@
     <p id="lightbox-caption" class="lightbox-caption"></p>
   </div>
 
-  <script src="./config.js?v=74" defer></script>
+  <script src="./config.js?v=76" defer></script>
   <script src="./site-core.js?v=8" defer></script>
   <script src="./almanac-data.js?v=2" defer></script>
   <script src="./almanac.js?v=6" defer></script>
-  <script src="./achievements-data.js?v=12" defer></script>
-  <script src="./achievements.js?v=25" defer></script>
-  <script src="./app.js?v=74" defer></script>
-  <script src="./palette.js?v=90" defer></script>
+  <script src="./achievements-data.js?v=13" defer></script>
+  <script src="./achievements.js?v=27" defer></script>
+  <script src="./app.js?v=75" defer></script>
+  <script src="./palette.js?v=92" defer></script>
 </body>
 </html>

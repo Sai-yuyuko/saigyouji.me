@@ -11,6 +11,7 @@
       navProjects: "Works",
       navArcade: "Play",
       navTravel: "Angya",
+      navKitchen: "Kitchen",
       descParts: ["The path you followed doesn't exist in Hakugyokurou — try a command above or pick a destination below."],
       homeBtn: "← Back to Home",
       inputAria: "Terminal command input",
@@ -33,6 +34,7 @@
         "  works             Go to /projects.html",
         "  play              Go to /arcade.html",
         "  angya             Go to /travel.html",
+        "  kitchen           Go to /kitchen.html",
         "  colophon          Go to /colophon.html",
         "  clear             Clear output"
       ]
@@ -45,6 +47,7 @@
       navProjects: "作品",
       navArcade: "音游",
       navTravel: "全国行脚",
+      navKitchen: "厨房",
       descParts: [
         { nb: "你访问的路径不存在于白玉楼中——" },
         { nb: "可以在上方终端输入命令，" },
@@ -71,6 +74,7 @@
         "  works             前往作品页 /projects.html",
         "  play              前往音游页 /arcade.html",
         "  angya             前往全国行脚 /travel.html",
+        "  kitchen           前往白玉楼厨房 /kitchen.html",
         "  colophon          查看关于本站 /colophon.html",
         "  clear             清空终端输出"
       ]
@@ -83,6 +87,7 @@
       navProjects: "制作物",
       navArcade: "音ゲー",
       navTravel: "全国行脚",
+      navKitchen: "キッチン",
       descParts: [
         { nb: "お探しのパスは白玉楼に存在しません。" },
         { nb: "上のターミナルでコマンドを入力するか、" },
@@ -109,6 +114,7 @@
         "  works             制作物 /projects.html へ移動",
         "  play              音ゲー /arcade.html へ移動",
         "  angya             全国行脚 /travel.html へ移動",
+        "  kitchen           白玉楼キッチン /kitchen.html へ移動",
         "  colophon          サイトについて /colophon.html へ移動",
         "  clear             出力をクリア"
       ]
@@ -140,6 +146,12 @@
     japan: "/travel.html",
     trip: "/travel.html",
     trips: "/travel.html",
+    kitchen: "/kitchen.html",
+    recipe: "/kitchen.html",
+    recipes: "/kitchen.html",
+    cook: "/kitchen.html",
+    cooking: "/kitchen.html",
+    food: "/kitchen.html",
     colophon: "/colophon.html",
     about: "/colophon.html",
     credits: "/colophon.html",
@@ -319,7 +331,7 @@
       MINI_COMMANDS.help();
     },
     ls() {
-      appendLine("home/   works/   play/   angya/   colophon/");
+      appendLine("home/   works/   play/   angya/   kitchen/   colophon/");
     },
     cd(arg) {
       if (!arg) {
@@ -345,6 +357,9 @@
     },
     angya() {
       navigateTo("/travel.html");
+    },
+    kitchen() {
+      navigateTo("/kitchen.html");
     },
     colophon() {
       navigateTo("/colophon.html");
@@ -392,6 +407,7 @@
     set("nav-projects", loc.navProjects);
     set("nav-arcade", loc.navArcade);
     set("nav-travel", loc.navTravel);
+    set("nav-kitchen", loc.navKitchen);
     renderDesc(loc.descParts);
     set("nf-home", loc.homeBtn);
     set("nf-projects", loc.navProjects);

@@ -270,3 +270,18 @@ test("journal file verifies SHA-256 before preview, accepting older unsigned fil
   signed.sha256 = null;
   await assert.rejects(store.decodeFile(JSON.stringify(signed)), /corrupt/);
 });
+
+test("legacy files, validation and merged summer kitchen progress", () => {
+  const {file, local, store, decode} = setup();
+  const p = file.data.achievements.progress;
+  delete p.recipes;
+  delete p.summerRecipes;
+  assert.deepEqual(decode().a.progress.recipes, []);
+  p.recipes = ["unknown"];
+  assert.throws(decode);
+  p.recipes = p.summerRecipes = ["yakitori"];
+  local.a.progress.recipes = local.a.progress.summerRecipes = ["yakisoba"];
+  const merged = store.plan(local, decode()).a;
+  assert.equal(merged.unlocked.summer_stall, "2026-12-16");
+  assert.deepEqual(merged.progress.recipes, ["yakisoba","yakitori"]);
+});

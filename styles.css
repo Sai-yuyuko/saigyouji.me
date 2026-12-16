@@ -485,6 +485,24 @@ body {
   padding: 24px 18px 56px;
 }
 
+/* Works and Kitchen share the same card edges. The header has its own
+   padding, so align its border with the content inside the main container. */
+.topbar--works, .topbar--kitchen,
+.container--works, .container--kitchen {
+  --catalog-width: 1040px;
+  --catalog-gutter: 18px;
+}
+
+.container--works, .container--kitchen {
+  max-width: var(--catalog-width);
+  padding-inline: var(--catalog-gutter);
+}
+
+.topbar--works, .topbar--kitchen {
+  max-width: calc(var(--catalog-width) - 2 * var(--catalog-gutter));
+  width: calc(100% - 2 * var(--catalog-gutter));
+}
+
 /* Glass Card Base */
 .card {
   background: var(--surface);
@@ -715,6 +733,13 @@ body {
   letter-spacing: 0.03em;
 }
 
+/* theme-init sets the locale before first paint. Use the same wrapping and
+   grid tracks as the enhanced profile, even while the deferred JS downloads. */
+[data-initial-lang] { display: none; }
+html:lang(en) [data-initial-lang="en"],
+html:lang(zh) [data-initial-lang="zh"],
+html:lang(ja) [data-initial-lang="ja"] { display: contents; }
+
 .profile-bio {
   margin: 20px 0 14px;
   font-size: 0.98rem;
@@ -726,6 +751,7 @@ body {
 }
 
 .profile-season-welcome {
+  min-height: max(24px, 1.55em);
   margin: 0 0 14px;
   display: flex;
   align-items: center;
@@ -1502,6 +1528,33 @@ body {
   cursor: pointer;
 }
 
+/* The five links need their own row before the Japanese labels wrap. */
+@media (min-width: 641px) and (max-width: 760px) {
+  :is(.topbar--works, .topbar--kitchen) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    border-radius: 22px;
+  }
+
+  :is(.topbar--works, .topbar--kitchen) .topbar-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 440px) {
+  :is(.topbar--works, .topbar--kitchen) .topbar-nav {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  :is(.topbar--works, .topbar--kitchen) .nav-link {
+    padding-inline: clamp(3px, 10vw - 30px, 12px);
+    white-space: nowrap;
+  }
+}
+
 /* Mobile Responsive */
 @media (max-width: 640px) {
   .topbar {
@@ -1522,6 +1575,11 @@ body {
 
   .container {
     padding: 18px 12px 44px;
+  }
+
+  .topbar--works, .topbar--kitchen {
+    --catalog-gutter: 12px;
+    margin-inline: auto;
   }
 
   .hero-card {
