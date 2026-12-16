@@ -37,11 +37,18 @@ function syncHome(html) {
     if (!pattern.test(html)) throw Error("Missing homepage element " + id);
     html = html.replace(pattern, (_, start, tag, end) => start + content.replaceAll("\n", eol) + end);
   }
+  if (html.includes('id="explore-title"')) {
+    const { explore } = require("./home-explore.cjs");
+    html = html.replace(/    <section class="section" aria-labelledby="explore-title">[\s\S]*?<\/section>/,
+      () => explore().replaceAll("\n", eol));
+  }
   return html;
 }
 
 if (require.main === module) {
-  const index = path.join(root, "index.html");
-  fs.writeFileSync(index, syncHome(fs.readFileSync(index, "utf8")));
+  for (const name of ["index.html", "classic.html"]) {
+    const page = path.join(root, name);
+    fs.writeFileSync(page, syncHome(fs.readFileSync(page, "utf8")));
+  }
 }
 module.exports = { syncHome };

@@ -132,6 +132,11 @@
       pill.classList.toggle("is-live", isLive);
       if (!isLive) pill.classList.remove("is-expanded");
       pill.title = isLive ? text : "";
+      if (pill.tagName === "BUTTON") {
+        pill.disabled = !isLive;
+        if (isLive) pill.setAttribute("aria-expanded", String(pill.classList.contains("is-expanded")));
+        else pill.removeAttribute("aria-expanded");
+      }
     }
   }
 
@@ -139,7 +144,8 @@
   if (statusPillEl) {
     statusPillEl.addEventListener("click", () => {
       if (statusPillEl.classList.contains("is-live")) {
-        statusPillEl.classList.toggle("is-expanded");
+        const expanded = statusPillEl.classList.toggle("is-expanded");
+        if (statusPillEl.tagName === "BUTTON") statusPillEl.setAttribute("aria-expanded", String(expanded));
       }
     });
   }
@@ -465,6 +471,11 @@
 
     setText("profile-name", loc.name);
     setText("nav-home", loc.navHome || "Home");
+    const classic = document.getElementById("classic-home");
+    if (classic) {
+      const label = { zh: "查看旧版首页", ja: "旧ホームを見る", en: "Visit the original layout" };
+      classic.setAttribute("aria-label", "Since 2026.12.11 · " + label[currentLang]);
+    }
     setText("nav-projects", loc.navProjects || "Works");
     setText("nav-arcade", loc.navArcade || "Play");
     setText("nav-travel", loc.navTravel || "Angya");

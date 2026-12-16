@@ -21,11 +21,14 @@
 
   const UI_COPY = {
     en: {
-      placeholder: "Type a command or search…",
+      placeholder: "Search commands, works, recipes and places…",
       paletteDialogAria: "Command palette",
-      empty: "No matching commands.",
+      empty: "No matches. Try another keyword.",
+      loading: "Loading site search…",
+      failed: "Content unavailable. Commands still work.",
+      groups: { command: "Commands", work: "Works", article: "Writing", recipe: "Kitchen", travel: "Angya", visited: "Visited", wishlist: "Wishlist", unvisited: "Not visited" },
       hint: "↑↓ Navigate · Enter Run · Esc Close",
-      resultsCount: (n) => `${n} command${n === 1 ? "" : "s"} available`,
+      resultsCount: (n) => `${n} result${n === 1 ? "" : "s"}`,
       devBadge: "DEV",
       devOn: "Developer Mode unlocked ✦ Press Ctrl+K or `/` to explore!",
       devAlready: "Developer Mode is already enabled ✦",
@@ -83,11 +86,14 @@
       ]
     },
     zh: {
-      placeholder: "输入命令或关键词搜索…",
+      placeholder: "搜索命令、作品、文章、食谱与行脚…",
       paletteDialogAria: "命令面板",
-      empty: "没有找到匹配的命令。",
+      empty: "没有找到结果，试试其他关键词。",
+      loading: "正在加载搜索索引…",
+      failed: "暂时无法搜索内容，仍可使用命令。",
+      groups: { command: "命令", work: "作品", article: "技术文章", recipe: "食谱", travel: "全国行脚", visited: "已到访", wishlist: "计划前往", unvisited: "尚未到访" },
       hint: "↑↓ 选择 · Enter 执行 · Esc 关闭",
-      resultsCount: (n) => `找到 ${n} 条可用命令`,
+      resultsCount: (n) => `找到 ${n} 条结果`,
       devBadge: "开发者",
       devOn: "已开启开发者模式 ✦ 按 Ctrl+K 或 `/` 试试隐藏命令！",
       devAlready: "你已经处于开发者模式了 ✦",
@@ -145,11 +151,14 @@
       ]
     },
     ja: {
-      placeholder: "コマンドやキーワードを検索…",
+      placeholder: "コマンド・作品・記事・レシピ・行脚を検索…",
       paletteDialogAria: "コマンドパレット",
-      empty: "一致するコマンドがありません。",
+      empty: "見つかりません。別のキーワードをお試しください。",
+      loading: "検索データを読み込み中…",
+      failed: "コンテンツを検索できません。コマンドは利用できます。",
+      groups: { command: "コマンド", work: "作品", article: "技術記事", recipe: "レシピ", travel: "全国行脚", visited: "訪問済み", wishlist: "行きたい", unvisited: "未訪問" },
       hint: "↑↓ 移動 · Enter 実行 · Esc 閉じる",
-      resultsCount: (n) => `${n} 件のコマンドが利用可能`,
+      resultsCount: (n) => `${n} 件の検索結果`,
       devBadge: "開発者",
       devOn: "開発者モードが有効になりました ✦ Ctrl+K または `/` で開けます！",
       devAlready: "すでに開発者モードです ✦",
@@ -727,19 +736,62 @@
     }
   ];
 
+  function normalizeSearch(value) {
+    return String(value || "").normalize("NFKC").toLowerCase().replace(/\s+/gu, "");
+  }
+
+  function searchGroups(commands, records, query, devUnlocked) {
+    const q = normalizeSearch(query);
+    const allowed = matchCommands(commands, query, devUnlocked);
+    if (!q) return allowed;
+    const words = query.trim().split(/\s+/).map(normalizeSearch);
+    const matches = text => normalizeSearch(text).includes(q);
+    const ranked = [];
+    for (const item of [...allowed, ...records]) {
+      const command = !item.type;
+      const titles = typeof item.title === "string" ? [item.title] : Object.values(item.title);
+      const keys = command ? [item.id, ...item.keywords] : [...(item.aliases || []), ...item.keywords];
+      const summary = item.summary || [];
+      const names = titles.map(normalizeSearch);
+      let score = 0;
+      if (names.includes(q) || normalizeSearch(item.code) === q || item.aliases?.some(alias => normalizeSearch(alias) === q)) score = command ? 100 : 95;
+      else if (names.some(name => name.startsWith(q))) score = 85;
+      else if (command && keys.some(matches)) score = 75;
+      else if (names.some(name => name.includes(q))) score = 70;
+      else if (keys.some(matches)) score = 60;
+      else if (summary.some(matches)) score = 40;
+      else if (words.length > 1) {
+        const fields = [...names, ...keys.map(normalizeSearch), ...summary.map(normalizeSearch)];
+        if (words.every(word => fields.some(field => field.includes(word)))) score = 40;
+      }
+      if (!score) continue;
+      const type = item.type || "command";
+      const detail = [...keys, ...titles, ...summary].find(matches);
+      ranked.push({ ...item, type, id: item.url || item.id, score, detail });
+    }
+    // Rank groups by their strongest hit, keeping keyboard and visual order identical.
+    const groups = new Map();
+    for (const hit of ranked.sort((a, b) => b.score - a.score)) {
+      if (!groups.has(hit.type)) groups.set(hit.type, []);
+      const group = groups.get(hit.type);
+      if (group.length < 3) group.push(hit);
+    }
+    let remaining = 10;
+    return [...groups.values()].flatMap((group, i) => {
+      const hits = group.slice(0, remaining - (groups.size - i - 1));
+      remaining -= hits.length;
+      return hits;
+    });
+  }
+
   function matchCommands(commands, query, devUnlocked) {
-    const q = String(query || "").trim().toLowerCase();
-    return commands.filter((cmd) => {
+    const q = normalizeSearch(query);
+    const words = String(query || "").trim().split(/\s+/).map(normalizeSearch);
+    return commands.filter(cmd => {
       if (cmd.devOnly && !devUnlocked) return false;
-      if (!q) return true;
-      const haystack = [
-        cmd.id,
-        cmd.title.en,
-        cmd.title.zh,
-        cmd.title.ja,
-        ...(cmd.keywords || [])
-      ].join(" ").toLowerCase();
-      return q.split(/\s+/).every((part) => haystack.includes(part));
+      const fields = [cmd.id, ...Object.values(cmd.title), ...cmd.keywords].map(normalizeSearch);
+      return !q || fields.some(field => field.includes(q)) ||
+        words.every(word => fields.some(field => field.includes(word)));
     });
   }
 
@@ -2253,7 +2305,7 @@
       ASK_ERRORS, sessionStatus, requestAnswer,
       COMMANDS,
       PRESET_FAQS,
-      matchCommands,
+      matchCommands, searchGroups, normalizeSearch,
       TERMINAL_COMMANDS,
       TERMINAL_WORKS_FALLBACK,
       TERMINAL_ANGYA_CLEARED_FALLBACK,
@@ -2329,6 +2381,107 @@
   let activeIndex = 0;
   let lastFocused = null;
 
+  function paletteLang() {
+    const lang = document.documentElement.lang.toLowerCase().split("-")[0];
+    return UI_COPY[lang] ? lang : getLang();
+  }
+
+  let searchIndex = null;
+  let searchPending = false;
+  let searchFailed = false;
+  let selectionId = null;
+  let pendingEnter = false;
+
+  async function loadSearchIndex() {
+    searchPending = true;
+    try {
+      let rows;
+      if (window.location.protocol === "file:") {
+        rows = await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "./assets/search-index.local.js";
+          script.onload = () => resolve(window.SITE_SEARCH_INDEX);
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      } else {
+        const response = await fetch("/assets/search-index.json", {
+          cache: "no-cache", signal: AbortSignal.timeout(8000)
+        });
+        if (!response.ok) throw Error("Search index unavailable");
+        rows = await response.json();
+      }
+      if (!Array.isArray(rows) || !rows.every(row =>
+        row?.title && Array.isArray(row.keywords) &&
+        /^(projects|kitchen|travel)\.html#[\w.-]+$/.test(row.url))) throw Error("Invalid index");
+      searchIndex = rows;
+    } catch {
+      searchFailed = true;
+    } finally {
+      searchPending = false;
+      if (!backdrop.hidden && normalizeSearch(inputEl.value)) {
+        renderList();
+        if (pendingEnter && !searchFailed) executeCommand(visibleCommands[activeIndex]);
+      }
+      pendingEnter = false;
+    }
+  }
+
+  function visitResult(url) {
+    const [page, hash] = url.split("#");
+    if (window.location.pathname.endsWith("/" + page)) {
+      if (window.location.hash === "#" + hash) window.dispatchEvent(new Event("hashchange"));
+      else window.location.hash = hash;
+      return;
+    }
+    window.location.href = navBase() + page + "?lang=" + paletteLang() + "#" + hash;
+  }
+
+  function appendMatch(el, value, query) {
+    const q = normalizeSearch(query);
+    const start = q ? normalizeSearch(value).indexOf(q) : -1;
+    if (start < 0) {
+      el.textContent = value;
+      return;
+    }
+    // Map normalized offsets back to the original spelling, including full-width text.
+    let from = 0, to = 0;
+    for (const char of value) {
+      to += char.length;
+      const length = normalizeSearch(value.slice(0, to)).length;
+      if (length <= start) from = to;
+      if (length >= start + q.length) break;
+    }
+    const mark = document.createElement("mark");
+    mark.textContent = value.slice(from, to);
+    el.append(value.slice(0, from), mark, value.slice(to));
+  }
+
+  function addGroup(type, label) {
+    const group = document.createElement("li");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", label);
+    const heading = document.createElement("div");
+    heading.className = "cmd-group";
+    heading.setAttribute("aria-hidden", "true");
+    const paths = {
+      command: "M4 5l7 7-7 7M13 19h7",
+      work: "M8 6l-6 6 6 6M16 6l6 6-6 6M14 3l-4 18",
+      article: "M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",
+      recipe: "M5 3v7h6V3M8 3v18M18 21V3q-5 3-4 11h4",
+      travel: "M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
+    };
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    const path = document.createElementNS(icon.namespaceURI, "path");
+    path.setAttribute("d", paths[type]);
+    icon.append(path);
+    heading.append(icon, label);
+    group.append(heading);
+    listEl.append(group);
+    return group;
+  }
+
   function ensurePaletteDom() {
     if (backdrop) return;
     backdrop = document.createElement("div");
@@ -2360,7 +2513,9 @@
     });
 
     inputEl.addEventListener("input", () => {
-      activeIndex = 0;
+      selectionId = null;
+      pendingEnter = false;
+      searchFailed = false;
       if (outputEl) outputEl.hidden = true;
       renderList();
     });
@@ -2374,17 +2529,23 @@
         e.preventDefault();
         if (visibleCommands.length) {
           activeIndex = (activeIndex + 1) % visibleCommands.length;
+          pendingEnter = false;
+          selectionId = visibleCommands[activeIndex].id;
           updateActiveItem();
         }
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         if (visibleCommands.length) {
           activeIndex = (activeIndex - 1 + visibleCommands.length) % visibleCommands.length;
+          pendingEnter = false;
+          selectionId = visibleCommands[activeIndex].id;
           updateActiveItem();
         }
       } else if (e.key === "Enter") {
         e.preventDefault();
-        if (visibleCommands[activeIndex]) executeCommand(visibleCommands[activeIndex]);
+        // Wait for the first ranking before accepting an implicit selection.
+        if (searchPending && !selectionId && normalizeSearch(inputEl.value)) pendingEnter = true;
+        else executeCommand(visibleCommands[activeIndex]);
       } else if (e.key === "Escape") {
         e.preventDefault();
         closePalette();
@@ -2402,7 +2563,8 @@
   function executeCommand(cmd) {
     if (!cmd) return;
     if (!cmd.keepOpen) closePalette();
-    cmd.run({ showOutput });
+    if (cmd.url) visitResult(cmd.url);
+    else cmd.run({ showOutput });
   }
 
   function updateActiveItem() {
@@ -2421,63 +2583,77 @@
 
   function renderList() {
     if (!listEl || !inputEl) return;
-    const lang = getLang();
+    const lang = paletteLang();
     const copy = UI_COPY[lang] || UI_COPY.en;
-    visibleCommands = matchCommands(COMMANDS, inputEl.value, isDevUnlocked());
-    if (activeIndex >= visibleCommands.length) activeIndex = 0;
-
-    if (liveCountEl) liveCountEl.textContent = copy.resultsCount(visibleCommands.length);
-
-    listEl.innerHTML = "";
-    if (!visibleCommands.length) {
-      const li = document.createElement("li");
-      li.className = "cmd-empty";
-      li.textContent = copy.empty;
-      listEl.appendChild(li);
-      inputEl.removeAttribute("aria-activedescendant");
-      return;
-    }
-
+    const query = inputEl.value;
+    const searching = Boolean(normalizeSearch(query));
+    if (searching && !searchIndex && !searchPending && !searchFailed) loadSearchIndex();
+    visibleCommands = searchGroups(COMMANDS, searchIndex || [], query, isDevUnlocked());
+    activeIndex = Math.max(0, visibleCommands.findIndex(item => item.id === selectionId));
+    const count = copy.resultsCount(visibleCommands.length);
+    const status = searching && (searchPending ? copy.loading : searchFailed ? copy.failed : "");
+    liveCountEl.textContent = status || (visibleCommands.length ? count : copy.empty);
+    hintEl.textContent = searching ? copy.hint + " · " + count : copy.hint;
+    listEl.replaceChildren();
+    inputEl.removeAttribute("aria-activedescendant");
+    let parent = listEl;
+    let previousType;
     visibleCommands.forEach((cmd, idx) => {
-      const li = document.createElement("li");
-      const optId = `cmd-opt-${cmd.id}`;
-      li.id = optId;
+      if (searching && previousType !== cmd.type) {
+        parent = addGroup(cmd.type, copy.groups[cmd.type]);
+        previousType = cmd.type;
+      }
+      const li = document.createElement(searching ? "div" : "li");
+      li.id = "cmd-opt-" + idx;
       li.setAttribute("role", "option");
-      li.className = `cmd-item${idx === activeIndex ? " is-active" : ""}`;
-      li.setAttribute("aria-selected", idx === activeIndex ? "true" : "false");
-
+      li.className = "cmd-item";
+      const title = typeof cmd.title === "string" ? cmd.title : cmd.title[lang] || cmd.title.en;
       const titleSpan = document.createElement("span");
       titleSpan.className = "cmd-item-title";
-      titleSpan.textContent = cmd.title[lang] || cmd.title.en;
-      li.appendChild(titleSpan);
-
-      if (cmd.devOnly) {
-        const badge = document.createElement("span");
-        badge.className = "cmd-badge-dev";
-        badge.textContent = copy.devBadge;
-        li.appendChild(badge);
+      appendMatch(titleSpan, title, query);
+      if (cmd.url && cmd.detail && !normalizeSearch(title).includes(normalizeSearch(query))) {
+        const detail = document.createElement("small");
+        appendMatch(detail, cmd.detail, query);
+        titleSpan.append(detail);
       }
-
+      li.append(titleSpan);
+      const badgeText = cmd.devOnly ? copy.devBadge : cmd.code || cmd.badge || copy.groups[cmd.status];
+      if (badgeText) {
+        const badge = document.createElement("span");
+        badge.className = cmd.devOnly ? "cmd-badge-dev" : "cmd-meta";
+        appendMatch(badge, badgeText, query);
+        li.append(badge);
+      }
       li.addEventListener("mouseenter", () => {
         if (activeIndex !== idx) {
+          pendingEnter = false;
+          selectionId = cmd.id;
           activeIndex = idx;
           updateActiveItem();
         }
       });
-      li.addEventListener("mousedown", (e) => e.preventDefault());
+      li.addEventListener("mousedown", e => e.preventDefault());
       li.addEventListener("click", () => executeCommand(cmd));
-      listEl.appendChild(li);
+      parent.append(li);
     });
-
+    if (status || !visibleCommands.length) {
+      const message = document.createElement("li");
+      message.className = "cmd-empty";
+      message.setAttribute("role", "presentation");
+      message.textContent = status || copy.empty;
+      listEl.append(message);
+    }
     updateActiveItem();
   }
 
   function openPalette() {
     ensurePaletteDom();
     lastFocused = document.activeElement;
-    const copy = UI_COPY[getLang()] || UI_COPY.en;
+    const copy = UI_COPY[paletteLang()] || UI_COPY.en;
     const dialogEl = backdrop.querySelector(".cmd-dialog");
     if (dialogEl) dialogEl.setAttribute("aria-label", copy.paletteDialogAria);
+    selectionId = null;
+    inputEl.setAttribute("aria-label", copy.placeholder);
     inputEl.placeholder = copy.placeholder;
     hintEl.textContent = copy.hint;
     inputEl.value = "";
@@ -2492,6 +2668,8 @@
   function closePalette() {
     if (!backdrop || backdrop.hidden) return;
     backdrop.hidden = true;
+    pendingEnter = false;
+    inputEl.value = "";
     setModalOverlayState(null);
     if (lastFocused && document.contains(lastFocused) && typeof lastFocused.focus === "function") {
       lastFocused.focus();

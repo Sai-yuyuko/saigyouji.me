@@ -52,6 +52,7 @@ GitHub Actions runs [unit tests](.github/workflows/test.yml) on every push and p
 | --- | --- |
 | Profile, links, music, quotes, and changelog | [`config.js`](config.js) — run `node scripts/sync-home.cjs` after changing the bio, tags or social links to refresh the initial HTML |
 | Traveler's Journal achievements & copy | [`achievements-data.js`](achievements-data.js) |
+| Site search | After editing works, recipes or prefectures, run `node scripts/build-search-index.cjs` and `node scripts/sync-home.cjs` to refresh the index and homepage counts. Commit the generated changes. Edit kana and aliases in the generator. |
 | Works showcase | [`projects-data.js`](projects-data.js) |
 | Rhythm game timeline | [`arcade-data.js`](arcade-data.js) |
 | Travel map, notes, and albums | [`travel-data.js`](travel-data.js) — run [`scripts/sync-angya-photos.py`](scripts/sync-angya-photos.py) to strip EXIF/GPS metadata, export WebP pairs, upload to R2, and append entries |

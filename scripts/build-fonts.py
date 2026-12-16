@@ -104,6 +104,35 @@ def extract_quoted_strings(text: str) -> list[str]:
     return re.findall(r'"((?:[^"\\]|\\.)*)"', text)
 
 
+def extract_html_zh_text(inner_html: str) -> str:
+    """Extract Chinese text from an HTML fragment, respecting data-initial-lang spans."""
+    zh_spans = re.findall(
+        r'<span\b[^>]*\bdata-initial-lang="zh"[^>]*>(.*?)</span>',
+        inner_html,
+        re.DOTALL,
+    )
+    if zh_spans:
+        return "".join(re.sub(r"<[^>]+>", "", span) for span in zh_spans)
+    return re.sub(r"<[^>]+>", "", inner_html)
+
+
+def collect_html_serif_chars(html_text: str) -> set[str]:
+    """Collect Chinese serif characters from static/localized HTML headings and explore cards."""
+    chars: set[str] = set()
+    serif_classes = ("profile-name", "section-title", "quote-text", "angya-title", "detail-name")
+    for cls in serif_classes:
+        pattern = rf'<(h[1-6]|div|p|blockquote|span)\b[^>]*class="[^"]*\b{cls}\b[^"]*"[^>]*>(.*?)</\1>'
+        for m in re.finditer(pattern, html_text, re.DOTALL):
+            chars.update(extract_html_zh_text(m.group(2)))
+    for m in re.finditer(
+        r'<div\b[^>]*class="[^"]*\bexplore-copy\b[^"]*"[^>]*>.*?<h3\b[^>]*>(.*?)</h3>',
+        html_text,
+        re.DOTALL,
+    ):
+        chars.update(extract_html_zh_text(m.group(1)))
+    return chars
+
+
 def collect_serif_chars() -> list[str]:
     """Collect all characters used in Chinese serif headings, quotes, and share cards."""
     collected: set[str] = set()
@@ -142,13 +171,13 @@ def collect_serif_chars() -> list[str]:
     for s in extract_quoted_strings(zh_card):
         collected.update(s)
 
-    # 4. index.html / travel.html static fallback text inside serif elements
-    for html_name in ("index.html", "travel.html"):
-        html_text = (ROOT / html_name).read_text(encoding="utf-8")
-        for cls in ("profile-name", "section-title", "quote-text", "angya-title", "detail-name"):
-            for m in re.finditer(rf'class="[^"]*\b{cls}\b[^"]*"[^>]*>(.*?)</', html_text, re.DOTALL):
-                plain = re.sub(r"<[^>]+>", "", m.group(1))
-                collected.update(plain)
+    # 4. index.html / classic.html / travel.html serif elements & explore card titles
+    for html_name in ("index.html", "classic.html", "travel.html"):
+        html_path = ROOT / html_name
+        if not html_path.exists():
+            continue
+        html_text = html_path.read_text(encoding="utf-8")
+        collected.update(collect_html_serif_chars(html_text))
 
     # 5. almanac-data.js: serif ceremony strings (Omikuji, NYE midnight, Anniversary/Christmas titles)
     almanac_data_path = ROOT / "almanac-data.js"

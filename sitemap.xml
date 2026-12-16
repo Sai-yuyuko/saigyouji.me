@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://saigyouji.me/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://saigyouji.me/?lang=en" />
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://saigyouji.me/?lang=zh" />
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://saigyouji.me/projects.html</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://saigyouji.me/projects.html?lang=en" />
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://saigyouji.me/projects.html?lang=zh" />
@@ -21,7 +21,7 @@
   </url>
   <url>
     <loc>https://saigyouji.me/arcade.html</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://saigyouji.me/arcade.html?lang=en" />
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://saigyouji.me/arcade.html?lang=zh" />
@@ -30,7 +30,7 @@
   </url>
   <url>
     <loc>https://saigyouji.me/travel.html</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://saigyouji.me/travel.html?lang=en" />
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://saigyouji.me/travel.html?lang=zh" />
@@ -48,7 +48,7 @@
   </url>
   <url>
     <loc>https://saigyouji.me/colophon.html</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://saigyouji.me/colophon.html?lang=en" />
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://saigyouji.me/colophon.html?lang=zh" />

@@ -34,6 +34,7 @@
       ],
       privacyTitle: "Privacy & Data Transparency",
       privacy: [
+        "Site search loads a public index on first input. Queries stay in your browser and the site stores no search history.",
         "Our own code sets no cookies, loads no ad or behavioral analytics scripts, and does not log visitor IP addresses, User-Agents, or browser fingerprints.",
         "Infrastructure Note: Static hosting (GitHub Pages, which also serves all self-hosted fonts with zero third-party font requests) and the edge API (Cloudflare Workers) necessarily receive standard HTTP request metadata (including IP addresses) under their respective privacy policies.",
         "The homepage status pill shows only the site owner’s activity (manual presets, Steam, ListenBrainz). Your language, theme, sakura effects, Developer Mode and rhythm game settings stay in your browser’s localStorage. The game saves your best score and longest combo there too. Traveler’s Journal achievements (saigyouji-achievements-v1) are also stored solely in localStorage and can be cleared anytime from inside the Journal.",
@@ -71,6 +72,7 @@
       ],
       privacyTitle: "隐私与数据透明说明",
       privacy: [
+        "首次输入时加载公开搜索索引。关键词仅在浏览器内匹配，本站不上传关键词，也不保存搜索历史。",
         "本站自身代码不设置 Cookie，不接入任何广告或第三方行为统计脚本，也不记录访客的 IP 地址、User-Agent 或设备指纹。",
         "托管说明：全站字体均由本站自托管，不向 Google Fonts 等第三方字体服务发起请求；静态托管（GitHub Pages）与边缘接口（Cloudflare Workers）在响应请求时会按各自基础设施政策处理标准 HTTP 请求信息（包括 IP 地址）。",
         "首页状态胶囊仅展示站长本人的公开状态（预设、Steam、ListenBrainz），不收集访客信息。语言、明暗主题、樱花特效、开发者模式和音游设置，以及音游最高分与最大连击，仅保存在你浏览器的 localStorage 中。白玉楼旅人手帐的成就进度（saigyouji-achievements-v1）同样仅保存在本地浏览器中，可随时在手帐弹窗内清除。",
@@ -108,6 +110,7 @@
       ],
       privacyTitle: "プライバシーと透明性",
       privacy: [
+        "初回入力時に公開検索データを読み込みます。検索語はブラウザ内でのみ使用し、外部への送信や履歴の保存は行いません。",
         "本サイト自身のコードでは Cookie を設定せず、広告・行動解析トラッカーを使用せず、訪問者の IP アドレスやフィンガープリントを記録しません。",
         "ホスティングについて：フォントはすべて自サイトから配信しており、Google Fonts などの外部フォントサービスへの通信は発生しません。静的配信（GitHub Pages）およびエッジ API（Cloudflare Workers）では、各基盤のポリシーに従い通常の HTTP リクエスト情報（IP アドレス等）が処理されます。",
         "トップのステータス欄は管理人本人の状態のみを表示し、訪問者の情報は保存しません。言語・テーマ・桜吹雪・開発者モードの設定と、音楽ゲームの設定・ハイスコア・最大コンボはお使いのブラウザの localStorage にのみ保存されます。白玉楼の旅人手帳の実績記録（saigyouji-achievements-v1）も同様にローカル保存のみで、手帳内からいつでも消去できます。",

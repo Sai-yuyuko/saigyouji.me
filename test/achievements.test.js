@@ -766,16 +766,24 @@ test("cross-tab notification toggle persists after syncing remote preference cha
 
 
 test("all main HTML pages include #journal-open footer entry and auto-localize its label", async (t) => {
-  const mainPages = ["index.html", "projects.html", "arcade.html", "travel.html", "colophon.html"];
-  for (const file of mainPages) {
-    const html = fs.readFileSync(path.join(rootDir, file), "utf8");
-    assert.match(html, /<button\s+id="journal-open"[^>]*class="footer-link"/, `${file} missing #journal-open footer button`);
-  }
-
+  const mainPages = ["index.html", "classic.html", "projects.html", "arcade.html", "kitchen.html", "colophon.html", "travel.html"];
   const win = new Window({ url: "https://saigyouji.me/travel.html" });
   t.after(() => win.close());
+  for (const file of mainPages) {
+    const html = fs.readFileSync(path.join(rootDir, file), "utf8");
+    win.document.body.innerHTML = html.match(/<footer[^>]*>[\s\S]*?<\/footer>/)[0];
+    const rows = win.document.querySelectorAll("footer.footer--stacked > .footer-row");
+    assert.equal(rows.length, 2, file);
+    assert.ok(rows[0].querySelector("#footer-year"), file);
+    const homeLinks = { "index.html": ["./classic.html"], "classic.html": ["./index.html"] };
+    assert.deepEqual([...rows[0].querySelectorAll("button, a")].map(el => el.getAttribute("href")),
+      homeLinks[file] || [], file);
+    for (const selector of ["#cmd-trigger", "#journal-open", "a.footer-link"]) {
+      assert.ok(rows[1].querySelector(selector), file);
+    }
+  }
+
   win.document.documentElement.lang = "zh-CN";
-  win.document.body.innerHTML = `<footer class="footer"><button id="journal-open" class="footer-link" type="button">Traveler's Journal</button></footer>`;
 
   const dataSrc = fs.readFileSync(path.join(rootDir, "achievements-data.js"), "utf8");
   const achSrc = fs.readFileSync(path.join(rootDir, "achievements.js"), "utf8");
@@ -796,6 +804,7 @@ test("all main HTML pages include #journal-open footer entry and auto-localize i
   vm.runInNewContext(achSrc, ctx);
 
   const btn = win.document.getElementById("journal-open");
+  assert.ok(btn.parentElement.querySelector(".e115-shard"));
   assert.equal(btn.textContent, "旅人手帐");
   // Create an unread achievement regardless of the visitor's local hour.
   win.SaigyoujiAchievements.track("bgm_play");

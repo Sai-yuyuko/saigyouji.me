@@ -1208,3 +1208,20 @@ test("kitchen recommendations stay in category and terminal cook restores the fu
   assert.equal(get("recipe-manual-copy").hidden,true);
   assert.equal(win.location.hash, "#yakitori");
 });
+
+test("home links to the classic layout without preloading it", t => {
+  const { syncHome } = require("../scripts/sync-home.cjs");
+  const { win } = mountNetworkHome(t);
+  const doc = win.document;
+  const classic = fs.readFileSync(path.join(rootDir, "classic.html"), "utf8");
+  assert.equal(syncHome(classic), classic);
+  assert.match(classic, /name="robots" content="noindex/);
+  assert.doesNotMatch(classic, /home\.css|explore-grid|vrc-plate/);
+  assert.equal(doc.querySelector("#classic-home").getAttribute("href"), "./classic.html");
+  assert.equal(doc.querySelectorAll('[href="./classic.html"]').length, 1);
+  assert.equal(doc.querySelectorAll(".explore-card svg.explore-art").length, 4);
+  assert.ok(doc.querySelector(".vrc-plate #profile-avatar"));
+  assert.equal(doc.querySelectorAll(".vrc-star").length, 3);
+  assert.equal(doc.querySelector(".vrc-rank"), null);
+  assert.ok(doc.querySelector(".status-pill").disabled);
+});

@@ -57,6 +57,36 @@ function extractBracedBlock(text, marker) {
   return "";
 }
 
+function extractHtmlZhText(innerHtml) {
+  const zhSpans = [...innerHtml.matchAll(/<span\b[^>]*\bdata-initial-lang="zh"[^>]*>([\s\S]*?)<\/span>/g)];
+  if (zhSpans.length > 0) {
+    return zhSpans.map((m) => m[1].replace(/<[^>]+>/g, "")).join("");
+  }
+  return innerHtml.replace(/<[^>]+>/g, "");
+}
+
+function collectHtmlSerifChars(html) {
+  const chars = new Set();
+  for (const cls of ["profile-name", "section-title", "quote-text", "angya-title", "detail-name"]) {
+    const re = new RegExp(
+      `<(h[1-6]|div|p|blockquote|span)\\b[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>([\\s\\S]*?)<\\/\\1>`,
+      "g"
+    );
+    for (const m of html.matchAll(re)) {
+      for (const ch of extractHtmlZhText(m[2])) {
+        if (ch.charCodeAt(0) >= 0x20) chars.add(ch);
+      }
+    }
+  }
+  const exploreRe = /<div\b[^>]*class="[^"]*\bexplore-copy\b[^"]*"[^>]*>[\s\S]*?<h3\b[^>]*>([\s\S]*?)<\/h3>/g;
+  for (const m of html.matchAll(exploreRe)) {
+    for (const ch of extractHtmlZhText(m[1])) {
+      if (ch.charCodeAt(0) >= 0x20) chars.add(ch);
+    }
+  }
+  return chars;
+}
+
 function collectSiteSerifChars() {
   const chars = new Set();
 
@@ -97,17 +127,13 @@ function collectSiteSerifChars() {
     for (const ch of m[1]) chars.add(ch);
   }
 
-  // 4. Static fallback text in index.html & travel.html serif elements
-  for (const htmlName of ["index.html", "travel.html"]) {
-    const html = fs.readFileSync(path.join(ROOT, htmlName), "utf8");
-    for (const cls of ["profile-name", "section-title", "quote-text", "angya-title", "detail-name"]) {
-      const re = new RegExp(`class="[^"]*\\b${cls}\\b[^"]*"[^>]*>([\\s\\S]*?)</`, "g");
-      for (const m of html.matchAll(re)) {
-        const plain = m[1].replace(/<[^>]+>/g, "");
-        for (const ch of plain) {
-          if (ch.charCodeAt(0) >= 0x20) chars.add(ch);
-        }
-      }
+  // 4. Static & localized serif elements in index.html, classic.html & travel.html
+  for (const htmlName of ["index.html", "classic.html", "travel.html"]) {
+    const htmlPath = path.join(ROOT, htmlName);
+    if (!fs.existsSync(htmlPath)) continue;
+    const html = fs.readFileSync(htmlPath, "utf8");
+    for (const ch of collectHtmlSerifChars(html)) {
+      chars.add(ch);
     }
   }
 
@@ -180,4 +206,19 @@ test("Noto Serif SC subset covers all Chinese serif characters used on the site"
     `Missing ${missing.length} character(s) from assets/fonts/serif-chars.txt: "${missing.join("")}". ` +
       "Run `python scripts/build-fonts.py --subset-serif` to regenerate the Noto Serif SC subset."
   );
+});
+
+test("HTML serif extractor captures localized Chinese section titles and explore card headings", () => {
+  const sampleHtml = `
+    <h2 class="section-title" id="explore-title"><span data-initial-lang="en">Explore</span><span data-initial-lang="zh">探索白玉楼</span><span data-initial-lang="ja">白玉楼を巡る</span></h2>
+    <div class="explore-copy">
+      <h3><span data-initial-lang="en">Selected Works</span><span data-initial-lang="zh">作品与技术文章</span><span data-initial-lang="ja">制作物と技術記事</span><span aria-hidden="true">→</span></h3>
+    </div>
+  `;
+  const extracted = collectHtmlSerifChars(sampleHtml);
+  for (const ch of "探索白玉楼作品与技术文章") {
+    assert.ok(extracted.has(ch), `Expected extracted serif chars to include "${ch}"`);
+  }
+  assert.equal(extracted.has("巡"), false, "Should not pull Japanese-only characters into SC subset");
+  assert.equal(extracted.has("術"), false, "Should not pull Japanese-only characters into SC subset");
 });

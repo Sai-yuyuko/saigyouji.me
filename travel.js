@@ -840,5 +840,14 @@
     });
   }
 
+  function locatePrefecture() {
+    const match = /^#pref-(\d{1,2})$/.exec(window.location.hash);
+    if (!match || !allPrefCodes.includes(Number(match[1]))) return;
+    renderDetail(Number(match[1]));
+    document.getElementById("detail-card")?.scrollIntoView({ block: "nearest" });
+  }
+
+  window.addEventListener("hashchange", locatePrefecture);
   renderPage();
+  locatePrefecture();
 })();

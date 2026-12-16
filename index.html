@@ -37,9 +37,10 @@
   <link rel="preload" href="./assets/fonts/Exo-Light.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/GeosansLight.woff2" as="font" type="font/woff2" crossorigin />
   <script src="./theme-init.js?v=3"></script>
-  <link rel="stylesheet" href="./styles.css?v=76" />
+  <link rel="stylesheet" href="./styles.css?v=77" />
   <link rel="stylesheet" href="./achievements.css?v=15" />
   <link rel="stylesheet" href="./almanac.css?v=3" />
+  <link rel="stylesheet" href="./home.css?v=1" />
 </head>
 <body>
   <!-- Ambient Background Layers -->
@@ -48,7 +49,7 @@
   <canvas id="sakura-canvas" aria-hidden="true"></canvas>
 
   <!-- Floating Minimal Top Bar -->
-  <header class="topbar">
+  <header class="topbar topbar--works">
     <a class="brand" href="#top" aria-label="saigyouji.me · Back to top">
       <span class="brand-dot" aria-hidden="true"></span>
       <span id="brand-text">saigyouji.me</span>
@@ -86,21 +87,32 @@
     </div>
   </header>
 
-  <main id="top" class="container">
+  <main id="top" class="container container--works">
     <!-- Hero Profile Card -->
     <section class="card hero-card" aria-label="Profile">
       <div class="hero-top">
-        <div class="avatar-wrap">
-          <img id="profile-avatar" src="./assets/avatar.webp" alt="Saigyouji UUZ Avatar" class="avatar" width="88" height="88" fetchpriority="high" decoding="async" />
-          <span class="avatar-ring" aria-hidden="true"></span>
-        </div>
-
         <div class="hero-meta">
-          <div class="status-pill">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span id="profile-status">Wandering under sakura</span>
+          <div class="vrc-stack">
+            <div class="vrc-plate">
+              <svg class="vrc-motif" viewBox="0 0 160 100" fill="currentColor" aria-hidden="true">
+                <path d="M8 0Q33 30 66 12T133 0M19 0Q38 23 67 9T109 0" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".32"/>
+                <path class="vrc-star" d="M114 42q2 10 11 12-9 2-11 12-2-10-11-12 9-2 11-12"/>
+                <path class="vrc-star" d="M79 27q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7"/>
+                <path class="vrc-star" d="M53 84q1 4 5 5-4 1-5 5-1-4-5-5 4-1 5-5"/>
+                <path d="M135 30l2 3-2 3-2-3z"/>
+                <path d="M82 83Q80 67 95 63L93 68 99 66Q96 81 82 83M39 38Q27 33 30 23L34 26 35 21Q44 27 39 38" opacity=".72"/>
+              </svg>
+              <div class="avatar-wrap">
+                <img id="profile-avatar" src="./assets/avatar.webp" alt="Saigyouji UUZ Avatar" class="avatar" width="88" height="88" fetchpriority="high" decoding="async" />
+                <span class="avatar-ring" aria-hidden="true"></span>
+                <span class="status-dot" aria-hidden="true"></span>
+              </div>
+              <div class="vrc-identity">
+                <h1 id="profile-name" class="profile-name">Saigyouji UUZ</h1>
+                <button type="button" class="status-pill" disabled><span id="profile-status">Wandering under sakura</span></button>
+              </div>
+            </div>
           </div>
-          <h1 id="profile-name" class="profile-name">Saigyouji UUZ</h1>
           <button id="profile-email" class="profile-email" type="button" title="Click to copy email">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -123,6 +135,7 @@
       <p id="profile-bio" class="profile-bio"><span data-initial-lang="en">Hi, I'm UUZ! I enjoy coding, tinkering with Unity, and capturing scenery in VRChat and the real world. A Touhou and rhythm game enthusiast, I'm slowly exploring all 47 prefectures of Japan. In my downtime, you'll find me brewing coffee or experimenting in the kitchen.</span><span data-initial-lang="zh">你好，我是 UUZ！喜欢写代码、折腾 Unity，也喜欢在 VRChat 与现实世界里记录风景。东方和音游爱好者，正在慢慢点亮日本的 47 个都道府县。闲暇时煮煮咖啡、研究料理。</span><span data-initial-lang="ja">こんにちは、UUZ です！コードを書いたり、Unity を触ったり、VRChat や現実の世界で風景を撮ったりしています。東方と音ゲーが好きで、のんびり全国47都道府県を行脚中。暇なときはコーヒーを淹れたり、料理を研究したりしています。</span></p>
       <p id="profile-season-welcome" class="profile-season-welcome"></p>
 
+      <div class="profile-chips">
       <div id="profile-meta-strip" class="meta-strip" aria-label="Languages">
         <span class="meta-chip">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -135,12 +148,89 @@
       </div>
 
       <div id="profile-tags" class="tags-row" aria-label="Interests"><span data-initial-lang="en"><span class="tag"># Unity</span><span class="tag"># Photography</span><span class="tag"># Cooking</span><span class="tag"># Coffee</span><span class="tag"># Touhou</span><span class="tag"># Rhythm Games</span></span><span data-initial-lang="zh"><span class="tag"># Unity</span><span class="tag"># 拍照</span><span class="tag"># 烹饪</span><span class="tag"># 咖啡</span><span class="tag"># 东方 Project</span><span class="tag"># 音游</span></span><span data-initial-lang="ja"><span class="tag"># Unity</span><span class="tag"># 写真撮影</span><span class="tag"># 料理</span><span class="tag"># コーヒー</span><span class="tag"># 東方Project</span><span class="tag"># 音ゲー</span></span></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="explore-title">
+      <div class="section-head">
+        <span class="section-eyebrow">01 / EXPLORE</span>
+        <h2 class="section-title" id="explore-title"><span data-initial-lang="en">Explore Hakugyokurou</span><span data-initial-lang="zh">探索白玉楼</span><span data-initial-lang="ja">白玉楼を巡る</span></h2>
+      </div>
+      <div class="explore-grid">
+        <a class="card explore-card" href="./projects.html">
+          <svg class="explore-art" aria-hidden="true" viewBox="0 0 200 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-8 100 60)">
+        <rect opacity=".28" x="61" y="12" width="113" height="74" rx="9"/>
+        <rect x="41" y="26" width="114" height="75" rx="9" fill="var(--surface)"/>
+        <path opacity=".45" d="M42 45h112M52 36h2m5 0h2m5 0h2"/>
+        <path d="m73 62-12 10 12 10m21-20 12 10-12 10M88 55 79 88" stroke-width="2.6"/>
+        <path opacity=".6" d="M118 64h21m-21 9h13m-13 9h18"/>
+      </g><path d="M24 36h10m-5-5v10m135 41h16m-8-8v16"/></svg>
+          <div class="explore-copy">
+            <h3><span data-initial-lang="en">Selected Works</span><span data-initial-lang="zh">作品与技术文章</span><span data-initial-lang="ja">制作物と技術記事</span><span aria-hidden="true">→</span></h3>
+            <div><span data-initial-lang="en">7 projects · 2 articles</span><span data-initial-lang="zh">7 个项目 · 2 篇文章</span><span data-initial-lang="ja">プロジェクト 7 件 · 記事 2 本</span></div>
+
+          </div>
+        </a>
+        <a class="card explore-card" href="./arcade.html">
+          <svg class="explore-art" aria-hidden="true" viewBox="0 0 200 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path opacity=".3" d="M31 109h138M44 114h27m62 0h17"/>
+        <path fill="var(--wash)" d="M57 22 65 9h70l8 13zM54 69h92l10 15H44z"/>
+        <path d="M59 22h82v47H59zM65 27h70v37H65zM44 84v6h112v-6M54 90l4 19h84l4-19"/>
+        <path opacity=".55" d="M65 91l3 13h64l3-13M84 97h32M73 16h12m30 0h12"/>
+        <path d="M54 28h-6l-4 5v35h10zM146 28h6l4 5v35h-10z"/>
+        <g class="cabinet-lights" stroke="var(--sakura)">
+          <path d="M49 35v22m102-22v22M90 16h5l3-4 4 8 3-4h5"/>
+          <path stroke-width="2.4" d="M75 58h50M82 51h8m11-7h5m4 9h6"/>
+        </g>
+        <path opacity=".52" d="M72 63l19-31h18l19 31M91 63l6-31m12 31-6-31"/>
+        <path d="M59 73h82l5 7H54zM69 73l-3 7m13-7-2 7m13-7-1 7m11-7v7m10-7 1 7m10-7 2 7m8-7 3 7"/>
+        <path d="M22 46h12m-6-6v12m132-32h14m-7-7v14m4 42h8m-4-4v8"/>
+        <path d="M28 83V68l10-3v6l-10 3" fill="var(--wash)"/><ellipse cx="24" cy="84" rx="4" ry="3"/></svg>
+          <div class="explore-copy">
+            <h3><span data-initial-lang="en">Rhythm Journey</span><span data-initial-lang="zh">音游履历</span><span data-initial-lang="ja">音ゲーの軌跡</span><span aria-hidden="true">→</span></h3>
+            <div>CHUNITHM · Arcaea · maimai</div>
+
+          </div>
+        </a>
+        <a class="card explore-card" href="./travel.html">
+          <svg class="explore-art" aria-hidden="true" viewBox="0 0 200 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="119" cy="41" r="26" fill="currentColor" opacity=".14"/>
+        <path opacity=".5" d="M12 78Q57 66 85 29h10q26 33 70 48M67 49l13-5 4 5 8-9 9 7 9-2M21 86h155m-129 7h48m22 0h39m-90 7h29m9 0h18"/>
+        <path d="M96 44q33 6 68 0m-64 4q30 5 60 0m-55 11h50m-40-8-3 34m32-34 3 34m-17-34v8" stroke-width="2.8"/>
+        <path d="M31 41q5-2 10 3 2-6 9-7m1-11q4-1 7 2 2-4 6-4"/></svg>
+          <div class="explore-copy">
+            <h3><span data-initial-lang="en">Across Japan</span><span data-initial-lang="zh">全国行脚</span><span data-initial-lang="ja">全国行脚</span><span aria-hidden="true">→</span></h3>
+            <div><span data-initial-lang="en">14 / 47 prefectures</span><span data-initial-lang="zh">已到访 14 / 47 个都道府县</span><span data-initial-lang="ja">47 都道府県のうち 14 か所を訪問</span></div>
+            <progress value="14" max="47" aria-hidden="true"></progress>
+          </div>
+        </a>
+        <a class="card explore-card" href="./kitchen.html">
+          <svg class="explore-art" aria-hidden="true" viewBox="0 0 200 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="tea-steam" stroke="var(--cerulean)">
+          <path d="M135 32c-8-8 7-10 0-19m11 17c-7-7 6-9 1-16m10 19c-5-6 5-8 2-13"/>
+        </g>
+        <path opacity=".48" d="M121 73c18 4 50 1 55-5 3-3-4-5-13-6m-39 16c19 3 40 0 46-5"/>
+        <ellipse cx="144" cy="43" rx="26" ry="6" fill="var(--wash)"/>
+        <path d="M118 43q1 14 11 23c6 5 24 5 30 0q10-9 11-23m0 5c20-9 16 13-7 14"/>
+        <path opacity=".55" d="M124 46q20-6 40 0m-38 7q2 6 7 9"/>
+        <path d="M35 78C7 84 11 98 56 102s81-4 78-15q-1-6-23-10M28 97q8 11 47 11t47-11" opacity=".6"/>
+        <g fill="var(--wash)">
+          <ellipse cx="74" cy="54" rx="39" ry="12"/>
+          <path d="M35 54v8c0 16 78 16 78 0v-8M36 65q-3 3-2 8c1 16 80 16 80 0q1-5-2-8M36 76q-3 3-2 8c1 16 80 16 80 0q1-5-2-8"/>
+        </g>
+        <path d="M61 52l14-5 13 5-14 5zM61 52v4l13 5 14-5v-4m-14 5v4" fill="var(--sakura-soft)"/>
+        <path stroke="var(--cerulean)" d="M46 54q2-4 11-5m36 3q13 6 3 10c-6 2-1 14-7 14s0-10-8-10"/>
+        <path d="M34 31h12m-6-6v12m43-14h8m-4-4v8m65 67h12m-6-6v12"/></svg>
+          <div class="explore-copy">
+            <h3><span data-initial-lang="en">Kitchen</span><span data-initial-lang="zh">白玉楼厨房</span><span data-initial-lang="ja">白玉楼キッチン</span><span aria-hidden="true">→</span></h3>
+            <div><span data-initial-lang="en">10 homemade recipes</span><span data-initial-lang="zh">10 道自制食谱</span><span data-initial-lang="ja">手作りレシピ 10 品</span></div>
+
+          </div>
+        </a>
+      </div>
     </section>
 
     <!-- Social Links Grid -->
     <section class="section" aria-label="Links">
       <div class="section-head">
-        <span class="section-eyebrow">01 / LINKS</span>
+        <span class="section-eyebrow">02 / LINKS</span>
         <h2 id="links-title" class="section-title">Find Me Here</h2>
       </div>
       <div id="links-grid" class="links-grid">
@@ -195,6 +285,7 @@
       </div>
     </section>
 
+    <div class="listening-grid">
     <!-- Mini BGM Player -->
     <section class="section" aria-label="Background Music">
       <div class="card bgm-card">
@@ -205,7 +296,7 @@
               <span class="bgm-disc-hole"></span>
             </div>
             <div class="bgm-info">
-              <span class="section-eyebrow">02 / BGM</span>
+              <span class="section-eyebrow">03 / BGM</span>
               <div id="bgm-title" class="bgm-title">幽雅に咲かせ、墨染の桜</div>
               <div id="bgm-artist" class="bgm-artist">TAMUSIC</div>
             </div>
@@ -240,7 +331,7 @@
     <section class="section" aria-label="Quote">
       <div class="card quote-card">
         <div class="quote-head">
-          <span class="section-eyebrow">03 / WHISPER</span>
+          <span class="section-eyebrow">04 / WHISPER</span>
           <button id="quote-refresh" class="pill-btn" type="button">Shuffle ↻</button>
         </div>
         <blockquote id="quote-text" class="quote-text"></blockquote>
@@ -248,10 +339,12 @@
       </div>
     </section>
 
+    </div>
+
     <!-- VRC Snapshots Section (hidden when config.showGallery is false) -->
     <section id="gallery-section" class="section" aria-label="VRChat Snapshots" hidden>
       <div class="section-head">
-        <span class="section-eyebrow">04 / SNAPSHOTS</span>
+        <span class="section-eyebrow">05 / SNAPSHOTS</span>
         <h2 id="gallery-title" class="section-title">VRChat Gallery</h2>
       </div>
       <div id="gallery-grid" class="gallery-grid"></div>
@@ -262,7 +355,7 @@
       <div class="footer-row">
         <span>© <span id="footer-year">2026</span> saigyouji.me</span>
         <span class="footer-sep">·</span>
-        <span>Since 2026.12.11</span>
+        <a id="classic-home" class="footer-link" href="./classic.html">Since 2026.12.11</a>
         <span id="footer-views-wrap" hidden>
           <span class="footer-sep">·</span>
           <span id="footer-views"></span>
@@ -276,7 +369,7 @@
         <a id="colophon-link" class="footer-link" href="./colophon.html">Colophon</a>
         <span class="footer-sep">·</span>
         <button id="cmd-trigger" class="footer-link footer-cmd-btn" type="button" aria-keyshortcuts="Control+K Meta+K">
-          <span id="cmd-trigger-label">Quick nav</span>
+          <span id="cmd-trigger-label">Site search</span>
           <kbd class="footer-kbd" aria-hidden="true">Ctrl K</kbd>
         </button>
       </div>
@@ -308,13 +401,13 @@
     <p id="lightbox-caption" class="lightbox-caption"></p>
   </div>
 
-  <script src="./config.js?v=77" defer></script>
+  <script src="./config.js?v=79" defer></script>
   <script src="./site-core.js?v=9" defer></script>
   <script src="./almanac-data.js?v=2" defer></script>
   <script src="./almanac.js?v=6" defer></script>
   <script src="./achievements-data.js?v=13" defer></script>
-  <script src="./achievements.js?v=27" defer></script>
-  <script src="./app.js?v=76" defer></script>
-  <script src="./palette.js?v=92" defer></script>
+  <script src="./achievements.js?v=28" defer></script>
+  <script src="./app.js?v=77" defer></script>
+  <script src="./palette.js?v=93" defer></script>
 </body>
 </html>

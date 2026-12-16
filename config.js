@@ -97,6 +97,26 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.3.0",
+      date: "2026.12.16",
+      type: "new",
+      items: {
+        zh: ["首页新增「探索白玉楼」，从四张插画卡片直达作品、音游、全国行脚和厨房，查看行脚进度与食谱数量。", "头像、昵称和动态状态合为一枚随四季变化的铭牌。宽屏下，社交链接分三列，音乐和语录并排显示。", "补齐中文标题字形，统一各页的双行页脚。初版首页的布局也悄悄留了下来。"],
+        en: ["Explore Hakugyokurou from four illustrated cards for projects, rhythm games, travel and recipes. See trip progress and recipe counts at a glance.", "A seasonal nameplate brings the avatar, name and activity together. Wide screens show three columns of links with music and quotes side by side below.", "Added missing Chinese title glyphs and aligned the two-row footers. The original home layout is still tucked away somewhere."],
+        ja: ["ホームに「白玉楼を巡る」を追加。4枚のイラストから制作物、音ゲー、全国行脚、キッチンへ移動でき、行脚の進み具合やレシピ数も確認できます。", "アバター、名前、近況を四季に合わせたネームプレートにまとめました。広い画面ではリンクを3列にし、音楽とひとことを左右に並べました。", "中国語の見出しに足りなかった文字を補い、フッターを2段に統一しました。初代ホームのレイアウトもどこかに残してあります。"]
+      }
+    },
+    {
+      version: "v2.2.4",
+      date: "2026.12.16",
+      type: "new",
+      items: {
+        zh: ["按 Ctrl / ⌘ + K，用中文、日文或英文搜索作品、技术文章、食谱和全国行脚。", "输入食材、食谱编号、技术栈或都道府县假名，即可直达对应内容。搜索在浏览器内完成，本站不保存搜索记录。"],
+        en: ["Press Ctrl / ⌘ + K to search works, articles, recipes and prefectures in English, Chinese or Japanese.", "Jump to a result by ingredient, recipe code, technology or kana. Searches run in your browser and the site keeps no query history."],
+        ja: ["Ctrl / ⌘ + K で作品・技術記事・レシピ・全国行脚を日本語、中国語、英語で検索できます。", "食材、レシピ番号、使用技術、都道府県の読みから目的の項目に移動できます。検索はブラウザ内で行い、検索履歴は保存しません。"]
+      }
+    },
+    {
       version: "v2.2.3",
       date: "2026.12.16",
       type: "improve",
@@ -751,7 +771,7 @@ window.SITE_CONFIG = {
       changelogBtn: "Changelog",
       journalBtn: "Traveler's Journal",
       colophonBtn: "Colophon",
-      quickNavBtn: "Quick nav",
+      quickNavBtn: "Site search",
       viewsUnit: "visits",
       changelogTitle: "Site Updates",
       changelogLatest: "LATEST",
@@ -868,7 +888,7 @@ window.SITE_CONFIG = {
       changelogBtn: "更新日志",
       journalBtn: "旅人手帐",
       colophonBtn: "关于本站",
-      quickNavBtn: "快速跳转",
+      quickNavBtn: "全站搜索",
       viewsUnit: "次造访",
       changelogTitle: "站点更新日志",
       changelogLatest: "最新",
@@ -985,7 +1005,7 @@ window.SITE_CONFIG = {
       changelogBtn: "更新履歴",
       journalBtn: "旅人手帳",
       colophonBtn: "サイトについて",
-      quickNavBtn: "クイック移動",
+      quickNavBtn: "サイト内検索",
       viewsUnit: "回の訪問",
       changelogTitle: "サイト更新履歴",
       changelogLatest: "最新",

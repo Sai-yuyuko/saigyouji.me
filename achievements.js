@@ -2297,7 +2297,8 @@
               }
             }
           }, { once: true });
-          footer.appendChild(shardBtn);
+          const actions = footer.querySelector("#cmd-trigger")?.closest(".footer-row");
+          (actions || footer).appendChild(shardBtn);
         }
       }
     }

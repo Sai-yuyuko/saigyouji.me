@@ -108,6 +108,7 @@
     const loc = getLoc();
     const a11y = getA11y();
     const card = document.createElement("article");
+    card.id = proj.id;
     card.className = `card project-card${isFeatured ? " project-card--featured" : ""}`;
 
     const summary = proj.summary ? (proj.summary[currentLang] || proj.summary.en || "") : "";
@@ -231,6 +232,7 @@
     const loc = getLoc();
     const a11y = getA11y();
     const card = document.createElement("article");
+    card.id = proj.id;
     card.className = "card project-card article-card";
 
     const summary = proj.summary ? (proj.summary[currentLang] || proj.summary.en || "") : "";
@@ -416,6 +418,18 @@
     });
   }
 
+  function locateProject() {
+    const id = window.location.hash.slice(1);
+    if (!projects.some(project => project.id === id)) return;
+    if (!document.getElementById(id)) {
+      activeFilter = "all";
+      render();
+    }
+    document.getElementById(id)?.scrollIntoView({ block: "center" });
+  }
+
+  window.addEventListener("hashchange", locateProject);
   render();
+  locateProject();
   syncLatestReleases();
 })();

@@ -1,0 +1,201 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const { Window } = require("happy-dom");
+const { outputs } = require("../scripts/build-search-index.cjs");
+const { searchGroups, COMMANDS, matchCommands } = require("../palette.js");
+const rows = require("../assets/search-index.json");
+const read = file => fs.readFileSync(path.resolve(__dirname, "..", file), "utf8");
+const search = query => searchGroups(COMMANDS, rows, query, false);
+
+test("published search assets match public data and have unique targets", () => {
+  for (const [file, expected] of Object.entries(outputs())) {
+    assert.equal(read("assets/" + file).replace(/\r\n/g, "\n"), expected,
+      "Regenerate with node scripts/build-search-index.cjs");
+  }
+  assert.equal(new Set(rows.map(r => r.url)).size, rows.length);
+  assert.equal(rows.filter(r => r.type === "travel").length, 47);
+  assert.ok(rows.every(r => r.keywords.every(k => typeof k === "string" && k.length)));
+  assert.deepEqual(new Set(rows.map(r => r.type)), new Set(["work", "article", "recipe", "travel"]));
+});
+
+test("cross-language aliases, recipe codes, ingredients and grouped ranking", () => {
+  for (const q of ["金枪鱼", "ツナ", "Ｔｕ ＮＡ", "Ｍ０１"]) assert.equal(search(q)[0].url, "kitchen.html#tuna-pasta");
+  for (const q of ["京都", "きょうと", "Kyoto", "Kyōto", "kyouto"]) assert.equal(search(q)[0].url, "travel.html#pref-26");
+  for (const q of ["味醂", "みりん", "mirin"]) assert.equal(search(q)[0].url, "kitchen.html#yakitori");
+  assert.equal(search("coffee")[0].code, "B02");
+  assert.equal(search("牛奶").filter(r => r.type === "recipe").length, 3);
+  assert.deepEqual(new Set(search("cloud flare").map(r => r.type)), new Set(["article", "work"]));
+  assert.deepEqual(search(" "), matchCommands(COMMANDS, "", false));
+  const broad = search("a");
+  assert.ok(broad.length <= 10 && !broad.some(r => r.devOnly));
+  for (const r of broad) assert.ok(broad.filter(x => x.type === r.type).length <= 3);
+});
+
+function mount(t, page, hash = "", local = false) {
+  const window = new Window({
+    url: (local ? "file:///site/" : "https://saigyouji.me/") + page + ".html?lang=zh" + hash,
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true, disableIframePageLoading: true }
+  });
+  t.after(() => window.happyDOM.abort());
+  const { document } = window;
+  window.localStorage.setItem("saigyouji-lang", "zh");
+  const ctx = { window, document, navigator: window.navigator, localStorage: window.localStorage,
+    location: window.location, history: window.history, URL, URLSearchParams, Event: window.Event,
+    AbortSignal, AbortController, setTimeout, clearTimeout, requestAnimationFrame: fn => fn(),
+    fetch: async () => ({ ok: false }) };
+  const run = file => vm.runInNewContext(read(file), ctx, { filename: file });
+  if (page !== "index") {
+    document.write(read(page + ".html"));
+    document.close();
+    window.eval(read("site-core.js"));
+    window.SiteCore.initSakura = () => {};
+    window.SiteCore.loadPreview = () => {};
+    run(page + "-data.js");
+    run(page + ".js");
+  }
+  run("palette.js");
+  const key = (target, key, ctrlKey = false) =>
+    target.dispatchEvent(new window.KeyboardEvent("keydown", { key, ctrlKey, bubbles: true }));
+  key(document, "k", true);
+  const input = document.getElementById("cmd-input");
+  const type = q => {
+    input.value = q;
+    input.dispatchEvent(new window.Event("input"));
+  };
+  return { window, document, ctx, input, type, run, key: k => key(input, k) };
+}
+const flush = () => new Promise(resolve => setImmediate(resolve));
+
+test("one lazy request, latest input wins, grouped selection and Escape", async t => {
+  const { ctx, input, document, type, key } = mount(t, "index");
+  let resolve;
+  const calls = [];
+  ctx.fetch = url => new Promise(done => { calls.push(url); resolve = done; });
+  type("  ");
+  assert.equal(calls.length, 0);
+  type("tuna");
+  type("牛奶");
+  resolve({ ok: true, json: async () => rows });
+  await flush();
+  assert.equal(document.querySelectorAll('[role="option"]').length, 3);
+  assert.equal(document.querySelector("mark").textContent, "牛奶");
+  key("ArrowDown");
+  const active = document.getElementById(input.getAttribute("aria-activedescendant"));
+  assert.equal(active.getAttribute("aria-selected"), "true");
+  assert.ok(active.textContent.includes("M13"));
+  type("no_such_result_9988");
+  assert.equal(input.hasAttribute("aria-activedescendant"), false);
+  assert.deepEqual(calls, ["/assets/search-index.json"]);
+  key("Escape");
+  assert.ok(document.querySelector(".cmd-backdrop").hidden);
+});
+
+test("failed index keeps commands usable and can retry", async t => {
+  const { ctx, document, type } = mount(t, "index");
+  type("厨房");
+  await flush();
+  assert.match(document.querySelector(".cmd-empty").textContent, /仍可使用命令/);
+  assert.ok(document.querySelector('[role="option"]'));
+  ctx.fetch = async () => ({ ok: true, json: async () => rows });
+  type("D01");
+  await flush();
+  assert.match(document.querySelector('[role="option"]').textContent, /松饼/);
+});
+
+test("file preview loads generated script only after input", async t => {
+  const { document, type, run, window } = mount(t, "index", "", true);
+  assert.equal(document.querySelector("script"), null);
+  let script;
+  document.head.appendChild = node => { script = node; return node; };
+  type("coffee");
+  assert.ok(script.src.endsWith("/assets/search-index.local.js"));
+  run("assets/search-index.local.js");
+  script.dispatchEvent(new window.Event("load"));
+  await flush();
+  assert.match(document.querySelector('[role="option"]').textContent, /B02/);
+});
+
+test("project and article hashes survive filtering and repeated selection", async t => {
+  const { document, ctx, key, type } = mount(t, "projects", "#ArcSF");
+  assert.ok(document.getElementById("ArcSF"));
+  const pills = document.querySelectorAll(".filter-pill");
+  pills[pills.length - 1].click();
+  assert.ok(document.getElementById("web-rhythm-sync"));
+  assert.equal(document.getElementById("ArcSF"), null);
+  ctx.fetch = async () => ({ ok: true, json: async () => rows });
+  type("ArcSF");
+  await flush();
+  key("Enter");
+  assert.ok(document.getElementById("ArcSF"));
+});
+
+test("prefecture hash selects the corresponding detail on load and navigation", t => {
+  const { document, window } = mount(t, "travel", "#pref-26");
+  const name = () => document.getElementById("detail-name").textContent;
+  assert.equal(name(), "京都府");
+  window.location.hash = "#pref-4";
+  window.dispatchEvent(new window.Event("hashchange"));
+  assert.equal(name(), "宫城县");
+});
+
+test("a recipe selected from the palette opens in the current kitchen", async t => {
+  const { ctx, type, key, document, window } = mount(t, "kitchen");
+  ctx.fetch = async () => ({ ok: true, json: async () => rows });
+  type("Ｍ０１");
+  await flush();
+  key("Enter");
+  assert.equal(window.location.hash, "#tuna-pasta");
+  window.dispatchEvent(new window.Event("hashchange"));
+  assert.equal(document.getElementById("recipe-modal").hidden, false);
+  assert.match(document.getElementById("recipe-modal-title").textContent, /金枪鱼/);
+});
+
+test("closing during loading keeps the dialog closed and reuses the index", async t => {
+  const { ctx, type, key, document, window } = mount(t, "index");
+  let calls = 0;
+  ctx.fetch = async () => { calls++; return { ok: true, json: async () => rows }; };
+  type("tuna");
+  key("Escape");
+  await flush();
+  assert.ok(document.querySelector(".cmd-backdrop").hidden);
+  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "k", ctrlKey: true }));
+  type("きょうと");
+  assert.equal(calls, 1);
+  assert.match(document.querySelector('[role="option"]').textContent, /京都府/);
+});
+
+test("early Enter waits for ranking and a changed query cancels it", async t => {
+  const { ctx, type, key, document, window } = mount(t, "kitchen");
+  ctx.fetch = async () => ({ ok: true, json: async () => rows });
+  type("coffee");
+  key("Enter");
+  assert.equal(window.location.hash, "");
+  await flush();
+  assert.equal(window.location.hash, "#verona-mocha");
+  assert.ok(document.querySelector(".cmd-backdrop").hidden);
+
+  const next = mount(t, "index");
+  next.ctx.fetch = ctx.fetch;
+  next.type("coffee");
+  next.key("Enter");
+  next.type("B02");
+  await flush();
+  assert.equal(next.document.querySelector(".cmd-backdrop").hidden, false);
+  assert.match(next.document.querySelector('[role="option"]').textContent, /B02/);
+});
+
+test("footer trigger reopens the palette and an open recipe keeps exclusive focus", t => {
+  const { document, key, window } = mount(t, "kitchen");
+  key("Escape");
+  document.getElementById("cmd-trigger").click();
+  assert.equal(document.querySelector(".cmd-backdrop").hidden, false);
+  key("Escape");
+  window.location.hash = "#pancakes";
+  window.dispatchEvent(new window.Event("hashchange"));
+  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "k", ctrlKey: true }));
+  assert.equal(document.querySelector(".cmd-backdrop").hidden, true);
+  assert.equal(document.getElementById("recipe-modal").hidden, false);
+});
