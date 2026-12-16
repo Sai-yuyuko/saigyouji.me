@@ -97,6 +97,16 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.6.0",
+      date: "2026.12.16",
+      type: "new",
+      items: {
+        zh: ["全站搜索二期上线：新增 7 款音游履历（支持按 193、16.76、舞極、FAUCETWO、Pico 4 等成绩与设备直达）及全部 Changelog 版本记录。", "音游页支持 #game-* 锚点平滑定位与高亮，搜索结果可直达对应游戏卡片或更新日志弹窗。"],
+        en: ["Site Search Phase 2: indexed all 7 rhythm game titles (searchable by scores, ranks, and hardware like 193, 16.76, 舞極, FAUCETWO, Pico 4) plus all public Changelog releases.", "Added #game-* hash navigation with highlight flash on the Play page and direct Changelog modal jumps."],
+        ja: ["サイト内検索フェーズ2：音ゲー7作品（193・16.76・舞極・FAUCETWO・Pico 4 などの成績や機材でも検索可能）と全 Changelog 履歴をインデックスに追加しました。", "音ゲーページに #game-* のハッシュ遷移とハイライト表示を追加し、検索結果から該当カードや更新履歴へ直接移動できるようになりました。"]
+      }
+    },
+    {
       version: "v2.5.2",
       date: "2026.12.16",
       type: "improve",

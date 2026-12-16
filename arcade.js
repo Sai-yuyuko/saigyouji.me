@@ -234,7 +234,7 @@
     }
     const entry = document.getElementById(`game-${gameId}`);
     if (!entry) return;
-    entry.scrollIntoView({ behavior: "smooth", block: "center" });
+    entry.scrollIntoView?.({ behavior: "smooth", block: "center" });
     const card = entry.querySelector(".rj-game-card");
     if (!card) return;
     document.querySelectorAll(".rj-game-card.is-flash").forEach((el) => el.classList.remove("is-flash"));
@@ -473,5 +473,12 @@
     });
   }
 
+  function handleGameHash() {
+    const m = String(window.location.hash || "").match(/^#game-([a-z0-9_-]+)$/i);
+    if (m) jumpToGame(m[1]);
+  }
+
   render();
+  handleGameHash();
+  window.addEventListener("hashchange", handleGameHash);
 })();

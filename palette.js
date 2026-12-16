@@ -26,7 +26,7 @@
       empty: "No matches. Try another keyword.",
       loading: "Loading site search…",
       failed: "Content unavailable. Commands still work.",
-      groups: { command: "Commands", work: "Works", article: "Writing", recipe: "Kitchen", travel: "Angya", visited: "Visited", wishlist: "Wishlist", unvisited: "Not visited" },
+      groups: { command: "Commands", work: "Works", article: "Writing", arcade: "Rhythm Games", recipe: "Kitchen", travel: "Angya", changelog: "Changelog", visited: "Visited", wishlist: "Wishlist", unvisited: "Not visited" },
       hint: "↑↓ Navigate · Enter Run · Esc Close",
       resultsCount: (n) => `${n} result${n === 1 ? "" : "s"}`,
       devBadge: "DEV",
@@ -91,7 +91,7 @@
       empty: "没有找到结果，试试其他关键词。",
       loading: "正在加载搜索索引…",
       failed: "暂时无法搜索内容，仍可使用命令。",
-      groups: { command: "命令", work: "作品", article: "技术文章", recipe: "食谱", travel: "全国行脚", visited: "已到访", wishlist: "计划前往", unvisited: "尚未到访" },
+      groups: { command: "命令", work: "作品", article: "技术文章", arcade: "音游履历", recipe: "食谱", travel: "全国行脚", changelog: "更新日志", visited: "已到访", wishlist: "计划前往", unvisited: "尚未到访" },
       hint: "↑↓ 选择 · Enter 执行 · Esc 关闭",
       resultsCount: (n) => `找到 ${n} 条结果`,
       devBadge: "开发者",
@@ -156,7 +156,7 @@
       empty: "見つかりません。別のキーワードをお試しください。",
       loading: "検索データを読み込み中…",
       failed: "コンテンツを検索できません。コマンドは利用できます。",
-      groups: { command: "コマンド", work: "作品", article: "技術記事", recipe: "レシピ", travel: "全国行脚", visited: "訪問済み", wishlist: "行きたい", unvisited: "未訪問" },
+      groups: { command: "コマンド", work: "作品", article: "技術記事", arcade: "音ゲー", recipe: "レシピ", travel: "全国行脚", changelog: "更新履歴", visited: "訪問済み", wishlist: "行きたい", unvisited: "未訪問" },
       hint: "↑↓ 移動 · Enter 実行 · Esc 閉じる",
       resultsCount: (n) => `${n} 件の検索結果`,
       devBadge: "開発者",
@@ -2413,7 +2413,7 @@
       }
       if (!Array.isArray(rows) || !rows.every(row =>
         row?.title && Array.isArray(row.keywords) &&
-        /^(projects|kitchen|travel)\.html#[\w.-]+$/.test(row.url))) throw Error("Invalid index");
+        /^(index|projects|arcade|kitchen|travel)\.html#[\w.-]+$/.test(row.url))) throw Error("Invalid index");
       searchIndex = rows;
     } catch {
       searchFailed = true;

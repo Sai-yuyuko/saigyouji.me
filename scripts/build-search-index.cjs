@@ -4,10 +4,14 @@ const path = require("node:path");
 const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 
-function readData(name) {
+function readGlobal(file, key) {
   const window = {};
-  vm.runInNewContext(fs.readFileSync(path.join(root, name + "-data.js"), "utf8"), { window });
-  return window[name.toUpperCase() + "_DATA"];
+  vm.runInNewContext(fs.readFileSync(path.join(root, file), "utf8"), { window });
+  return window[key];
+}
+
+function readData(name) {
+  return readGlobal(name + "-data.js", name.toUpperCase() + "_DATA");
 }
 
 // JIS X 0401 order, without administrative suffixes.
@@ -22,18 +26,46 @@ const aliases = {
   44: ["Ōita", "Ooita"]
 };
 const recipeAliases = { "verona-mocha": ["coffee", "コーヒー"], yakitori: ["味淋"] };
+const arcadeAliases = {
+  bangdream: ["邦邦", "ガルパ", "Roselia"],
+  arcaea: ["193", "#193", "韵律源点"],
+  maimai: ["舞極", "舞极", "舞萌", "maimai"],
+  chunithm: ["16.76", "虹RA", "虹Rating", "中二节奏", "チュウニズム"],
+  sdvx: ["SDVX", "FAUCETWO", "魔骑士", "魔騎士", "ボルテ"],
+  beatsaber: ["Pico 4", "BeatLeader", "VR", "光剑"],
+  infalsus: ["lowiro", "In Falsus"]
+};
 const translations = value => [value?.zh, value?.ja, value?.en].filter(Boolean);
 
 function buildIndex() {
   const { projects } = readData("projects");
   const { recipes } = readData("kitchen");
   const { prefectures, visited, wishlist } = readData("travel");
+  const { games } = readData("arcade");
+  const { changelog } = readGlobal("config.js", "SITE_CONFIG");
   return [
     ...projects.map(p => ({
       type: p.type === "article" ? "article" : "work",
       title: p.name, badge: p.articleLang || p.language,
       keywords: [...new Set([p.id, p.language, ...p.stack, ...p.categories])],
       summary: translations(p.summary), url: "projects.html#" + p.id
+    })),
+    ...games.map(g => ({
+      type: "arcade",
+      title: g.name,
+      badge: g.year,
+      aliases: arcadeAliases[g.id],
+      keywords: [...new Set([
+        g.id,
+        g.year,
+        ...(g.categories || []),
+        ...translations(g.platformLabel),
+        ...(g.rank ? [g.rank, g.rank.replace(/^#/, "")] : []),
+        ...(g.badges || []).flatMap(b => translations(b.text)),
+        ...(g.servers || []).flatMap(s => [...translations(s.label), ...translations(s.value)])
+      ].filter(Boolean))],
+      summary: translations(g.note),
+      url: "arcade.html#game-" + g.id
     })),
     ...recipes.map(r => ({
       type: "recipe", title: r.title, code: r.code, aliases: recipeAliases[r.id],
@@ -49,6 +81,14 @@ function buildIndex() {
       type: "travel", title, keywords: [kana[id - 1], ...(aliases[id] || [])],
       status: visited[id] ? "visited" : wishlist[id] ? "wishlist" : "unvisited",
       url: "travel.html#pref-" + id
+    })),
+    ...(changelog || []).map(c => ({
+      type: "changelog",
+      title: c.version,
+      badge: c.date,
+      keywords: [...new Set([c.version, c.version.replace(/^v/i, ""), c.date, c.type].filter(Boolean))],
+      summary: [...(c.items?.zh || []), ...(c.items?.ja || []), ...(c.items?.en || [])],
+      url: "index.html#changelog-" + c.version
     }))
   ];
 }

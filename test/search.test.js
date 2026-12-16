@@ -17,8 +17,29 @@ test("published search assets match public data and have unique targets", () => 
   }
   assert.equal(new Set(rows.map(r => r.url)).size, rows.length);
   assert.equal(rows.filter(r => r.type === "travel").length, 47);
+  assert.equal(rows.filter(r => r.type === "arcade").length, 7);
+  assert.ok(rows.filter(r => r.type === "changelog").length >= 10);
   assert.ok(rows.every(r => r.keywords.every(k => typeof k === "string" && k.length)));
-  assert.deepEqual(new Set(rows.map(r => r.type)), new Set(["work", "article", "recipe", "travel"]));
+  assert.deepEqual(new Set(rows.map(r => r.type)), new Set(["work", "article", "arcade", "recipe", "travel", "changelog"]));
+});
+
+test("arcade scores, hardware, and changelog versions resolve accurately", () => {
+  assert.equal(search("193")[0].url, "arcade.html#game-arcaea");
+  assert.equal(search("16.76")[0].url, "arcade.html#game-chunithm");
+  for (const q of ["舞極", "舞极"]) assert.equal(search(q)[0].url, "arcade.html#game-maimai");
+  assert.equal(search("FAUCETWO")[0].url, "arcade.html#game-sdvx");
+  assert.equal(search("Pico 4")[0].url, "arcade.html#game-beatsaber");
+  assert.equal(search("v2.5.0")[0].url, "index.html#changelog-v2.5.0");
+});
+
+test("arcade hash navigation clears conflicting filters and flashes target card", t => {
+  const { window, document } = mount(t, "arcade", "#game-sdvx");
+  assert.ok(document.querySelector("#game-sdvx .rj-game-card").classList.contains("is-flash"));
+  document.querySelector(".filter-pill:nth-child(2)").click();
+  assert.equal(document.getElementById("game-chunithm"), null);
+  window.location.hash = "#game-chunithm";
+  window.dispatchEvent(new window.Event("hashchange"));
+  assert.ok(document.querySelector("#game-chunithm .rj-game-card").classList.contains("is-flash"));
 });
 
 test("cross-language aliases, recipe codes, ingredients and grouped ranking", () => {
@@ -27,7 +48,7 @@ test("cross-language aliases, recipe codes, ingredients and grouped ranking", ()
   for (const q of ["味醂", "みりん", "mirin"]) assert.equal(search(q)[0].url, "kitchen.html#yakitori");
   assert.equal(search("coffee")[0].code, "B02");
   assert.equal(search("牛奶").filter(r => r.type === "recipe").length, 3);
-  assert.deepEqual(new Set(search("cloud flare").map(r => r.type)), new Set(["article", "work"]));
+  assert.deepEqual(new Set(search("cloud flare").map(r => r.type)), new Set(["article", "work", "changelog"]));
   assert.deepEqual(search(" "), matchCommands(COMMANDS, "", false));
   const broad = search("a");
   assert.ok(broad.length <= 10 && !broad.some(r => r.devOnly));

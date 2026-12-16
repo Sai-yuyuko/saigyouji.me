@@ -805,12 +805,18 @@
       } catch { /* ignore */ }
       renderBio(getLocale());
     });
-    if (window.location.hash === "#changelog") {
-      openChangelogModal();
-      if (history.replaceState) {
-        history.replaceState(null, "", window.location.pathname + window.location.search);
+    function handleChangelogHash() {
+      const h = String(window.location.hash || "");
+      if (h === "#changelog" || h.startsWith("#changelog-")) {
+        if (h.startsWith("#changelog-")) changelogExpanded = true;
+        openChangelogModal();
+        if (history.replaceState) {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
       }
     }
+    handleChangelogHash();
+    window.addEventListener("hashchange", handleChangelogHash);
   }
   if (changelogMore) {
     changelogMore.addEventListener("click", () => {
