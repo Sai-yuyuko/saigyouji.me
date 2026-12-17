@@ -53,6 +53,7 @@
 
 :root,
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg-base: #121020;
   --bg-gradient: radial-gradient(circle at 18% 12%, rgba(244, 166, 194, 0.16), transparent 46%),
                  radial-gradient(circle at 84% 22%, rgba(133, 180, 245, 0.16), transparent 44%),
@@ -81,6 +82,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --bg-base: #faf4f8;
   --bg-gradient: radial-gradient(circle at 16% 10%, rgba(244, 166, 194, 0.28), transparent 48%),
                  radial-gradient(circle at 85% 20%, rgba(145, 189, 246, 0.26), transparent 46%),
@@ -286,6 +288,32 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+html::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html::-webkit-scrollbar-track {
+  background: var(--bg-base);
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--border-hover);
+  border-radius: 999px;
+  border: 2px solid var(--bg-base);
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--sakura);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-hover) var(--bg-base);
+  }
 }
 
 body {
