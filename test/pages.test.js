@@ -246,13 +246,13 @@ test("shared assets use consistent ?v= cache-busting versions across all HTML pa
 
   for (const file of htmlFiles) {
     const html = fs.readFileSync(path.join(rootDir, file), "utf8");
-    const matches = html.matchAll(/(?:href|src|content)="([^"]+\?v=(\d+))"/g);
+    const matches = html.matchAll(/(?:href|src|content)="([^"]+\?v=([\da-f]+))"/g);
     for (const match of matches) {
       const rawUrl = match[1].split("?")[0];
       const normalized = rawUrl
         .replace(/^https:\/\/saigyouji\.me\//, "")
         .replace(/^(?:\.\/|\/)/, "");
-      const version = Number(match[2]);
+      const version = match[2];
       if (!versionsByAsset.has(normalized)) {
         versionsByAsset.set(normalized, []);
       }
@@ -262,12 +262,12 @@ test("shared assets use consistent ?v= cache-busting versions across all HTML pa
 
   for (const [asset, entries] of versionsByAsset.entries()) {
     if (entries.length <= 1) continue;
-    const maxVersion = Math.max(...entries.map((e) => e.version));
-    const lagging = entries.filter((e) => e.version !== maxVersion);
+    const expectedVersion = entries[0].version;
+    const mismatches = entries.filter((e) => e.version !== expectedVersion);
     assert.equal(
-      lagging.length,
+      mismatches.length,
       0,
-      `${asset}: expected v=${maxVersion}, lagging: ${lagging.map((e) => `${e.file} (v=${e.version})`).join(", ")}`
+      `${asset}: expected v=${expectedVersion}, found ${mismatches.map((e) => `${e.file} (v=${e.version})`).join(", ")}`
     );
   }
 });
@@ -290,10 +290,10 @@ test("theme-init.js loads synchronously before styles.css and safely applies the
     const headMatch = html.match(/<head>([\s\S]*?)<\/head>/i);
     assert.ok(headMatch, `${file} missing <head>`);
     const head = headMatch[1];
-    const initMatch = head.match(/<script\s+src="([^"]*theme-init\.js\?v=\d+)"([^>]*)><\/script>/i);
+    const initMatch = head.match(/<script\s+src="([^"]*theme-init\.js\?v=[\da-f]+)"([^>]*)><\/script>/i);
     assert.ok(initMatch, `${file} missing synchronous theme-init.js in <head>`);
     assert.doesNotMatch(initMatch[2], /\b(?:defer|async)\b/i, `${file} theme-init.js must be synchronous`);
-    const cssIndex = head.search(/<link[^>]+href="[^"]*styles\.css\?v=\d+"/i);
+    const cssIndex = head.search(/<link[^>]+href="[^"]*styles\.css\?v=[\da-f]+"/i);
     assert.ok(cssIndex > initMatch.index, `${file} must load theme-init.js before styles.css`);
   }
 
@@ -493,7 +493,7 @@ test("all 6 HTML pages wire seasonal canvas/popover, and 404 & colophon support 
     const html = fs.readFileSync(path.join(rootDir, file), "utf8");
     assert.match(html, /id="sakura-canvas"/, `${file} missing #sakura-canvas`);
     assert.match(html, /id="petals-toggle"/, `${file} missing #petals-toggle`);
-    assert.match(html, /site-core\.js\?v=\d+/, `${file} missing site-core.js`);
+    assert.match(html, /site-core\.js\?v=[\da-f]+"/, `${file} missing site-core.js`);
   }
 
   // 404 seasonal quotes update across seasons and languages

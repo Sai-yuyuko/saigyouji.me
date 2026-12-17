@@ -736,6 +736,15 @@ body {
 /* theme-init sets the locale before first paint. Use the same wrapping and
    grid tracks as the enhanced profile, even while the deferred JS downloads. */
 [data-initial-lang] { display: none; }
+.offline-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+}
+.offline-card { max-width: 36rem; padding: clamp(20px, 5vw, 36px); }
+.offline-card a { color: var(--cerulean); text-decoration: underline; }
+#offline-ready[hidden] { display: none; }
 html:lang(en) [data-initial-lang="en"],
 html:lang(zh) [data-initial-lang="zh"],
 html:lang(ja) [data-initial-lang="ja"] { display: contents; }

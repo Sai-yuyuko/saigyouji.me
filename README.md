@@ -20,6 +20,7 @@
 
 - **Traveler's Journal** — 20 local-only commemorative achievements across 5 series (with silent retroactive backfill for Moonlit Steps records), accessible from the homepage footer, `Ctrl+K`, or `achievements [list|open]` in the terminal.
 - **Command palette** — Press `Ctrl+K` or `/` to jump between pages.
+- **Offline access** — Install the site from your browser. When the home footer says “Ready for offline use”, Home, search, the Journal, Kitchen, and both articles can open without a connection.
 - **Site assistant** — Preset answers run locally in the browser. After verification, visitors can also ask Gemini a question in their own words.
 - **Live status** — The homepage shows a manual update, the game I’m playing on Steam, or the track I’m listening to via ListenBrainz.
 - **Share cards** — Turn the Angya map and travel progress into a square or landscape PNG to download or share.
@@ -46,13 +47,15 @@ node --test
 
 GitHub Actions runs [unit tests](.github/workflows/test.yml) on every push and pull request and [checks links](.github/workflows/link-check.yml) weekly. For manual checks before release, see the [release checklist](docs/testing.md).
 
+Before committing changes to pages, styles, scripts, or indexed content, run `node scripts/release.cjs`. It derives a build version from the release content, updates asset URLs, regenerates both search indexes, and writes the [offline resource list](assets/offline-release.json). CI uses `node scripts/release.cjs --check` to verify these outputs without modifying files. The public changelog version stays in `config.js`.
+
 ## Quick Updates
 
 | To update | Edit |
 | --- | --- |
 | Profile, links, music, quotes, and changelog | [`config.js`](config.js) — run `node scripts/sync-home.cjs` after changing the bio, tags or social links to refresh the initial HTML |
 | Traveler's Journal achievements & copy | [`achievements-data.js`](achievements-data.js) |
-| Site search | After editing works, recipes or prefectures, run `node scripts/build-search-index.cjs` and `node scripts/sync-home.cjs` to refresh the index and homepage counts. Commit the generated changes. Edit kana and aliases in the generator. |
+| Site search | After editing works, recipes, prefectures, rhythm games or the changelog, run `node scripts/sync-home.cjs` if homepage counts changed, then run `node scripts/release.cjs`. Edit kana and aliases in the search generator. |
 | Works showcase | [`projects-data.js`](projects-data.js) |
 | Rhythm game timeline | [`arcade-data.js`](arcade-data.js) |
 | Travel map, notes, and albums | [`travel-data.js`](travel-data.js) — run [`scripts/sync-angya-photos.py`](scripts/sync-angya-photos.py) to strip EXIF/GPS metadata, export WebP pairs, upload to R2, and append entries |

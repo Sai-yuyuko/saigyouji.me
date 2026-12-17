@@ -256,6 +256,8 @@
       ? `<span class="article-lang-badge" title="${a11y.writtenIn(proj.articleLang)}">${proj.articleLang}</span>`
       : "";
 
+    const isExtPrimary = /^https?:\/\//.test(proj.repoUrl || "");
+
     card.innerHTML = `
       <div class="project-head">
         <div class="project-title-group">
@@ -267,7 +269,7 @@
       <div class="article-footer">
         ${stackHtml}
         <div class="project-actions">
-          <a class="project-link" href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer">${primaryLabel}</a>
+          <a class="project-link" href="${proj.repoUrl}"${isExtPrimary ? ' target="_blank" rel="noopener noreferrer"' : ""}>${primaryLabel}</a>
           ${extraBtns}
         </div>
       </div>

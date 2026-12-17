@@ -1,4 +1,4 @@
-// Run node scripts/build-search-index.cjs after changing public content.
+// The release command calls outputs() to regenerate both search assets.
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
@@ -35,6 +35,10 @@ const arcadeAliases = {
   beatsaber: ["Pico 4", "BeatLeader", "VR", "光剑"],
   infalsus: ["lowiro", "In Falsus"]
 };
+const articleKeywords = {
+  "web-rhythm-sync": ["AudioContext", "currentTime", "MAD", "Bluetooth", "offsetLatency", "outputLatency", "Moonlit Steps", "延迟校准"],
+  "angya-photo-pipeline-article": ["EXIF", "GPS", "RIFF", "dHash", "immutable", "wrangler", "隐私", "照片"]
+};
 const translations = value => [value?.zh, value?.ja, value?.en].filter(Boolean);
 
 function buildIndex() {
@@ -47,8 +51,11 @@ function buildIndex() {
     ...projects.map(p => ({
       type: p.type === "article" ? "article" : "work",
       title: p.name, badge: p.articleLang || p.language,
-      keywords: [...new Set([p.id, p.language, ...p.stack, ...p.categories])],
-      summary: translations(p.summary), url: "projects.html#" + p.id
+      keywords: [...new Set([p.id, p.language, ...p.stack, ...p.categories, ...(articleKeywords[p.id] || [])])],
+      summary: translations(p.summary),
+      url: p.type === "article" && String(p.repoUrl || "").startsWith("./article-")
+        ? p.repoUrl.replace(/^\.\//, "") + "#main-content"
+        : "projects.html#" + p.id
     })),
     ...games.map(g => ({
       type: "arcade",

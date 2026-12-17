@@ -15,6 +15,8 @@ const ALL_PAGES = [
   "travel.html",
   "kitchen.html",
   "colophon.html",
+  "article-web-rhythm-sync.html",
+  "article-r2-photo-pipeline.html",
   "404.html"
 ];
 
@@ -167,7 +169,7 @@ test("axe-core static accessibility audit passes on all HTML pages", async (t) =
 });
 
 test("core stylesheets respect prefers-reduced-motion", () => {
-  for (const cssFile of ["styles.css", "home.css", "arcade.css", "achievements.css", "almanac.css"]) {
+  for (const cssFile of ["styles.css", "home.css", "arcade.css", "article.css", "achievements.css", "almanac.css"]) {
     const css = fs.readFileSync(path.join(ROOT, cssFile), "utf8");
     assert.match(css, /prefers-reduced-motion/, `${cssFile} should respect prefers-reduced-motion`);
   }

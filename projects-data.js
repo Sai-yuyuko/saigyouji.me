@@ -134,8 +134,8 @@ window.PROJECTS_DATA = {
       langColor: "#9ec5f8",
       categories: ["article", "web"],
       stack: ["Web Audio", "Rhythm Game", "Latency"],
-      repoUrl: "https://github.com/Sai-yuyuko/web-rhythm-sync/blob/main/ARTICLE.md",
-      repoLabel: { en: "Read article ↗", zh: "阅读文章 ↗", ja: "記事を読む ↗" },
+      repoUrl: "./article-web-rhythm-sync.html",
+      repoLabel: { en: "Read article →", zh: "阅读全文 →", ja: "記事を読む →" },
       extraLinks: [
         {
           url: "https://sai-yuyuko.github.io/web-rhythm-sync/",
@@ -162,8 +162,8 @@ window.PROJECTS_DATA = {
       langColor: "#9ec5f8",
       categories: ["article", "web"],
       stack: ["Cloudflare R2", "Pillow", "WebP", "Privacy"],
-      repoUrl: "https://github.com/Sai-yuyuko/angya-photo-sync/blob/main/ARTICLE.md",
-      repoLabel: { en: "Read article ↗", zh: "阅读文章 ↗", ja: "記事を読む ↗" },
+      repoUrl: "./article-r2-photo-pipeline.html",
+      repoLabel: { en: "Read article →", zh: "阅读全文 →", ja: "記事を読む →" },
       extraLinks: [
         {
           url: "./travel.html",

@@ -5,6 +5,7 @@
 ## 自动化
 
 - [ ] 运行 `npm ci --prefix test --ignore-scripts` 安装测试依赖。
+- [ ] 运行 `node scripts/release.cjs` 更新资源版本、搜索索引和离线资源清单，将生成的改动一并提交。`node scripts/release.cjs --check` 应通过。
 - [ ] 运行 `node --test`，确认 AI 助手、命令面板、音游和分享卡测试通过。
 - [ ] 在 [GitHub Actions](https://github.com/Sai-yuyuko/saigyouji.me/actions/workflows/test.yml) 核对本次提交的结果。
 
@@ -58,3 +59,30 @@
 - [ ] Stall the backup manager script for 10 seconds and retry. Check that a slow game startup returns control to the terminal after 15 seconds.
 
 The Node test suite checks local resource references and per-file gzip totals for direct HTML, CSS and JS. Budgets are 220 KiB for Home and 350 KiB for all six pages combined after deduplication. Local fonts have a separate 350 KiB budget and each moon texture has a 60 KiB budget. These figures exclude on-demand downloads and remote content.
+
+## 首批离线资源
+
+`assets/offline-release.json` 提供发布版本、缓存名称、可离线打开的页面、预缓存 URL 和 SHA-256 校验值。发布脚本生成 `/sw.js`。Service Worker 在独立缓存里下载并校验完整版本，等上一版打开的页面关闭后激活。页面 URL 的 `?lang=` 继续由页面读取，JS、CSS 和搜索索引按包括 `?v=` 的完整 URL 匹配。
+
+行脚相册原图和缩略图、BGM 音频、实时状态、在线 AI 问答和来信服务按需联网。全站搜索会继续列出作品、地图和音游卡片，浏览器断网时标出这些需要联网的结果。
+
+- [ ] 用 HTTPS 或 localhost 打开首页。等页脚显示「离线内容已就绪」，从浏览器菜单安装，然后切断网络并重新打开。
+- [ ] 断网时测试首页、手帐导出、食谱图片和两篇文章。切换中英日语言，检查 `?lang=` 深层链接和搜索锚点。
+- [ ] 离线搜索 `CHUNITHM`，确认结果显示「需要联网」。直接打开 `/travel.html?lang=zh` 时确认出现中文离线页，返回首页可用。
+- [ ] 保留旧版页面，部署一版有修改的静态文件。在新版安装时阻断一个新资源，确认旧版离线可用。恢复网络并完成安装后，关闭此站的全部标签页，再重新打开确认新版生效。
+
+## 手机冷启动测量
+
+在本地预览测搜索，在可访问图片 CDN 的环境测相册。用手机或 DevTools 的移动设备模式，每轮禁用缓存、重新加载并保持同一种网络节流，分别重复三次，记录中位数、设备和节流参数。
+
+1. 首页加载后第一次打开全站搜索，输入 `ArcSF`，等作品结果出现。`site-search:open` 记录首次打开搜索框的时间，`site-search:results` 记录输入查询到索引加载并渲染结果的时间。两段时间分别记录，排除手动输入的间隔。
+2. 打开 `travel.html#pref-13`，点开东京相册第一张图片，等原图加载。`travel-album:first-original` 记录打开到原图加载完成的时间。图片失败时记录失败，缩略图回退不计作原图成功。
+3. 在 DevTools 的 Performance 时间线查看 User Timing，或在当前页的控制台运行以下命令。计时只保留在当前页面内。
+
+```js
+performance.getEntriesByType("measure")
+  .filter(({ name }) => /^(site-search|travel-album):/.test(name))
+  .map(({ name, duration }) => [name, Math.round(duration)]);
+```
+
+自动化资源测试另外校验首次搜索的按需资源体积，搜索脚本和 JSON 索引合计上限为 90 KiB gzip。这个数字只衡量传输体积。

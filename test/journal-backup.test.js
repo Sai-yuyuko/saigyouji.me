@@ -11,11 +11,11 @@ const data = require("../achievements-data.js");
 const events = require("../almanac-data.js");
 const keys = [ach.STORAGE_KEY, almanac.ALMANAC_STORAGE_KEY, ach.RHYTHM_RECORD_KEY];
 const credentialKey = "saigyouji-recollection-cred-v1";
-function setup() {
+function setup(todayStr = "2026-12-16") {
   const storage = ach.createMemoryStorage();
   const engine = ach.createEngine({ storage, data });
   const store = createStore({ storage, keys, credentialKey, preview: () => false, data, events, almanac, state: engine.getState,
-    visited: () => 15, today: () => "2026-12-16", sanitize: ach.sanitizeState,
+    visited: () => 15, today: () => todayStr, sanitize: ach.sanitizeState,
     qualifiesForUltimate: engine.qualifiesForUltimate,
     merge: ach.mergeStates, validScore: ach.isValidRhythmRecord });
   const a = engine.getState();
@@ -173,7 +173,8 @@ test("export downloads readable JSON without unchecked fields or credentials", a
   for (const file of ["almanac-data", "almanac", "achievements-data", "achievements", "journal-backup"]) {
     w.eval(fs.readFileSync(path.join(__dirname, "..", file + ".js"), "utf8"));
   }
-  const { local, store } = setup();
+  const browserToday = w.SaigyoujiAchievements.getState().firstVisit;
+  const { local, store } = setup(browserToday);
   w.localStorage.setItem(keys[1], local.raw[1]);
   w.localStorage.setItem(keys[2], local.raw[2]);
   w.localStorage.setItem("saigyouji-recollection-cred-v1", JSON.stringify({ visitorId: "private_id_123" }));
@@ -296,4 +297,14 @@ test("anomaly history survives backup and older files remain readable", () => {
   delete p.anomalyDays;
   delete p.kitchenVisited;
   assert.doesNotThrow(() => store.plan(local, decode()));
+});
+
+test("cross-timezone backup exported one calendar day ahead imports cleanly while far-future dates are rejected", () => {
+  const { local, store, file, decode } = setup("2026-12-16");
+  file.data.achievements.progress.anomalyDays = ["2026-12-15", "2026-12-17"];
+  const decoded = decode();
+  assert.deepEqual(decoded.a.progress.anomalyDays, ["2026-12-15", "2026-12-17"]);
+  assert.deepEqual(store.plan(local, decoded).a.progress.anomalyDays, ["2026-12-15", "2026-12-17"]);
+  file.data.achievements.progress.anomalyDays = ["2027-12-31"];
+  assert.throws(decode, /invalid/);
 });

@@ -52,6 +52,7 @@
   const prefectures = data.prefectures || {};
   const visited = data.visited || {};
   const wishlist = data.wishlist || {};
+  const arcadeAngya = Object.entries(data.arcadeAngya || {});
   const i18nMap = data.i18n || {};
 
   const setText = (id, val) => {
@@ -214,6 +215,7 @@
     if (!lightbox || !lightboxImg || !photos.length) return;
     pendingPhotoView = null;
     const wasHidden = lightbox.hidden;
+    let openedAt = wasHidden ? window.performance?.now() : undefined;
     if (wasHidden) {
       lbTriggerEl = triggerEl || document.activeElement;
       lbPrevOverflow = document.body.style.overflow;
@@ -248,6 +250,10 @@
     window.SiteCore.showLightboxImage(lightbox, {
       src: photo.src, thumb: photo.thumb, alt: cap || getPrefName(lbCode),
       onFullLoad() {
+        if (openedAt !== undefined) {
+          window.performance?.measure("travel-album:first-original", { start: openedAt });
+          openedAt = undefined;
+        }
         pendingPhotoView = `${lbCode}:${photo.src || lbIndex}`;
         recordVisiblePhoto();
         if (document.hidden || lbPhotos.length < 2 || window.SiteCore.saveDataMode()) return;
@@ -286,6 +292,32 @@
       mapStage.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
     }
   }
+  function renderArcadeAngya(code) {
+    const container = document.getElementById("detail-arcade-angya");
+    if (!container) return;
+    const records = arcadeAngya.filter(([, game]) => game.stamps[code]);
+    container.replaceChildren();
+    container.hidden = !records.length;
+    if (container.hidden) return;
+
+    const heading = document.createElement("h3");
+    heading.textContent = getLoc().arcadeAngyaTitle;
+    const list = document.createElement("ul");
+    for (const [id, game] of records) {
+      const row = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = `./arcade.html?lang=${currentLang}#game-${id}`;
+      link.textContent = game.name;
+      const stamp = game.stamps[code];
+      const time = document.createElement("time");
+      time.dateTime = `${stamp}+09:00`;
+      time.textContent = stamp.replace("T", " ");
+      row.append(link, time);
+      list.append(row);
+    }
+    container.append(heading, list);
+  }
+
   function renderDetail(code, { track = false, fromRandom = false } = {}) {
     if (!fromRandom) randomStreak = 0;
     selectedCode = code;
@@ -329,6 +361,7 @@
       noteText = loc.noPhotosUnvisited;
     }
     setText("detail-note", noteText);
+    renderArcadeAngya(code);
 
     const albumEl = document.getElementById("detail-album");
     if (albumEl) {

@@ -55,4 +55,22 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://saigyouji.me/colophon.html?lang=ja" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://saigyouji.me/colophon.html" />
   </url>
+  <url>
+    <loc>https://saigyouji.me/article-web-rhythm-sync.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://saigyouji.me/article-web-rhythm-sync.html?lang=en" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://saigyouji.me/article-web-rhythm-sync.html?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://saigyouji.me/article-web-rhythm-sync.html?lang=ja" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://saigyouji.me/article-web-rhythm-sync.html" />
+  </url>
+  <url>
+    <loc>https://saigyouji.me/article-r2-photo-pipeline.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://saigyouji.me/article-r2-photo-pipeline.html?lang=en" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://saigyouji.me/article-r2-photo-pipeline.html?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://saigyouji.me/article-r2-photo-pipeline.html?lang=ja" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://saigyouji.me/article-r2-photo-pipeline.html" />
+  </url>
 </urlset>

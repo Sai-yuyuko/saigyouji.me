@@ -974,6 +974,50 @@
   text-wrap: pretty;
 }
 
+.game-angya {
+  max-width: 24rem;
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+
+.game-angya summary {
+  padding-block: 10px;
+  cursor: pointer;
+}
+
+.game-angya summary span {
+  margin-inline-start: 0.35rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.game-angya ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-angya li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding-block: 7px;
+  border-top: 1px solid var(--border);
+}
+
+.game-angya a {
+  color: var(--cerulean);
+  text-decoration: underline;
+}
+
+.game-angya time {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
 .rj-game-card .plates-row {
   max-width: 640px;
 }

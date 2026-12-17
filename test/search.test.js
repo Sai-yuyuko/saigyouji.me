@@ -7,13 +7,14 @@ const { Window } = require("happy-dom");
 const { outputs } = require("../scripts/build-search-index.cjs");
 const { searchGroups, COMMANDS, matchCommands } = require("../palette.js");
 const rows = require("../assets/search-index.json");
+const release = require("../assets/offline-release.json");
 const read = file => fs.readFileSync(path.resolve(__dirname, "..", file), "utf8");
 const search = query => searchGroups(COMMANDS, rows, query, false);
 
 test("published search assets match public data and have unique targets", () => {
   for (const [file, expected] of Object.entries(outputs())) {
     assert.equal(read("assets/" + file).replace(/\r\n/g, "\n"), expected,
-      "Regenerate with node scripts/build-search-index.cjs");
+      "Regenerate with node scripts/release.cjs");
   }
   assert.equal(new Set(rows.map(r => r.url)).size, rows.length);
   assert.equal(rows.filter(r => r.type === "travel").length, 47);
@@ -30,6 +31,9 @@ test("arcade scores, hardware, and changelog versions resolve accurately", () =>
   assert.equal(search("FAUCETWO")[0].url, "arcade.html#game-sdvx");
   assert.equal(search("Pico 4")[0].url, "arcade.html#game-beatsaber");
   assert.equal(search("v2.5.0")[0].url, "index.html#changelog-v2.5.0");
+  assert.equal(search("AudioContext")[0].url, "article-web-rhythm-sync.html#main-content");
+  assert.equal(search("RIFF")[0].url, "article-r2-photo-pipeline.html#main-content");
+  assert.ok(search("dHash").some(r => r.url === "article-r2-photo-pipeline.html#main-content"));
 });
 
 test("arcade hash navigation clears conflicting filters and flashes target card", t => {
@@ -135,7 +139,9 @@ function mount(t, page, hash = "", local = false) {
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
 test("one lazy request, latest input wins, grouped selection and Escape", async t => {
-  const { ctx, input, document, type, key } = mount(t, "index");
+  const { window, ctx, input, document, type, key } = mount(t, "index");
+  const measures = () => window.performance.getEntriesByName("site-search:results", "measure").length;
+  const previousMeasures = measures();
   let resolve;
   const calls = [];
   ctx.fetch = url => new Promise(done => { calls.push(url); resolve = done; });
@@ -146,6 +152,7 @@ test("one lazy request, latest input wins, grouped selection and Escape", async 
   resolve({ ok: true, json: async () => rows });
   await flush();
   assert.equal(document.querySelectorAll('[role="option"]').length, 3);
+  assert.equal(measures(), previousMeasures + 1);
   assert.equal(document.querySelector("mark").textContent, "牛奶");
   key("ArrowDown");
   const active = document.getElementById(input.getAttribute("aria-activedescendant"));
@@ -153,9 +160,34 @@ test("one lazy request, latest input wins, grouped selection and Escape", async 
   assert.ok(active.textContent.includes("M13"));
   type("no_such_result_9988");
   assert.equal(input.hasAttribute("aria-activedescendant"), false);
-  assert.deepEqual(calls, ["/assets/search-index.json"]);
+  assert.deepEqual(calls, [release.searchIndex]);
   key("Escape");
   assert.ok(document.querySelector(".cmd-backdrop").hidden);
+});
+
+test("offline search keeps network-only results visible and blocks opening them until reconnect", async t => {
+  const { window, document, ctx, type, key, run } = mount(t, "index");
+  ctx.fetch = async () => ({ ok: true, json: async () => rows });
+  Object.defineProperty(window.navigator, "onLine", { configurable: true, value: false });
+  run("pwa.js");
+  type("CHUNITHM");
+  await flush();
+  const result = [...document.querySelectorAll('[role="option"]')].find(item => item.textContent.includes("CHUNITHM"));
+  assert.equal(result.getAttribute("aria-disabled"), "true");
+  assert.match(result.textContent, /需要联网/);
+  result.click();
+  assert.equal(document.querySelector(".cmd-backdrop").hidden, false);
+
+  type("AudioContext");
+  const article = [...document.querySelectorAll('[role="option"]')].find(item => item.textContent.includes("Calibration"));
+  assert.ok(article);
+  assert.equal(article.hasAttribute("aria-disabled"), false);
+
+  type("CHUNITHM");
+  Object.defineProperty(window.navigator, "onLine", { configurable: true, value: true });
+  window.dispatchEvent(new window.Event("online"));
+  assert.equal(document.querySelector('[role="option"][aria-disabled="true"]'), null);
+  key("Escape");
 });
 
 test("failed index keeps commands usable and can retry", async t => {
@@ -176,7 +208,7 @@ test("file preview loads generated script only after input", async t => {
   let script;
   document.head.appendChild = node => { script = node; return node; };
   type("coffee");
-  assert.ok(script.src.endsWith("/assets/search-index.local.js"));
+  assert.ok(script.src.endsWith(`/assets/search-index.local.js?v=${release.version}`));
   run("assets/search-index.local.js");
   script.dispatchEvent(new window.Event("load"));
   await flush();

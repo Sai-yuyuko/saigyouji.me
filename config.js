@@ -97,6 +97,16 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.7.0",
+      date: "2026.12.17",
+      type: "new",
+      items: {
+        zh: ["白玉楼现可安装到设备。首次在线加载完成后，首页、全站搜索、旅人手帐、厨房与两篇站内文章可离线打开。搜索会标出需要联网的页面。", "两篇英文技术文章新增站内阅读页。CHUNITHM 与 maimai DX 的街机行脚记录可在音游履历和都道府县详情之间双向跳转。", "页面资源、搜索索引和离线缓存使用同一发布版本。新版本下载并校验完成后才会切换。"],
+        en: ["Hakugyokurou can now be installed. After the first online load completes, Home, site search, Traveler’s Journal, Kitchen and both articles are available offline. Search marks pages that need a connection.", "Both English technical articles can now be read on the site. CHUNITHM and maimai DX arcade stamps link the Rhythm Journey cards to their prefecture details and back.", "Page assets, the search index and the offline cache share one release version. Updates switch over after all new files download and pass verification."],
+        ja: ["白玉楼を端末にインストールできるようになりました。初回オンライン読み込み完了後は、ホーム、サイト内検索、旅人手帳、キッチン、サイト内の技術記事2本をオフラインで利用できます。接続が必要な検索結果にはその旨が表示されます。", "英語の技術記事2本をサイト内で読めるようになりました。CHUNITHM と maimai DX のアーケード行脚記録から、音ゲーのカードと都道府県詳細を相互に開けます。", "ページのリソース、検索インデックス、オフラインキャッシュのバージョンを統一しました。新しいファイルの取得と検証が完了してから切り替わります。"]
+      }
+    },
+    {
       version: "v2.6.0",
       date: "2026.12.16",
       type: "new",

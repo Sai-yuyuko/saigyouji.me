@@ -55,6 +55,35 @@ window.TRAVEL_DATA = {
     47: { en: "Okinawa",   zh: "冲绳县",   ja: "沖縄県" }
   },
 
+  // In-game Angya stamps, keyed by game ID and prefecture code (local time in Japan).
+  arcadeAngya: {
+    chunithm: {
+      name: "CHUNITHM",
+      stamps: {
+        7: "2026-10-04T11:32",
+        13: "2025-07-21T22:09",
+        14: "2025-07-23T18:18",
+        25: "2025-01-11T11:38",
+        26: "2024-07-19T17:01",
+        27: "2024-07-22T18:24",
+        28: "2025-01-04T17:35",
+        29: "2025-01-12T11:23"
+      }
+    },
+    maimai: {
+      name: "maimai DX",
+      stamps: {
+        7: "2026-10-14T14:09",
+        13: "2025-07-21T21:57",
+        25: "2025-01-11T11:26",
+        26: "2024-07-16T18:51",
+        27: "2024-07-22T19:30",
+        28: "2025-01-04T18:02",
+        29: "2025-01-12T11:11"
+      }
+    }
+  },
+
   // Visited prefectures (14 / 47) — feel free to edit notes or add photo paths anytime
   visited: {
     7: {
@@ -327,6 +356,7 @@ window.TRAVEL_DATA = {
       subtitle: "Gold regions mark prefectures visited. Click any region to inspect notes and photo albums.",
       progressLabel: "PREFECTURES CLEARED",
       visitedBadge: "CLEARED",
+      arcadeAngyaTitle: "Arcade Angya · JST",
       wishlistBadge: "WISHLIST",
       unvisitedBadge: "NOT YET",
       selectPrompt: "Click a prefecture on the map to view its memory card and photo collection.",
@@ -366,6 +396,7 @@ window.TRAVEL_DATA = {
       subtitle: "亮金色区域代表已去过的都道府县，点击地图上的任意地区即可查看打卡记录与照片合集。",
       progressLabel: "行脚进度",
       visitedBadge: "已行脚",
+      arcadeAngyaTitle: "街机行脚 · 日本时间",
       wishlistBadge: "想去",
       unvisitedBadge: "未踏足",
       selectPrompt: "点击地图上的任意都道府县，查看当地的打卡小记与照片合集。",
@@ -405,6 +436,7 @@ window.TRAVEL_DATA = {
       subtitle: "ゴールドに光るエリアが訪問済みの都道府県です。クリックすると記録や写真アルバムが表示されます。",
       progressLabel: "行脚達成度",
       visitedBadge: "行脚済",
+      arcadeAngyaTitle: "アーケード行脚・日本時間",
       wishlistBadge: "行きたい",
       unvisitedBadge: "未訪問",
       selectPrompt: "地図上の都道府県をクリックすると、記録と写真アルバムが表示されます。",

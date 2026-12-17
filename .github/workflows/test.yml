@@ -24,5 +24,8 @@ jobs:
       - name: Install test-only DOM dependencies
         run: npm ci --prefix test --ignore-scripts --no-audit --no-fund
 
+      - name: Check release files
+        run: node scripts/release.cjs --check
+
       - name: Run site tests
         run: node --test

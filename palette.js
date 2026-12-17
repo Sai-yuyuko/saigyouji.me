@@ -25,6 +25,7 @@
       paletteDialogAria: "Command palette",
       empty: "No matches. Try another keyword.",
       loading: "Loading site search…",
+      needsConnection: "Needs a connection",
       failed: "Content unavailable. Commands still work.",
       groups: { command: "Commands", work: "Works", article: "Writing", arcade: "Rhythm Games", recipe: "Kitchen", travel: "Angya", changelog: "Changelog", visited: "Visited", wishlist: "Wishlist", unvisited: "Not visited" },
       hint: "↑↓ Navigate · Enter Run · Esc Close",
@@ -90,6 +91,7 @@
       paletteDialogAria: "命令面板",
       empty: "没有找到结果，试试其他关键词。",
       loading: "正在加载搜索索引…",
+      needsConnection: "需要联网",
       failed: "暂时无法搜索内容，仍可使用命令。",
       groups: { command: "命令", work: "作品", article: "技术文章", arcade: "音游履历", recipe: "食谱", travel: "全国行脚", changelog: "更新日志", visited: "已到访", wishlist: "计划前往", unvisited: "尚未到访" },
       hint: "↑↓ 选择 · Enter 执行 · Esc 关闭",
@@ -155,6 +157,7 @@
       paletteDialogAria: "コマンドパレット",
       empty: "見つかりません。別のキーワードをお試しください。",
       loading: "検索データを読み込み中…",
+      needsConnection: "通信が必要",
       failed: "コンテンツを検索できません。コマンドは利用できます。",
       groups: { command: "コマンド", work: "作品", article: "技術記事", arcade: "音ゲー", recipe: "レシピ", travel: "全国行脚", changelog: "更新履歴", visited: "訪問済み", wishlist: "行きたい", unvisited: "未訪問" },
       hint: "↑↓ 移動 · Enter 実行 · Esc 閉じる",
@@ -2394,18 +2397,19 @@
 
   async function loadSearchIndex() {
     searchPending = true;
+    const startedAt = window.performance?.now();
     try {
       let rows;
       if (window.location.protocol === "file:") {
         rows = await new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = "./assets/search-index.local.js";
+          script.src = "./assets/search-index.local.js?v=406d0f87ee0e7539";
           script.onload = () => resolve(window.SITE_SEARCH_INDEX);
           script.onerror = reject;
           document.head.appendChild(script);
         });
       } else {
-        const response = await fetch("/assets/search-index.json", {
+        const response = await fetch("/assets/search-index.json?v=406d0f87ee0e7539", {
           cache: "no-cache", signal: AbortSignal.timeout(8000)
         });
         if (!response.ok) throw Error("Search index unavailable");
@@ -2413,7 +2417,7 @@
       }
       if (!Array.isArray(rows) || !rows.every(row =>
         row?.title && Array.isArray(row.keywords) &&
-        /^(index|projects|arcade|kitchen|travel)\.html#[\w.-]+$/.test(row.url))) throw Error("Invalid index");
+        /^(index|projects|arcade|kitchen|travel|article-[\w-]+)\.html#[\w.-]+$/.test(row.url))) throw Error("Invalid index");
       searchIndex = rows;
     } catch {
       searchFailed = true;
@@ -2421,6 +2425,9 @@
       searchPending = false;
       if (!backdrop.hidden && normalizeSearch(inputEl.value)) {
         renderList();
+        if (!searchFailed && startedAt !== undefined) {
+          window.performance?.measure("site-search:results", { start: startedAt });
+        }
         if (pendingEnter && !searchFailed) executeCommand(visibleCommands[activeIndex]);
       }
       pendingEnter = false;
@@ -2437,6 +2444,14 @@
       return;
     }
     window.location.href = navBase() + page + "?lang=" + paletteLang() + "#" + hash;
+  }
+
+  const onlineCommandPages = { "nav-works": "projects.html", "nav-play": "arcade.html", "nav-angya": "travel.html", "nav-colophon": "colophon.html" };
+  function needsConnection(item) {
+    if (navigator.onLine !== false || !window.SaigyoujiPwa) return false;
+    const page = item.url?.split("#")[0] || onlineCommandPages[item.id];
+    return Boolean(page && !window.SaigyoujiPwa.isOfflinePage(`/${page}`) &&
+      (!item.url || window.location.pathname !== `/${page}`));
   }
 
   function appendMatch(el, value, query) {
@@ -2564,6 +2579,10 @@
 
   function executeCommand(cmd) {
     if (!cmd) return;
+    if (needsConnection(cmd)) {
+      liveCountEl.textContent = (UI_COPY[paletteLang()] || UI_COPY.en).needsConnection;
+      return;
+    }
     if (!cmd.keepOpen) closePalette();
     if (cmd.url) visitResult(cmd.url);
     else cmd.run({ showOutput });
@@ -2618,6 +2637,12 @@
         appendMatch(detail, cmd.detail, query);
         titleSpan.append(detail);
       }
+      if (needsConnection(cmd)) {
+        li.setAttribute("aria-disabled", "true");
+        const label = document.createElement("small");
+        label.textContent = copy.needsConnection;
+        titleSpan.append(label);
+      }
       li.append(titleSpan);
       const badgeText = cmd.devOnly ? copy.devBadge : cmd.code || cmd.badge || copy.groups[cmd.status];
       if (badgeText) {
@@ -2646,6 +2671,15 @@
       listEl.append(message);
     }
     updateActiveItem();
+  }
+
+  for (const event of ["online", "offline"]) {
+    window.addEventListener(event, () => {
+      if (backdrop && !backdrop.hidden) {
+        if (event === "online") searchFailed = false;
+        renderList();
+      }
+    });
   }
 
   function openPalette() {

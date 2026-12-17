@@ -46,9 +46,9 @@ test("pickRandom handles all-cleared, single-remaining, excludeCode, and determi
   assert.notEqual(pickedLow, 2);
 });
 
-function mountTravel(t, { wishlistOverride, lang = "zh" } = {}) {
+function mountTravel(t, { wishlistOverride, lang = "zh", hash = "" } = {}) {
   const window = new Window({
-    url: `https://saigyouji.me/travel.html?lang=${lang}`,
+    url: `https://saigyouji.me/travel.html?lang=${lang}${hash}`,
     settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
   });
   t.after(() => window.happyDOM.abort());
@@ -83,6 +83,47 @@ function mountTravel(t, { wishlistOverride, lang = "zh" } = {}) {
 
   return { window, getScrolledOpts: () => scrolledOpts };
 }
+
+test("arcade Angya links the game cards and prefecture details in both directions", t => {
+  const load = file => fs.readFileSync(path.join(rootDir, file), "utf8");
+  const start = mountTravel(t, { lang: "ja", hash: "#pref-7" }).window;
+  const arcadeLinks = start.document.querySelectorAll("#detail-arcade-angya a");
+  assert.equal(arcadeLinks.length, 2);
+  assert.equal(start.document.querySelector("#detail-arcade-angya h3").textContent, "アーケード行脚・日本時間");
+  assert.deepEqual([...start.document.querySelectorAll("#detail-arcade-angya time")].map(time => time.dateTime), [
+    "2026-10-04T11:32+09:00", "2026-10-14T14:09+09:00"
+  ]);
+
+  const arcade = new Window({
+    url: arcadeLinks[0].href,
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+  });
+  t.after(() => arcade.happyDOM.abort());
+  arcade.document.write(load("arcade.html"));
+  arcade.document.close();
+  for (const file of ["arcade-data.js", "travel-data.js", "site-core.js"]) arcade.eval(load(file));
+  arcade.SiteCore.initSakura = () => {};
+  arcade.eval(load("arcade.js"));
+  const journey = game => arcade.document.querySelector(`#game-${game} .game-angya`);
+  assert.ok(journey("chunithm").closest("article").classList.contains("is-flash"));
+  assert.match(journey("chunithm").querySelector("summary").textContent, /8\/47/);
+  assert.match(journey("maimai").querySelector("summary").textContent, /7\/47/);
+  assert.equal(journey("chunithm").querySelectorAll("li").length, 8);
+  assert.equal(journey("maimai").querySelectorAll("li").length, 7);
+  assert.equal(journey("maimai").querySelector('a[href$="#pref-14"]'), null);
+  assert.equal(journey("arcaea"), null);
+
+  const kanagawaLink = journey("chunithm").querySelector('a[href$="#pref-14"]');
+  assert.equal(kanagawaLink.textContent, "神奈川県");
+  const kanagawaUrl = new URL(kanagawaLink.href);
+  const end = mountTravel(t, { lang: kanagawaUrl.searchParams.get("lang"), hash: kanagawaUrl.hash }).window;
+  assert.equal(end.document.querySelector("#detail-name").textContent, "神奈川県");
+  assert.deepEqual([...end.document.querySelectorAll("#detail-arcade-angya a")].map(a => a.textContent), ["CHUNITHM"]);
+
+  end.location.hash = "#pref-15";
+  end.dispatchEvent(new end.Event("hashchange"));
+  assert.equal(end.document.getElementById("detail-arcade-angya").hidden, true);
+});
 
 test("wishlist legend is hidden when empty, and renders dashed state + stacked selection when populated", (t) => {
   const emptyMount = mountTravel(t, { wishlistOverride: {}, lang: "zh" });
@@ -139,6 +180,7 @@ test("random prefecture button selects an unvisited prefecture and scrolls map c
 test("only the current visible original advances the journal, including after retry", t => {
   const { window: w } = mountTravel(t);
   const find = selector => w.document.querySelector(selector);
+  const measuredLoads = () => w.performance.getEntriesByName("travel-album:first-original", "measure").length;
   const views = [];
   w.SaigyoujiAchievements = { track(name, data) { if (name === "photo_view") views.push(data.id); } };
   Object.defineProperty(w.navigator, "connection", { value: { saveData: true } });
@@ -152,6 +194,7 @@ test("only the current visible original advances the journal, including after re
   first.dispatchEvent(new w.Event("error"));
   assert.notEqual(first.src, src);
   first.dispatchEvent(new w.Event("load"));
+  assert.equal(measuredLoads(), 0);
   find(".image-recovery button").click();
   assert.equal(current().src, src);
   const stale = current();
@@ -163,6 +206,7 @@ test("only the current visible original advances the journal, including after re
   current().dispatchEvent(new w.Event("load"));
   current().dispatchEvent(new w.Event("load"));
   assert.equal(views.length, 1);
+  assert.equal(measuredLoads(), 1);
   assert.ok(views[0].endsWith(":" + src));
 });
 

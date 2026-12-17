@@ -9,6 +9,7 @@
   const filters = Array.isArray(data.filters) ? data.filters : [];
   const games = Array.isArray(data.games) ? data.games : [];
   const i18nMap = data.i18n || {};
+  const travelData = window.TRAVEL_DATA || {};
 
   const PREVIEW_I18N = {
     en: {
@@ -294,6 +295,25 @@
     });
   }
 
+  function renderArcadeAngya(gameId) {
+    const stamps = travelData.arcadeAngya?.[gameId]?.stamps;
+    if (!stamps) return "";
+    const entries = Object.entries(stamps).sort((a, b) => b[1].localeCompare(a[1]));
+    const title = travelData.i18n[currentLang].arcadeAngyaTitle;
+    const prefectures = travelData.prefectures;
+    const total = Object.keys(prefectures).length;
+    return `<details class="game-angya">
+      <summary>${title} <span>${entries.length}/${total}</span></summary>
+      <ul>${entries.map(([code, stamp]) => {
+        const name = prefectures[code][currentLang] || prefectures[code].en;
+        return `<li>
+          <a href="./travel.html?lang=${currentLang}#pref-${code}">${name}</a>
+          <time datetime="${stamp}+09:00">${stamp.replace("T", " ")}</time>
+        </li>`;
+      }).join("")}</ul>
+    </details>`;
+  }
+
   function render() {
     const loc = getLoc();
     const pLoc = getPreviewLoc();
@@ -429,6 +449,7 @@
             ${platesHtml}
             ${serversHtml}
             ${noteText ? `<p class="game-note">${noteText}</p>` : ""}
+            ${renderArcadeAngya(g.id)}
             ${toolLinkHtml}
           </div>
         </article>

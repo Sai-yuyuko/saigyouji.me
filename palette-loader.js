@@ -63,7 +63,7 @@
     if (loadingPromise) return loadingPromise;
     loadingPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = `${getAssetBase()}palette.js?v=94`;
+      script.src = `${getAssetBase()}palette.js?v=406d0f87ee0e7539`;
       script.defer = true;
       script.onload = () => {
         loadingPromise = null;
@@ -80,9 +80,13 @@
   }
 
   function invoke(method) {
+    const coldStart = !window.__saiPalette && !loadingPromise && method !== "openAskModal"
+      ? window.performance?.now() : undefined;
     loadPalette()
       .then((api) => {
-        if (api && typeof api[method] === "function") api[method]();
+        if (!api || typeof api[method] !== "function") return;
+        api[method]();
+        if (coldStart !== undefined) window.performance?.measure("site-search:open", { start: coldStart });
       })
       .catch(() => {});
   }

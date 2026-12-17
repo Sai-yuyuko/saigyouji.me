@@ -212,9 +212,14 @@
     if (raw.progress && typeof raw.progress === "object") {
       base.progress.pages = uniqStrings(raw.progress.pages, (p) => VALID_PAGES.includes(p));
       // Old journals provide evidence of visits only on dated entries, not intervening days.
+      // Allow +1 calendar day tolerance so a backup exported in UTC+9 imports cleanly in UTC-8.
+      const todayTs = Date.parse(`${today}T00:00:00Z`);
+      const maxAnomalyDay = Number.isFinite(todayTs)
+        ? new Date(todayTs + 86400000).toISOString().slice(0, 10)
+        : today;
       const days = Array.isArray(raw.progress.anomalyDays) ? raw.progress.anomalyDays :
         [base.firstVisit, ...Object.values(base.unlocked)];
-      base.progress.anomalyDays = uniqStrings(days, d => DATE_RE.test(d) && d <= today &&
+      base.progress.anomalyDays = uniqStrings(days, d => DATE_RE.test(d) && d <= maxAnomalyDay &&
         Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d).sort().slice(0, 3);
       base.progress.kitchenVisited = raw.progress.kitchenVisited === true;
       base.progress.languages = uniqStrings(raw.progress.languages, (l) => VALID_LANGS.includes(l));
@@ -1285,7 +1290,7 @@
       if (typeof window.JournalBackup?.open === "function") return Promise.resolve(window.JournalBackup);
       if (!backupLoading) {
         const script = document.createElement("script");
-        script.src = assetPrefix() + "journal-backup.js?v=6";
+        script.src = assetPrefix() + "journal-backup.js?v=406d0f87ee0e7539";
         backupLoading = loadJournalAsset(script, () => typeof window.JournalBackup?.open === "function")
           .then(() => window.JournalBackup)
           .finally(() => { backupLoading = null; });
@@ -2397,13 +2402,13 @@
       if (!document.querySelector('link[data-recollection-css]')) {
         const link = document.createElement("link");
         link.rel = "stylesheet";
-        link.href = `${base}recollection.css?v=3`;
+        link.href = `${base}recollection.css?v=406d0f87ee0e7539`;
         link.setAttribute("data-recollection-css", "1");
         tasks.push(loadJournalAsset(link, undefined, controller.signal));
       }
       if (!moduleReady()) {
         const script = document.createElement("script");
-        script.src = `${base}recollection.js?v=5`;
+        script.src = `${base}recollection.js?v=406d0f87ee0e7539`;
         tasks.push(loadJournalAsset(script, moduleReady, controller.signal));
       }
       try {

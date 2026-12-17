@@ -7,7 +7,8 @@ const { gzipSync } = require("node:zlib");
 const { execFileSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file));
-const pages = ["index", "classic", "404", "arcade", "projects", "travel", "kitchen", "colophon"].map(p => p + ".html");
+const release = require("../assets/offline-release.json");
+const pages = ["index", "classic", "404", "arcade", "projects", "travel", "kitchen", "colophon", "article-web-rhythm-sync", "article-r2-photo-pipeline"].map(p => p + ".html");
 const local = (from, url) => {
   const origin = "https://saigyouji.me";
   const u = new URL(url, origin + "/" + from);
@@ -30,7 +31,7 @@ test("public references resolve with exact casing and consistent cache versions"
     assert.ok(files.has(file) && fs.existsSync(path.join(root, file)), from + " → " + file);
     if (pages.includes(from) && /\.(js|css)$/.test(file)) {
       const version = new URL(url, "https://saigyouji.me/").searchParams.get("v");
-      assert.ok(version, from + " unversioned " + file);
+      assert.equal(version, release.version, from + " release version for " + file);
       if (versions.has(file)) assert.equal(versions.get(file), version, from + " " + file);
       versions.set(file, version);
     }
@@ -75,11 +76,31 @@ test("page resources stay within the pre-offline transfer budgets", t => {
     return [...assets].reduce((total, file) => total + gzipSync(read(file)).length, 0);
   }
   budget("Anomaly on demand", gzipSync(read("anomaly.js")).length, 6);
+  budget("Search on demand", gzipSync(read("palette.js")).length + gzipSync(read("assets/search-index.json")).length, 90);
   budget("Home gzip", weight(["index.html"]), 220);
   budget("All pages gzip, deduplicated", weight(pages), 350);
   const fonts = fs.readdirSync(path.join(root, "assets/fonts")).filter(f => f.endsWith(".woff2"));
   budget("Fonts", fonts.reduce((n, file) => n + read("assets/fonts/" + file).length, 0), 350);
   for (const side of ["full", "farside"]) budget(side, read("assets/moon-" + side + ".webp").length, 60);
+});
+
+test("the offline list uses the release URLs and limits navigation to the first offline pages", () => {
+  assert.equal(release.cacheName, `saigyouji-${release.version}`);
+  assert.equal(new Set(release.precache).size, release.precache.length);
+  assert.deepEqual([...release.pages].sort(), [
+    "/", "/article-r2-photo-pipeline.html", "/article-web-rhythm-sync.html", "/index.html", "/kitchen.html"
+  ]);
+  assert.deepEqual(release.precache.filter(url => url === "/" || url.endsWith(".html")).sort(),
+    [...release.pages, "/offline.html"].sort());
+  for (const url of release.precache) {
+    assert.match(url, /^\/(?!\/)/);
+    assert.doesNotMatch(url, /\/travel\/|\.(?:m4a|mp3)\b|recollection|\.local\.js/);
+    assert.ok(fs.existsSync(path.join(root, local("index.html", url))), url);
+    assert.match(release.revisions[url], /^[\da-f]{64}$/);
+  }
+  for (const file of ["palette.js", "journal-backup.js", "almanac-effects.js", "assets/search-index.json"]) {
+    assert.ok(release.precache.includes(`/${file}?v=${release.version}`), file);
+  }
 });
 
 test("palette-loader defers palette.js until triggered by click or Ctrl+K", async (t) => {
@@ -107,7 +128,7 @@ test("palette-loader defers palette.js until triggered by click or Ctrl+K", asyn
   let injected = null;
   const origAppend = doc.head.appendChild.bind(doc.head);
   doc.head.appendChild = (node) => {
-    if (node && node.tagName === "SCRIPT" && String(node.src || "").includes("palette.js?v=94")) {
+    if (node && node.tagName === "SCRIPT" && String(node.src || "").endsWith(`palette.js?v=${release.version}`)) {
       injected = node;
       return node;
     }
@@ -120,4 +141,5 @@ test("palette-loader defers palette.js until triggered by click or Ctrl+K", asyn
   injected.onload();
   await new Promise((r) => setImmediate(r));
   assert.equal(opened, 1);
+  assert.equal(win.performance.getEntriesByName("site-search:open", "measure").length, 1);
 });
