@@ -80,6 +80,9 @@
     en: {
       previewBtn: (name) => `Preview ${name}`,
       previewAlt: (name) => `${name} preview`,
+      compareSlider: (name) => `Compare original and graded ${name}`,
+      compareBeforeAlt: (name) => `${name} original photo`,
+      compareAfterAlt: (name) => `${name} graded photo`,
       lightboxLabel: "Project preview",
       closePreview: "Close preview",
       writtenIn: (lang) => `Written in ${lang}`
@@ -87,6 +90,9 @@
     zh: {
       previewBtn: (name) => `预览 ${name}`,
       previewAlt: (name) => `${name} 预览图`,
+      compareSlider: (name) => `拖动对比 ${name} 原片与调色效果`,
+      compareBeforeAlt: (name) => `${name} 原片`,
+      compareAfterAlt: (name) => `${name} 调色成片`,
       lightboxLabel: "项目预览",
       closePreview: "关闭预览",
       writtenIn: (lang) => `${lang} 撰写`
@@ -94,6 +100,9 @@
     ja: {
       previewBtn: (name) => `${name} をプレビュー`,
       previewAlt: (name) => `${name} のプレビュー`,
+      compareSlider: (name) => `${name} の原版と現像後を比較`,
+      compareBeforeAlt: (name) => `${name} 原版`,
+      compareAfterAlt: (name) => `${name} 現像後`,
       lightboxLabel: "プロジェクトのプレビュー",
       closePreview: "プレビューを閉じる",
       writtenIn: (lang) => `${lang} で執筆`
@@ -116,9 +125,28 @@
       ? (proj.highlights[currentLang] || proj.highlights.en || [])
       : [];
 
-    const previewHtml = proj.preview
-      ? `<button type="button" class="project-preview" aria-label="${a11y.previewBtn(proj.name)}"><img alt="${a11y.previewAlt(proj.name)}" loading="lazy" /></button>`
-      : "";
+    let previewHtml = "";
+    if (proj.preview && proj.previewBefore) {
+      const beforeTag = (proj.previewLabels?.before && (proj.previewLabels.before[currentLang] || proj.previewLabels.before.en)) || "Original";
+      const afterTag = (proj.previewLabels?.after && (proj.previewLabels.after[currentLang] || proj.previewLabels.after.en)) || "Graded";
+      previewHtml = `
+        <div class="project-compare" style="--split: 50%">
+          <img class="compare-img compare-img--after" src="${proj.preview}" alt="${a11y.compareAfterAlt(proj.name)}" loading="lazy" />
+          <div class="compare-before-layer">
+            <img class="compare-img compare-img--before" src="${proj.previewBefore}" alt="${a11y.compareBeforeAlt(proj.name)}" loading="lazy" />
+          </div>
+          <div class="compare-divider" aria-hidden="true">
+            <span class="compare-handle">↔</span>
+          </div>
+          <span class="compare-tag compare-tag--before">${beforeTag}</span>
+          <span class="compare-tag compare-tag--after">${afterTag}</span>
+          <input type="range" class="compare-range" min="0" max="100" value="50" aria-label="${a11y.compareSlider(proj.name)}" />
+          <button type="button" class="compare-zoom-btn" aria-label="${a11y.previewBtn(proj.name)}" title="${a11y.previewBtn(proj.name)}">⤢</button>
+        </div>
+      `;
+    } else if (proj.preview) {
+      previewHtml = `<button type="button" class="project-preview" aria-label="${a11y.previewBtn(proj.name)}"><img alt="${a11y.previewAlt(proj.name)}" loading="lazy" /></button>`;
+    }
 
     const highlightsHtml = highlights.length
       ? `<div class="highlights-row">${highlights.map((h) => `<span class="highlight-chip">✦ ${h}</span>`).join("")}</div>`
@@ -208,6 +236,28 @@
         secWrap.appendChild(a);
       });
       card.appendChild(secWrap);
+    }
+
+    const compareBox = card.querySelector(".project-compare");
+    if (compareBox) {
+      const range = compareBox.querySelector(".compare-range");
+      const zoomBtn = compareBox.querySelector(".compare-zoom-btn");
+      if (range) {
+        const syncSplit = () => compareBox.style.setProperty("--split", `${range.value}%`);
+        range.addEventListener("input", syncSplit);
+        range.addEventListener("change", syncSplit);
+      }
+      if (zoomBtn && lightbox && lightboxImg) {
+        zoomBtn.addEventListener("click", () => {
+          lastLightboxTrigger = document.activeElement;
+          window.SiteCore.showLightboxImage(lightbox, { src: proj.preview, alt: a11y.previewAlt(proj.name) });
+          if (lightboxCaption) lightboxCaption.textContent = proj.name;
+          lightbox.hidden = false;
+          if (lightboxClose && typeof lightboxClose.focus === "function") {
+            lightboxClose.focus();
+          }
+        });
+      }
     }
 
     const previewBox = card.querySelector(".project-preview");

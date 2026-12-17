@@ -25,6 +25,11 @@ window.PROJECTS_DATA = {
       releaseUrl: "https://github.com/Sai-yuyuko/VRC-Darkroom/releases/latest",
       releaseTag: "v1.0.0",
       preview: "./assets/vrc-darkroom-preview.webp",
+      previewBefore: "./assets/vrc-darkroom-before.webp",
+      previewLabels: {
+        before: { en: "Original", zh: "原片", ja: "原版" },
+        after: { en: "Airy v3.7", zh: "Airy v3.7", ja: "Airy v3.7" }
+      },
       summary: {
         en: "Lightweight CPU-only background darkroom and SteamVR left-hand wrist overlay for VRChat photography. Features the Adaptive Airy v3.7 multi-scene color engine (4 presets + local highlight protection), optional VRCX photo frames, and 3-tier metadata privacy exports.",
         zh: "纯 CPU 运行的 VRChat 后台摄影暗房与 SteamVR 左手悬浮控制面板。搭载 Adaptive Airy v3.7 多场景自适应调色引擎（4 套预设 + 局部高光保护）、VRCX 摄影边框以及三档元数据隐私导出模式。",

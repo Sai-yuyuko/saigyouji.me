@@ -682,6 +682,60 @@ test("projects.js partitions articles into Writing section, formats dynamic coun
   assert.ok(!doc.getElementById("works-count").textContent.includes("Article"));
 });
 
+test("VRC-Darkroom renders uncropped interactive before/after comparison slider and lightbox zoom", (t) => {
+  const projectsHtml = fs.readFileSync(path.join(rootDir, "projects.html"), "utf8");
+  const projectsDataJs = fs.readFileSync(path.join(rootDir, "projects-data.js"), "utf8");
+  const projectsJs = fs.readFileSync(path.join(rootDir, "projects.js"), "utf8");
+
+  const win = new Window({
+    url: "https://saigyouji.me/projects.html?lang=en",
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+  });
+  t.after(() => win.happyDOM.abort());
+  win.document.write(projectsHtml);
+  win.document.close();
+
+  vm.runInNewContext(projectsDataJs, { window: win });
+  win.eval(fs.readFileSync(path.join(rootDir, "site-core.js"), "utf8"));
+  win.SiteCore.initSakura = () => {};
+  vm.runInNewContext(projectsJs, {
+    window: win,
+    document: win.document,
+    localStorage: win.localStorage,
+    navigator: win.navigator,
+    URLSearchParams: win.URLSearchParams,
+    URL,
+    setTimeout,
+    clearTimeout,
+    AbortController
+  });
+
+  const doc = win.document;
+  const compare = doc.querySelector("#VRC-Darkroom .project-compare");
+  assert.ok(compare, "expected .project-compare inside #VRC-Darkroom");
+  assert.equal(compare.style.getPropertyValue("--split"), "50%");
+  assert.equal(compare.querySelector(".compare-tag--before").textContent, "Original");
+  assert.equal(compare.querySelector(".compare-tag--after").textContent, "Airy v3.7");
+
+  const range = compare.querySelector(".compare-range");
+  range.value = "72";
+  range.dispatchEvent(new win.Event("input"));
+  assert.equal(compare.style.getPropertyValue("--split"), "72%");
+
+  doc.querySelector('.lang-btn[data-lang="zh"]').click();
+  assert.equal(doc.querySelector("#VRC-Darkroom .compare-tag--before").textContent, "原片");
+
+  doc.querySelector('.lang-btn[data-lang="ja"]').click();
+  assert.equal(doc.querySelector("#VRC-Darkroom .compare-tag--before").textContent, "原版");
+
+  const zoomBtn = doc.querySelector("#VRC-Darkroom .compare-zoom-btn");
+  zoomBtn.click();
+  assert.equal(doc.getElementById("lightbox").hidden, false);
+  assert.match(doc.getElementById("lightbox-img").src, /vrc-darkroom-preview\.webp$/);
+  doc.getElementById("lightbox-close").click();
+  assert.equal(doc.getElementById("lightbox").hidden, true);
+});
+
 test("config.js defines trilingual seasonal welcomes and app.js updates #profile-bio on season change", (t) => {
   const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
   const configJs = fs.readFileSync(path.join(rootDir, "config.js"), "utf8");
