@@ -14,8 +14,31 @@ window.PROJECTS_DATA = {
 
   projects: [
     {
-      id: "vrchat-whisper-osc",
+      id: "VRC-Darkroom",
       featured: true,
+      name: "VRC-Darkroom",
+      language: "Python",
+      langColor: "#7eaef0",
+      categories: ["vrchat", "ai"],
+      stack: ["Python", "NumPy", "Pillow", "WebView2", "OpenVR"],
+      repoUrl: "https://github.com/Sai-yuyuko/VRC-Darkroom",
+      releaseUrl: "https://github.com/Sai-yuyuko/VRC-Darkroom/releases/latest",
+      releaseTag: "v1.0.0",
+      preview: "./assets/vrc-darkroom-preview.webp",
+      summary: {
+        en: "Lightweight CPU-only background darkroom and SteamVR left-hand wrist overlay for VRChat photography. Features the Adaptive Airy v3.7 multi-scene color engine (4 presets + local highlight protection), optional VRCX photo frames, and 3-tier metadata privacy exports.",
+        zh: "纯 CPU 运行的 VRChat 后台摄影暗房与 SteamVR 左手悬浮控制面板。搭载 Adaptive Airy v3.7 多场景自适应调色引擎（4 套预设 + 局部高光保护）、VRCX 摄影边框以及三档元数据隐私导出模式。",
+        ja: "CPU のみで動作する VRChat 向けバックグラウンド現像＆SteamVR 左手リストオーバーレイ。Adaptive Airy v3.7 連続シーン調色（4 プリセット＋局所ハイライト保護）、VRCX フォトフレーム、3 段階のプライバシー書き出しに対応。"
+      },
+      highlights: {
+        en: ["Airy v3.7 CPU Engine", "SteamVR Wrist Overlay", "VRCX Frames & Privacy"],
+        zh: ["Airy v3.7 纯 CPU 引擎", "SteamVR 左手悬浮窗", "VRCX 边框与隐私导出"],
+        ja: ["Airy v3.7 CPU エンジン", "SteamVR 左手パネル", "VRCX フレーム・プライバシー"]
+      }
+    },
+    {
+      id: "vrchat-whisper-osc",
+      featured: false,
       name: "vrchat-whisper-osc",
       language: "Python",
       langColor: "#7eaef0",

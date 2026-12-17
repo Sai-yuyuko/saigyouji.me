@@ -645,9 +645,9 @@ test("projects.js partitions articles into Writing section, formats dynamic coun
   });
 
   const doc = win.document;
-  assert.equal(doc.getElementById("works-count").textContent, "7 Projects · 2 Articles");
+  assert.equal(doc.getElementById("works-count").textContent, "8 Projects · 2 Articles");
   assert.equal(doc.querySelectorAll("#featured-slot .project-card").length, 1);
-  assert.equal(doc.querySelectorAll("#projects-grid .project-card").length, 6);
+  assert.equal(doc.querySelectorAll("#projects-grid .project-card").length, 7);
   assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 2);
   assert.equal(doc.getElementById("articles-section").hidden, false);
   assert.equal(doc.getElementById("articles-head").hidden, false);
@@ -660,10 +660,10 @@ test("projects.js partitions articles into Writing section, formats dynamic coun
   assert.equal(ecoCard.querySelectorAll(".project-secondary-links a").length, 3);
 
   doc.querySelector('.lang-btn[data-lang="zh"]').click();
-  assert.equal(doc.getElementById("works-count").textContent, "7 个项目 · 2 篇文章");
+  assert.equal(doc.getElementById("works-count").textContent, "8 个项目 · 2 篇文章");
 
   doc.querySelector('.lang-btn[data-lang="ja"]').click();
-  assert.equal(doc.getElementById("works-count").textContent, "7 作品 · 2 記事");
+  assert.equal(doc.getElementById("works-count").textContent, "8 作品 · 2 記事");
 
   doc.querySelector('.lang-btn[data-lang="en"]').click();
   const filterBtns = [...doc.querySelectorAll("#filter-row button")];

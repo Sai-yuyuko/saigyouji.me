@@ -676,9 +676,9 @@
       id: "works",
       question: { en: "What projects have you built?", zh: "你做过哪些项目？", ja: "どんな制作物がありますか？" },
       answer: {
-        en: "9 featured works & articles across VRChat tools, computer vision, AI, and Web: vrchat-whisper-osc (offline Faster-Whisper OSC captions), ArcSF (TypeScript/Wasm Arcaea score tracker), cv-screen-trigger, VRChatCaptureTranslator, gemini-adk-labs, angya-photo-sync (privacy-first EXIF-stripping & R2 photo CLI), web-rhythm-sync (Web Audio sync & calibration note), an R2 travel photo pipeline write-up, and the saigyouji.me ecosystem.",
-        zh: "共收录 9 组代表作品与技术短文，涵盖 VRChat 工具、计算机视觉、AI 与 Web：vrchat-whisper-osc（本地离线语音转 OSC 字幕）、ArcSF（TypeScript + Wasm Arcaea 查分器）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（隐私优先 EXIF 清理与 R2 照片同步 CLI）、web-rhythm-sync（Web Audio 时钟同步与延迟校准短文及演示）、Cloudflare R2 旅拍隐私处理流程长文，以及 saigyouji.me 四仓库生态。",
-        ja: "VRChat ツール・画像処理・AI・Web にまたがる9件の作品・技術記事を公開中：vrchat-whisper-osc、ArcSF（TypeScript/Wasm 製 Arcaea スコア管理）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（EXIF 削除＆R2 同期 CLI）、web-rhythm-sync（Web Audio 同期・校正記事＆デモ）、Cloudflare R2 旅写真パイプライン解説記事、saigyouji.me エコシステム。"
+        en: "10 featured works & articles across VRChat tools, computer vision, AI, and Web: VRC-Darkroom (CPU-only VRChat darkroom & SteamVR wrist overlay), vrchat-whisper-osc (offline Faster-Whisper OSC captions), ArcSF (TypeScript/Wasm Arcaea score tracker), cv-screen-trigger, VRChatCaptureTranslator, gemini-adk-labs, angya-photo-sync (privacy-first EXIF-stripping & R2 photo CLI), web-rhythm-sync (Web Audio sync & calibration note), an R2 travel photo pipeline write-up, and the saigyouji.me ecosystem.",
+        zh: "共收录 10 组代表作品与技术短文，涵盖 VRChat 工具、计算机视觉、AI 与 Web：VRC-Darkroom（纯 CPU VRChat 暗房与 SteamVR 左手悬浮窗）、vrchat-whisper-osc（本地离线语音转 OSC 字幕）、ArcSF（TypeScript + Wasm Arcaea 查分器）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（隐私优先 EXIF 清理与 R2 照片同步 CLI）、web-rhythm-sync（Web Audio 时钟同步与延迟校准短文及演示）、Cloudflare R2 旅拍隐私处理流程长文，以及 saigyouji.me 四仓库生态。",
+        ja: "VRChat ツール・画像処理・AI・Web にまたがる10件の作品・技術記事を公開中：VRC-Darkroom（CPU のみで動く VRChat 現像＆SteamVR 左手パネル）、vrchat-whisper-osc、ArcSF（TypeScript/Wasm 製 Arcaea スコア管理）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（EXIF 削除＆R2 同期 CLI）、web-rhythm-sync（Web Audio 同期・校正記事＆デモ）、Cloudflare R2 旅写真パイプライン解説記事、saigyouji.me エコシステム。"
       },
       link: { path: "projects.html", label: { en: "Open Works →", zh: "逛逛作品页 →", ja: "制作物ページへ →" } }
     },
@@ -686,9 +686,9 @@
       id: "flagship",
       question: { en: "Which project are you proudest of?", zh: "最得意的作品是哪个？", ja: "一番おすすめの制作物は？" },
       answer: {
-        en: "Two highlights: vrchat-whisper-osc (100% offline GPU/CPU speech-to-text for VRChat OSC with CJK/emoji-safe UTF-16 trimming) and ArcSF (browser-local SQLite WebAssembly tracker for 760+ Arcaea charts with zero uploads).",
-        zh: "最推荐看两个：一个是主推项目 vrchat-whisper-osc（100% 离线语音转 VRChat 字幕，严格兼容中日文与 Emoji 截断）；另一个是可以直接在线体验的 ArcSF（纯浏览器 Wasm 解析 st3 存档，不上传任何数据）。",
-        ja: "おすすめは2つ：完全オフラインで動く VRChat 字幕ツール「vrchat-whisper-osc」と、ブラウザ内で完結する Arcaea 失点チェッカー「ArcSF」です。"
+        en: "Two highlights: VRC-Darkroom (CPU-only Adaptive Airy v3.7 VRChat photo darkroom with SteamVR wrist overlay & VRCX frames) and ArcSF (browser-local SQLite WebAssembly tracker for 760+ Arcaea charts with zero uploads).",
+        zh: "最推荐看两个：一个是主推项目 VRC-Darkroom（纯 CPU 自适应 VRChat 摄影暗房，带 SteamVR 左手悬浮窗与 VRCX 边框）；另一个是可以直接在线体验的 ArcSF（纯浏览器 Wasm 解析 st3 存档，不上传任何数据）。",
+        ja: "おすすめは2つ：SteamVR 左手パネル付きの VRChat 現像ツール「VRC-Darkroom」と、ブラウザ内で完結する Arcaea 失点チェッカー「ArcSF」です。"
       },
       link: { url: "https://sai-yuyuko.github.io/ArcSF/", external: true, label: { en: "Try ArcSF Live ↗", zh: "在线体验 ArcSF ↗", ja: "ArcSF を試す ↗" } }
     },
@@ -800,6 +800,7 @@
 
   // Fallback works summary for pages that do not load projects-data.js (synced by unit test)
   const TERMINAL_WORKS_FALLBACK = [
+    { id: "VRC-Darkroom", name: "VRC-Darkroom", language: "Python", stack: ["Python", "NumPy", "OpenVR"] },
     { id: "vrchat-whisper-osc", name: "vrchat-whisper-osc", language: "Python", stack: ["Faster-Whisper", "CUDA", "VRChat OSC"] },
     { id: "ArcSF", name: "ArcSF", language: "TypeScript", stack: ["TypeScript", "React", "WebAssembly"] },
     { id: "cv-screen-trigger", name: "cv-screen-trigger", language: "Python", stack: ["Python", "OpenCV", "mss"] },
@@ -2403,13 +2404,13 @@
       if (window.location.protocol === "file:") {
         rows = await new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = "./assets/search-index.local.js?v=d12d9316f588ce80";
+          script.src = "./assets/search-index.local.js?v=babbafc13b14b975";
           script.onload = () => resolve(window.SITE_SEARCH_INDEX);
           script.onerror = reject;
           document.head.appendChild(script);
         });
       } else {
-        const response = await fetch("/assets/search-index.json?v=d12d9316f588ce80", {
+        const response = await fetch("/assets/search-index.json?v=babbafc13b14b975", {
           cache: "no-cache", signal: AbortSignal.timeout(8000)
         });
         if (!response.ok) throw Error("Search index unavailable");
