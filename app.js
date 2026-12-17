@@ -712,6 +712,10 @@
       const isLatest = idx === 0;
       const li = document.createElement("li");
       li.className = `changelog-item${isLatest ? " changelog-item--latest" : ""}`;
+      if (entry.version) {
+        li.id = `changelog-${entry.version}`;
+        li.dataset.version = entry.version;
+      }
 
       const bullets = entry.items
         ? (entry.items[currentLang] || entry.items.en || [])
@@ -787,12 +791,22 @@
   }
 
   if (changelogOpen && changelogModal) {
-    const openChangelogModal = ({ kronorium = false } = {}) => {
-      changelogExpanded = false;
+    const openChangelogModal = ({ kronorium = false, version = null } = {}) => {
+      const idx = version && Array.isArray(cfg.changelog)
+        ? cfg.changelog.findIndex((entry) => entry && entry.version === version)
+        : -1;
+      changelogExpanded = idx >= 3;
       kronoriumMode = Boolean(kronorium);
       changelogModal.classList.toggle("is-kronorium", kronoriumMode);
       renderChangelog();
       changelogModal.hidden = false;
+      if (version) {
+        const target = document.getElementById(`changelog-${version}`);
+        if (target) {
+          target.classList.add("is-target");
+          target.scrollIntoView?.({ behavior: "smooth", block: "center" });
+        }
+      }
     };
     changelogOpen.addEventListener("click", () => openChangelogModal());
     window.addEventListener("saigyouji:open-kronorium", () => openChangelogModal({ kronorium: true }));
@@ -807,9 +821,13 @@
     });
     function handleChangelogHash() {
       const h = String(window.location.hash || "");
-      if (h === "#changelog" || h.startsWith("#changelog-")) {
-        if (h.startsWith("#changelog-")) changelogExpanded = true;
-        openChangelogModal();
+      const m = h.match(/^#changelog(?:-(.+))?$/);
+      if (m) {
+        let version = null;
+        if (m[1]) {
+          try { version = decodeURIComponent(m[1]); } catch { version = m[1]; }
+        }
+        openChangelogModal({ version });
         if (history.replaceState) {
           history.replaceState(null, "", window.location.pathname + window.location.search);
         }

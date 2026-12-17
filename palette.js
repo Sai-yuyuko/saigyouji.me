@@ -2429,7 +2429,9 @@
 
   function visitResult(url) {
     const [page, hash] = url.split("#");
-    if (window.location.pathname.endsWith("/" + page)) {
+    const isSamePage = window.location.pathname.endsWith("/" + page) ||
+      (page === "index.html" && window.location.pathname === "/");
+    if (isSamePage) {
       if (window.location.hash === "#" + hash) window.dispatchEvent(new Event("hashchange"));
       else window.location.hash = hash;
       return;

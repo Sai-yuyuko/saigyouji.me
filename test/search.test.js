@@ -42,6 +42,50 @@ test("arcade hash navigation clears conflicting filters and flashes target card"
   assert.ok(document.querySelector("#game-chunithm .rj-game-card").classList.contains("is-flash"));
 });
 
+test("selecting an older changelog version from search expands the modal and targets the entry", async t => {
+  const window = new Window({
+    url: "https://saigyouji.me/index.html?lang=zh",
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true, disableIframePageLoading: true }
+  });
+  t.after(() => window.happyDOM.abort());
+  const { document } = window;
+  window.localStorage.setItem("saigyouji-lang", "zh");
+  document.write(read("index.html"));
+  document.close();
+  window.eval(read("site-core.js"));
+  window.SiteCore.initSakura = () => {};
+  const ctx = {
+    window, document, navigator: window.navigator, localStorage: window.localStorage,
+    location: window.location, history: window.history, URL, URLSearchParams, Intl,
+    Event: window.Event, AbortSignal, AbortController,
+    setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {},
+    requestAnimationFrame: fn => fn(),
+    Audio: function () { return Object.assign(new window.EventTarget(), { play: async () => {}, pause() {} }); },
+    fetch: async (url) => (String(url).includes("search-index.json") ? { ok: true, json: async () => rows } : { ok: false })
+  };
+  vm.runInNewContext(read("config.js"), ctx, { filename: "config.js" });
+  window.SITE_CONFIG.statusApi = window.SITE_CONFIG.viewsApi = "";
+  vm.runInNewContext(read("app.js"), ctx, { filename: "app.js" });
+  vm.runInNewContext(read("palette.js"), ctx, { filename: "palette.js" });
+
+  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+  const input = document.getElementById("cmd-input");
+  input.value = "v2.3.0";
+  input.dispatchEvent(new window.Event("input"));
+  await flush();
+  assert.equal(document.querySelector('[role="option"] .cmd-item-title')?.textContent, "v2.3.0");
+  input.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  await flush();
+  if (window.location.hash === "#changelog-v2.3.0") window.dispatchEvent(new window.Event("hashchange"));
+
+  const modal = document.getElementById("changelog-modal");
+  assert.equal(modal.hidden, false);
+  const target = document.getElementById("changelog-v2.3.0");
+  assert.ok(target, "Expected #changelog-v2.3.0 to be rendered after expanding earlier updates");
+  assert.ok(target.classList.contains("is-target"));
+  assert.match(target.textContent, /探索白玉楼/);
+});
+
 test("cross-language aliases, recipe codes, ingredients and grouped ranking", () => {
   for (const q of ["金枪鱼", "ツナ", "Ｔｕ ＮＡ", "Ｍ０１"]) assert.equal(search(q)[0].url, "kitchen.html#tuna-pasta");
   for (const q of ["京都", "きょうと", "Kyoto", "Kyōto", "kyouto"]) assert.equal(search(q)[0].url, "travel.html#pref-26");
