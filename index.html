@@ -36,14 +36,14 @@
   <link rel="preload" href="./assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/Exo-Light.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/GeosansLight.woff2" as="font" type="font/woff2" crossorigin />
-  <script src="./theme-init.js?v=bd84af9ac98a6020"></script>
+  <script src="./theme-init.js?v=d12d9316f588ce80"></script>
   <link rel="manifest" href="./site.webmanifest" />
   <link rel="apple-touch-icon" href="./assets/pwa-192.png" />
-  <script src="./pwa.js?v=bd84af9ac98a6020" defer></script>
-  <link rel="stylesheet" href="./styles.css?v=bd84af9ac98a6020" />
-  <link rel="stylesheet" href="./achievements.css?v=bd84af9ac98a6020" />
-  <link rel="stylesheet" href="./almanac.css?v=bd84af9ac98a6020" />
-  <link rel="stylesheet" href="./home.css?v=bd84af9ac98a6020" />
+  <script src="./pwa.js?v=d12d9316f588ce80" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=d12d9316f588ce80" />
+  <link rel="stylesheet" href="./achievements.css?v=d12d9316f588ce80" />
+  <link rel="stylesheet" href="./almanac.css?v=d12d9316f588ce80" />
+  <link rel="stylesheet" href="./home.css?v=d12d9316f588ce80" />
 </head>
 <body>
   <a class="skip-link" href="#top"><span data-initial-lang="en">Skip to content</span><span data-initial-lang="zh">跳转到正文</span><span data-initial-lang="ja">本文へスキップ</span></a>
@@ -173,12 +173,17 @@
           </button>
         </div>
 
-        <div class="clock-box" aria-label="Owner local time">
+        <div class="clock-box hero-clock" aria-label="Owner local time">
+          <svg class="hero-clock-moon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.8 10.6a5.9 5.9 0 0 1-7.4-7.4 5.9 5.9 0 1 0 7.4 7.4Z" vector-effect="non-scaling-stroke" />
+          </svg>
           <div class="clock-time">
             <span id="clock-hm">00:00</span><span id="clock-sec" class="clock-sec">00</span>
           </div>
-          <div id="clock-date" class="clock-date">2026.12.12</div>
-          <div id="clock-tz" class="clock-tz">UTC+9 · Local</div>
+          <div class="hero-clock-meta">
+            <span id="clock-date" class="clock-date">2026.12.12</span>
+            <span id="clock-tz" class="clock-tz">UTC+9 · Local</span>
+          </div>
         </div>
       </div>
 
@@ -187,16 +192,10 @@
       <p id="profile-season-welcome" class="profile-season-welcome"></p>
 
       <div class="profile-chips">
-      <div id="profile-meta-strip" class="meta-strip" aria-label="Languages">
-        <span class="meta-chip">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-          </svg>
+        <p id="profile-meta-strip" class="profile-languages">
           <span id="languages-label">Languages:</span>
           <strong id="languages-value">中文 · EN · 日本語</strong>
-        </span>
-      </div>
+        </p>
 
       <div id="profile-tags" class="tags-row" aria-label="Interests"><span data-initial-lang="en"><span class="tag"># Unity</span><span class="tag"># Photography</span><span class="tag"># Cooking</span><span class="tag"># Coffee</span><span class="tag"># Touhou</span><span class="tag"># Rhythm Games</span></span><span data-initial-lang="zh"><span class="tag"># Unity</span><span class="tag"># 拍照</span><span class="tag"># 烹饪</span><span class="tag"># 咖啡</span><span class="tag"># 东方 Project</span><span class="tag"># 音游</span></span><span data-initial-lang="ja"><span class="tag"># Unity</span><span class="tag"># 写真撮影</span><span class="tag"># 料理</span><span class="tag"># コーヒー</span><span class="tag"># 東方Project</span><span class="tag"># 音ゲー</span></span></div>
       </div>
@@ -458,13 +457,13 @@
     <p id="lightbox-caption" class="lightbox-caption"></p>
   </div>
 
-  <script src="./config.js?v=bd84af9ac98a6020" defer></script>
-  <script src="./site-core.js?v=bd84af9ac98a6020" defer></script>
-  <script src="./almanac-data.js?v=bd84af9ac98a6020" defer></script>
-  <script src="./almanac.js?v=bd84af9ac98a6020" defer></script>
-  <script src="./achievements-data.js?v=bd84af9ac98a6020" defer></script>
-  <script src="./achievements.js?v=bd84af9ac98a6020" defer></script>
-  <script src="./app.js?v=bd84af9ac98a6020" defer></script>
-  <script src="./palette-loader.js?v=bd84af9ac98a6020" defer></script>
+  <script src="./config.js?v=d12d9316f588ce80" defer></script>
+  <script src="./site-core.js?v=d12d9316f588ce80" defer></script>
+  <script src="./almanac-data.js?v=d12d9316f588ce80" defer></script>
+  <script src="./almanac.js?v=d12d9316f588ce80" defer></script>
+  <script src="./achievements-data.js?v=d12d9316f588ce80" defer></script>
+  <script src="./achievements.js?v=d12d9316f588ce80" defer></script>
+  <script src="./app.js?v=d12d9316f588ce80" defer></script>
+  <script src="./palette-loader.js?v=d12d9316f588ce80" defer></script>
 </body>
 </html>

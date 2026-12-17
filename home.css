@@ -127,7 +127,56 @@
   max-width: 100%;
 }
 .vrc-plate #profile-status { min-width: 0; }
-.hero-meta .profile-email { margin: 8px 0 0 12px; }
+.hero-meta .profile-email { margin: 11px 0 0 12px; }
+
+.hero-clock {
+  position: relative;
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 11px 14px 9px;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(110deg, transparent, color-mix(in srgb, var(--cerulean-soft) 68%, transparent));
+}
+
+.hero-clock::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 14px;
+  width: 26px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--sakura));
+}
+
+.hero-clock-moon {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-start: 14px;
+  color: var(--sakura);
+  opacity: .6;
+  pointer-events: none;
+}
+
+.hero-clock .clock-time { font-size: 1.8rem; }
+.hero-clock .clock-sec { font-size: 0.7rem; color: var(--text-muted); }
+
+.hero-clock-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 2px 10px;
+}
+
+.hero-clock-meta :is(.clock-date, .clock-tz) { margin: 0; }
+
+@media (min-width: 641px) {
+  .hero-top .clock-box { margin-inline-end: clamp(0px, 10vw - 64px, 36px); }
+}
 
 @container (max-width: 430px) {
   .vrc-stack { --portrait: clamp(58px, 21cqi, 82px); --inset: 8px; }
@@ -137,7 +186,19 @@
   .vrc-motif { max-width: 25%; opacity: .48; }
 }
 @media (max-width: 640px) {
-  .hero-top .clock-box { flex-basis: 100%; }
+  .hero-clock {
+    flex-basis: 100%;
+    justify-items: start;
+    background: linear-gradient(110deg, color-mix(in srgb, var(--cerulean-soft) 68%, transparent), transparent);
+  }
+
+  .hero-clock::before {
+    inset-inline: 14px auto;
+    background: linear-gradient(to left, transparent, var(--sakura));
+  }
+
+  .hero-clock-moon { inset-inline: auto 14px; }
+  .hero-clock-meta { justify-content: flex-start; }
   .hero-meta .profile-email { font-size: .82rem; }
 }
 
@@ -145,9 +206,23 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
+  gap: 10px 21px;
 }
-.profile-chips .meta-strip { margin: 0; }
+.profile-languages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.profile-languages strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
 .profile-chips .tag { padding: 4px 10px; }
 
 .explore-grid, .listening-grid {
