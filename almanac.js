@@ -805,7 +805,7 @@
     if (effectsLoading) return;
     const script = document.createElement("script");
     effectsLoading = script;
-    script.src = `${getAssetBase()}almanac-effects.js?v=e10b3e56ab1ee3c0`;
+    script.src = `${getAssetBase()}almanac-effects.js?v=078dc082fcaf07be`;
     script.defer = true;
     const timer = window.setTimeout(() => finish(false), 10000);
     function finish(loaded) {
