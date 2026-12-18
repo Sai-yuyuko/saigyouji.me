@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://awmc-verify-deploy.onrender.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https://img.saigyouji.me https://awmc-verify-deploy.onrender.com data: blob:; connect-src 'self' https://saigyouji-status.saigyouji.workers.dev https://awmc-verify-deploy.onrender.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <title>Why Did My Program Mistake a Torii Gate for a Sunset? · Saigyouji UUZ</title>
+  <meta name="description" content="A night shot in VRChat triggered the sunset profile. I flipped the frame and tested four combinations of scene detection and highlight protection to find out why the sky and face both changed." />
+  <meta name="theme-color" content="#f5a9c7" />
+  <link rel="canonical" href="https://saigyouji.me/article-torii-sunset.html" />
+  <link rel="alternate" hreflang="en" href="https://saigyouji.me/article-torii-sunset.html?lang=en" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://saigyouji.me/article-torii-sunset.html?lang=zh" />
+  <link rel="alternate" hreflang="ja" href="https://saigyouji.me/article-torii-sunset.html?lang=ja" />
+  <link rel="alternate" hreflang="x-default" href="https://saigyouji.me/article-torii-sunset.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://saigyouji.me/article-torii-sunset.html" />
+  <meta property="og:site_name" content="Hakugyokurou · saigyouji.me" />
+  <meta property="og:title" content="Why Did My Program Mistake a Torii Gate for a Sunset?" />
+  <meta property="og:description" content="A night shot in VRChat triggered the sunset profile. I flipped the frame and tested four combinations of scene detection and highlight protection to find out why the sky and face both changed." />
+  <meta property="og:image" content="https://saigyouji.me/assets/torii-comparison.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Why Did My Program Mistake a Torii Gate for a Sunset?" />
+  <meta name="twitter:description" content="A night shot in VRChat triggered the sunset profile. I flipped the frame and tested four combinations of scene detection and highlight protection to find out why the sky and face both changed." />
+  <meta name="twitter:image" content="https://saigyouji.me/assets/torii-comparison.jpg" />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=10" />
+  <link rel="preload" href="./assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/Exo-Light.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/GeosansLight.woff2" as="font" type="font/woff2" crossorigin />
+  <script src="./theme-init.js?v=e10b3e56ab1ee3c0"></script>
+  <link rel="manifest" href="./site.webmanifest" />
+  <link rel="apple-touch-icon" href="./assets/pwa-192.png" />
+  <script src="./pwa.js?v=e10b3e56ab1ee3c0" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=e10b3e56ab1ee3c0" />
+  <link rel="stylesheet" href="./article.css?v=e10b3e56ab1ee3c0" />
+  <link rel="stylesheet" href="./achievements.css?v=e10b3e56ab1ee3c0" />
+  <link rel="stylesheet" href="./almanac.css?v=e10b3e56ab1ee3c0" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content"><span data-initial-lang="en">Skip to content</span><span data-initial-lang="zh">跳转到正文</span><span data-initial-lang="ja">本文へスキップ</span></a>
+  <div class="bg-orb bg-orb-sakura" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-cerulean" aria-hidden="true"></div>
+  <canvas id="sakura-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar topbar--works">
+    <a class="brand" href="./index.html" aria-label="saigyouji.me · Back to home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>saigyouji.me</span>
+    </a>
+
+    <nav class="topbar-nav staff-nav" aria-label="Site navigation">
+      <a id="nav-home" class="nav-link" href="./index.html">Home</a>
+      <a id="nav-projects" class="nav-link is-active" href="./projects.html" aria-current="location">Works</a>
+      <a id="nav-arcade" class="nav-link" href="./arcade.html">Play</a>
+      <a id="nav-travel" class="nav-link" href="./travel.html">Angya</a>
+      <a id="nav-kitchen" class="nav-link" href="./kitchen.html">Kitchen</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button class="lang-btn" type="button" data-lang="en">EN</button>
+        <button class="lang-btn" type="button" data-lang="zh">中</button>
+        <button class="lang-btn" type="button" data-lang="ja">日</button>
+      </div>
+      <button id="petals-toggle" class="icon-btn" type="button" title="Toggle sakura petals" aria-label="Toggle falling sakura petals">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3c2 2.5 3.5 5 2 8-1.2 2.4-2 3-2 3s-.8-.6-2-3c-1.5-3 0-5.5 2-8z" />
+          <path d="M12 14c3-1.2 6-1 8 1-2.5 2-5.5 2.5-8 1" />
+          <path d="M12 14c-3-1.2-6-1-8 1 2.5 2 5.5 2.5 8 1" />
+          <path d="M12 14c1.8 2.4 2 5.2.5 7-2-1.5-2.5-4.3-.5-7" />
+        </svg>
+      </button>
+      <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle light and dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="container container--works article-container" tabindex="-1">
+    <div class="article-back-row">
+      <a id="article-back-link" class="article-back-link" href="./projects.html">← Back to Works</a>
+    </div>
+
+    <article class="card article-shell" data-article="torii-sunset">
+      <header class="article-header">
+        <div class="article-meta-row">
+          <span id="article-badge" class="article-badge">ARTICLE · EN</span>
+          <span class="article-date">2026.12.18</span>
+        </div>
+        <h1 id="article-h1" class="article-h1">Why Did My Program Mistake a Torii Gate for a Sunset?</h1>
+        <p id="article-lead" class="article-lead">A night shot in VRChat triggered the sunset profile. I flipped the frame and tested four combinations of scene detection and highlight protection to find out why the sky and face both changed.</p>
+        <div class="article-tags"><span class="article-tag">VRChat</span> <span class="article-tag">Python</span> <span class="article-tag">NumPy</span> <span class="article-tag">Pillow</span> <span class="article-tag">Adaptive Airy</span></div>
+        <div class="article-quick-links"><a id="article-link-1" class="article-pill-link article-pill-link--accent" href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/docs/torii-sunset.md">GitHub article ↗</a>
+          <a id="article-link-2" class="article-pill-link" href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/docs/measure_torii.py">Run the experiment ↗</a>
+          <a id="article-link-3" class="article-pill-link" href="./projects.html#VRC-Darkroom">VRC-Darkroom →</a></div>
+        <p id="article-lang-notice" class="article-lang-notice" hidden></p>
+      </header>
+      <div class="article-prose" lang="en">
+        <p>There is a moon above the gate in this photo from <a href="https://vrchat.com/home/world/wrld_2dfd7562-8127-4091-856b-f34a2947b22b">Tsukuyomi</a>, a blue whale made of lights in the sky, and a row of lanterns along the bridge. Adaptive Airy v3.5 logged <code>sunset</code>. The gate was a clue. The grader counted warm pixels across the whole frame and lost track of where they were.</p>
+        <p><strong>TL;DR</strong></p>
+        <ul><li>The sunset score treated warm light on the deck just like warm light in the sky.</li><li>Comparing the upper 28% with the rest of the frame brought sky luma from 79.25 back to 55.45, close to the camera's 53.79.</li><li>The face needed a separate fix. With the scene corrected but local protection disabled, 99.77% of the cheek sample still hit 255 in red.</li></ul>
+        <a class="torii-figure" href="./assets/torii-comparison.jpg"><img src="./assets/torii-comparison.jpg" alt="The same camera frame graded by v3.5 on the left and v3.7 on the right. The older grade brightens both the sky and the avatar." width="1960" height="620" /></a>
+        <p><a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/docs/images/torii/original.webp">Camera RGB</a> · <a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/docs/images/torii/v3.5.webp">Adaptive Airy v3.5</a> · <a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/docs/images/torii/v3.7.webp">Adaptive Airy v3.7</a> · 2560 × 1440, lossless WebP</p>
+        <p>The label was amusing. What bothered me was the face. The stars in the eyes were starting to blend into the irises, and the shading around the cheeks was disappearing. I expected that fixing the scene estimate would fix both the sky and the portrait. That turned out to be only half right.</p>
+        <h2 id="sec-1">1. What the grading engine gets from VRChat</h2>
+        <p><a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/README.md">VRC-Darkroom</a> watches my VRChat photo folder. By the time a PNG arrives, the world has already applied its lighting and post-processing. I have the rendered pixels. I have no depth buffer, exposure history or separate layer for the avatar. The camera timestamp is particularly unhelpful here. I can visit a world with a permanent sunset at two in the morning.</p>
+        <p>I wanted the grader to run locally while VRChat was using the GPU. The <a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/vrc_darkroom/airy.py">grading module</a> uses Pillow and NumPy on the CPU. For a regular RGB screenshot, <code>grade()</code> does the following.</p>
+        <ol><li>Make a BOX-filtered thumbnail with a maximum side of 384 pixels. This photo becomes 384 × 216.</li><li>Estimate scene weights from the thumbnail. Use the same preview to estimate local sharpness, neighborhood brightness and the color of bright light sources.</li><li>Apply the grade to the original image in strips of 192 rows. Compute the blurred maps before splitting the image so that a lamp near a strip boundary can illuminate both sides.</li><li>Quantize to 8-bit RGB and apply the final sharpening pass. The optional photo frame is added downstream.</li></ol>
+        <p>The white border, world name and photographer credit would all affect the statistics. I left the frame off for the entire comparison.</p>
+        <h2 id="sec-2">2. How a red gate contributes to a sunset</h2>
+        <p>The function called <code>luminance()</code> in the code computes a weighted sum of the encoded RGB values. I use it as a luma estimate. The values below are in image code levels, with no conversion to linear light.</p>
+        <pre><code>y = .2126 * r + .7152 * g + .0722 * b</code></pre>
+        <p>For scene analysis, each channel is in the range 0–1. A warm pixel gets more weight as red exceeds blue and as the pixel gets brighter. Here is the relevant part of the sunset calculation, using shorter names for the channels.</p>
+        <pre><code>warm = mean(_smooth(.11, .23, r - b) * _smooth(.40, .50, y))
+foreground = _smooth(.16, .32, low)
+sunset = (foreground * _smooth(.09, .21, warm)
+          * _smooth(-.06, .06, warm - .6 * vivid))</code></pre>
+        <p><code>_smooth()</code> clamps a normalized input to [0, 1] and evaluates <code>t²(3 − 2t)</code>. A pixel near a threshold contributes a fraction of a vote. <code>low</code> measures dark coverage and <code>vivid</code> measures the prevalence of bright, colorful pixels. Despite its name, <code>foreground</code> has no idea where the foreground is. It is a single number calculated from the entire image.</p>
+        <p>The dark sky supplied plenty of shadow coverage. The lit deck, lanterns and brighter parts of the gate supplied the warm pixels. A sunset over a dark landscape can satisfy exactly the same conditions.</p>
+        <p>There is a useful way to see what information is missing. <strong>Turn the photo upside down.</strong> Every RGB triplet is still present, and so is every entry in a global histogram. All the terms in the expression above survive the flip.</p>
+        <h2 id="sec-3">3. Measuring where the light is</h2>
+        <p>I added one spatial test to <code>_illuminated_night()</code>. For this image, the upper 28% of the preview comes to 60 rows. The test measures how much of that area is both blue and dark, then compares the warm light above and below the split.</p>
+        <pre><code>rb = r - b
+h = max(1, round(.28 * len(y)))
+sky = _blue_dark(y[:h], -rb[:h]).mean()
+amber = _smooth(.10, .24, rb) * _smooth(.38, .62, y)
+lower = amber[h:].mean()</code></pre>
+        <p>The blue response begins at <code>b - r = .03</code> and reaches full strength at .10. Its brightness weight fades from 1 to 0 between luma .29 and .47. A black ceiling by itself contributes very little to the score.</p>
+        <div class="article-table-wrap"><table><thead><tr><th>Measurement on the camera preview</th><th>Mean mask value</th></tr></thead><tbody><tr><td>Dark blue in the upper band</td><td>0.8165</td></tr><tr><td>Warm light in the upper band</td><td>0.0122</td></tr><tr><td>Warm light below the band</td><td>0.2584</td></tr></tbody></table></div>
+        <p>These are averages of soft masks. The interesting number is the difference between the last two rows. Most of the warm light is below the sky. In this frame the difference is 0.2462, well above the .12 required for full weight on that term.</p>
+        <p>I ran <code>classify()</code> twice with spatial analysis enabled, reversing the thumbnail rows for the second call.</p>
+        <div class="article-table-wrap"><table><thead><tr><th>v3.7 input</th><th>Dominant profile</th><th>Illuminated-night weight</th></tr></thead><tbody><tr><td>Upright</td><td><code>illuminated_night</code></td><td>1.00</td></tr><tr><td>Upside down</td><td><code>sunset</code></td><td>0.00</td></tr></tbody></table></div>
+        <p>That also explains a limitation of this implementation. The upper 28% is a cheap assumption about composition. Point the camera down from a rooftop, roll it sideways or fill the upper part of the frame with an avatar, and the assumption can break.</p>
+        <h2 id="sec-4">4. What changes when the label changes?</h2>
+        <p>The logged name is the profile with the largest weight. The actual grade uses a blend. Each profile takes a fraction of the weight left by the profiles above it. For example, if illuminated night takes 0.7, the remaining profiles share 0.3. In the upright shot the first profile takes the full weight.</p>
+        <div class="article-table-wrap"><table><thead><tr><th>Parameter returned by the archived grader</th><th>v3.5</th><th>v3.7</th></tr></thead><tbody><tr><td>Dominant profile</td><td><code>sunset</code></td><td><code>illuminated_night</code></td></tr><tr><td>Automatic strength</td><td>1.168</td><td>0.800</td></tr><tr><td>Shadow lift</td><td>0.633</td><td>0.180</td></tr><tr><td>Contrast</td><td>0.047</td><td>0.075</td></tr><tr><td>Vibrance</td><td>0.030</td><td>0.045</td></tr><tr><td>Base glow</td><td>0.059</td><td>0.045</td></tr></tbody></table></div>
+        <p>The largest change is in shadow lift. One term in the tone curve is</p>
+        <pre><code>delta = scene.lift * y * (1 - y) ** 2.6 * (1 - peak ** 4)</code></pre>
+        <p><code>peak</code> is the largest input channel at that pixel. For the same pixel, the product of strength and lift drops from about 0.739 to 0.144. This is only one term in the grade. The final result also includes local contrast, color adjustments and glow.</p>
+        <p>For illuminated night, I reduce the adjustment in dark blue areas and give warm surfaces a little more local contrast against their surroundings. There is already a glow around the lanterns in the camera image.</p>
+        <p>I checked the compiled <code>grade()</code> function in both archived builds and recorded the final <code>glow</code> value during each run. Both versions scale the base glow by strength and add Airy's <strong>0.150</strong> term scaled by strength capped at 1.25. The base glow alone fell about 24%, from 0.0589 to 0.045. The <a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/0a2c7537243f3e7d903cd9b6f729f3e6711fb8f1/vrc_darkroom/airy.py#L265-L278">v3.7 implementation</a> also multiplies the combined coefficient by <code>1 − 0.40 × illuminated_weight</code>.</p>
+        <p>For this frame, the bloom slider was at 1.0, neither strength reached the cap, and frame-wide highlight pressure was zero. The illuminated-night weight in v3.7 was 1.0.</p>
+        <pre><code>v3.5   1.167518 × (0.058900 + 0.150)        ≈ 0.243894
+v3.7   0.800000 × (0.045000 + 0.150) × 0.60 = 0.093600</code></pre>
+        <p>The final glow coefficient fell <strong>61.62%</strong> across versions. The 40% cut was the last step in v3.7, taking the coefficient from 0.1560 to 0.0936. A lantern's brightness also depends on the original pixel and the surrounding glow map, so its change in brightness can differ from that percentage.</p>
+        <h2 id="sec-5">5. Why the cheek still clipped</h2>
+        <a class="torii-figure" href="./assets/torii-details.png"><img src="./assets/torii-details.png" alt="Camera, v3.5 and v3.7 portrait and sky details. The middle image loses color separation around the eyes and cheek." width="1520" height="840" loading="lazy" /></a>
+        <p>I sampled a 60 × 50 rectangle on the cheek. In the camera image, none of its 3,000 pixels had a red value of 255. In the v3.5 output, <strong>2,972 did</strong>. The mean luma of the patch had only increased from 220.01 to 228.82. Looking at the average alone, I would have missed how little room was left in red.</p>
+        <p>A pixel with R = 255 can still contain detail in green and blue. That distinction matters for pink skin and warm highlights. Counting pure white pixels would miss this failure too.</p>
+        <p>The engine already had a frame-wide check for very bright scenes. Its pressure value was zero in both runs. The face occupied too little of the image to trigger it.</p>
+        <p>In v3.7, <code>_limit_highlight_gain()</code> checks the original pixel before adding more light. Positive gain starts fading at an input peak of .72 and reaches zero at .96. A second step eases each channel into its available headroom using <code>tanh</code> above .85. This preserves the input as the baseline. Detail already clipped by the world renderer is gone.</p>
+        <h3>Testing the two changes independently</h3>
+        <p>I ran the v3.7 grader four times. To disable the spatial test, I replaced only the return value of <code>_illuminated_night()</code> with zero. For the other switch I used <code>highlight_protection</code>. With global pressure already at zero, this isolates the local protection path on this particular image.</p>
+        <div class="article-table-wrap"><table><thead><tr><th>Illuminated-night test</th><th>Highlight protection</th><th>Frame luma</th><th>Sky luma</th><th>Cheek pixels with R = 255</th></tr></thead><tbody><tr><td>Off</td><td>Off</td><td>128.81</td><td>79.25</td><td>99.07%</td></tr><tr><td>Off</td><td>On</td><td>125.80</td><td>79.25</td><td>0.00%</td></tr><tr><td>On</td><td>Off</td><td>113.45</td><td>55.45</td><td>99.77%</td></tr><tr><td>On</td><td>On</td><td>111.72</td><td>55.45</td><td>0.00%</td></tr></tbody></table></div>
+        <p>I checked the first row against the archived v3.5 output because all three numbers matched at two decimal places. With both switches off, v3.7 reproduced the decoded v3.5 RGB values at <strong>all but 5 of 3,686,400 pixels</strong> in this frame. The largest difference in any channel was 2 levels. I haven't isolated the cause of those five differences.</p>
+        <p>The third row surprised me. I could get the night sky almost exactly where I wanted it and still clip practically every red value in the cheek sample. The second row shows the reverse. I could protect the face and still have a sky that was 25 levels too bright relative to the camera image.</p>
+        <p>That is why I kept both checks.</p>
+        <h2 id="sec-6">6. Reproducing the comparison</h2>
+        <p>The <a href="https://github.com/Sai-yuyuko/VRC-Darkroom/commit/0a2c753">initial public commit</a> already contained Adaptive Airy v3.7. I still had the Windows builds for both engine versions, so I loaded the compiled <code>vrc_darkroom.airy</code> module from each PyInstaller archive and called <code>grade()</code> in the same Python environment. This kept Pillow, NumPy and the configuration constant. It also excluded the desktop UI, file watcher and export pipeline.</p>
+        <p>I checked the original camera PNG against the unframed copy I had used during development. Their decoded RGB pixels matched. Both graders received that same RGB image with no alpha mask, the Airy preset, automatic strength and highlight protection enabled, and strength, bloom and sharpness scales set to 1.0. The three linked WebP files contain only the image data. I decoded each one and checked it against its in-memory RGB array.</p>
+        <div class="article-table-wrap"><table><thead><tr><th>Full-resolution measurement</th><th>Camera</th><th>v3.5</th><th>v3.7</th></tr></thead><tbody><tr><td>Mean frame luma</td><td>108.23</td><td>128.81</td><td>111.72</td></tr><tr><td>Mean sky luma</td><td>53.79</td><td>79.25</td><td>55.45</td></tr><tr><td>Mean cheek luma</td><td>220.01</td><td>228.82</td><td>219.91</td></tr><tr><td>Mean eye luma</td><td>176.83</td><td>195.96</td><td>180.53</td></tr><tr><td>Mean deck luma</td><td>131.33</td><td>151.88</td><td>136.43</td></tr><tr><td>Red channel at 255 across the frame</td><td>5.71%</td><td>7.90%</td><td>5.41%</td></tr></tbody></table></div>
+        <p>The rectangles use NumPy's <code>[y, x]</code> order with exclusive upper bounds. The figure shows surrounding context. Measurements come from the full-resolution samples.</p>
+        <div class="article-table-wrap"><table><thead><tr><th>Patch</th><th>Rows</th><th>Columns</th></tr></thead><tbody><tr><td>Sky</td><td>50:320</td><td>70:700</td></tr><tr><td>Cheek</td><td>1110:1160</td><td>1130:1190</td></tr><tr><td>Eye</td><td>1025:1090</td><td>1085:1165</td></tr><tr><td>Deck</td><td>900:1010</td><td>190:460</td></tr></tbody></table></div>
+        <p>With the project dependencies installed, run the <a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/docs/measure_torii.py">measurement script</a> from the repository root.</p>
+        <pre><code>python -m docs.measure_torii</code></pre>
+        <p>The script reads the archived images, flips the preview, runs the four switch combinations and compares the decoded RGB arrays against both saved outputs. Regenerating the historical v3.5 grade requires the older build, which predates the public Git history.</p>
+        <p>I recorded the SHA-256 of the archived executable so I can identify the build used for this run. The executable is unpublished. The public comparison uses the <a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/docs/images/torii/v3.5.webp">saved v3.5 output</a>, whose file digest is listed second.</p>
+        <pre><code>516e2a9cfd46e8a2ec41e455646391e353b257b2d7d273e899b3de8a7ec16fe7  Airy-v3.5/VRC-Darkroom/VRC-Darkroom.exe
+78352c58fd06942b55a854535766bcd6350e2a565dcbeea2c629bbabd7a00a2e  v3.5.webp</code></pre>
+        <h3>CPU time</h3>
+        <p>I timed five calls per version on an AMD Ryzen 9 7945HX under Windows with Python 3.12.10, NumPy 2.5.5 and Pillow 13.0.0. Both modules had already processed the image. I alternated their order between rounds and measured wall time around <code>grade()</code> with the decoded 2560 × 1440 frame in memory.</p>
+        <div class="article-table-wrap"><table><thead><tr><th>Grader</th><th>Median</th><th>Observed range</th></tr></thead><tbody><tr><td>v3.5</td><td>1.251 s</td><td>1.243–1.326 s</td></tr><tr><td>v3.7</td><td>1.439 s</td><td>1.411–1.600 s</td></tr></tbody></table></div>
+        <p>The median increased by 188 ms on this machine. These measurements cover one image and the full grading function. They cannot tell me how much time to attribute to any individual change, or how the game’s frame time behaves during a burst of photos.</p>
+        <h2 id="sec-7">7. What I kept as a regression test</h2>
+        <p>The <a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/tests/test_torii.py">regression tests</a> check both orientations and set two limits for the upright frame. The mean sky luma must stay within three levels of the camera image, and no red value in the cheek patch may reach 255. I chose these tolerances for this one fixture. The grader knows nothing about this world, the position of the gate or the avatar.</p>
+        <p>The <a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/.github/workflows/torii.yml">GitHub Actions workflow</a> runs <code>python -m pytest -q tests/test_torii.py</code> on pushes and pull requests. The separate measurement script reports exact RGB comparisons for diagnosis. Rounding can vary across platforms and library versions, so CI uses the scene and patch checks above.</p>
+        <h3>Two more frames</h3>
+        <p>I also ran the same archived modules on two other 2560 × 1440 camera frames with the same settings. These are manual spot checks. Only the torii frame ships with this case study as a test input.</p>
+        <h4>Endless hug · Sunset portrait</h4>
+        <div class="article-table-wrap"><table><thead><tr><th>Measurement</th><th>Camera</th><th>v3.5</th><th>v3.7</th></tr></thead><tbody><tr><td>Dominant profile</td><td>—</td><td><code>sunset</code></td><td><code>sunset</code></td></tr><tr><td>Cheek luma, rows 495:538, columns 809:854</td><td>183.14</td><td>199.34</td><td>196.75</td></tr><tr><td>Whole frame, any RGB channel at 255</td><td>0.058%</td><td>0.924%</td><td>0.058%</td></tr></tbody></table></div>
+        <p>The portrait kept its sunset classification and most of the cheek lift. The fraction of pixels with at least one channel at 255 returned to the camera value at the precision shown here.</p>
+        <h4>Dissociation · Blue skyline</h4>
+        <div class="article-table-wrap"><table><thead><tr><th>Measurement</th><th>Camera</th><th>v3.5</th><th>v3.7</th></tr></thead><tbody><tr><td>Dominant profile</td><td>—</td><td><code>neon</code></td><td><code>night</code></td></tr><tr><td>Upper sky luma, rows 0:400</td><td>72.39</td><td>75.35</td><td>73.14</td></tr><tr><td>City luma, rows 600:840</td><td>15.27</td><td>15.30</td><td>21.47</td></tr></tbody></table></div>
+        <p>I wanted to lift the dark city while keeping the blue sky close to its original exposure. The <code>night</code> profile lifts shadows, and the <a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/0a2c7537243f3e7d903cd9b6f729f3e6711fb8f1/vrc_darkroom/airy.py#L368-L373">blue-sky adjustment</a> adds a nearly neutral offset to dark tones outside the sky mask. Compared with the camera image, the city strip gained 6.20 levels (40.6% from a low starting point of 15.27), while the sky gained 0.75. These averages tell me where the lift went. They can't establish how much detail is visible in individual buildings.</p>
+        <p>When I look at the two versions at normal size, I notice the face first. I only needed the pixel counts to work out why fixing the sky had left it washed out.</p>
+        <hr />
+        <p>All three photographs by C1rnoo in <a href="https://vrchat.com/home/world/wrld_2dfd7562-8127-4091-856b-f34a2947b22b">Tsukuyomi</a>, <a href="https://vrchat.com/home/world/wrld_226f5714-74cb-4569-a302-6069a80cf678">Endless hug</a> and <a href="https://vrchat.com/home/world/wrld_9aafec94-6592-450e-b5e8-21e441546835">Dissociation</a>. See <a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/README.md#credits--showcase-sources">showcase credits</a> for world and avatar sources.</p>
+      </div>
+    </article>
+    <section class="card article-related" aria-labelledby="article-related-title">
+      <h2 id="article-related-title" class="section-title">Related on saigyouji.me</h2>
+      <div class="article-related-grid">
+        <a class="article-rel-card" href="./projects.html#VRC-Darkroom">
+          <span id="rel-kicker-1" class="article-rel-kicker">PROJECT</span>
+          <span id="rel-title-1" class="article-rel-title">VRC-Darkroom</span>
+          <span id="rel-desc-1" class="article-rel-desc">CPU color grading for VRChat photos.</span>
+        </a>
+        <a class="article-rel-card" href="./article-r2-photo-pipeline.html">
+          <span id="rel-kicker-2" class="article-rel-kicker">ARTICLE</span>
+          <span id="rel-title-2" class="article-rel-title">Travel photos on Cloudflare R2</span>
+          <span id="rel-desc-2" class="article-rel-desc">From EXIF orientation to a privacy-conscious WebP gallery.</span>
+        </a>
+        <a class="article-rel-card" href="./article-web-rhythm-sync.html">
+          <span id="rel-kicker-3" class="article-rel-kicker">ARTICLE</span>
+          <span id="rel-title-3" class="article-rel-title">Web Audio synchronization</span>
+          <span id="rel-desc-3" class="article-rel-desc">Timing and latency calibration in a browser rhythm game.</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="footer footer--stacked">
+      <div class="footer-row">
+        <span>© <span id="footer-year">2026</span> saigyouji.me</span>
+        <span class="footer-sep">·</span>
+        <span>Hakugyokurou · Technical Notes</span>
+      </div>
+      <div class="footer-row">
+        <button id="cmd-trigger" class="footer-link footer-cmd-btn" type="button" aria-keyshortcuts="Control+K Meta+K">
+          <span lang="en">Site search</span><span lang="zh">全站搜索</span><span lang="ja">サイト内検索</span>
+          <kbd class="footer-kbd" aria-hidden="true">Ctrl K</kbd>
+        </button>
+        <span class="footer-sep">·</span>
+        <button id="journal-open" class="footer-link" type="button">Traveler's Journal</button>
+        <span class="footer-sep">·</span>
+        <a class="footer-link" href="./colophon.html">Colophon</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="./site-core.js?v=e10b3e56ab1ee3c0" defer></script>
+  <script src="./almanac-data.js?v=e10b3e56ab1ee3c0" defer></script>
+  <script src="./almanac.js?v=e10b3e56ab1ee3c0" defer></script>
+  <script src="./achievements-data.js?v=e10b3e56ab1ee3c0" defer></script>
+  <script src="./achievements.js?v=e10b3e56ab1ee3c0" defer></script>
+  <script src="./article.js?v=e10b3e56ab1ee3c0" defer></script>
+  <script src="./palette-loader.js?v=e10b3e56ab1ee3c0" defer></script>
+</body>
+</html>

@@ -645,13 +645,13 @@ test("projects.js partitions articles into Writing section, formats dynamic coun
   });
 
   const doc = win.document;
-  assert.equal(doc.getElementById("works-count").textContent, "8 Projects · 2 Articles");
+  assert.equal(doc.getElementById("works-count").textContent, "8 Projects · 3 Articles");
   assert.equal(doc.querySelectorAll("#featured-slot .project-card").length, 1);
   assert.equal(doc.querySelectorAll("#projects-grid .project-card").length, 7);
-  assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 2);
+  assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 3);
   assert.equal(doc.getElementById("articles-section").hidden, false);
   assert.equal(doc.getElementById("articles-head").hidden, false);
-  assert.equal(doc.getElementById("articles-count").textContent, "02");
+  assert.equal(doc.getElementById("articles-count").textContent, "03");
 
   const ecoCard = [...doc.querySelectorAll("#projects-grid .project-card")]
     .find((el) => el.querySelector(".project-name")?.textContent === "saigyouji.me Ecosystem");
@@ -660,10 +660,10 @@ test("projects.js partitions articles into Writing section, formats dynamic coun
   assert.equal(ecoCard.querySelectorAll(".project-secondary-links a").length, 3);
 
   doc.querySelector('.lang-btn[data-lang="zh"]').click();
-  assert.equal(doc.getElementById("works-count").textContent, "8 个项目 · 2 篇文章");
+  assert.equal(doc.getElementById("works-count").textContent, "8 个项目 · 3 篇文章");
 
   doc.querySelector('.lang-btn[data-lang="ja"]').click();
-  assert.equal(doc.getElementById("works-count").textContent, "8 作品 · 2 記事");
+  assert.equal(doc.getElementById("works-count").textContent, "8 作品 · 3 記事");
 
   doc.querySelector('.lang-btn[data-lang="en"]').click();
   const filterBtns = [...doc.querySelectorAll("#filter-row button")];
@@ -671,15 +671,16 @@ test("projects.js partitions articles into Writing section, formats dynamic coun
   const vrchatBtn = filterBtns.find((b) => b.textContent === "VRChat");
 
   articleBtn.click();
-  assert.equal(doc.getElementById("works-count").textContent, "2 Articles");
+  assert.equal(doc.getElementById("works-count").textContent, "3 Articles");
   assert.equal(doc.getElementById("featured-slot").hidden, true);
   assert.equal(doc.getElementById("projects-grid").hidden, true);
   assert.equal(doc.getElementById("articles-head").hidden, true);
-  assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 2);
+  assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 3);
 
   vrchatBtn.click();
-  assert.equal(doc.getElementById("articles-section").hidden, true);
-  assert.ok(!doc.getElementById("works-count").textContent.includes("Article"));
+  assert.equal(doc.getElementById("articles-section").hidden, false);
+  assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 1);
+  assert.ok(doc.querySelector('#articles-list a[href="./article-torii-sunset.html"]'));
 });
 
 test("VRC-Darkroom renders uncropped interactive before/after comparison slider and lightbox zoom", (t) => {

@@ -378,3 +378,6 @@
     transition: none;
   }
 }
+
+.article-prose .torii-figure { display: block; margin: 1.5rem 0; }
+.torii-figure img { display: block; width: 100%; height: auto; border-radius: 12px; }

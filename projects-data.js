@@ -24,6 +24,7 @@ window.PROJECTS_DATA = {
       repoUrl: "https://github.com/Sai-yuyuko/VRC-Darkroom",
       releaseUrl: "https://github.com/Sai-yuyuko/VRC-Darkroom/releases/latest",
       releaseTag: "v1.0.0",
+      extraLinks: [{ url: "./article-torii-sunset.html", label: { en: "Grading case study →", zh: "调色开发手记 →", ja: "色調補正の開発ノート →" } }],
       preview: "./assets/vrc-darkroom-preview.webp",
       previewBefore: "./assets/vrc-darkroom-before.webp",
       previewLabels: {
@@ -150,6 +151,48 @@ window.PROJECTS_DATA = {
         en: "Privacy-first CLI pipeline for travel photos: applies EXIF orientation first, strips & RIFF-verifies zero EXIF/GPS/XMP metadata, skips burst duplicates via 64-bit dHash, exports WebP pairs, and uploads directly to Cloudflare R2.",
         zh: "隐私优先的旅行照片自动化 CLI：先校正 EXIF 方向再彻底剥离并做 RIFF 字节级元数据校验、64-bit dHash 自动去重、导出双尺寸 WebP 并支持直传 Cloudflare R2 与自动更新行脚数据。",
         ja: "プライバシー重視の旅写真処理 CLI。EXIF 回転を先に適用してからメタデータを完全削除・RIFF 検証し、64-bit dHash 重複除外・WebP 生成・Cloudflare R2 直アップロードまで自動化。"
+      }
+    },
+    {
+      "id": "torii-sunset",
+      "type": "article",
+      "articleLang": "EN",
+      "featured": false,
+      "name": "Why Did My Program Mistake a Torii Gate for a Sunset?",
+      "language": "Article",
+      "langColor": "#9ec5f8",
+      "categories": [
+        "article",
+        "vrchat",
+        "ai"
+      ],
+      "stack": [
+        "VRChat",
+        "Python",
+        "NumPy",
+        "Pillow",
+        "Adaptive Airy"
+      ],
+      "repoUrl": "./article-torii-sunset.html",
+      "repoLabel": {
+        "en": "Read article →",
+        "zh": "阅读全文 →",
+        "ja": "記事を読む →"
+      },
+      "extraLinks": [
+        {
+          "url": "https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/docs/torii-sunset.md",
+          "label": {
+            "en": "GitHub ↗",
+            "zh": "GitHub 原文 ↗",
+            "ja": "GitHub 原文 ↗"
+          }
+        }
+      ],
+      "summary": {
+        "en": "A night shot in VRChat triggered the sunset profile. I flipped the frame and tested four combinations of scene detection and highlight protection to find out why the sky and face both changed.",
+        "zh": "一张 VRChat 夜景照触发了夕阳预设。我把照片上下翻转，又分别开关场景检测与高光保护，看看天空和人脸为什么会一起变亮。",
+        "ja": "VRChat の夜景写真に夕焼け用の設定が適用されました。写真の上下反転と、シーン判定とハイライト保護を組み合わせた4通りの検証で、空と顔が明るくなる原因を探ります。"
       }
     },
     {

@@ -32,6 +32,7 @@ test("arcade scores, hardware, and changelog versions resolve accurately", () =>
   assert.equal(search("Pico 4")[0].url, "arcade.html#game-beatsaber");
   assert.equal(search("v2.5.0")[0].url, "index.html#changelog-v2.5.0");
   assert.equal(search("AudioContext")[0].url, "article-web-rhythm-sync.html#main-content");
+  assert.equal(search("Torii")[0].url, "article-torii-sunset.html#main-content");
   assert.equal(search("RIFF")[0].url, "article-r2-photo-pipeline.html#main-content");
   assert.ok(search("dHash").some(r => r.url === "article-r2-photo-pipeline.html#main-content"));
 });

@@ -8,7 +8,7 @@ const { execFileSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file));
 const release = require("../assets/offline-release.json");
-const pages = ["index", "classic", "404", "arcade", "projects", "travel", "kitchen", "colophon", "article-web-rhythm-sync", "article-r2-photo-pipeline"].map(p => p + ".html");
+const pages = ["index", "classic", "404", "arcade", "projects", "travel", "kitchen", "colophon", "article-web-rhythm-sync", "article-r2-photo-pipeline", "article-torii-sunset"].map(p => p + ".html");
 const local = (from, url) => {
   const origin = "https://saigyouji.me";
   const u = new URL(url, origin + "/" + from);
@@ -88,7 +88,7 @@ test("the offline list uses the release URLs and limits navigation to the first 
   assert.equal(release.cacheName, `saigyouji-${release.version}`);
   assert.equal(new Set(release.precache).size, release.precache.length);
   assert.deepEqual([...release.pages].sort(), [
-    "/", "/article-r2-photo-pipeline.html", "/article-web-rhythm-sync.html", "/index.html", "/kitchen.html"
+    "/", "/article-r2-photo-pipeline.html", "/article-torii-sunset.html", "/article-web-rhythm-sync.html", "/index.html", "/kitchen.html"
   ]);
   assert.deepEqual(release.precache.filter(url => url === "/" || url.endsWith(".html")).sort(),
     [...release.pages, "/offline.html"].sort());

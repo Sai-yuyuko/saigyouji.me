@@ -35,6 +35,92 @@
   };
 
   const ARTICLES = {
+    "torii-sunset": {
+      "en": {
+        "badge": "ARTICLE · EN",
+        "title": "Why Did My Program Mistake a Torii Gate for a Sunset?",
+        "lead": "A night shot in VRChat triggered the sunset profile. I flipped the frame and tested four combinations of scene detection and highlight protection to find out why the sky and face both changed.",
+        "links": [
+          "GitHub article ↗",
+          "Run the experiment ↗",
+          "VRC-Darkroom →"
+        ],
+        "notice": "",
+        "related": [
+          [
+            "PROJECT",
+            "VRC-Darkroom",
+            "CPU color grading for VRChat photos."
+          ],
+          [
+            "ARTICLE",
+            "Travel photos on Cloudflare R2",
+            "From EXIF orientation to a privacy-conscious WebP gallery."
+          ],
+          [
+            "ARTICLE",
+            "Web Audio synchronization",
+            "Timing and latency calibration in a browser rhythm game."
+          ]
+        ]
+      },
+      "zh": {
+        "badge": "技术文章 · 英文原文",
+        "title": "为什么我的程序把鸟居认成了夕阳？",
+        "lead": "一张 VRChat 夜景照触发了夕阳预设。我把照片上下翻转，又分别开关场景检测与高光保护，看看天空和人脸为什么会一起变亮。",
+        "links": [
+          "GitHub 原文 ↗",
+          "复测脚本 ↗",
+          "查看 VRC-Darkroom →"
+        ],
+        "notice": "正文为英文原文，包含实测数据和对比图。",
+        "related": [
+          [
+            "项目",
+            "VRC-Darkroom",
+            "用 CPU 自动为 VRChat 照片调色。"
+          ],
+          [
+            "文章",
+            "Cloudflare R2 旅行照片处理管线",
+            "从 EXIF 方向校正到保护隐私的 WebP 相册。"
+          ],
+          [
+            "文章",
+            "Web Audio 时钟同步",
+            "网页音游的判定与延迟校准。"
+          ]
+        ]
+      },
+      "ja": {
+        "badge": "技術記事 · 英語原文",
+        "title": "なぜ私のプログラムは鳥居を夕焼けと誤判定したのか？",
+        "lead": "VRChat の夜景写真に夕焼け用の設定が適用されました。写真の上下反転と、シーン判定とハイライト保護を組み合わせた4通りの検証で、空と顔が明るくなる原因を探ります。",
+        "links": [
+          "GitHub で読む ↗",
+          "検証スクリプト ↗",
+          "VRC-Darkroom を見る →"
+        ],
+        "notice": "本文は英語です。実測値と比較画像を掲載しています。",
+        "related": [
+          [
+            "制作物",
+            "VRC-Darkroom",
+            "VRChat の写真を CPU で自動色調補正。"
+          ],
+          [
+            "記事",
+            "Cloudflare R2 旅行写真パイプライン",
+            "EXIF の向き補正からプライバシーに配慮した WebP アルバムまで。"
+          ],
+          [
+            "記事",
+            "Web Audio の時刻同期",
+            "ブラウザ音楽ゲームの判定と遅延補正。"
+          ]
+        ]
+      }
+    },
     "web-rhythm-sync": {
       en: {
         badge: "ARTICLE · EN",

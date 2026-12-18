@@ -17,6 +17,7 @@ const ALL_PAGES = [
   "colophon.html",
   "article-web-rhythm-sync.html",
   "article-r2-photo-pipeline.html",
+  "article-torii-sunset.html",
   "404.html"
 ];
 
