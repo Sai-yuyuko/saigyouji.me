@@ -217,5 +217,79 @@ window.DARKROOM_DATA = [
     "full": "https://img.saigyouji.me/vrc/20261220-003757395-e845337cc760.webp",
     "thumb": "https://img.saigyouji.me/vrc/20261220-003757395-sm-f69e0ec3dea1.webp",
     "raw": "https://img.saigyouji.me/vrc/20261220-003757395-raw-de5adc5f3d7a.webp"
+  },
+  {
+    "id": "20261220-212123341",
+    "world": "12月3日",
+    "worldId": "wrld_a0c9a177-47fa-4801-a2de-a22faa50da4e",
+    "preset": "Adaptive Airy",
+    "time": "2026.12.20 21:21",
+    "width": 2560,
+    "height": 1440,
+    "mood": "dream",
+    "note": {
+      "zh": "隔着栏杆，地球近得像一盏蓝灯。",
+      "en": "Just beyond the railing, Earth glows like a blue lamp.",
+      "ja": "手すりのすぐ向こうで、地球が青いランプのように光っている。"
+    },
+    "palette": [
+      "#20325e",
+      "#070d2f",
+      "#5c5b83",
+      "#69779e",
+      "#8aadd6"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261220-212123341-f8108b2d1534.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261220-212123341-sm-056b4c29d8d6.webp",
+    "raw": "https://img.saigyouji.me/vrc/20261220-212123341-raw-ecc9a6a152b4.webp"
+  },
+  {
+    "id": "20261220-215744774",
+    "world": "Respite",
+    "worldId": "wrld_3af83164-4889-4815-a4b2-1b06abccf18d",
+    "preset": "Film",
+    "time": "2026.12.20 21:57",
+    "width": 2560,
+    "height": 1440,
+    "mood": "night",
+    "note": {
+      "zh": "雪越下越大，便利店还亮着灯。",
+      "en": "The snow falls harder. The lights are still on at the corner store.",
+      "ja": "雪が強くなっても、コンビニの明かりはまだついている。"
+    },
+    "palette": [
+      "#0b2035",
+      "#77b1ce",
+      "#336998",
+      "#d9ebed",
+      "#aecede"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261220-215744774-4e493d8b05e6.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261220-215744774-sm-e46d040bed47.webp"
+  },
+  {
+    "id": "20261220-220000574",
+    "world": "Respite",
+    "worldId": "wrld_3af83164-4889-4815-a4b2-1b06abccf18d",
+    "preset": "Film",
+    "time": "2026.12.20 22:00",
+    "width": 2560,
+    "height": 1440,
+    "mood": "night",
+    "note": {
+      "zh": "在屋檐下等了两分钟，回去的路又白了。",
+      "en": "Two minutes under the awning, and the road home is white again.",
+      "ja": "軒下で二分待つうちに、帰り道はまた真っ白になった。"
+    },
+    "palette": [
+      "#87b7cf",
+      "#a2cddf",
+      "#5c8db0",
+      "#b8d7e2",
+      "#d3e8f0"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261220-220000574-d6227e974971.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261220-220000574-sm-81c41843c7de.webp",
+    "raw": "https://img.saigyouji.me/vrc/20261220-220000574-raw-e3061227e61f.webp"
   }
 ];

@@ -97,6 +97,16 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.8.2",
+      date: "2026.12.20",
+      type: "new",
+      items: {
+        zh: ["暗房新增「冬夜蓝调」三张照片。从「12月3日」里遥望地球，再到「Respite」的便利店檐下看雪。地球背影和雪夜近景支持原片对比。"],
+        en: ["Darkroom adds three photos in shades of winter blue. Look out at Earth in 12月3日, then watch the snow from a convenience store in Respite. Compare the Earth portrait and the snowy close-up with their originals."],
+        ja: ["暗室に「冬の夜の青」3枚を追加しました。「12月3日」で地球を眺め、「Respite」ではコンビニの軒下で雪を見上げます。地球を望む後ろ姿と雪夜のポートレートは現像前後を比較できます。"]
+      }
+    },
+    {
       version: "v2.8.1",
       date: "2026.12.20",
       type: "new",

@@ -38,14 +38,40 @@ test("darkroom renders the approved cover, switches view and language, combines 
   assert.equal(get(".film").textContent, "01A");
   assert.match(get("#gallery img").src, /-sm-/);
   select("#preset", "Film");
-  select("#mood", "night");
+  select("#mood", "dream");
   assert.equal(length(), 0);
   assert.equal(get("#empty").hidden, false);
+  select("#mood", "night");
+  assert.equal(length(), 2);
+  assert.equal(get("#empty").hidden, true);
   select("#mood", "day");
   get('[data-lang="ja"]').click();
   assert.equal(get("h1").textContent, "暗室");
   assert.equal(get("#preset").value, "Film");
   assert.equal(length(), 2);
+});
+
+test("winter photos keep the Respite pair together and compare only the selected frames", t => {
+  const {get, win, select} = page(t);
+  const gallery = get("#gallery");
+  const winter = win.DARKROOM_DATA.slice(9, 12);
+  assert.deepEqual(Array.from(winter, p => p.world), ["12月3日", "Respite", "Respite"]);
+  assert.equal(gallery.children[9].querySelector("img").src, winter[0].full);
+  assert.ok(gallery.children[9].classList.contains("wide"));
+  for (const i of [10, 11]) assert.equal(gallery.children[i].className, "frame");
+  gallery.children[9].querySelector(".mat").click();
+  assert.equal(get("#print .raw").src, winter[0].raw);
+  get("#next").click();
+  assert.equal(get("#print .raw"), null);
+  get("#next").click();
+  assert.equal(get("#print .raw").src, winter[2].raw);
+  get("#close").click();
+  select("#preset", "Film");
+  select("#mood", "night");
+  assert.equal(get("#gallery .wide, #gallery .offset"), null);
+  assert.equal(gallery.children.length, 2);
+  get("#sheet").click();
+  assert.equal(get("#gallery img").src, winter[1].thumb);
 });
 
 test("deep links open a roll, compare and switch frames, then reset roll on filter", t => {
@@ -89,7 +115,7 @@ test("combobox keyboard preview, cancel and commit preserve focus and localize l
   press("Enter");
   assert.equal(preset.textContent, "Film");
   assert.equal(get('#preset-list [aria-selected=true]').textContent, "Film");
-  assert.equal(length(), 2);
+  assert.equal(length(), 4);
   get("#mood").click();
   get("#mood-option-1").click();
   get('[data-lang="en"]').click();

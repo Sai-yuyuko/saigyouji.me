@@ -44,6 +44,9 @@ const translations = value => [value?.zh, value?.ja, value?.en].filter(Boolean);
 function buildIndex() {
   const { projects } = readData("projects");
   const { recipes } = readData("kitchen");
+  const photos = readData("darkroom");
+  const worldCounts = new Map();
+  for (const p of photos) worldCounts.set(p.worldId, (worldCounts.get(p.worldId) || 0) + 1);
   const { prefectures, visited, wishlist } = readData("travel");
   const { games } = readData("arcade");
   const { changelog } = readGlobal("config.js", "SITE_CONFIG");
@@ -84,8 +87,9 @@ function buildIndex() {
       ])],
       url: "kitchen.html#" + r.id
     })),
-    ...readData("darkroom").map(photo => ({
-      type: "darkroom", title: photo.world, badge: photo.preset,
+    ...photos.map(photo => ({
+      type: "darkroom", title: photo.world,
+      badge: worldCounts.get(photo.worldId) > 1 ? photo.preset + " · " + photo.time.slice(-5) : photo.preset,
       keywords: [photo.preset, photo.worldId, "VRChat", "暗房", "暗室"],
       summary: translations(photo.note), url: "darkroom.html#shot-" + photo.id
     })),

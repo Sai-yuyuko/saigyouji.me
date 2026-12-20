@@ -81,16 +81,16 @@
   }
 
   const size = p => p.width + " × " + p.height;
-  function frame(p, index, large = false) {
+  function frame(p, index, large = false, wide = false) {
     const fig = make("figure", null, "frame");
+    if (wide) fig.classList.add("wide");
     const mat = make(large ? "div" : "button", null, "mat");
     const img = make("img");
     img.alt = p.world + " · " + p.note[lang];
     img.width = p.width;
     img.height = p.height;
-    const lead = !sheet && index === 0;
-    if (!large && !lead) img.loading = "lazy";
-    img.src = large || lead ? p.full : p.thumb;
+    if (!large && (sheet || index > 0)) img.loading = "lazy";
+    img.src = large || wide ? p.full : p.thumb;
     mat.append(img);
     if (large && p.raw) {
       const raw = make("img", null, "raw");
@@ -123,6 +123,26 @@
     return fig;
   }
 
+  function galleryFrames() {
+    if (sheet) return visible.map((photo, i) => frame(photo, i));
+    const frames = [];
+    const pairAt = i => visible[i] && visible[i].worldId === visible[i + 1]?.worldId;
+    for (let i = 0; i < visible.length;) {
+      // Keep consecutive views of one world together, even after filtering.
+      const pair = pairAt(i);
+      const wide = !pair && (i === 0 || pairAt(i + 1));
+      frames.push(frame(visible[i], i, false, wide));
+      i++;
+      if (!wide && i < visible.length) {
+        const right = frame(visible[i], i);
+        if (!pair) right.classList.add("offset");
+        frames.push(right);
+        i++;
+      }
+    }
+    return frames;
+  }
+
   function syncUrl(hash = "") {
     const url = new URL(location.href);
     url.hash = hash;
@@ -140,7 +160,7 @@
     roll = Math.max(1, Math.min(roll, pages));
     visible = filtered.slice((roll - 1) * pageSize, roll * pageSize);
     $("gallery").classList.toggle("sheet", sheet);
-    $("gallery").replaceChildren(...visible.map((p, i) => frame(p, i)));
+    $("gallery").replaceChildren(...galleryFrames());
     $("empty").hidden = !!visible.length;
     $("sheet").setAttribute("aria-pressed", String(sheet));
     $("editorial").setAttribute("aria-pressed", String(!sheet));

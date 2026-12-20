@@ -28,6 +28,9 @@ test("darkroom search targets an individual world by title and preset", () => {
   const hit = search("Orion")[0];
   assert.match(hit.url, /^darkroom\.html#shot-/);
   assert.ok(search("Adaptive Airy").some(row => row.url === hit.url));
+  const pair = search("Respite").filter(row => row.type === "darkroom");
+  assert.deepEqual(pair.map(row => row.badge), ["Film · 21:57", "Film · 22:00"]);
+  assert.notEqual(pair[0].url, pair[1].url);
 });
 
 test("arcade scores, hardware, and changelog versions resolve accurately", () => {
