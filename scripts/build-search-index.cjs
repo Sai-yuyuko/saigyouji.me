@@ -36,6 +36,7 @@ const arcadeAliases = {
   infalsus: ["lowiro", "In Falsus"]
 };
 const articleKeywords = {
+  "darkroom-photography": ["Yuki Mart", "Respite", "12月3日", "depth of field", "构图", "景深", "摄影", "写真", "構図", "为了测试自己写的调色软件，我开始认真学摄影了", "自作の写真編集ソフトを試すうちに、写真を本気で学び始めた"],
   "web-rhythm-sync": ["AudioContext", "currentTime", "MAD", "Bluetooth", "offsetLatency", "outputLatency", "Moonlit Steps", "延迟校准"],
   "angya-photo-pipeline-article": ["EXIF", "GPS", "RIFF", "dHash", "immutable", "wrangler", "隐私", "照片"]
 };

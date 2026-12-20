@@ -19,6 +19,7 @@ const ALL_PAGES = [
   "article-web-rhythm-sync.html",
   "article-r2-photo-pipeline.html",
   "article-torii-sunset.html",
+  "article-darkroom-photography.html",
   "404.html"
 ];
 

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://awmc-verify-deploy.onrender.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https://img.saigyouji.me https://awmc-verify-deploy.onrender.com data: blob:; connect-src 'self' https://saigyouji-status.saigyouji.workers.dev https://awmc-verify-deploy.onrender.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <title>How Building a Photo Editor Made Me Actually Learn Photography · Saigyouji UUZ</title>
+  <meta name="description" content="I went looking for a camera angle that would break my sky detector. Three VRChat photos later, I had a short list of things to change the next time I picked up the camera." />
+  <meta name="theme-color" content="#f5a9c7" />
+  <link rel="canonical" href="https://saigyouji.me/article-darkroom-photography.html" />
+  <link rel="alternate" hreflang="en" href="https://saigyouji.me/article-darkroom-photography.html?lang=en" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://saigyouji.me/article-darkroom-photography.html?lang=zh" />
+  <link rel="alternate" hreflang="ja" href="https://saigyouji.me/article-darkroom-photography.html?lang=ja" />
+  <link rel="alternate" hreflang="x-default" href="https://saigyouji.me/article-darkroom-photography.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://saigyouji.me/article-darkroom-photography.html" />
+  <meta property="og:site_name" content="Hakugyokurou · saigyouji.me" />
+  <meta property="og:title" content="How Building a Photo Editor Made Me Actually Learn Photography" />
+  <meta property="og:description" content="I went looking for a camera angle that would break my sky detector. Three VRChat photos later, I had a short list of things to change the next time I picked up the camera." />
+  <meta property="og:image" content="https://img.saigyouji.me/vrc/20261220-215744774-4e493d8b05e6.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How Building a Photo Editor Made Me Actually Learn Photography" />
+  <meta name="twitter:description" content="I went looking for a camera angle that would break my sky detector. Three VRChat photos later, I had a short list of things to change the next time I picked up the camera." />
+  <meta name="twitter:image" content="https://img.saigyouji.me/vrc/20261220-215744774-4e493d8b05e6.webp" />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=10" />
+  <link rel="preload" href="./assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/Exo-Light.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/GeosansLight.woff2" as="font" type="font/woff2" crossorigin />
+  <script src="./theme-init.js?v=d8fed88dbacf85d1"></script>
+  <link rel="manifest" href="./site.webmanifest" />
+  <link rel="apple-touch-icon" href="./assets/pwa-192.png" />
+  <script src="./pwa.js?v=d8fed88dbacf85d1" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=d8fed88dbacf85d1" />
+  <link rel="stylesheet" href="./article.css?v=d8fed88dbacf85d1" />
+  <link rel="stylesheet" href="./achievements.css?v=d8fed88dbacf85d1" />
+  <link rel="stylesheet" href="./almanac.css?v=d8fed88dbacf85d1" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content"><span data-initial-lang="en">Skip to content</span><span data-initial-lang="zh">跳转到正文</span><span data-initial-lang="ja">本文へスキップ</span></a>
+  <div class="bg-orb bg-orb-sakura" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-cerulean" aria-hidden="true"></div>
+  <canvas id="sakura-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar topbar--works">
+    <a class="brand" href="./index.html" aria-label="saigyouji.me · Back to home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>saigyouji.me</span>
+    </a>
+
+    <nav class="topbar-nav staff-nav" aria-label="Site navigation">
+      <a id="nav-home" class="nav-link" href="./index.html">Home</a>
+      <a id="nav-projects" class="nav-link is-active" href="./projects.html" aria-current="location">Works</a>
+      <a id="nav-arcade" class="nav-link" href="./arcade.html">Play</a>
+      <a id="nav-travel" class="nav-link" href="./travel.html">Angya</a>
+      <a id="nav-darkroom" class="nav-link" href="./darkroom.html"><span data-initial-lang="en">Darkroom</span><span data-initial-lang="zh">暗房</span><span data-initial-lang="ja">暗室</span></a>
+      <a id="nav-kitchen" class="nav-link" href="./kitchen.html">Kitchen</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button class="lang-btn" type="button" data-lang="en">EN</button>
+        <button class="lang-btn" type="button" data-lang="zh">中</button>
+        <button class="lang-btn" type="button" data-lang="ja">日</button>
+      </div>
+      <button id="petals-toggle" class="icon-btn" type="button" title="Toggle sakura petals" aria-label="Toggle falling sakura petals">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3c2 2.5 3.5 5 2 8-1.2 2.4-2 3-2 3s-.8-.6-2-3c-1.5-3 0-5.5 2-8z" />
+          <path d="M12 14c3-1.2 6-1 8 1-2.5 2-5.5 2.5-8 1" />
+          <path d="M12 14c-3-1.2-6-1-8 1 2.5 2 5.5 2.5 8 1" />
+          <path d="M12 14c1.8 2.4 2 5.2.5 7-2-1.5-2.5-4.3-.5-7" />
+        </svg>
+      </button>
+      <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle light and dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="container container--works article-container" tabindex="-1">
+    <div class="article-back-row">
+      <a id="article-back-link" class="article-back-link" href="./projects.html">← Back to Works</a>
+    </div>
+
+    <article class="card article-shell" data-article="darkroom-photography">
+      <header class="article-header">
+        <div class="article-meta-row">
+          <span id="article-badge" class="article-badge">ARTICLE · EN</span>
+          <span class="article-date">2026.12.20</span>
+        </div>
+        <h1 id="article-h1" class="article-h1">How Building a Photo Editor Made Me Actually Learn Photography</h1>
+        <p id="article-lead" class="article-lead">I went looking for a camera angle that would break my sky detector. Three VRChat photos later, I had a short list of things to change the next time I picked up the camera.</p>
+        <div class="article-tags"><span class="article-tag">VRChat</span> <span class="article-tag">VRC-Darkroom</span> <span class="article-tag">Photography</span> <span class="article-tag">Adaptive Airy</span></div>
+        <div class="article-quick-links"><a id="article-link-1" class="article-pill-link article-pill-link--accent" href="./article-torii-sunset.html">The torii case study →</a>
+          <a id="article-link-2" class="article-pill-link" href="./darkroom.html">Darkroom →</a>
+          <a id="article-link-3" class="article-pill-link" href="./projects.html#VRC-Darkroom">VRC-Darkroom →</a></div>
+        <p id="article-lang-notice" class="article-lang-notice" hidden></p>
+      </header>
+      <div class="article-prose" lang="en" data-bilingual>
+        <div data-body-lang="en">
+          <p>Two days after writing the <a href="./article-torii-sunset.html#sec-3">note about the red torii gate</a>, I found myself on a second-floor balcony in VRChat, trying to get a convenience store into the part of a photograph where my code expected the sky.</p>
+          <p>I had left myself a fairly good test plan in the last paragraph of that section. Adaptive Airy looks for evidence of night in the upper 28% of a frame. Point the camera down, or fill the top of the picture with an avatar, and that rectangle can contain just about anything.</p>
+          <p>The software gave me very little to debug that evening. I kept opening the same three photos anyway.</p>
+        </div>
+        <div data-body-lang="zh" hidden>
+          <p>写完<a href="./article-torii-sunset.html#sec-3">上一篇关于红色鸟居的排查笔记</a>之后，我在文末顺手留过一句免责声明：用画面顶部 28% 来判断夜空是个很便宜的假设——只要从高处往下俯拍，或者让人物占满画面的上半部分，这套假设就会失效。</p>
+          <p>两天后，为了测试 <strong>VRC-Darkroom</strong> 在这些边界情况下的表现，我真的跑去 VRChat 里拍了几张这样的照片。结果软件没怎么出 bug，反倒是这些测试样本把我自己拍照时一直没注意的问题全暴露了出来。</p>
+        </div>
+
+        <p><strong>TL;DR</strong></p>
+
+        <div data-body-lang="en">
+          <ul>
+            <li>VRC-Darkroom gets rendered RGB pixels. Without a depth buffer or an avatar mask, a tone curve can easily move a pale sleeve and the equally bright window behind it together.</li>
+            <li>Looking down at Yuki Mart put a shop sign in the sky sample. At thumbnail size, I could read the sign before I could find myself.</li>
+            <li>In one picture I wanted a little more dark street. In another I wanted enough detail in the background to tell which planet I was looking at.</li>
+          </ul>
+        </div>
+        <div data-body-lang="zh" hidden>
+          <ul>
+            <li>VRC-Darkroom 只能拿到渲染完成后的 RGB 像素，没有深度缓冲，也没有角色图层；前期粘在一起的明度关系，后期曲线拉不开。</li>
+            <li>从二楼栏杆俯拍 <code>Yuki Mart</code> 验证了“顶部 28% 假说”的边界，也暴露了浅色主体贴在发光灯箱下会被背景吃掉。</li>
+            <li>雪夜近景和借柱构图说明了两件更基础的事：画面缺少暗部基准时高调会发灰，景深开过头则会把背景语义糊掉。</li>
+          </ul>
+        </div>
+
+        <h2 id="sec-1"><span data-body-lang="en">1. What the grader can see</span><span data-body-lang="zh" hidden>1. 调色引擎看不见的东西</span></h2>
+        <div data-body-lang="en">
+          <p>VRC-Darkroom watches my VRChat photo folder. By the time the PNG arrives, the lighting, bloom and depth of field are baked in. The inputs to <code>grade()</code> tell me nothing about the focal length, where I focused or which pixels belong to the avatar.</p>
+          <p>I can protect a highlight or lift a shadow. If two adjacent pixels have the same RGB value, a global curve gives them the same answer. Local contrast can help where an edge survives. It takes considerably more information to decide that one side of that edge is a collar and the other is a shop window.</p>
+        </div>
+        <div data-body-lang="zh" hidden>
+          <p>VRC-Darkroom 监听 VRChat 的截图目录，拿到 PNG 时，世界本身的光照、后处理和辉光已经烘焙进像素里了。引擎看不到相机焦段，看不到景深平面，也不知道哪一块像素属于角色、哪一块属于身后的招牌。</p>
+          <p>我最初以为这只是一个分类和曲线问题：夜景容易发灰就压暗部，高光容易裁切就做局部保护。直到把这周新拍的几组边界样本丢进处理管线，我才发现有几类问题根本不在 <code>grade()</code> 的射程之内。</p>
+          <p>算法能调整全局或局部的亮度分配，但它无法改变拍摄那一刻<strong>主体与背景的明度分离</strong>，也无法找回已经被浅景深糊成色块的背景信息。</p>
+        </div>
+
+        <h2 id="sec-2"><span data-body-lang="en">2. Respite, looking down</span><span data-body-lang="zh" hidden>2. 俯拍 <code>Respite</code>：当画面顶部不再是天空</span></h2>
+        <div data-body-lang="en">
+          <p>I stood behind the balcony railing and aimed diagonally across the street. The blue letters of Yuki Mart ran straight through my sky sample. The grade looked fine. Where I had chosen to stand downstairs took a little longer to explain.</p>
+        </div>
+        <div data-body-lang="zh" hidden>
+          <p>在 <code>Respite</code> 的雪夜便利店外，我第一次站到二楼阳台栏杆后面，斜向下俯拍街边的 <code>Yuki Mart</code>。</p>
+        </div>
+
+        <a class="torii-figure" href="./darkroom.html#shot-20261220-215744774"><img src="https://img.saigyouji.me/vrc/20261220-215744774-4e493d8b05e6.webp" data-alt-zh="从二楼阳台俯拍雪夜的 Yuki Mart，浅色衣服的角色站在发光的招牌下。" alt="Looking down from a balcony at a small figure under the illuminated Yuki Mart sign, with snow along the edge of the road." width="2560" height="1440" loading="lazy" /></a>
+        <p>Respite · 2026.12.20 21:57 · <a href="./darkroom.html#shot-20261220-215744774"><span data-body-lang="en">Open in Darkroom</span><span data-body-lang="zh" hidden>在暗房中查看</span> →</a></p>
+
+        <div data-body-lang="en">
+          <p>Try shrinking the picture until it is about as wide as a phone. I see the shop name first. A moment later I find the small figure on the left, one hand up against the snow. The pale blue and white sailor uniform runs into the lit glass, and the bottom of the sign almost touches the top of my head.</p>
+          <p>I expected the strip with the sign to be brighter than the bottom half. I checked the three camera PNGs before grading them.</p>
+        </div>
+        <div data-body-lang="zh" hidden>
+          <p>这张图原本是拿来专门破坏“顶部 28% 是天空”这个假设的——画面最上方几乎全是发光的便利店招牌，下方反而是偏暗的雪地和路面。把原片送进处理管线后，色温和阴影过渡本身没有翻车，但成片看下来总觉得哪里怪。</p>
+          <p>把图缩成小图看一眼就明白了：问题不在调色，在站位。</p>
+          <p>角色穿着浅蓝白的水手服，偏偏站在发光的白色玻璃窗和灯箱正下方。主体和背景在亮度上几乎重合，第一眼视线会被高饱和蓝字的 <code>Yuki Mart</code> 吸走，要停顿半秒才能在左侧边缘找到人。头顶又刚好贴着灯箱底边，稍微有点卡头。</p>
+        </div>
+
+        <div class="article-table-wrap">
+          <table>
+            <thead><tr><th scope="col"><span data-body-lang="en">Frame</span><span data-body-lang="zh" hidden>样片</span></th><th scope="col"><span data-body-lang="en">Top 28%</span><span data-body-lang="zh" hidden>顶部 28%</span></th><th scope="col"><span data-body-lang="en">Bottom half</span><span data-body-lang="zh" hidden>下半部</span></th><th scope="col"><span data-body-lang="en">Shadow weight</span><span data-body-lang="zh" hidden>阴影权重</span></th><th scope="col"><span data-body-lang="en">Dominant profile</span><span data-body-lang="zh" hidden>主要场景</span></th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Respite · 21:57</th><td>107.08</td><td>117.78</td><td>33.38%</td><td><code>backlit</code></td></tr>
+              <tr><th scope="row">Respite · 22:00</th><td>182.89</td><td>174.81</td><td>0.026%</td><td><code>haze</code></td></tr>
+              <tr><th scope="row">12月3日 · 21:21</th><td>100.60</td><td>53.99</td><td>52.82%</td><td><code>daylight</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div data-body-lang="en">
+          <p>I used the <a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/vrc_darkroom/airy.py">v3.7 preview path</a> on each unframed original. Pillow’s BOX filter reduced 2560 × 1440 to 384 × 216. I averaged <code>luminance()</code> over rows <code>0:60</code> and <code>108:216</code> on a 0–255 scale. The last two columns come from <code>classify()</code>. The profile is the strongest scene estimate. Film is the preset I used for both shop photos.</p>
+          <p>The top strip came out about 11 levels <em>darker</em>. It includes a good deal of unlit street on the left. The sign still gets my attention first. I would keep the camera where it was and move the avatar two steps forward, to the edge of the snow where the dark asphalt would show behind the uniform.</p>
+        </div>
+        <div data-body-lang="zh" hidden>
+          <p>我用 <a href="https://github.com/Sai-yuyuko/VRC-Darkroom/blob/39d1cb85b1d9a2111dc62c4d1985ef02a25aad96/vrc_darkroom/airy.py">v3.7 的预览流程</a> 跑了三张没加边框的原片。用 Pillow 的 BOX 滤镜把 2560 × 1440 缩到 384 × 216，取 <code>0:60</code> 和 <code>108:216</code> 两段像素行，算出 <code>luminance()</code> 的均值，换算到 0–255。最后两列来自 <code>classify()</code>。场景判定取权重最高的一项，两张便利店照片用的预设都是 Film。</p>
+          <p>我原以为有招牌的那一条会更亮。实测下来，顶部反而比下半部暗了约 11 级。左上角还有一大片没打光的街道。可第一眼看过去，我还是先看到了招牌。</p>
+          <p>这件事靠调色曲线是救不回来的。如果当时往前多走两步，站到暗色柏油路面和雪堆交界处，利用深色地面把浅色角色托出来，构图和分离度都会立刻成立。</p>
+        </div>
+
+        <h2 id="sec-3"><span data-body-lang="en">3. Looking for black in a snowstorm</span><span data-body-lang="zh" hidden>3. 雪夜近景与缺少“黑位”的画面</span></h2>
+        <div data-body-lang="en">
+          <p>About three minutes later I was down by the window, holding out a hand to catch the snow. I like the way the windows recede along the street. Even the little red <span lang="ja">防犯カメラ作動中</span> sticker earns its place in the top left corner.</p>
+        </div>
+        <div data-body-lang="zh" hidden>
+          <p>三分钟后，我在同一家便利店窗边拍了第二张近景：角色侧身伸手接雪，左侧是透视延伸的玻璃窗，右侧是雪夜街道。</p>
+        </div>
+
+        <a class="torii-figure" href="./darkroom.html#shot-20261220-220000574"><img src="https://img.saigyouji.me/vrc/20261220-220000574-d6227e974971.webp" data-alt-zh="角色在便利店窗边伸手接雪，左上角有一张红色的监控提示贴纸。" alt="A figure reaches out into falling snow beside a row of lit shop windows. A red security camera sticker sits in the upper left." width="2560" height="1440" loading="lazy" /></a>
+        <p>Respite · 2026.12.20 22:00 · <a href="./darkroom.html#shot-20261220-220000574"><span data-body-lang="en">Compare original and print</span><span data-body-lang="zh" hidden>对比原片与成片</span> →</a></p>
+
+        <div data-body-lang="en">
+          <p>The print looks a little grey to me. There is snow on the ground, fluorescent light in the windows and a pale sleeve against the glass. I went looking for a patch of dark pavement big enough to give my eye a reference.</p>
+          <p>That tiny 0.026% in the table was already there in the camera file. The shadow weight is the mean of <code>1 − smoothstep(0.22, 0.32, Y)</code> for normalized luma. A dark pixel below 0.22 contributes one, a pixel above 0.32 contributes zero, and values in between count fractionally.</p>
+          <p>I used to be quite happy to let snow fill the frame. After writing the highlight protection and shadow lift, I caught myself looking through the viewfinder for a bit more night on the right, or a length of dark railing in the foreground.</p>
+        </div>
+        <div data-body-lang="zh" hidden>
+          <p>这张的构图和情绪比俯拍稳得多，左上角那张红色的「<span lang="ja">防犯カメラ作動中</span>」贴纸刚好压住了画面一角。但过完 Film 预设之后，整张图看着略微发灰。</p>
+          <p>原因很直接：满屏白雪、亮着日光灯的玻璃窗、浅色水手服，整幅画面里几乎没有足够面积的深色区域作为参照。当最暗的像素都停在偏灰的蓝绿色时，局部对比度和空气感很难拉开，角色边缘和身后的白玻璃也容易融在一起。</p>
+          <p>表里那个 0.026% 是从原片算出来的。阴影权重取 <code>1 − smoothstep(0.22, 0.32, Y)</code> 的均值。亮度归一化后，低于 0.22 算 1，高于 0.32 算 0，中间的按比例折算。</p>
+          <p>以前随手截图时，我只会觉得“雪景嘛，亮一点很正常”。自己写完局部高光保护和阴影抬升之后，我才开始在按下快门前下意识找一块能压住画面的暗部——哪怕只是右侧更深一点的夜色，或者前景里一截实打实的暗色栏杆。</p>
+        </div>
+
+        <h2 id="sec-4"><span data-body-lang="en">4. How much of Earth do I need in focus?</span><span data-body-lang="zh" hidden>4. <code>12月3日</code>：借框构图与虚化过头</span></h2>
+        <div data-body-lang="en">
+          <p>Earlier that evening, in a world called <span lang="ja">12月3日</span>, I had tried to make the dark posts of a pavilion and the rail below them run into the black border of the finished print. The curve of Earth would fill the opening.</p>
+        </div>
+        <div data-body-lang="zh" hidden>
+          <p>另一组测试是在 <code>12月3日</code> 拍的。我想试试用亭子两侧的暗柱子和底部扶手做天然画框，让它们在视觉上直接衔接进后期的黑色边框里，中间留给巨大的蓝色地球弧线。</p>
+        </div>
+
+        <a class="torii-figure" href="./darkroom.html#shot-20261220-212123341"><img src="https://img.saigyouji.me/vrc/20261220-212123341-f8108b2d1534.webp" data-alt-zh="亭子暗柱间的背影，远处是虚化成蓝白光斑的地球弧线。" alt="A figure seen from behind between dark pavilion posts, facing the blurred blue arc of Earth." width="2560" height="1440" loading="lazy" /></a>
+        <p>12月3日 · 2026.12.20 21:21 · <a href="./darkroom.html#shot-20261220-212123341"><span data-body-lang="en">Compare original and print</span><span data-body-lang="zh" hidden>对比原片与成片</span> →</a></p>
+
+        <div data-body-lang="en">
+          <p>The posts did a decent job. I could also pick out individual strands of hair. I had opened the aperture so far that the clouds over Earth had turned into blue and white discs of light. I knew what I was looking at because I had just been there. I am less sure I would have recognized it from the picture alone.</p>
+          <p>The back of my head takes up much of the left third. A slight turn of the head or a hand on the rail might have carried the eye out toward the horizon. The posts are uneven in width, and I left an awkward little elbow of railing in the lower left corner.</p>
+          <p>Next time I would leave the camera in place and stop down a little at a time. I want to find the first frame where I can still see the hair clearly and can tell what is behind it.</p>
+        </div>
+        <div data-body-lang="zh" hidden>
+          <p>前景借框的思路本身是成立的，暗柱子确实把视线收进了画面中央。但放大看成片有两个明显的遗憾：</p>
+          <ul>
+            <li><strong>背景地球虚化过头了。</strong> 为了突出前景发丝，光圈开得太大，身后的地球糊成了一整片蓝白光斑。如果不是熟悉这个世界的人，第一眼未必能立刻认出那是地球。</li>
+            <li><strong>主体姿态过于静态。</strong> 全背影的头发占了画面左侧接近三分之一的面积，缺少一点侧脸或手部动作把视线引向远方；左右两根柱子的宽度也不够对称，左下角还多带出了一截扶手折角。</li>
+          </ul>
+          <p>这些问题同样和像素级调色无关。写程序让我习惯了控制变量，反过来拍照时我也开始意识到：光圈不是越大越好，前景不是越满越好，背景留出多少可辨识的轮廓，在按下快门前就得决定好。</p>
+        </div>
+
+        <h2 id="sec-5"><span data-body-lang="en">5. Why I kept the originals</span><span data-body-lang="zh" hidden>5. 为什么我决定保留原片</span></h2>
+        <div data-body-lang="en">
+          <p>All three prints are in the <a href="./darkroom.html">Darkroom gallery</a>. The window portrait and the view of Earth have a comparison slider. The side labelled RAW is the VRChat screenshot before grading, displayed as a WebP. The camera saved a PNG.</p>
+          <p>I briefly considered asking an image model to even up the posts and put some detail back into the clouds. If a post moves by even a few pixels, you can see it jump as the slider crosses it. And even if the posts stayed put, I would be comparing the clouds I photographed with clouds the model invented.</p>
+          <p>I left the pictures as they were. I can live with an imperfect photograph. I want an honest comparison.</p>
+          <p>When I finished the torii piece, I was staring at a histogram, wondering what else I could teach the code to see. Then I went out to get it some better test cases. Somewhere along the way I started checking where the light fell, where the shadows were and what the foreground hid before I pressed the shutter.</p>
+        </div>
+        <div data-body-lang="zh" hidden>
+          <p>这些照片后来都放进了站点的 <a href="./darkroom.html">Darkroom</a> 页面。我给灯箱加了一条 RAW 与成片的拖动对比滑块，也想过要不要用图像编辑模型把几张有小瑕疵的片子精修一下——比如把柱子拉对称、把糊掉的地球云层补清一点。</p>
+          <p>最后还是没这么做。</p>
+          <p>重绘像素确实能让单张图看起来更“正确”，但只要几何位置发生哪怕几个像素的偏移，RAW 对比滑块就会穿帮；更重要的是，这张图就不再是那一晚在 VRChat 相机里实际记录下来的画面了。卡头的灯箱、虚过头的地球、偏灰的雪夜，都是当时那个机位和判断的真实副产品。</p>
+          <p>窗边接雪和地球背影这两张可以拖动对比。标着 RAW 的一侧是调色前的 VRChat 截图，相机存的是 PNG，网页上展示的是 WebP。</p>
+          <p>不追求完美，但保证真实。</p>
+          <p>写完鸟居那篇时，我盯着像素直方图想的是怎么让代码更懂照片。绕了一圈才发现，代码只负责最后那一小步——真正让我开始认真看光从哪来、暗部落在哪、前景该挡住什么，是因为我需要给它拍出配得上测试的样本。</p>
+        </div>
+      </div>
+    </article>
+    <section class="card article-related" aria-labelledby="article-related-title">
+      <h2 id="article-related-title" class="section-title">Related on saigyouji.me</h2>
+      <div class="article-related-grid">
+        <a class="article-rel-card" href="./projects.html#VRC-Darkroom">
+          <span id="rel-kicker-1" class="article-rel-kicker">PROJECT</span>
+          <span id="rel-title-1" class="article-rel-title">VRC-Darkroom</span>
+          <span id="rel-desc-1" class="article-rel-desc">CPU color grading for VRChat photos.</span>
+        </a>
+        <a class="article-rel-card" href="./article-torii-sunset.html">
+          <span id="rel-kicker-2" class="article-rel-kicker">ARTICLE</span>
+          <span id="rel-title-2" class="article-rel-title">Why Did My Program Mistake a Torii Gate for a Sunset?</span>
+          <span id="rel-desc-2" class="article-rel-desc">How the upper 28% became a test for night skies.</span>
+        </a>
+        <a class="article-rel-card" href="./article-r2-photo-pipeline.html">
+          <span id="rel-kicker-3" class="article-rel-kicker">ARTICLE</span>
+          <span id="rel-title-3" class="article-rel-title">Travel photos on Cloudflare R2</span>
+          <span id="rel-desc-3" class="article-rel-desc">From EXIF orientation to a privacy-conscious WebP gallery.</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="footer footer--stacked">
+      <div class="footer-row">
+        <span>© <span id="footer-year">2026</span> saigyouji.me</span>
+        <span class="footer-sep">·</span>
+        <span>Hakugyokurou · Technical Notes</span>
+      </div>
+      <div class="footer-row">
+        <button id="cmd-trigger" class="footer-link footer-cmd-btn" type="button" aria-keyshortcuts="Control+K Meta+K">
+          <span lang="en">Site search</span><span lang="zh">全站搜索</span><span lang="ja">サイト内検索</span>
+          <kbd class="footer-kbd" aria-hidden="true">Ctrl K</kbd>
+        </button>
+        <span class="footer-sep">·</span>
+        <button id="journal-open" class="footer-link" type="button">Traveler's Journal</button>
+        <span class="footer-sep">·</span>
+        <a class="footer-link" href="./colophon.html">Colophon</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="./site-core.js?v=d8fed88dbacf85d1" defer></script>
+  <script src="./almanac-data.js?v=d8fed88dbacf85d1" defer></script>
+  <script src="./almanac.js?v=d8fed88dbacf85d1" defer></script>
+  <script src="./achievements-data.js?v=d8fed88dbacf85d1" defer></script>
+  <script src="./achievements.js?v=d8fed88dbacf85d1" defer></script>
+  <script src="./article.js?v=d8fed88dbacf85d1" defer></script>
+  <script src="./palette-loader.js?v=d8fed88dbacf85d1" defer></script>
+</body>
+</html>

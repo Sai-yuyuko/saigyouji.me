@@ -683,9 +683,9 @@
       id: "works",
       question: { en: "What projects have you built?", zh: "你做过哪些项目？", ja: "どんな制作物がありますか？" },
       answer: {
-        en: "11 featured works & articles across VRChat tools, computer vision, AI, and Web: VRC-Darkroom (CPU-only VRChat darkroom & SteamVR wrist overlay), vrchat-whisper-osc (offline Faster-Whisper OSC captions), ArcSF (TypeScript/Wasm Arcaea score tracker), cv-screen-trigger, VRChatCaptureTranslator, gemini-adk-labs, angya-photo-sync (privacy-first EXIF-stripping & R2 photo CLI), web-rhythm-sync (Web Audio sync & calibration note), a torii sunset grading case study, an R2 travel photo pipeline write-up, and the saigyouji.me ecosystem.",
-        zh: "共收录 11 组代表作品与技术短文，涵盖 VRChat 工具、计算机视觉、AI 与 Web：VRC-Darkroom（纯 CPU VRChat 暗房与 SteamVR 左手悬浮窗）、vrchat-whisper-osc（本地离线语音转 OSC 字幕）、ArcSF（TypeScript + Wasm Arcaea 查分器）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（隐私优先 EXIF 清理与 R2 照片同步 CLI）、web-rhythm-sync（Web Audio 时钟同步与延迟校准短文及演示）、鸟居与夕阳的调色手记、Cloudflare R2 旅拍隐私处理流程长文，以及 saigyouji.me 四仓库生态。",
-        ja: "VRChat ツール・画像処理・AI・Web にまたがる11件の作品・技術記事を公開中：VRC-Darkroom（CPU のみで動く VRChat 現像＆SteamVR 左手パネル）、vrchat-whisper-osc、ArcSF（TypeScript/Wasm 製 Arcaea スコア管理）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（EXIF 削除＆R2 同期 CLI）、web-rhythm-sync（Web Audio 同期・校正記事＆デモ）、鳥居と夕焼けの色調補正記事、Cloudflare R2 旅写真パイプライン解説記事、saigyouji.me エコシステム。"
+        en: "12 featured works & articles across VRChat tools, computer vision, AI, and Web: VRC-Darkroom (CPU-only VRChat darkroom & SteamVR wrist overlay), vrchat-whisper-osc (offline Faster-Whisper OSC captions), ArcSF (TypeScript/Wasm Arcaea score tracker), cv-screen-trigger, VRChatCaptureTranslator, gemini-adk-labs, angya-photo-sync (privacy-first EXIF-stripping & R2 photo CLI), web-rhythm-sync (Web Audio sync & calibration note), a torii sunset grading case study, a photography field note, an R2 travel photo pipeline write-up, and the saigyouji.me ecosystem.",
+        zh: "共收录 12 组代表作品与技术短文，涵盖 VRChat 工具、计算机视觉、AI 与 Web：VRC-Darkroom（纯 CPU VRChat 暗房与 SteamVR 左手悬浮窗）、vrchat-whisper-osc（本地离线语音转 OSC 字幕）、ArcSF（TypeScript + Wasm Arcaea 查分器）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（隐私优先 EXIF 清理与 R2 照片同步 CLI）、web-rhythm-sync（Web Audio 时钟同步与延迟校准短文及演示）、鸟居与夕阳的调色手记、暗房摄影随笔、Cloudflare R2 旅拍隐私处理流程长文，以及 saigyouji.me 四仓库生态。",
+        ja: "VRChat ツール・画像処理・AI・Web にまたがる12件の作品・技術記事を公開中：VRC-Darkroom（CPU のみで動く VRChat 現像＆SteamVR 左手パネル）、vrchat-whisper-osc、ArcSF（TypeScript/Wasm 製 Arcaea スコア管理）、cv-screen-trigger、VRChatCaptureTranslator、gemini-adk-labs、angya-photo-sync（EXIF 削除＆R2 同期 CLI）、web-rhythm-sync（Web Audio 同期・校正記事＆デモ）、鳥居と夕焼けの色調補正記事、暗室の撮影記、Cloudflare R2 旅写真パイプライン解説記事、saigyouji.me エコシステム。"
       },
       link: { path: "projects.html", label: { en: "Open Works →", zh: "逛逛作品页 →", ja: "制作物ページへ →" } }
     },
@@ -814,6 +814,7 @@
     { id: "VRChatCaptureTranslator", name: "VRChatCaptureTranslator", language: "C#", stack: ["C#", ".NET 4.8", "SteamVR"] },
     { id: "gemini-adk-labs", name: "gemini-adk-labs", language: "Python", stack: ["Gemini API", "Function Calling", "ADK"] },
     { id: "angya-photo-sync", name: "angya-photo-sync", language: "Python", stack: ["Python", "Pillow", "Cloudflare R2"] },
+    { id: "darkroom-photography", name: "How Building a Photo Editor Made Me Actually Learn Photography", language: "Article", stack: ["VRChat","VRC-Darkroom","Photography","Adaptive Airy"] },
     { id: "torii-sunset", name: "Why Did My Program Mistake a Torii Gate for a Sunset?", language: "Article", stack: ["VRChat", "Python", "NumPy", "Pillow", "Adaptive Airy"] },
     { id: "web-rhythm-sync", name: "Audio Clock Synchronization and Latency Calibration in the Browser", language: "Article", stack: ["Web Audio", "Rhythm Game", "Latency"] },
     { id: "angya-photo-pipeline-article", name: "Building a Privacy-Conscious Travel Photo Pipeline with Cloudflare R2", language: "Article", stack: ["Cloudflare R2", "Pillow", "WebP", "Privacy"] },
@@ -2412,13 +2413,13 @@
       if (window.location.protocol === "file:") {
         rows = await new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = "./assets/search-index.local.js?v=0678e48f6f1c2afd";
+          script.src = "./assets/search-index.local.js?v=d8fed88dbacf85d1";
           script.onload = () => resolve(window.SITE_SEARCH_INDEX);
           script.onerror = reject;
           document.head.appendChild(script);
         });
       } else {
-        const response = await fetch("/assets/search-index.json?v=0678e48f6f1c2afd", {
+        const response = await fetch("/assets/search-index.json?v=d8fed88dbacf85d1", {
           cache: "no-cache", signal: AbortSignal.timeout(8000)
         });
         if (!response.ok) throw Error("Search index unavailable");

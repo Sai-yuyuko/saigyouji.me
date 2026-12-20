@@ -149,6 +149,36 @@ window.PROJECTS_DATA = {
       }
     },
     {
+      "id": "darkroom-photography",
+      "type": "article",
+      "articleLang": "EN / 中文",
+      "featured": false,
+      "name": "How Building a Photo Editor Made Me Actually Learn Photography",
+      "language": "Article",
+      "langColor": "#9ec5f8",
+      "categories": [
+        "article",
+        "vrchat"
+      ],
+      "stack": [
+        "VRChat",
+        "VRC-Darkroom",
+        "Photography",
+        "Adaptive Airy"
+      ],
+      "repoUrl": "./article-darkroom-photography.html",
+      "repoLabel": {
+        "en": "Read article →",
+        "zh": "阅读全文 →",
+        "ja": "記事を読む →"
+      },
+      "summary": {
+        "en": "I went looking for a camera angle that would break my sky detector. Three VRChat photos later, I had a short list of things to change the next time I picked up the camera.",
+        "zh": "为了让夜空判定失灵，我跑到二楼俯拍便利店。拍完三张 VRChat 照片，记下来的却是下次该往哪儿站、画面里该留多少暗部，还有光圈该收多少。",
+        "ja": "夜空の判定を外そうと、2階からコンビニを見下ろして撮ってみた。VRChat で3枚撮って手元に残ったのは、次に立つ位置や画面に残す暗部、絞り加減についてのメモだった。"
+      }
+    },
+    {
       "id": "torii-sunset",
       "type": "article",
       "articleLang": "EN",

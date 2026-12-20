@@ -58,7 +58,7 @@
 - [ ] On a fresh page, block the letter stylesheet and script separately. Check retry and return in all three languages. Stall a resource for 10 seconds, then reconnect and retry without reloading.
 - [ ] Stall the backup manager script for 10 seconds and retry. Check that a slow game startup returns control to the terminal after 15 seconds.
 
-The Node test suite checks local resource references and per-file gzip totals for direct HTML, CSS and JS. Budgets are 220 KiB for Home and 350 KiB for all six pages combined after deduplication. Local fonts have a separate 350 KiB budget and each moon texture has a 60 KiB budget. These figures exclude on-demand downloads and remote content.
+The Node test suite checks local resource references and per-file gzip totals for direct HTML, CSS and JS. Budgets are 220 KiB for Home and 350 KiB for the original page set after deduplication, plus 12 KiB for the bilingual photography article and any resources unique to it. Local fonts have a separate 350 KiB budget and each moon texture has a 60 KiB budget. These figures exclude on-demand downloads and remote content.
 
 ## 首批离线资源
 

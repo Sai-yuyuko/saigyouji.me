@@ -1182,7 +1182,7 @@
     if (window.HakugyokurouAnomaly) return Promise.resolve(window.HakugyokurouAnomaly);
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "./anomaly.js?v=0678e48f6f1c2afd";
+      script.src = "./anomaly.js?v=d8fed88dbacf85d1";
       const timer = setTimeout(() => reject(Error("Scene timed out")), 4000);
       script.onerror = () => { clearTimeout(timer); reject(Error("Scene unavailable")); };
       script.onload = () => { clearTimeout(timer); resolve(window.HakugyokurouAnomaly); };

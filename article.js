@@ -35,6 +35,92 @@
   };
 
   const ARTICLES = {
+    "darkroom-photography": {
+      "en": {
+        "badge": "ARTICLE · EN",
+        "title": "How Building a Photo Editor Made Me Actually Learn Photography",
+        "lead": "I went looking for a camera angle that would break my sky detector. Three VRChat photos later, I had a short list of things to change the next time I picked up the camera.",
+        "links": [
+          "The torii case study →",
+          "Darkroom →",
+          "VRC-Darkroom →"
+        ],
+        "notice": "",
+        "related": [
+          [
+            "PROJECT",
+            "VRC-Darkroom",
+            "CPU color grading for VRChat photos."
+          ],
+          [
+            "ARTICLE",
+            "Why Did My Program Mistake a Torii Gate for a Sunset?",
+            "How the upper 28% became a test for night skies."
+          ],
+          [
+            "ARTICLE",
+            "Travel photos on Cloudflare R2",
+            "From EXIF orientation to a privacy-conscious WebP gallery."
+          ]
+        ]
+      },
+      "zh": {
+        "badge": "技术文章 · 中文",
+        "title": "为了测试自己写的调色软件，我开始认真学摄影了",
+        "lead": "为了让夜空判定失灵，我跑到二楼俯拍便利店。拍完三张 VRChat 照片，记下来的却是下次该往哪儿站、画面里该留多少暗部，还有光圈该收多少。",
+        "links": [
+          "红色鸟居篇 →",
+          "暗房展厅 →",
+          "查看 VRC-Darkroom →"
+        ],
+        "notice": "",
+        "related": [
+          [
+            "项目",
+            "VRC-Darkroom",
+            "用 CPU 自动为 VRChat 照片调色。"
+          ],
+          [
+            "文章",
+            "为什么我的程序把鸟居认成了夕阳？",
+            "为什么用画面顶部 28% 辅助判断夜空。"
+          ],
+          [
+            "文章",
+            "Cloudflare R2 旅行照片处理管线",
+            "从 EXIF 方向校正到保护隐私的 WebP 相册。"
+          ]
+        ]
+      },
+      "ja": {
+        "badge": "技術記事 · 英語原文",
+        "title": "自作の写真編集ソフトを試すうちに、写真を本気で学び始めた",
+        "lead": "夜空の判定を外そうと、2階からコンビニを見下ろして撮ってみた。VRChat で3枚撮って手元に残ったのは、次に立つ位置や画面に残す暗部、絞り加減についてのメモだった。",
+        "links": [
+          "鳥居の検証記事 →",
+          "暗室へ →",
+          "VRC-Darkroom を見る →"
+        ],
+        "notice": "本文は英語です。作例3枚と元画像の実測値を掲載しています。",
+        "related": [
+          [
+            "制作物",
+            "VRC-Darkroom",
+            "VRChat の写真を CPU で自動色調補正。"
+          ],
+          [
+            "記事",
+            "なぜ私のプログラムは鳥居を夕焼けと誤判定したのか？",
+            "画面上部の28%を夜空の判定に使った理由。"
+          ],
+          [
+            "記事",
+            "Cloudflare R2 旅行写真パイプライン",
+            "EXIF の向き補正からプライバシーに配慮した WebP アルバムまで。"
+          ]
+        ]
+      }
+    },
     "torii-sunset": {
       "en": {
         "badge": "ARTICLE · EN",
@@ -236,6 +322,18 @@
       setText("article-badge", art.badge);
       setText("article-h1", art.title);
       setText("article-lead", art.lead);
+      const prose = document.querySelector(".article-prose[data-bilingual]");
+      if (prose) {
+        const bodyLang = currentLang === "zh" ? "zh" : "en";
+        prose.lang = bodyLang === "zh" ? "zh-CN" : "en";
+        prose.querySelectorAll("[data-body-lang]").forEach(part => {
+          part.hidden = part.dataset.bodyLang !== bodyLang;
+        });
+        prose.querySelectorAll("img[data-alt-zh]").forEach(img => {
+          img.dataset.altEn ??= img.alt;
+          img.alt = bodyLang === "zh" ? img.dataset.altZh : img.dataset.altEn;
+        });
+      }
       art.links.forEach((label, idx) => setText(`article-link-${idx + 1}`, label));
       const noticeEl = document.getElementById("article-lang-notice");
       if (noticeEl) {

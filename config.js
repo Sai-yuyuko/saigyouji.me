@@ -97,6 +97,16 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.8.3",
+      date: "2026.12.20",
+      type: "new",
+      items: {
+        zh: ["新增鸟居篇续篇《为了测试自己写的调色软件，我开始认真学摄影了》。从三张暗房样片聊站位、暗部与景深。"],
+        en: ["A follow-up to the torii article looks at framing, shadows and depth of field in three Darkroom photographs."],
+        ja: ["鳥居の検証記事の続編を公開しました。暗室の3枚から、立ち位置、暗部、被写界深度を振り返ります。"]
+      }
+    },
+    {
       version: "v2.8.2",
       date: "2026.12.20",
       type: "new",

@@ -8,7 +8,7 @@ const { execFileSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file));
 const release = require("../assets/offline-release.json");
-const pages = ["index", "classic", "404", "arcade", "projects", "travel", "kitchen", "colophon", "article-web-rhythm-sync", "article-r2-photo-pipeline", "article-torii-sunset"].map(p => p + ".html");
+const pages = ["index", "classic", "404", "arcade", "projects", "travel", "kitchen", "colophon", "article-web-rhythm-sync", "article-r2-photo-pipeline", "article-torii-sunset", "article-darkroom-photography"].map(p => p + ".html");
 const local = (from, url) => {
   const origin = "https://saigyouji.me";
   const u = new URL(url, origin + "/" + from);
@@ -78,7 +78,10 @@ test("page resources stay within the pre-offline transfer budgets", t => {
   budget("Anomaly on demand", gzipSync(read("anomaly.js")).length, 6);
   budget("Search on demand", gzipSync(read("palette.js")).length + gzipSync(read("assets/search-index.json")).length, 90);
   budget("Home gzip", weight(["index.html"]), 220);
-  budget("All pages gzip, deduplicated", weight(pages), 350);
+  const fieldNote = "article-darkroom-photography.html";
+  const base = weight(pages.filter(page => page !== fieldNote));
+  budget("Existing pages gzip, deduplicated", base, 350);
+  budget("Photography article gzip, additional resources", weight(pages) - base, 12);
   const fonts = fs.readdirSync(path.join(root, "assets/fonts")).filter(f => f.endsWith(".woff2"));
   budget("Fonts", fonts.reduce((n, file) => n + read("assets/fonts/" + file).length, 0), 350);
   for (const side of ["full", "farside"]) budget(side, read("assets/moon-" + side + ".webp").length, 60);
@@ -88,7 +91,7 @@ test("the offline list uses the release URLs and limits navigation to the first 
   assert.equal(release.cacheName, `saigyouji-${release.version}`);
   assert.equal(new Set(release.precache).size, release.precache.length);
   assert.deepEqual([...release.pages].sort(), [
-    "/", "/article-r2-photo-pipeline.html", "/article-torii-sunset.html", "/article-web-rhythm-sync.html", "/index.html", "/kitchen.html"
+    "/", "/article-darkroom-photography.html", "/article-r2-photo-pipeline.html", "/article-torii-sunset.html", "/article-web-rhythm-sync.html", "/index.html", "/kitchen.html"
   ]);
   assert.deepEqual(release.precache.filter(url => url === "/" || url.endsWith(".html")).sort(),
     [...release.pages, "/offline.html"].sort());

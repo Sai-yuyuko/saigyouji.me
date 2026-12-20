@@ -645,13 +645,13 @@ test("projects.js partitions articles into Writing section, formats dynamic coun
   });
 
   const doc = win.document;
-  assert.equal(doc.getElementById("works-count").textContent, "8 Projects · 3 Articles");
+  assert.equal(doc.getElementById("works-count").textContent, "8 Projects · 4 Articles");
   assert.equal(doc.querySelectorAll("#featured-slot .project-card").length, 1);
   assert.equal(doc.querySelectorAll("#projects-grid .project-card").length, 7);
-  assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 3);
+  assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 4);
   assert.equal(doc.getElementById("articles-section").hidden, false);
   assert.equal(doc.getElementById("articles-head").hidden, false);
-  assert.equal(doc.getElementById("articles-count").textContent, "03");
+  assert.equal(doc.getElementById("articles-count").textContent, "04");
 
   const ecoCard = [...doc.querySelectorAll("#projects-grid .project-card")]
     .find((el) => el.querySelector(".project-name")?.textContent === "saigyouji.me Ecosystem");
@@ -660,10 +660,10 @@ test("projects.js partitions articles into Writing section, formats dynamic coun
   assert.equal(ecoCard.querySelectorAll(".project-secondary-links a").length, 3);
 
   doc.querySelector('.lang-btn[data-lang="zh"]').click();
-  assert.equal(doc.getElementById("works-count").textContent, "8 个项目 · 3 篇文章");
+  assert.equal(doc.getElementById("works-count").textContent, "8 个项目 · 4 篇文章");
 
   doc.querySelector('.lang-btn[data-lang="ja"]').click();
-  assert.equal(doc.getElementById("works-count").textContent, "8 作品 · 3 記事");
+  assert.equal(doc.getElementById("works-count").textContent, "8 作品 · 4 記事");
 
   doc.querySelector('.lang-btn[data-lang="en"]').click();
   const filterBtns = [...doc.querySelectorAll("#filter-row button")];
@@ -671,15 +671,16 @@ test("projects.js partitions articles into Writing section, formats dynamic coun
   const vrchatBtn = filterBtns.find((b) => b.textContent === "VRChat");
 
   articleBtn.click();
-  assert.equal(doc.getElementById("works-count").textContent, "3 Articles");
+  assert.equal(doc.getElementById("works-count").textContent, "4 Articles");
   assert.equal(doc.getElementById("featured-slot").hidden, true);
   assert.equal(doc.getElementById("projects-grid").hidden, true);
   assert.equal(doc.getElementById("articles-head").hidden, true);
-  assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 3);
+  assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 4);
 
   vrchatBtn.click();
   assert.equal(doc.getElementById("articles-section").hidden, false);
-  assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 1);
+  assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 2);
+  assert.ok(doc.querySelector('#articles-list a[href="./article-darkroom-photography.html"]'));
   assert.ok(doc.querySelector('#articles-list a[href="./article-torii-sunset.html"]'));
 });
 
@@ -1299,4 +1300,40 @@ test("home links to the classic layout without preloading it", t => {
   assert.equal(doc.querySelectorAll(".vrc-season--spring .vrc-star").length, 3);
   assert.equal(doc.querySelector(".vrc-rank"), null);
   assert.ok(doc.querySelector(".status-pill").disabled);
+});
+
+test("photography article switches prose and captions without replacing the photographs", t => {
+  const win = new Window({
+    url: "https://saigyouji.me/article-darkroom-photography.html?lang=zh",
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+  });
+  t.after(() => win.happyDOM.abort());
+  const doc = win.document;
+  doc.write(fs.readFileSync(path.join(rootDir, "article-darkroom-photography.html"), "utf8"));
+  doc.close();
+  const get = selector => doc.querySelector(selector);
+  const images = [...doc.querySelectorAll(".article-prose img")];
+  const originals = images.map(img => img.alt);
+  assert.equal(images.length, 3);
+  vm.runInNewContext(fs.readFileSync(path.join(rootDir, "article.js"), "utf8"), {
+    window: win, document: doc, navigator: win.navigator, URLSearchParams
+  });
+  for (const [lang, badge] of [["zh", "技术文章 · 中文"], ["en", "ARTICLE · EN"], ["ja", "技術記事 · 英語原文"], ["zh", "技术文章 · 中文"]]) {
+    get('.lang-btn[data-lang="' + lang + '"]').click();
+    const zh = lang === "zh";
+    assert.equal(get("#article-badge").textContent, badge);
+    assert.equal(get("#article-lang-notice").hidden, lang !== "ja");
+    assert.equal(get(".article-prose").lang, zh ? "zh-CN" : "en");
+    for (const part of doc.querySelectorAll("[data-body-lang]")) {
+      assert.equal(part.hidden, part.dataset.bodyLang !== (zh ? "zh" : "en"));
+    }
+    assert.match(get("#sec-5 span:not([hidden])").textContent, zh ? /为什么我决定保留原片/ : /Why I kept/);
+    images.forEach((img, i) => {
+      assert.equal(doc.querySelectorAll(".article-prose img")[i], img);
+      assert.equal(img.alt, zh ? img.dataset.altZh : originals[i]);
+      const caption = img.parentElement.nextElementSibling;
+      assert.equal(caption.querySelector("a").href, img.parentElement.href);
+      assert.match(caption.querySelector("span:not([hidden])").textContent, zh ? /暗房|原片/ : /Darkroom|original/);
+    });
+  }
 });

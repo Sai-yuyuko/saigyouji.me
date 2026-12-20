@@ -1,5 +1,5 @@
 (function () {
-  const pages = ["/", "/index.html", "/kitchen.html", "/article-web-rhythm-sync.html", "/article-r2-photo-pipeline.html", "/article-torii-sunset.html"];
+  const pages = ["/", "/index.html", "/kitchen.html", "/article-web-rhythm-sync.html", "/article-r2-photo-pipeline.html", "/article-torii-sunset.html", "/article-darkroom-photography.html"];
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { pages };
     return;
