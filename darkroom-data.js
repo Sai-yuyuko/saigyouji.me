@@ -1,0 +1,221 @@
+window.DARKROOM_DATA = [
+  {
+    "id": "20261217-235023193",
+    "world": "小雨のあの日-A drizzly day",
+    "worldId": "wrld_269fa2ee-33e6-4505-b44f-fd1b3e4b6262",
+    "preset": "Film",
+    "time": "2026.12.17 23:50",
+    "width": 2560,
+    "height": 1440,
+    "mood": "day",
+    "note": {
+      "zh": "雨停了，巷子里还留着一条光。",
+      "en": "The rain has stopped. A ribbon of light runs down the alley.",
+      "ja": "雨上がりの路地に、光が一筋残っている。"
+    },
+    "palette": [
+      "#b4897f",
+      "#0f111a",
+      "#302f3b",
+      "#0b0b13",
+      "#080911"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261217-235023193-3397267bab4b.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261217-235023193-sm-227f47b79749.webp",
+    "raw": "https://img.saigyouji.me/vrc/20261217-235023193-raw-5af521ef28b3.webp"
+  },
+  {
+    "id": "20261218-003552671",
+    "world": "Endless hug / 永遠の抱擁",
+    "worldId": "wrld_226f5714-74cb-4569-a302-6069a80cf678",
+    "preset": "Adaptive Airy",
+    "time": "2026.12.18 00:35",
+    "width": 2560,
+    "height": 1440,
+    "mood": "night",
+    "note": {
+      "zh": "指尖刚好接住一盏灯。",
+      "en": "One lantern lands right on a fingertip.",
+      "ja": "指先に、灯りがひとつ。"
+    },
+    "palette": [
+      "#30203e",
+      "#a26461",
+      "#6d3a43",
+      "#c28f85",
+      "#d6b4a4"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261218-003552671-7a4039fb55e5.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261218-003552671-sm-e9d269801895.webp"
+  },
+  {
+    "id": "20261218-004348602",
+    "world": "Orion",
+    "worldId": "wrld_ff559130-dcd3-46cc-9758-b4fdedf1d2c9",
+    "preset": "Adaptive Airy",
+    "time": "2026.12.18 00:43",
+    "width": 2560,
+    "height": 1440,
+    "mood": "dream",
+    "note": {
+      "zh": "山脊上方，星光染亮了发梢。",
+      "en": "Above the ridge, starlight catches the ends of her hair.",
+      "ja": "山の端で、星明かりが毛先を染める。"
+    },
+    "palette": [
+      "#dbced5",
+      "#00001d",
+      "#7d93bf",
+      "#0e2160",
+      "#000e48"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261218-004348602-fc2823386fc6.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261218-004348602-sm-9285536e2ae3.webp"
+  },
+  {
+    "id": "20261218-001453496",
+    "world": "【公式】仮想空間＜ツクヨミ＞【超かぐや姫！】",
+    "worldId": "wrld_2dfd7562-8127-4091-856b-f34a2947b22b",
+    "preset": "Natural",
+    "time": "2026.12.18 00:14",
+    "width": 2560,
+    "height": 1440,
+    "mood": "night",
+    "note": {
+      "zh": "快门响时，鲸鱼正游过鸟居。",
+      "en": "A whale swims past the torii as the shutter clicks.",
+      "ja": "シャッターを切った瞬間、鳥居の上を鯨が泳いだ。"
+    },
+    "palette": [
+      "#2e446b",
+      "#b37e62",
+      "#7d4145",
+      "#beb2b1",
+      "#f7d1ac"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261218-001453496-855d957513d5.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261218-001453496-sm-bbde958ba2f5.webp"
+  },
+  {
+    "id": "20261218-232214594",
+    "world": "Sillent trees",
+    "worldId": "wrld_3b449bdd-2186-4e04-9dac-3480d8505424",
+    "preset": "Film",
+    "time": "2026.12.18 23:22",
+    "width": 2560,
+    "height": 1440,
+    "mood": "day",
+    "note": {
+      "zh": "伸手去够窗格里的秋天。",
+      "en": "Reaching for autumn through a wooden window.",
+      "ja": "窓の向こうの秋に手を伸ばす。"
+    },
+    "palette": [
+      "#8f735a",
+      "#604634",
+      "#b49985",
+      "#c5b2a1",
+      "#d0beac"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261218-232214594-4aa313eed05b.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261218-232214594-sm-69e2f1f22a3a.webp"
+  },
+  {
+    "id": "20261219-011531932",
+    "world": "星屑の記憶",
+    "worldId": "wrld_5a8d80b4-b8aa-43aa-a30d-12ab16ec3e51",
+    "preset": "Dream",
+    "time": "2026.12.19 01:15",
+    "width": 2560,
+    "height": 1440,
+    "mood": "dream",
+    "note": {
+      "zh": "课桌搬到了海边，流星一颗颗落下。",
+      "en": "School desks at the water’s edge, under a shower of stars.",
+      "ja": "波打ち際に並ぶ机の上に、星が降る。"
+    },
+    "palette": [
+      "#d5b1c9",
+      "#b4949e",
+      "#f2ddf5",
+      "#e6c1d6",
+      "#f1cfe6"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261219-011531932-f4f5325edcc3.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261219-011531932-sm-98889540ac90.webp",
+    "raw": "https://img.saigyouji.me/vrc/20261219-011531932-raw-685643ee15e6.webp"
+  },
+  {
+    "id": "20261220-001104153",
+    "world": "Dancing Leaves",
+    "worldId": "wrld_ff552cc6-4039-4f03-9034-c4b2f4c09f94",
+    "preset": "Adaptive Airy",
+    "time": "2026.12.20 00:11",
+    "width": 2560,
+    "height": 1440,
+    "mood": "day",
+    "note": {
+      "zh": "笔搁在一旁，隔着桌子对望。",
+      "en": "A pen set aside, a glance across the table.",
+      "ja": "ペンを置いて、机越しに目が合った。"
+    },
+    "palette": [
+      "#686256",
+      "#6c6e67",
+      "#533f3c",
+      "#767c7a",
+      "#bec5c7"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261220-001104153-3ce685c2e0ac.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261220-001104153-sm-f80d9402e3b8.webp"
+  },
+  {
+    "id": "20261220-002841363",
+    "world": "星と繊月",
+    "worldId": "wrld_cae28caf-9c6b-4e98-aef9-522f2b54d978",
+    "preset": "Natural",
+    "time": "2026.12.20 00:28",
+    "width": 2560,
+    "height": 1440,
+    "mood": "dream",
+    "note": {
+      "zh": "一弯蓝光，从天边一直淌到脚下。",
+      "en": "A blue crescent spills across the lake to our feet.",
+      "ja": "青い弧が湖を渡り、足元まで流れてくる。"
+    },
+    "palette": [
+      "#03205e",
+      "#2168c3",
+      "#3dc4fa",
+      "#99c1fb",
+      "#c3fdff"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261220-002841363-c38ce94fbc83.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261220-002841363-sm-c791803a23eb.webp"
+  },
+  {
+    "id": "20261220-003757395",
+    "world": "été - UNDERSALON.",
+    "worldId": "wrld_f556aece-89ae-4e57-8d4b-a93fdc148fb4",
+    "preset": "Adaptive Airy",
+    "time": "2026.12.20 00:37",
+    "width": 2560,
+    "height": 1440,
+    "mood": "night",
+    "note": {
+      "zh": "隔着栏杆，分不清哪些是萤火，哪些是窗灯。",
+      "en": "Beyond the railing, fireflies mingle with lit windows.",
+      "ja": "柵の向こうで、蛍と窓明かりが入り混じる。"
+    },
+    "palette": [
+      "#111c21",
+      "#030708",
+      "#0b0d0c",
+      "#1f2826",
+      "#524822"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261220-003757395-e845337cc760.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261220-003757395-sm-f69e0ec3dea1.webp",
+    "raw": "https://img.saigyouji.me/vrc/20261220-003757395-raw-de5adc5f3d7a.webp"
+  }
+];

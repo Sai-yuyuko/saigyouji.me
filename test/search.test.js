@@ -21,7 +21,13 @@ test("published search assets match public data and have unique targets", () => 
   assert.equal(rows.filter(r => r.type === "arcade").length, 7);
   assert.ok(rows.filter(r => r.type === "changelog").length >= 10);
   assert.ok(rows.every(r => r.keywords.every(k => typeof k === "string" && k.length)));
-  assert.deepEqual(new Set(rows.map(r => r.type)), new Set(["work", "article", "arcade", "recipe", "travel", "changelog"]));
+  assert.deepEqual(new Set(rows.map(r => r.type)), new Set(["work", "article", "arcade", "recipe", "darkroom", "travel", "changelog"]));
+});
+
+test("darkroom search targets an individual world by title and preset", () => {
+  const hit = search("Orion")[0];
+  assert.match(hit.url, /^darkroom\.html#shot-/);
+  assert.ok(search("Adaptive Airy").some(row => row.url === hit.url));
 });
 
 test("arcade scores, hardware, and changelog versions resolve accurately", () => {

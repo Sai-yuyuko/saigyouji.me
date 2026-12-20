@@ -97,6 +97,16 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.8.0",
+      date: "2026.12.20",
+      type: "new",
+      items: {
+        zh: ["新增 VRChat 摄影页「暗房」。首卷收录 9 个世界的 9 张照片，动态画框随四季和深浅主题变色。", "可在画册流与接触印相之间切换，按预设和氛围筛选。灯箱中有 3 张作品支持拖动 RAW 滑块对比原片与成片，每张照片都可通过传送门前往对应的 VRChat 世界页。"],
+        en: ["Darkroom opens with nine VRChat photographs from nine worlds. Each frame changes color with the season and light or dark mode.", "Switch between Editorial and Contact Sheet views, or filter by preset and mood. In the lightbox, drag the RAW slider on three selected photos to compare the original and the edit. Every photo has a portal to its VRChat world page."],
+        ja: ["VRChat 写真ページ「暗室」を公開しました。最初のロールには、9 つのワールドで撮った写真を 1 枚ずつ収録。フレームの色は季節とライト・ダークモードに合わせて変わります。", "写真集とコンタクトシートを切り替え、プリセットや雰囲気で絞り込めます。ライトボックスでは、選んだ 3 枚の写真で RAW スライダーを動かして現像前後を比較できます。どの写真からもポータルを通じて VRChat のワールドページを開けます。"]
+      }
+    },
+    {
       version: "v2.7.0",
       date: "2026.12.17",
       type: "new",

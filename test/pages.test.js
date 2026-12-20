@@ -222,7 +222,7 @@ test("colophon keeps API build info hidden silently on fetch failure", async (t)
 });
 
 test("every HTML page defines a strict <meta> CSP without unsafe-inline script-src", () => {
-  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "kitchen.html", "colophon.html", "404.html"];
+  const htmlFiles = ["index.html", "projects.html", "arcade.html", "travel.html", "darkroom.html", "kitchen.html", "colophon.html", "404.html"];
   for (const file of htmlFiles) {
     const html = fs.readFileSync(path.join(rootDir, file), "utf8");
     const match = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);

@@ -191,6 +191,12 @@ def collect_serif_chars() -> list[str]:
         for m in re.finditer(r'\bzh\s*:\s*"((?:[^"\\]|\\.)*)"', ceremony_block):
             collected.update(m.group(1))
 
+    # Darkroom uses the second entry of each translation tuple for Chinese.
+    darkroom = (ROOT / "darkroom.js").read_text(encoding="utf-8")
+    title = re.search(r'\btitle:\s*\["[^"]+",\s*"([^"]+)"', darkroom)
+    if title:
+        collected.update(title.group(1))
+
     # Drop control characters such as \n, \r, \t
     cleaned = sorted(ch for ch in collected if ord(ch) >= 0x0020 and not (0x007F <= ord(ch) <= 0x009F))
     return cleaned

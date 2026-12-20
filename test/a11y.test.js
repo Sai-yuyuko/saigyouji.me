@@ -13,6 +13,7 @@ const ALL_PAGES = [
   "projects.html",
   "arcade.html",
   "travel.html",
+  "darkroom.html",
   "kitchen.html",
   "colophon.html",
   "article-web-rhythm-sync.html",
@@ -27,6 +28,7 @@ const NAV_ACTIVE_PAGES = [
   { file: "projects.html", navId: "nav-projects" },
   { file: "arcade.html", navId: "nav-arcade" },
   { file: "travel.html", navId: "nav-travel" },
+  { file: "darkroom.html", navId: "nav-darkroom" },
   { file: "kitchen.html", navId: "nav-kitchen" }
 ];
 
@@ -119,6 +121,8 @@ test("all 8 seasonal x dark/light themes meet WCAG 2.1 AA contrast ratios", () =
     }
     const bg = parseColor(vars["--bg-base"]);
     const surface = blend(parseColor(vars["--surface"]), bg);
+    const frame = blend(parseColor(vars["--surface-strong"]), bg);
+    const selected = blend(parseColor(vars["--sakura-soft"]), frame);
     const primary = parseColor(vars["--text-primary"]);
     const secondary = parseColor(vars["--text-secondary"]);
     const muted = parseColor(vars["--text-muted"]);
@@ -126,6 +130,9 @@ test("all 8 seasonal x dark/light themes meet WCAG 2.1 AA contrast ratios", () =
     const cerulean = parseColor(vars["--cerulean"]);
 
     const checks = [
+      ["Darkroom frame details", contrastRatio(secondary, frame), 4.5],
+      ["Darkroom highlighted option", contrastRatio(primary, selected), 4.5],
+      ["Darkroom world portal", contrastRatio(bg, sakura), 4.5],
       ["--text-primary on --bg-base", contrastRatio(primary, bg), 7.0],
       ["--text-primary on --surface", contrastRatio(primary, surface), 7.0],
       ["--text-secondary on --bg-base", contrastRatio(secondary, bg), 4.5],

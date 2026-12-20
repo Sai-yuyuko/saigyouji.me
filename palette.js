@@ -27,7 +27,7 @@
       loading: "Loading site search…",
       needsConnection: "Needs a connection",
       failed: "Content unavailable. Commands still work.",
-      groups: { command: "Commands", work: "Works", article: "Writing", arcade: "Rhythm Games", recipe: "Kitchen", travel: "Angya", changelog: "Changelog", visited: "Visited", wishlist: "Wishlist", unvisited: "Not visited" },
+      groups: { command: "Commands", darkroom: "Darkroom", work: "Works", article: "Writing", arcade: "Rhythm Games", recipe: "Kitchen", travel: "Angya", changelog: "Changelog", visited: "Visited", wishlist: "Wishlist", unvisited: "Not visited" },
       hint: "↑↓ Navigate · Enter Run · Esc Close",
       resultsCount: (n) => `${n} result${n === 1 ? "" : "s"}`,
       devBadge: "DEV",
@@ -93,7 +93,7 @@
       loading: "正在加载搜索索引…",
       needsConnection: "需要联网",
       failed: "暂时无法搜索内容，仍可使用命令。",
-      groups: { command: "命令", work: "作品", article: "技术文章", arcade: "音游履历", recipe: "食谱", travel: "全国行脚", changelog: "更新日志", visited: "已到访", wishlist: "计划前往", unvisited: "尚未到访" },
+      groups: { command: "命令", darkroom: "暗房", work: "作品", article: "技术文章", arcade: "音游履历", recipe: "食谱", travel: "全国行脚", changelog: "更新日志", visited: "已到访", wishlist: "计划前往", unvisited: "尚未到访" },
       hint: "↑↓ 选择 · Enter 执行 · Esc 关闭",
       resultsCount: (n) => `找到 ${n} 条结果`,
       devBadge: "开发者",
@@ -159,7 +159,7 @@
       loading: "検索データを読み込み中…",
       needsConnection: "通信が必要",
       failed: "コンテンツを検索できません。コマンドは利用できます。",
-      groups: { command: "コマンド", work: "作品", article: "技術記事", arcade: "音ゲー", recipe: "レシピ", travel: "全国行脚", changelog: "更新履歴", visited: "訪問済み", wishlist: "行きたい", unvisited: "未訪問" },
+      groups: { command: "コマンド", darkroom: "暗室", work: "作品", article: "技術記事", arcade: "音ゲー", recipe: "レシピ", travel: "全国行脚", changelog: "更新履歴", visited: "訪問済み", wishlist: "行きたい", unvisited: "未訪問" },
       hint: "↑↓ 移動 · Enter 実行 · Esc 閉じる",
       resultsCount: (n) => `${n} 件の検索結果`,
       devBadge: "開発者",
@@ -431,6 +431,13 @@
       title: { en: "Go to Nationwide Angya Map", zh: "前往全国行脚地图", ja: "全国行脚マップへ" },
       keywords: ["angya", "travel", "map", "japan", "行脚", "地图", "旅行", "全国行脚", "マップ"],
       run: () => { window.location.href = `${navBase()}travel.html`; }
+    },
+    {
+      id: "nav-darkroom",
+      devOnly: false,
+      title: { en: "Open Darkroom", zh: "打开暗房", ja: "暗室を開く" },
+      keywords: ["darkroom", "VRChat", "photography", "摄影", "写真", "暗房", "暗室"],
+      run: () => { window.location.href = navBase() + "darkroom.html"; }
     },
     {
       id: "nav-kitchen",
@@ -2405,13 +2412,13 @@
       if (window.location.protocol === "file:") {
         rows = await new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = "./assets/search-index.local.js?v=078dc082fcaf07be";
+          script.src = "./assets/search-index.local.js?v=5677a5d022eaf746";
           script.onload = () => resolve(window.SITE_SEARCH_INDEX);
           script.onerror = reject;
           document.head.appendChild(script);
         });
       } else {
-        const response = await fetch("/assets/search-index.json?v=078dc082fcaf07be", {
+        const response = await fetch("/assets/search-index.json?v=5677a5d022eaf746", {
           cache: "no-cache", signal: AbortSignal.timeout(8000)
         });
         if (!response.ok) throw Error("Search index unavailable");
@@ -2419,7 +2426,7 @@
       }
       if (!Array.isArray(rows) || !rows.every(row =>
         row?.title && Array.isArray(row.keywords) &&
-        /^(index|projects|arcade|kitchen|travel|article-[\w-]+)\.html#[\w.-]+$/.test(row.url))) throw Error("Invalid index");
+        /^(index|projects|arcade|kitchen|darkroom|travel|article-[\w-]+)\.html#[\w.-]+$/.test(row.url))) throw Error("Invalid index");
       searchIndex = rows;
     } catch {
       searchFailed = true;
@@ -2448,7 +2455,7 @@
     window.location.href = navBase() + page + "?lang=" + paletteLang() + "#" + hash;
   }
 
-  const onlineCommandPages = { "nav-works": "projects.html", "nav-play": "arcade.html", "nav-angya": "travel.html", "nav-colophon": "colophon.html" };
+  const onlineCommandPages = { "nav-works": "projects.html", "nav-play": "arcade.html", "nav-angya": "travel.html", "nav-darkroom": "darkroom.html", "nav-colophon": "colophon.html" };
   function needsConnection(item) {
     if (navigator.onLine !== false || !window.SaigyoujiPwa) return false;
     const page = item.url?.split("#")[0] || onlineCommandPages[item.id];
@@ -2487,6 +2494,7 @@
       command: "M4 5l7 7-7 7M13 19h7",
       work: "M8 6l-6 6 6 6M16 6l6 6-6 6M14 3l-4 18",
       article: "M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",
+      darkroom: "M3 6h4l2-3h6l2 3h4v14H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
       recipe: "M5 3v7h6V3M8 3v18M18 21V3q-5 3-4 11h4",
       travel: "M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
     };

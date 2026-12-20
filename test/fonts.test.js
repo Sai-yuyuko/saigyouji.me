@@ -198,6 +198,7 @@ test("CSS files define language-specific stacks and drop Noto Sans SC", () => {
 test("Noto Serif SC subset covers all Chinese serif characters used on the site", () => {
   const subsetCharsPath = path.join(ROOT, "assets", "fonts", "serif-chars.txt");
   const subsetChars = new Set(fs.readFileSync(subsetCharsPath, "utf8"));
+  for (const ch of "暗房") assert.ok(subsetChars.has(ch), "Missing Darkroom glyph " + ch);
   const requiredChars = collectSiteSerifChars();
   const missing = requiredChars.filter((ch) => !subsetChars.has(ch));
   assert.deepEqual(

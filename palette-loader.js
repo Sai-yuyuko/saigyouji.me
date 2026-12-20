@@ -63,7 +63,7 @@
     if (loadingPromise) return loadingPromise;
     loadingPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = `${getAssetBase()}palette.js?v=078dc082fcaf07be`;
+      script.src = `${getAssetBase()}palette.js?v=5677a5d022eaf746`;
       script.defer = true;
       script.onload = () => {
         loadingPromise = null;

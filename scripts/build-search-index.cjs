@@ -84,6 +84,11 @@ function buildIndex() {
       ])],
       url: "kitchen.html#" + r.id
     })),
+    ...readData("darkroom").map(photo => ({
+      type: "darkroom", title: photo.world, badge: photo.preset,
+      keywords: [photo.preset, photo.worldId, "VRChat", "暗房", "暗室"],
+      summary: translations(photo.note), url: "darkroom.html#shot-" + photo.id
+    })),
     ...Object.entries(prefectures).map(([id, title]) => ({
       type: "travel", title, keywords: [kana[id - 1], ...(aliases[id] || [])],
       status: visited[id] ? "visited" : wishlist[id] ? "wishlist" : "unvisited",
