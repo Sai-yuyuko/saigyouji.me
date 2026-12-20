@@ -765,7 +765,7 @@
   const SECRET_SERIES = [...ULTIMATE_SERIES, "kitchen"];
 
   // Small index for offline terminal suggestions without loading recipe details.
-  const KITCHEN_MENU = [
+  const ORIGINAL_KITCHEN_MENU = [
     { id: "tuna-pasta", noodles: true, title: {"en":"Japanese Garlic Soy Tuna Pasta","zh":"日式蒜香酱油金枪鱼意面","ja":"和風にんにく醤油ツナパスタ"} },
     { id: "pancakes", noodles: false, title: {"en":"Japanese Skillet Pancakes","zh":"日式松饼","ja":"ホットケーキ"} },
     { id: "oshiruko", noodles: false, title: {"en":"Oshiruko (Red Bean Mochi Soup)","zh":"日式红豆年糕汤","ja":"おしるこ"} },
@@ -777,12 +777,16 @@
     { id: "yakitori", noodles: false, title: {"en":"Pan-Seared Yakitori (Shio / Tare)","zh":"盐味／照烧烧鸟","ja":"焼き鳥（塩／たれ）"} },
     { id: "gochujang-yakisoba", noodles: true, title: {"en":"Gochujang Pork Yakisoba","zh":"韩式辣酱炒面","ja":"コチュジャン焼きそば"} }
   ];
+  const KITCHEN_MENU = [
+    ...ORIGINAL_KITCHEN_MENU,
+    { id: "honey-butter-scones", noodles: false, title: {"en":"Honey Butter Scones","zh":"蜂蜜黄油司康","ja":"はちみつバタースコーン"} }
+  ];
   const FESTIVAL_MENU = ["yakisoba", "yakitori"];
   function kitchenAwards(progress) {
     const ids = [];
     const seen = item => progress.recipes.includes(item.id);
-    if (KITCHEN_MENU.every(seen)) ids.push("ghost_appetite");
-    if (KITCHEN_MENU.filter(item => item.noodles).every(seen)) ids.push("noodle_master");
+    if (ORIGINAL_KITCHEN_MENU.every(seen)) ids.push("ghost_appetite");
+    if (ORIGINAL_KITCHEN_MENU.filter(item => item.noodles).every(seen)) ids.push("noodle_master");
     if (FESTIVAL_MENU.every(id => progress.summerRecipes.includes(id))) ids.push("summer_stall");
     return ids;
   }

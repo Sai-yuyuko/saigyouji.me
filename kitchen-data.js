@@ -1,6 +1,6 @@
 // ============================================================================
 // Hakugyokurou Kitchen Recipe Data (EN / 中文 / 日本語)
-// Source of truth: docs/kitchen.md (10 recipes, v1)
+// Source of truth: docs/kitchen.md
 // ============================================================================
 
 window.KITCHEN_DATA = {
@@ -867,6 +867,111 @@ window.KITCHEN_DATA = {
         en: "Provisional V0.9 draft waiting for a fresh re-cook to verify spice level and sauce balance.",
         zh: "V0.9 暂定稿，等下次重新实做一次来核实辣度与酱汁收干比例。",
         ja: "V0.9 仮レシピ。次回あらためて実作して辛さとソースの絡み具合を検証予定。"
+      }
+    },
+    {
+      id: "honey-butter-scones",
+      code: "D02",
+      version: "V1.0",
+      status: "verified",
+      category: "sweets",
+      date: "2026-12-20",
+      cover: "./assets/kitchen/honey-butter-scones.webp",
+      title: {
+        en: "Honey Butter Scones",
+        zh: "蜂蜜黄油司康",
+        ja: "はちみつバタースコーン"
+      },
+      subtitle: {
+        en: "Skillet Dessert · British Afternoon Tea · ★★☆☆☆",
+        zh: "平底锅甜品 · 英式下午茶 · 难度 ★★☆☆☆",
+        ja: "フライパンで作るお菓子 · 英国風アフタヌーンティー · 難易度 ★★☆☆☆"
+      },
+      alt: {
+        en: "Golden honey butter scones served with strawberry jam and black tea",
+        zh: "金黄色的蜂蜜黄油司康配草莓果酱和红茶",
+        ja: "こんがり焼いたはちみつバタースコーンにいちごジャムと紅茶を添えて"
+      },
+      servings: { en: "6 scones", zh: "6 块", ja: "6個" },
+      time: { en: "45–60 min", zh: "45–60 分钟", ja: "45〜60分" },
+      equipment: {
+        en: "Lidded frying pan + 1.5 kW IH stove",
+        zh: "使用带盖平底锅和 1.5 kW IH 电磁炉",
+        ja: "蓋付きフライパン・1.5 kW IH コンロ使用"
+      },
+      ingredients: [
+        { name: { en: "Pancake mix", zh: "松饼粉（ホットケーキミックス）", ja: "ホットケーキミックス" }, amount: { en: "200 g", zh: "200 g", ja: "200 g" } },
+        { name: { en: "Unsalted butter", zh: "无盐黄油", ja: "無塩バター" }, amount: { en: "50 g", zh: "50 g", ja: "50 g" } },
+        { name: { en: "Milk", zh: "牛奶", ja: "牛乳" }, amount: { en: "60 ml", zh: "60 ml", ja: "60 ml" } },
+        { name: { en: "Honey", zh: "蜂蜜", ja: "はちみつ" }, amount: { en: "10 g", zh: "10 g", ja: "10 g" } },
+        { name: { en: "Strawberry jam", zh: "草莓果酱", ja: "いちごジャム" }, amount: { en: "To taste, for serving", zh: "适量，食用时添加", ja: "適量（食べるときに添える）" } }
+      ],
+      subtables: [
+        {
+          title: { en: "IH Heat Guide (1.5 kW)", zh: "IH 火力参考（1.5 kW）", ja: "IH 火加減の目安（1.5 kW）" },
+          rows: [
+            { name: { en: "Preheat pan", zh: "平底锅预热", ja: "フライパンを予熱" }, amount: { en: "Level 3 · ~1 min", zh: "3 挡 · 约 1 分钟", ja: "火力3・約1分" } },
+            { name: { en: "First side", zh: "第一面煎制", ja: "片面を焼く" }, amount: { en: "Level 2–3 · ~5–8 min", zh: "2–3 挡 · 约 5–8 分钟", ja: "火力2〜3・約5〜8分" } },
+            { name: { en: "Second side", zh: "翻面煎制", ja: "裏面を焼く" }, amount: { en: "Level 2–3 · ~5–8 min", zh: "2–3 挡 · 约 5–8 分钟", ja: "火力2〜3・約5〜8分" } },
+            { name: { en: "Cook through, covered", zh: "内部焖熟", ja: "蓋をして中まで火を通す" }, amount: { en: "Level 2 · adjust as needed", zh: "2 挡 · 视熟度调整", ja: "火力2・火の通り具合で調整" } },
+            { name: { en: "Uncover & crisp", zh: "揭盖收干", ja: "蓋を取って表面を乾かす" }, amount: { en: "Level 2 · 1 min each side", zh: "2 挡 · 两面各 1 分钟", ja: "火力2・両面各1分" } },
+            { name: { en: "Rest after cooking", zh: "出锅定型", ja: "焼き上がりを休ませる" }, amount: { en: "Off heat · 5–10 min", zh: "关火 · 静置 5–10 分钟", ja: "火を止めて5〜10分" } }
+          ]
+        }
+      ],
+      steps: {
+        en: [
+          "Cut the chilled unsalted butter into small pieces and add it to the pancake mix.",
+          "Rub the butter into the mix gently with your fingertips until it forms loose, fine crumbs.",
+          "Combine the milk and honey, then add them to the dry mixture in three batches.",
+          "Gently combine and press into a dough without overworking it.",
+          "Chill the dough in the refrigerator for about 15 minutes.",
+          "Flatten the dough, cut it in half, and stack the halves. Repeat this folding process twice in total.",
+          "Press the dough to about 2 cm thick and cut it into 6 pieces.",
+          "Preheat the frying pan. Add the scones in batches without oil, then cover and cook.",
+          "Once the bases turn golden, flip the scones, cover the pan again, and cook until both sides are golden and the centres are cooked through.",
+          "Insert a toothpick into the centre. Once no wet dough clings to it, uncover and crisp each side for about 1 minute.",
+          "Remove from the pan, rest for 5–10 minutes, and serve warm."
+        ],
+        zh: [
+          "将冷藏的无盐黄油切成小块，加入松饼粉。",
+          "用手将黄油与松饼粉轻轻搓拌，直至呈松散的细碎颗粒状。",
+          "将牛奶与蜂蜜混合，分三次加入粉中。",
+          "轻轻混合并捏成面团，避免过度揉搓。",
+          "将面团放入冰箱冷藏约 15 分钟。",
+          "取出面团，压平、切成两半并叠放，共进行两次折叠操作。",
+          "将面团压至约 2 cm 厚，切成 6 块。",
+          "平底锅提前预热，无需放油，将司康分批放入，盖上锅盖煎制。",
+          "底部呈金黄色后翻面，继续盖锅盖加热，直至两面上色且内部熟透。",
+          "用牙签插入中心检查熟度，确认没有附着湿黏的生面团后，揭盖将两面各煎约 1 分钟。",
+          "出锅静置 5–10 分钟，趁温热食用。"
+        ],
+        ja: [
+          "冷蔵庫で冷やした無塩バターを小さく切り、ホットケーキミックスに加える。",
+          "指先でバターと粉を優しくすり合わせ、さらさらとした細かいそぼろ状にする。",
+          "牛乳とはちみつを混ぜ、粉に3回に分けて加える。",
+          "練りすぎないように優しく混ぜ、押しまとめて生地にする。",
+          "生地を冷蔵庫で約15分休ませる。",
+          "生地を平らに伸ばして半分に切り、重ね合わせる。この折り重ねを計2回行う。",
+          "生地を約2 cmの厚さに伸ばし、6個に切り分ける。",
+          "フライパンを予熱し、油を引かずにスコーンを数回に分けて並べ、蓋をして焼く。",
+          "底面がきつね色になったら裏返し、再び蓋をして両面に焼き色がつき、中まで火が通るまで加熱する。",
+          "中心に竹串を刺し、湿った生地がついてこないことを確認したら、蓋を取って両面を各約1分焼く。",
+          "フライパンから取り出し、5〜10分ほど休ませ、温かいうちに食べる。"
+        ]
+      },
+      notes: {
+        en: "A simple British-style scone made in a frying pan without an oven or added eggs, sugar, baking powder, or cooking oil. Keep the butter cold. I originally planned to use 50 ml of milk, but 60 ml worked well. Two folds create visible layers, and preheating the pan helps the scones rise and brown. Soft sides are normal; a short rest makes the crust crispier. The first batch had crisp faces and a soft centre, while the second rose better and had clearer layers, closer to a traditional British scone.",
+        zh: "无需烤箱，也无需额外添加鸡蛋、白糖、泡打粉和食用油。黄油保持低温；牛奶原计划使用 50 ml，实际使用 60 ml 也成功。两次折叠能形成明显层次，充分预热有助于膨胀和上色。侧面偏软属于正常现象，无需特意煎硬，稍微冷却后外壳会更酥脆。第一锅两面酥脆、内部柔软；第二锅膨胀和侧面分层更好，外观更接近传统英式司康。成品带有淡淡蜂蜜甜味和黄油香气。",
+        ja: "オーブン不要で、卵・砂糖・ベーキングパウダー・油は追加しない英国風の簡単スコーン。バターは冷たいまま使う。牛乳は当初50 mlの予定だったが、実際には60 mlでも成功。2回の折り重ねで層ができ、十分な予熱で膨らみと焼き色が良くなる。側面が柔らかいのは正常で、少し冷ますと外側がよりサクッとする。1回目は両面サクッと中はふんわり。2回目は膨らみと側面の層が改善し、英国風スコーンらしく仕上がった。はちみつのほのかな甘みとバターの香りが楽しめる。"
+      },
+      extraNote: {
+        label: { en: "Heat reference & serving", zh: "火力与食用建议", ja: "火加減の目安と食べ方" },
+        text: {
+          en: "The IH timings are reference settings refined after two actual batches, rather than a minute-by-minute cooking log. Adjust according to browning and doneness. Split a warm scone along its horizontal layers, spread strawberry jam on the cut face, and serve with unsweetened Darjeeling, Earl Grey, or Prince of Wales tea.",
+          zh: "以上 IH 火力与时间是两锅实测后优化的参考值，并非逐分钟的实际操作记录，请根据上色和内部熟度灵活调整。食用时沿侧面的分层横向掰开，断面涂抹草莓果酱，搭配纯饮大吉岭、伯爵或威尔士王子红茶。",
+          ja: "IH の火加減と時間は実際に2回焼いて調整した目安であり、分単位の実作記録ではない。焼き色と火の通り具合に応じて調整する。温かいスコーンを層に沿って横に割り、いちごジャムを塗って、ストレートのダージリン、アールグレイ、プリンス・オブ・ウェールズを合わせるのがおすすめ。"
+        }
       }
     }
   ]

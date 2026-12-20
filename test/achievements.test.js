@@ -1256,7 +1256,7 @@ test("kitchen recipe progress follows original menu, season and local hour", () 
   assert.ok(!engine.isUnlocked("ghost_appetite"));
   view("yakitori","summer");
   engine = ACH.createEngine({storage, data:DATA});
-  for (const r of menu) view(r.id);
+  for (const r of menu.filter(r => r.id !== "honey-butter-scones")) view(r.id);
   assert.ok(engine.isUnlocked("ghost_appetite"));
   for (const id of ["summer_stall","snow_zenzai","coffee_break","midnight_diner"]) assert.ok(!engine.isUnlocked(id));
   view("yakisoba","summer",3);
@@ -1264,6 +1264,8 @@ test("kitchen recipe progress follows original menu, season and local hour", () 
   view("verona-mocha","winter",15);
   for (const id of ["summer_stall","snow_zenzai","coffee_break","midnight_diner"]) assert.ok(engine.isUnlocked(id));
   assert.equal(engine.getState().progress.recipes.length,10);
+  view("honey-butter-scones");
+  assert.equal(engine.getState().progress.recipes.length,11);
 });
 
 test("hungry and cook share a transient suggestion streak with the kitchen button", async () => {

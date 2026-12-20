@@ -97,6 +97,16 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.8.1",
+      date: "2026.12.20",
+      type: "new",
+      items: {
+        zh: ["白玉楼厨房新增 D02 蜂蜜黄油司康（平底锅版），收录实测配方、1.5 kW IH 火力参考与红茶搭配建议。食谱总数增至 11 道，并同步至全站搜索和离线内容。"],
+        en: ["Added D02 Honey Butter Scones (skillet edition) to Hakugyokurou Kitchen, with tested ingredients, a 1.5 kW IH heat guide, and tea-pairing suggestions. All 11 recipes are included in site search and offline content."],
+        ja: ["白玉楼キッチンに D02 はちみつバタースコーン（フライパン版）を追加しました。実作済みの分量、1.5 kW IH の火加減、紅茶との組み合わせを掲載。全11品をサイト内検索とオフラインコンテンツに反映しました。"]
+      }
+    },
+    {
       version: "v2.8.0",
       date: "2026.12.20",
       type: "new",
