@@ -71,102 +71,6 @@
   border-color: var(--border-hover);
 }
 
-/* Worlds Section */
-.worlds-section {
-  margin-top: 20px;
-}
-
-.worlds-section[hidden],
-.worlds-head[hidden] {
-  display: none;
-}
-
-.worlds-section--solo {
-  margin-top: 16px;
-}
-
-.worlds-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.worlds-grid--single {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.world-card--hero {
-  display: grid;
-  grid-template-columns: minmax(280px, 44%) minmax(0, 1fr);
-  gap: 24px;
-  align-items: center;
-  padding: 24px 26px;
-  background: linear-gradient(135deg, rgba(141, 189, 247, 0.08), rgba(245, 169, 199, 0.08)), var(--surface);
-  border-color: var(--border-hover);
-}
-
-.world-cover {
-  display: block;
-  padding: 0;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  background: var(--surface-hover);
-  cursor: pointer;
-}
-
-.world-cover:focus-visible {
-  outline: 2px solid var(--sakura);
-  outline-offset: 2px;
-}
-
-.world-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.3s ease;
-}
-
-.world-cover:hover img {
-  transform: scale(1.02);
-}
-
-.world-info {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
-.world-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.world-meta-pill {
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-family: "ExoLight", "Inter", sans-serif;
-  font-size: 0.74rem;
-  font-weight: 500;
-  color: var(--cerulean);
-  background: var(--cerulean-soft);
-  border: 1px solid var(--border);
-}
-
-.world-card--hero .world-name {
-  font-size: 1.62rem;
-}
-
-.world-copy-btn {
-  font-family: inherit;
-  cursor: pointer;
-}
-
 /* Featured Project Card */
 .featured-slot {
   margin-top: 20px;
@@ -555,6 +459,107 @@
   user-select: none;
 }
 
+/* Worlds Section */
+.worlds-section {
+  margin-top: 28px;
+}
+
+.worlds-section[hidden],
+.worlds-head[hidden] {
+  display: none;
+}
+
+.worlds-section--solo {
+  margin-top: 16px;
+}
+
+.worlds-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.worlds-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.project-card.world-card--hero {
+  display: grid;
+  grid-template-columns: minmax(280px, 46%) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  padding: 24px 26px;
+  background: linear-gradient(135deg, rgba(141, 189, 247, 0.08), rgba(245, 169, 199, 0.08)), var(--surface);
+  border-color: var(--border-hover);
+}
+
+.world-cover {
+  display: block;
+  padding: 0;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-hover);
+  cursor: pointer;
+}
+
+.world-cover:focus-visible {
+  outline: 2px solid var(--sakura);
+  outline-offset: 2px;
+}
+
+.world-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.world-cover:hover img {
+  transform: scale(1.02);
+}
+
+.world-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.world-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.world-meta-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: "ExoLight", "Inter", sans-serif;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--cerulean);
+  background: var(--cerulean-soft);
+  border: 1px solid var(--border);
+}
+
+.world-card--hero .world-name {
+  font-size: 1.62rem;
+}
+
+.world-card--hero .project-actions {
+  margin-top: 4px;
+}
+
+.world-copy-btn {
+  font-family: inherit;
+  cursor: pointer;
+}
+
 /* Writing / Technical Articles Section */
 .articles-section {
   margin-top: 28px;
@@ -638,12 +643,12 @@
 }
 
 @media (max-width: 780px) {
-  .world-card--hero,
+  .project-card.world-card--hero,
   .worlds-grid {
     grid-template-columns: 1fr;
   }
 
-  .world-card--hero {
+  .project-card.world-card--hero {
     gap: 16px;
     padding: 20px;
   }

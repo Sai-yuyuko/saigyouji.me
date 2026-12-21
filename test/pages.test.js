@@ -737,6 +737,12 @@ test("Arcahv - AFTERTIDE world card renders cover lightbox, VRChat link, and cop
   });
 
   const doc = win.document;
+  const worldsEl = doc.getElementById("worlds-section");
+  const gridEl = doc.getElementById("projects-grid");
+  const articlesEl = doc.getElementById("articles-section");
+  assert.ok(gridEl.compareDocumentPosition(worldsEl) & win.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(worldsEl.compareDocumentPosition(articlesEl) & win.Node.DOCUMENT_POSITION_FOLLOWING);
+
   const card = doc.getElementById("arcahv-aftertide");
   assert.ok(card, "expected #arcahv-aftertide card");
   assert.equal(card.querySelector(".world-name").textContent, "Arcahv - AFTERTIDE");
