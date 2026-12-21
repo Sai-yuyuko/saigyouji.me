@@ -39,14 +39,17 @@ function page(t, query = "", count = 0) {
 
 test("darkroom renders the approved cover, switches view and language, combines filters", t => {
   const {get, win, length, select} = page(t);
-  assert.equal(length(), win.DARKROOM_DATA.length);
+  const total = win.DARKROOM_DATA.length;
+  const filmNight = win.DARKROOM_DATA.filter(p => p.preset === "Film" && p.mood === "night").length;
+  const filmDay = win.DARKROOM_DATA.filter(p => p.preset === "Film" && p.mood === "day").length;
+  assert.equal(length(), total);
   assert.equal(get("h1").textContent, "暗房");
   assert.match(get(".kicker").textContent, /SA1GYOUJIUUZ/);
   assert.match(get("#gallery figcaption small").textContent, /Photo by Sa1gyoujiUUZ/);
   assert.match(get("#gallery img").src, /^https:\/\/img.saigyouji.me\/vrc\/20261217-235023193-/);
   assert.equal(get("#rolls").hidden, true);
   assert.equal(get("#rolls button"), null);
-  assert.equal(get("#result-count").textContent, "12 / 12 张");
+  assert.equal(get("#result-count").textContent, `${total} / ${total} 张`);
   for (const img of win.document.querySelectorAll("#gallery img")) {
     assert.equal(img.loading, "lazy");
     assert.equal(img.decoding, "async");
@@ -58,19 +61,19 @@ test("darkroom renders the approved cover, switches view and language, combines 
   select("#mood", "dream");
   assert.equal(length(), 0);
   assert.equal(get("#empty").hidden, false);
-  assert.equal(get("#result-count").textContent, "0 / 12 张");
+  assert.equal(get("#result-count").textContent, `0 / ${total} 张`);
   select("#mood", "night");
-  assert.equal(length(), 2);
+  assert.equal(length(), filmNight);
   assert.equal(get("#empty").hidden, true);
-  assert.equal(get("#result-count").textContent, "2 / 12 张");
+  assert.equal(get("#result-count").textContent, `${filmNight} / ${total} 张`);
   select("#mood", "day");
   get('[data-lang="ja"]').click();
   assert.equal(get("h1").textContent, "暗室");
   assert.equal(get("#preset").value, "Film");
-  assert.equal(get("#result-count").textContent, "2 / 12 枚");
-  assert.equal(length(), 2);
+  assert.equal(get("#result-count").textContent, `${filmDay} / ${total} 枚`);
+  assert.equal(length(), filmDay);
   get('[data-lang="en"]').click();
-  assert.equal(get("#result-count").textContent, "2 / 12 photos");
+  assert.equal(get("#result-count").textContent, `${filmDay} / ${total} photos`);
 });
 
 test("winter photos keep the Respite pair together and compare only the selected frames", t => {
@@ -91,7 +94,8 @@ test("winter photos keep the Respite pair together and compare only the selected
   select("#preset", "Film");
   select("#mood", "night");
   assert.equal(get("#gallery .wide, #gallery .offset"), null);
-  assert.equal(gallery.children.length, 2);
+  const filmNight = win.DARKROOM_DATA.filter(p => p.preset === "Film" && p.mood === "night").length;
+  assert.equal(gallery.children.length, filmNight);
   get("#sheet").click();
   assert.equal(get("#gallery img").src, winter[1].thumb);
 });
@@ -198,7 +202,7 @@ test("combobox keyboard preview, cancel and commit preserve focus and localize l
   press("Enter");
   assert.equal(preset.textContent, "Film");
   assert.equal(get('#preset-list [aria-selected=true]').textContent, "Film");
-  assert.equal(length(), 4);
+  assert.equal(length(), win.DARKROOM_DATA.filter(p => p.preset === "Film").length);
   get("#mood").click();
   get("#mood-option-1").click();
   get('[data-lang="en"]').click();

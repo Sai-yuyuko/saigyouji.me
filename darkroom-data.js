@@ -291,5 +291,55 @@ window.DARKROOM_DATA = [
     "full": "https://img.saigyouji.me/vrc/20261220-220000574-d6227e974971.webp",
     "thumb": "https://img.saigyouji.me/vrc/20261220-220000574-sm-81c41843c7de.webp",
     "raw": "https://img.saigyouji.me/vrc/20261220-220000574-raw-e3061227e61f.webp"
+  },
+  {
+    "id": "20261221-224758032",
+    "world": "Rain of you",
+    "worldId": "wrld_0f2e25a6-1c09-4f25-9fdb-2c8cd009edfd",
+    "preset": "Film",
+    "time": "2026.12.21 22:47",
+    "width": 2560,
+    "height": 1440,
+    "mood": "day",
+    "note": {
+      "zh": "检票口外空无一人，隔着玻璃等一班晚点的车。",
+      "en": "Past the quiet ticket gate, waiting behind the glass for a late train.",
+      "ja": "誰もいない改札のそば、ガラス越しに遅れた電車を待つ。"
+    },
+    "palette": [
+      "#829aa3",
+      "#1e4144",
+      "#38595c",
+      "#0f2c32",
+      "#173b3e"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261221-224758032-5e35c015fd8a.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261221-224758032-sm-c6c461d32af1.webp",
+    "raw": "https://img.saigyouji.me/vrc/20261221-224758032-raw-f28bb8cd7557.webp"
+  },
+  {
+    "id": "20261221-230828232",
+    "world": "悲鳴 - For you who scream | แด่เธอผู้กรีดร้อง.",
+    "worldId": "wrld_86438af7-fb6d-4371-bf68-c336b65e715f",
+    "preset": "Film",
+    "time": "2026.12.21 23:08",
+    "width": 2560,
+    "height": 1440,
+    "mood": "night",
+    "note": {
+      "zh": "暮色漫过山脚的灯火，雪顶还留着一点天光。",
+      "en": "Dusk settles over the town lights below, while snow on the ridge holds the last light.",
+      "ja": "街の灯りに暮色が沈み、雪化粧の山頂にわずかな光が残る。"
+    },
+    "palette": [
+      "#3f4d61",
+      "#35485c",
+      "#233846",
+      "#182934",
+      "#2c4153"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261221-230828232-ffd4df1fe216.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261221-230828232-sm-5839a243f1cf.webp",
+    "raw": "https://img.saigyouji.me/vrc/20261221-230828232-raw-c52fb5b767ca.webp"
   }
 ];
