@@ -85,8 +85,15 @@ test("deep links open a roll, compare and switch frames, then reset roll on filt
   viewer.dispatchEvent(new win.KeyboardEvent("keydown", { key:"ArrowRight" }));
   assert.equal(win.location.hash, "#shot-28");
   assert.equal(get("#compare").hidden, true);
-  get("#close").click();
+  win.location.hash = "";
+  win.dispatchEvent(new win.Event("hashchange"));
   assert.equal(viewer.open, false);
+  galleryShotClick: {
+    get("#gallery .mat").click();
+    assert.equal(viewer.open, true);
+    get("#close").click();
+    assert.equal(viewer.open, false);
+  }
   get("#rolls button:last-child").click();
   assert.equal(length(), 1);
   assert.match(win.location.search, /roll=3/);

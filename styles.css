@@ -380,6 +380,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  column-gap: 12px;
   background: var(--topbar-bg);
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
@@ -392,6 +393,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
   color: var(--text-primary);
   text-decoration: none;
   font-family: "GeosansLight", "Inter", sans-serif;
@@ -412,6 +414,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .topbar-nav {
@@ -456,6 +459,7 @@ body {
     grid-template-columns: repeat(6, minmax(max-content, 1fr));
     gap: 0;
     flex: 0 1 29rem;
+    min-width: 0;
   }
 
   [data-theme="light"] .staff-nav {
@@ -1657,7 +1661,7 @@ html:lang(ja) [data-initial-lang="ja"] { display: contents; }
 }
 
 /* The six links need their own row before the Japanese labels wrap. */
-@media (min-width: 641px) and (max-width: 820px) {
+@media (min-width: 641px) and (max-width: 860px) {
   .topbar {
     flex-wrap: wrap;
     row-gap: 8px;

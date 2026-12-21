@@ -176,7 +176,10 @@
       $("rolls").append(button);
     }
     if (found >= 0) openPhoto(found % pageSize);
-    else syncUrl();
+    else {
+      if (viewer.open) viewer.close();
+      syncUrl();
+    }
   }
 
   function openPhoto(index) {
