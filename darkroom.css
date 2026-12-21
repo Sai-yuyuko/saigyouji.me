@@ -6,13 +6,13 @@
 .room { position: relative; z-index: 2; width: min(1120px, 94%); margin: 0 auto 3rem; }
 .room :is(dl, dd, p), #viewer dd { margin: 0; }
 .topbar--kitchen { --catalog-width: 1156px; }
-.intro, .tools, .views, #stats, .controls, #rolls, #compare:not([hidden]) {
+.intro, .tools, .views, #stats, .controls, #rolls:not([hidden]), #compare:not([hidden]) {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
 .intro { justify-content: space-between; padding: clamp(2rem, 5vw, 4rem) 0 2rem; }
-.kicker, .film, #position, #compare, .technical, #stats dd, #facts dd {
+.kicker, .film, #position, #compare, .technical, #stats dd, #facts dd, #result-count, .page-status {
   font-family: "Inter", var(--font-sans-cjk);
   font-variant-numeric: tabular-nums;
 }
@@ -92,6 +92,7 @@
 .filter .active, .filter [role=option]:hover { background: var(--sakura-soft); }
 .filter .active { box-shadow: inset 0 0 0 1px var(--border-hover); }
 .filter button:focus-visible, #viewer :focus-visible { outline: 2px solid var(--cerulean); outline-offset: 2px; }
+#result-count { color: var(--text-secondary); font-size: .82rem; white-space: nowrap; }
 .views { margin-left: auto; gap: .25rem; padding: 3px; }
 .views button { padding: .45rem .8rem; border-radius: 6px; color: var(--text-secondary); }
 .views [aria-pressed=true], #rolls [aria-current], #viewer button:hover, .views button:hover {
@@ -129,8 +130,13 @@ figcaption small { display: block; color: var(--text-secondary); font-size: clam
 .swatches { display: flex; overflow: hidden; border-radius: 3px; height: 1.5rem; }
 .swatches span { flex: 1; }
 .film .swatches { order: 2; width: 28%; height: .8rem; }
-#rolls { justify-content: center; margin-top: 2rem; flex-wrap: wrap; }
-#rolls:empty { display: none; }
+#rolls { justify-content: center; margin-top: 2rem; flex-wrap: wrap; gap: .5rem; }
+#rolls[hidden], #rolls:empty { display: none; }
+#rolls button:not(:disabled):hover { background: var(--sakura-soft); border-color: var(--border-hover); color: var(--text-primary); }
+#rolls button:focus-visible { outline: 2px solid var(--cerulean); outline-offset: 2px; }
+#rolls button:disabled { opacity: .42; cursor: not-allowed; pointer-events: none; }
+#rolls [aria-current="page"] { box-shadow: inset 0 -2px var(--sakura); }
+.page-status, .page-ellipsis { color: var(--text-secondary); font-size: .82rem; padding: 0 .25rem; }
 @media (min-width: 761px) {
   #gallery .offset { transform: translateY(3rem); }
   #gallery .offset + .wide { margin-top: 3rem; }
@@ -218,9 +224,11 @@ body:has(#viewer[open]) { overflow: hidden; }
   .intro { flex-direction: column; align-items: stretch; gap: 1.2rem; padding-bottom: 1.2rem; }
   #stats div { flex: 1; min-width: 0; }
   .tools { gap: .65rem; }
-  .filter { flex: 1; min-width: 0; flex-direction: column; align-items: stretch; gap: .3rem; }
+  .filter { flex: 1 1 8.5rem; min-width: 0; flex-direction: column; align-items: stretch; gap: .3rem; }
   .filter [role=combobox], .filter [role=listbox] { width: 100%; overflow-wrap: anywhere; }
   .filter [role=combobox] { padding-inline: .55rem; gap: .35rem; }
+  #result-count { width: 100%; font-size: .78rem; }
+  #rolls button { padding: .48rem .68rem; font-size: .8rem; }
   .views { width: 100%; }
   .views button { flex: 1; min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
   #gallery, #gallery.sheet { grid-template-columns: minmax(0,1fr); }

@@ -16,9 +16,18 @@ function page(t, query = "", count = 0) {
   win.eval(read("theme-init.js"));
   win.eval(read("darkroom-data.js"));
   win.SiteCore = { initSakura() {}, setStorage() {} };
-  if (count) win.DARKROOM_DATA = Array.from({length:count}, (_, i) => ({
-    ...win.DARKROOM_DATA[i % 9], id: String(i)
-  }));
+  if (count) {
+    const sampleMonths = ["2026.12", "2026.11", "2026.10"];
+    win.DARKROOM_DATA = Array.from({length:count}, (_, i) => {
+      const base = win.DARKROOM_DATA[i % 9];
+      const monthPrefix = sampleMonths[i % sampleMonths.length];
+      return {
+        ...base,
+        id: String(i),
+        time: monthPrefix + base.time.slice(7)
+      };
+    });
+  }
   win.eval(read("darkroom.js"));
   const get = selector => win.document.querySelector(selector);
   const select = (selector, value) => {
@@ -33,7 +42,13 @@ test("darkroom renders the approved cover, switches view and language, combines 
   assert.equal(length(), win.DARKROOM_DATA.length);
   assert.equal(get("h1").textContent, "暗房");
   assert.match(get("#gallery img").src, /^https:\/\/img.saigyouji.me\/vrc\/20261217-235023193-/);
+  assert.equal(get("#rolls").hidden, true);
   assert.equal(get("#rolls button"), null);
+  assert.equal(get("#result-count").textContent, "12 / 12 张");
+  for (const img of win.document.querySelectorAll("#gallery img")) {
+    assert.equal(img.loading, "lazy");
+    assert.equal(img.decoding, "async");
+  }
   get("#sheet").click();
   assert.equal(get(".film").textContent, "01A");
   assert.match(get("#gallery img").src, /-sm-/);
@@ -41,14 +56,19 @@ test("darkroom renders the approved cover, switches view and language, combines 
   select("#mood", "dream");
   assert.equal(length(), 0);
   assert.equal(get("#empty").hidden, false);
+  assert.equal(get("#result-count").textContent, "0 / 12 张");
   select("#mood", "night");
   assert.equal(length(), 2);
   assert.equal(get("#empty").hidden, true);
+  assert.equal(get("#result-count").textContent, "2 / 12 张");
   select("#mood", "day");
   get('[data-lang="ja"]').click();
   assert.equal(get("h1").textContent, "暗室");
   assert.equal(get("#preset").value, "Film");
+  assert.equal(get("#result-count").textContent, "2 / 12 枚");
   assert.equal(length(), 2);
+  get('[data-lang="en"]').click();
+  assert.equal(get("#result-count").textContent, "2 / 12 photos");
 });
 
 test("winter photos keep the Respite pair together and compare only the selected frames", t => {
@@ -74,12 +94,65 @@ test("winter photos keep the Respite pair together and compare only the selected
   assert.equal(get("#gallery img").src, winter[1].thumb);
 });
 
+test("pagination at 18 per page, auto-hide, month filter, and cross-page lightbox navigation", t => {
+  const {get, win, length, select} = page(t, "", 40);
+  assert.equal(length(), 18);
+  assert.equal(get("#rolls").hidden, false);
+  assert.equal(get("#result-count").textContent, "40 / 40 张");
+  assert.equal(get(".page-status").textContent, "1 / 3");
+  assert.equal(get('[data-page="prev"]').disabled, true);
+  assert.equal(get('[data-page="next"]').disabled, false);
+
+  const monthOptions = [...win.document.querySelectorAll("#month-list [role=option]")].map(o => o.textContent);
+  assert.deepEqual(monthOptions, ["全部月份", "2026-12", "2026-11", "2026-10"]);
+
+  get('[data-page="next"]').click();
+  assert.equal(length(), 18);
+  assert.match(win.location.search, /roll=2/);
+  assert.equal(get(".page-status").textContent, "2 / 3");
+
+  get('[data-page-num="3"]').click();
+  assert.equal(length(), 4);
+  assert.match(win.location.search, /roll=3/);
+  assert.equal(get('[data-page="next"]').disabled, true);
+
+  // Switching view resets to page 1.
+  get("#sheet").click();
+  assert.equal(length(), 18);
+  assert.doesNotMatch(win.location.search, /roll=/);
+  assert.equal(get(".film").textContent, "01A");
+  get('[data-page="next"]').click();
+  assert.equal(get(".film").textContent, "19A");
+
+  // Month filter resets to page 1 and auto-hides pagination when <= 18.
+  select("#month", "2026-11");
+  assert.equal(length(), 13);
+  assert.equal(get("#result-count").textContent, "13 / 40 张");
+  assert.equal(get("#rolls").hidden, true);
+  assert.doesNotMatch(win.location.search, /roll=/);
+
+  // Reset month filter and verify cross-page Lightbox stepping (17 -> 18 moves page 1 -> page 2).
+  select("#month", "");
+  assert.equal(length(), 18);
+  assert.equal(get("#rolls").hidden, false);
+  win.document.querySelectorAll("#gallery .mat")[17].click();
+  const viewer = get("#viewer");
+  assert.equal(viewer.open, true);
+  assert.equal(get("#position").textContent, "18 / 40");
+  viewer.dispatchEvent(new win.KeyboardEvent("keydown", { key: "ArrowRight" }));
+  assert.equal(get("#position").textContent, "19 / 40");
+  assert.match(win.location.search, /roll=2/);
+  assert.equal(win.location.hash, "#shot-18");
+  get("#close").click();
+});
+
 test("deep links open a roll, compare and switch frames, then reset roll on filter", t => {
-  const {get, win, length, select} = page(t, "&roll=1#shot-27", 49);
-  assert.equal(length(), 24);
+  const {get, win, length, select} = page(t, "&roll=1#shot-27", 40);
+  assert.equal(length(), 18);
   assert.match(win.location.search, /roll=2/);
   const viewer = get("#viewer");
   assert.ok(viewer.open);
+  assert.equal(get("#position").textContent, "28 / 40");
   assert.equal(get("#compare").hidden, false);
   assert.equal(get("#visit").href, "https://vrchat.com/home/world/" + win.DARKROOM_DATA[27].worldId);
   viewer.dispatchEvent(new win.KeyboardEvent("keydown", { key:"ArrowRight" }));
@@ -94,11 +167,12 @@ test("deep links open a roll, compare and switch frames, then reset roll on filt
     get("#close").click();
     assert.equal(viewer.open, false);
   }
-  get("#rolls button:last-child").click();
-  assert.equal(length(), 1);
+  get('[data-page-num="3"]').click();
+  assert.equal(length(), 4);
   assert.match(win.location.search, /roll=3/);
   select("#preset", "Film");
   assert.doesNotMatch(win.location.search, /roll=/);
+  assert.equal(get("#rolls").hidden, true);
   assert.equal(get("#rolls button"), null);
 });
 
@@ -154,9 +228,10 @@ for (const width of [1440, 390, 320]) {
     const css = selector => win.getComputedStyle(get(selector));
     const root = win.document.documentElement;
     const accents = new Set();
-    for (const selector of ["#viewer", "#viewer .metadata", "#preset-list", "#mood-list"]) {
+    for (const selector of ["#viewer", "#viewer .metadata", "#preset-list", "#mood-list", "#month-list"]) {
       assert.ok(get(selector).classList.contains("themed-scroll"));
     }
+    assert.equal(css("#rolls").display, "none");
     assert.equal(get("#stats").children.length, 3);
     for (const selector of [".intro", "#stats"]) {
       assert.ok(["", "transparent", "rgba(0, 0, 0, 0)"].includes(css(selector).backgroundColor));
