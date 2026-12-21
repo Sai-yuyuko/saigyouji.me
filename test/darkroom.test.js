@@ -41,6 +41,8 @@ test("darkroom renders the approved cover, switches view and language, combines 
   const {get, win, length, select} = page(t);
   assert.equal(length(), win.DARKROOM_DATA.length);
   assert.equal(get("h1").textContent, "暗房");
+  assert.match(get(".kicker").textContent, /SA1GYOUJIUUZ/);
+  assert.match(get("#gallery figcaption small").textContent, /Photo by Sa1gyoujiUUZ/);
   assert.match(get("#gallery img").src, /^https:\/\/img.saigyouji.me\/vrc\/20261217-235023193-/);
   assert.equal(get("#rolls").hidden, true);
   assert.equal(get("#rolls button"), null);
@@ -275,6 +277,7 @@ for (const width of [1440, 390, 320]) {
       get('[data-lang="' + lang + '"]').click();
       get("#gallery .mat").click();
       assert.equal(get("#viewer").open, true);
+      assert.match(get("#facts").textContent, /Sa1gyoujiUUZ/);
       assert.equal(get("#world").textContent, longName);
       assert.equal(css("#world").getPropertyValue("text-wrap"), "balance");
       assert.equal(css("#world").overflowWrap, "anywhere");

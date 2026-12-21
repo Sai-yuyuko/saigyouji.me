@@ -126,7 +126,7 @@
     const name = make("button", p.world, "world-name");
     name.title = t("name");
     name.addEventListener("click", () => copy(p.world));
-    left.append(name, make("small", "VRC-Darkroom · " + p.preset + " · Photo by C1rnoo"));
+    left.append(name, make("small", "VRC-Darkroom · " + p.preset + " · Photo by Sa1gyoujiUUZ"));
     const right = make("div", "VRChat Camera | " + size(p), "technical");
     right.append(make("small", p.time));
     caption.append(left, right);
@@ -268,7 +268,7 @@
     $("world").textContent = p.world;
     $("tag").textContent = p.preset + " · " + t(p.mood);
     $("note").textContent = p.note[lang];
-    details($("facts"), {time:p.time, size:size(p), device:"VRChat Camera", by:"C1rnoo"});
+    details($("facts"), {time:p.time, size:size(p), device:"VRChat Camera", by:"Sa1gyoujiUUZ"});
     $("colors").replaceChildren(swatches(p));
     $("world-id").textContent = p.worldId;
     $("visit").href = "https://vrchat.com/home/world/" + p.worldId;
