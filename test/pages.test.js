@@ -645,7 +645,11 @@ test("projects.js partitions articles into Writing section, formats dynamic coun
   });
 
   const doc = win.document;
-  assert.equal(doc.getElementById("works-count").textContent, "8 Projects · 4 Articles");
+  assert.equal(doc.getElementById("works-count").textContent, "1 World · 8 Projects · 4 Articles");
+  assert.equal(doc.getElementById("worlds-section").hidden, false);
+  assert.equal(doc.getElementById("worlds-count").textContent, "01");
+  assert.ok(doc.getElementById("worlds-grid").classList.contains("worlds-grid--single"));
+  assert.equal(doc.querySelectorAll("#worlds-grid .world-card--hero").length, 1);
   assert.equal(doc.querySelectorAll("#featured-slot .project-card").length, 1);
   assert.equal(doc.querySelectorAll("#projects-grid .project-card").length, 7);
   assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 4);
@@ -660,28 +664,104 @@ test("projects.js partitions articles into Writing section, formats dynamic coun
   assert.equal(ecoCard.querySelectorAll(".project-secondary-links a").length, 3);
 
   doc.querySelector('.lang-btn[data-lang="zh"]').click();
-  assert.equal(doc.getElementById("works-count").textContent, "8 个项目 · 4 篇文章");
+  assert.equal(doc.getElementById("works-count").textContent, "1 个世界 · 8 个项目 · 4 篇文章");
+  assert.equal(doc.getElementById("worlds-title").textContent, "世界 · VRChat Worlds");
 
   doc.querySelector('.lang-btn[data-lang="ja"]').click();
-  assert.equal(doc.getElementById("works-count").textContent, "8 作品 · 4 記事");
+  assert.equal(doc.getElementById("works-count").textContent, "1 ワールド · 8 作品 · 4 記事");
+  assert.equal(doc.getElementById("worlds-title").textContent, "ワールド · VRChat Worlds");
 
   doc.querySelector('.lang-btn[data-lang="en"]').click();
   const filterBtns = [...doc.querySelectorAll("#filter-row button")];
+  const worldsBtn = filterBtns.find((b) => b.textContent === "Worlds");
   const articleBtn = filterBtns.find((b) => b.textContent === "Articles");
   const vrchatBtn = filterBtns.find((b) => b.textContent === "VRChat");
 
+  worldsBtn.click();
+  assert.equal(doc.getElementById("works-count").textContent, "1 World");
+  assert.equal(doc.getElementById("worlds-section").hidden, false);
+  assert.equal(doc.getElementById("worlds-head").hidden, true);
+  assert.equal(doc.getElementById("featured-slot").hidden, true);
+  assert.equal(doc.getElementById("projects-grid").hidden, true);
+  assert.equal(doc.getElementById("articles-section").hidden, true);
+
   articleBtn.click();
   assert.equal(doc.getElementById("works-count").textContent, "4 Articles");
+  assert.equal(doc.getElementById("worlds-section").hidden, true);
   assert.equal(doc.getElementById("featured-slot").hidden, true);
   assert.equal(doc.getElementById("projects-grid").hidden, true);
   assert.equal(doc.getElementById("articles-head").hidden, true);
   assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 4);
 
   vrchatBtn.click();
+  assert.equal(doc.getElementById("worlds-section").hidden, false);
+  assert.equal(doc.getElementById("worlds-head").hidden, false);
   assert.equal(doc.getElementById("articles-section").hidden, false);
   assert.equal(doc.querySelectorAll("#articles-list .article-card").length, 2);
   assert.ok(doc.querySelector('#articles-list a[href="./article-darkroom-photography.html"]'));
   assert.ok(doc.querySelector('#articles-list a[href="./article-torii-sunset.html"]'));
+});
+
+test("Arcahv - AFTERTIDE world card renders cover lightbox, VRChat link, and copy World ID toast", async (t) => {
+  const projectsHtml = fs.readFileSync(path.join(rootDir, "projects.html"), "utf8");
+  const projectsDataJs = fs.readFileSync(path.join(rootDir, "projects-data.js"), "utf8");
+  const projectsJs = fs.readFileSync(path.join(rootDir, "projects.js"), "utf8");
+
+  const win = new Window({
+    url: "https://saigyouji.me/projects.html?lang=en",
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true }
+  });
+  t.after(() => win.happyDOM.abort());
+  win.document.write(projectsHtml);
+  win.document.close();
+
+  let copiedText = "";
+  Object.defineProperty(win.navigator, "clipboard", {
+    configurable: true,
+    value: { writeText: async (txt) => { copiedText = txt; } }
+  });
+
+  vm.runInNewContext(projectsDataJs, { window: win });
+  win.eval(fs.readFileSync(path.join(rootDir, "site-core.js"), "utf8"));
+  win.SiteCore.initSakura = () => {};
+  vm.runInNewContext(projectsJs, {
+    window: win,
+    document: win.document,
+    localStorage: win.localStorage,
+    navigator: win.navigator,
+    URLSearchParams: win.URLSearchParams,
+    URL,
+    setTimeout,
+    clearTimeout,
+    AbortController
+  });
+
+  const doc = win.document;
+  const card = doc.getElementById("arcahv-aftertide");
+  assert.ok(card, "expected #arcahv-aftertide card");
+  assert.equal(card.querySelector(".world-name").textContent, "Arcahv - AFTERTIDE");
+  assert.equal(card.querySelectorAll(".world-meta-pill").length, 4);
+
+  const launchLink = card.querySelector(".project-actions a");
+  assert.equal(launchLink.href, "https://vrchat.com/home/world/wrld_5caaaa56-0c92-403a-80df-916b37d716ec");
+  assert.equal(launchLink.getAttribute("target"), "_blank");
+  assert.equal(launchLink.getAttribute("rel"), "noopener noreferrer");
+
+  const coverBtn = card.querySelector(".world-cover");
+  coverBtn.focus();
+  coverBtn.click();
+  assert.equal(doc.getElementById("lightbox").hidden, false);
+  assert.match(doc.getElementById("lightbox-img").src, /arcahv-aftertide-cover\.webp$/);
+  doc.getElementById("lightbox-close").click();
+  assert.equal(doc.getElementById("lightbox").hidden, true);
+  assert.equal(doc.activeElement, coverBtn);
+
+  card.querySelector(".world-copy-btn").click();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(copiedText, "wrld_5caaaa56-0c92-403a-80df-916b37d716ec");
+  const toast = doc.getElementById("toast");
+  assert.ok(toast.classList.contains("is-visible"));
+  assert.match(toast.textContent, /wrld_5caaaa56-0c92-403a-80df-916b37d716ec/);
 });
 
 test("VRC-Darkroom renders uncropped interactive before/after comparison slider and lightbox zoom", (t) => {

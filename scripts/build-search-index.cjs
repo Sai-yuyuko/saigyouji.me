@@ -43,7 +43,7 @@ const articleKeywords = {
 const translations = value => [value?.zh, value?.ja, value?.en].filter(Boolean);
 
 function buildIndex() {
-  const { projects } = readData("projects");
+  const { projects, worlds = [] } = readData("projects");
   const { recipes } = readData("kitchen");
   const photos = readData("darkroom");
   const worldCounts = new Map();
@@ -52,6 +52,14 @@ function buildIndex() {
   const { games } = readData("arcade");
   const { changelog } = readGlobal("config.js", "SITE_CONFIG");
   return [
+    ...worlds.map(w => ({
+      type: "work",
+      title: w.name,
+      badge: "VRChat World",
+      keywords: [...new Set([w.id, w.worldId, "Arcahv", "Aftertide", "VRChat", "World", "世界", "ワールド", ...(w.stack || []), ...(w.categories || []), ...(w.meta || [])].filter(Boolean))],
+      summary: translations(w.summary),
+      url: "projects.html#" + w.id
+    })),
     ...projects.map(p => ({
       type: p.type === "article" ? "article" : "work",
       title: p.name, badge: p.articleLang || p.language,

@@ -45,6 +45,9 @@ test("arcade scores, hardware, and changelog versions resolve accurately", () =>
   assert.equal(search("Torii")[0].url, "article-torii-sunset.html#main-content");
   assert.equal(search("RIFF")[0].url, "article-r2-photo-pipeline.html#main-content");
   assert.ok(search("dHash").some(r => r.url === "article-r2-photo-pipeline.html#main-content"));
+  for (const q of ["Arcahv", "Aftertide", "VRChat", "World"]) {
+    assert.ok(search(q).some(r => r.url === "projects.html#arcahv-aftertide"), `expected search("${q}") to include Arcahv - AFTERTIDE`);
+  }
 });
 
 test("arcade hash navigation clears conflicting filters and flashes target card", t => {
@@ -230,7 +233,7 @@ test("file preview loads generated script only after input", async t => {
 });
 
 test("project and article hashes survive filtering and repeated selection", async t => {
-  const { document, ctx, key, type } = mount(t, "projects", "#ArcSF");
+  const { document, ctx, key, type, window } = mount(t, "projects", "#ArcSF");
   assert.ok(document.getElementById("ArcSF"));
   const pills = document.querySelectorAll(".filter-pill");
   pills[pills.length - 1].click();
@@ -241,6 +244,16 @@ test("project and article hashes survive filtering and repeated selection", asyn
   await flush();
   key("Enter");
   assert.ok(document.getElementById("ArcSF"));
+
+  pills[pills.length - 1].click();
+  assert.equal(document.getElementById("arcahv-aftertide"), null);
+  document.getElementById("cmd-trigger").click();
+  type("Arcahv");
+  await flush();
+  key("Enter");
+  assert.equal(window.location.hash, "#arcahv-aftertide");
+  window.dispatchEvent(new window.Event("hashchange"));
+  assert.ok(document.getElementById("arcahv-aftertide"));
 });
 
 test("prefecture hash selects the corresponding detail on load and navigation", t => {

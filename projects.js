@@ -5,6 +5,7 @@
 (function () {
   const data = window.PROJECTS_DATA || {};
   const filters = Array.isArray(data.filters) ? data.filters : [];
+  const worlds = Array.isArray(data.worlds) ? data.worlds : [];
   const projects = Array.isArray(data.projects) ? data.projects : [];
   const i18nMap = data.i18n || {};
 
@@ -52,7 +53,27 @@
   const lightboxImg = document.getElementById("lightbox-img");
   const lightboxCaption = document.getElementById("lightbox-caption");
   const lightboxClose = document.getElementById("lightbox-close");
+  const toastEl = document.getElementById("toast");
   let lastLightboxTrigger = null;
+  let toastTimer = null;
+
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 2600);
+  }
+
+  async function copyWorldId(worldId) {
+    const loc = getLoc();
+    try {
+      await navigator.clipboard.writeText(worldId);
+      showToast(`${loc.copiedWorldId || "Copied"} · ${worldId}`);
+    } catch {
+      showToast(`${loc.copyManual || "Copy manually"} · ${worldId}`);
+    }
+  }
 
   function isSafeGitHubUrl(raw) {
     if (!raw || typeof raw !== "string") return false;
@@ -327,8 +348,70 @@
     return card;
   }
 
-  function formatCount(projectCount, articleCount, loc) {
+  function buildWorldCard(world, isSingle) {
+    const loc = getLoc();
+    const a11y = getA11y();
+    const card = document.createElement("article");
+    card.id = world.id;
+    card.className = `card project-card world-card${isSingle ? " world-card--hero" : ""}`;
+
+    const summary = world.summary ? (world.summary[currentLang] || world.summary.en || "") : "";
+    const metaHtml = Array.isArray(world.meta) && world.meta.length
+      ? `<div class="world-meta-row">${world.meta.map((m) => `<span class="world-meta-pill">${m}</span>`).join("")}</div>`
+      : "";
+    const stackHtml = Array.isArray(world.stack) && world.stack.length
+      ? `<div class="stack-row">${world.stack.map((s) => `<span class="stack-pill">${s}</span>`).join("")}</div>`
+      : "";
+    const darkroomHtml = world.darkroomUrl
+      ? `<a class="project-link project-link--secondary" href="${world.darkroomUrl}">${loc.viewDarkroom || "Darkroom →"}</a>`
+      : "";
+
+    card.innerHTML = `
+      <button type="button" class="world-cover" aria-label="${a11y.previewBtn(world.name)}">
+        <img src="${world.cover}" alt="${a11y.previewAlt(world.name)}" loading="lazy" decoding="async" />
+      </button>
+      <div class="world-info">
+        ${metaHtml}
+        <h3 class="project-name world-name">${world.name}</h3>
+        <p class="project-summary">${summary}</p>
+        ${stackHtml}
+        <div class="project-actions">
+          <a class="project-link" href="${world.worldUrl}" target="_blank" rel="noopener noreferrer">${loc.launchWorld || "Launch in VRChat ↗"}</a>
+          <button type="button" class="project-link project-link--secondary world-copy-btn">${loc.copyWorldId || "Copy World ID"}</button>
+          ${darkroomHtml}
+        </div>
+      </div>
+    `;
+
+    const coverBtn = card.querySelector(".world-cover");
+    if (coverBtn && lightbox && lightboxImg) {
+      coverBtn.addEventListener("click", () => {
+        lastLightboxTrigger = document.activeElement;
+        window.SiteCore.showLightboxImage(lightbox, { src: world.cover, alt: getA11y().previewAlt(world.name) });
+        if (lightboxCaption) lightboxCaption.textContent = world.name;
+        lightbox.hidden = false;
+        if (lightboxClose && typeof lightboxClose.focus === "function") {
+          lightboxClose.focus();
+        }
+      });
+    }
+
+    const copyBtn = card.querySelector(".world-copy-btn");
+    if (copyBtn && world.worldId) {
+      copyBtn.addEventListener("click", () => copyWorldId(world.worldId));
+    }
+
+    return card;
+  }
+
+  function formatCount(worldCount, projectCount, articleCount, loc) {
     const parts = [];
+    if (worldCount > 0) {
+      const unit = currentLang === "en"
+        ? (worldCount === 1 ? (loc.worldUnit || "World") : (loc.worldUnitPlural || "Worlds"))
+        : (loc.worldUnit || "Worlds");
+      parts.push(`${worldCount} ${unit}`);
+    }
     if (projectCount > 0) {
       const unit = currentLang === "en"
         ? (projectCount === 1 ? (loc.projectUnit || "Project") : (loc.projectUnitPlural || "Projects"))
@@ -386,6 +469,10 @@
       });
     }
 
+    const worldItems = activeFilter === "all"
+      ? worlds
+      : worlds.filter((w) => Array.isArray(w.categories) && w.categories.includes(activeFilter));
+
     const filtered = activeFilter === "all"
       ? projects
       : projects.filter((p) => (Array.isArray(p.categories) && p.categories.includes(activeFilter)) || p.type === activeFilter);
@@ -393,17 +480,32 @@
     const projectItems = filtered.filter((p) => p.type !== "article");
     const articleItems = filtered.filter((p) => p.type === "article");
 
-    setText("works-count", formatCount(projectItems.length, articleItems.length, loc));
+    setText("works-count", formatCount(worldItems.length, projectItems.length, articleItems.length, loc));
 
+    const worldsSection = document.getElementById("worlds-section");
+    const worldsHead = document.getElementById("worlds-head");
+    const worldsGrid = document.getElementById("worlds-grid");
     const featuredSlot = document.getElementById("featured-slot");
     const grid = document.getElementById("projects-grid");
     const articlesSection = document.getElementById("articles-section");
     const articlesHead = document.getElementById("articles-head");
     const articlesList = document.getElementById("articles-list");
 
+    if (worldsGrid) worldsGrid.innerHTML = "";
     if (featuredSlot) featuredSlot.innerHTML = "";
     if (grid) grid.innerHTML = "";
     if (articlesList) articlesList.innerHTML = "";
+
+    if (worldsSection && worldsGrid) {
+      worldsSection.hidden = worldItems.length === 0;
+      const isSoloWorlds = projectItems.length === 0 && articleItems.length === 0;
+      if (worldsHead) worldsHead.hidden = isSoloWorlds;
+      worldsSection.classList.toggle("worlds-section--solo", isSoloWorlds);
+      worldsGrid.classList.toggle("worlds-grid--single", worldItems.length === 1);
+      setText("worlds-title", loc.worldsHeading || "Worlds");
+      setText("worlds-count", String(worldItems.length).padStart(2, "0"));
+      worldItems.forEach((w) => worldsGrid.appendChild(buildWorldCard(w, worldItems.length === 1)));
+    }
 
     const featuredProj = projectItems.find((p) => p.featured);
     const others = projectItems.filter((p) => !p.featured);
@@ -472,7 +574,7 @@
 
   function locateProject() {
     const id = window.location.hash.slice(1);
-    if (!projects.some(project => project.id === id)) return;
+    if (!projects.some((p) => p.id === id) && !worlds.some((w) => w.id === id)) return;
     if (!document.getElementById(id)) {
       activeFilter = "all";
       render();

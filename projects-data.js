@@ -6,10 +6,30 @@ window.PROJECTS_DATA = {
   releasesApi: "https://saigyouji-status.saigyouji.workers.dev/releases",
   filters: [
     { id: "all",    label: { en: "All",         zh: "全部",       ja: "すべて" } },
+    { id: "worlds", label: { en: "Worlds",      zh: "世界",       ja: "ワールド" } },
     { id: "vrchat", label: { en: "VRChat",      zh: "VRChat",     ja: "VRChat" } },
     { id: "ai",      label: { en: "AI & Vision", zh: "AI & 视觉",  ja: "AI・画像処理" } },
     { id: "web",     label: { en: "Web",         zh: "Web",        ja: "Web" } },
     { id: "article", label: { en: "Articles",    zh: "文章",       ja: "記事" } }
+  ],
+
+  worlds: [
+    {
+      id: "arcahv-aftertide",
+      name: "Arcahv - AFTERTIDE",
+      worldId: "wrld_5caaaa56-0c92-403a-80df-916b37d716ec",
+      worldUrl: "https://vrchat.com/home/world/wrld_5caaaa56-0c92-403a-80df-916b37d716ec",
+      cover: "./assets/arcahv-aftertide-cover.webp",
+      categories: ["worlds", "vrchat"],
+      meta: ["VRChat · PCVR", "Public", "38.87 MB", "by Sa1gyoujiUUZ"],
+      stack: ["Unity 2022", "HLSL / Shaders", "Audio-Reactive", "PCVR"],
+      darkroomUrl: "",
+      summary: {
+        en: "Fan-made VRChat PCVR audiovisual world inspired by Arcaea VS-8 \"Arcahv\", featuring custom shaders, audio-reactive choreography, spatial lyrics, and a rewind sequence.",
+        zh: "受《Arcaea》VS-8《Arcahv》启发的同人 VRChat PCVR 视听空间。包含自定义水体与碎裂天空着色器、音频同步演出、双语空间歌词与倒流回溯彩蛋。",
+        ja: "『Arcaea』VS-8「Arcahv」に着想を得た VRChat PCVR 向け視聴覚ワールド。カスタムシェーダー、音楽同期演出、空間歌詞、巻き戻しギミックを実装。"
+      }
+    }
   ],
 
   projects: [
@@ -326,10 +346,18 @@ window.PROJECTS_DATA = {
       title: "Selected Works",
       subtitle: "VRChat utility tools, computer vision prototypes, AI engineering labs, and web experiments.",
       featuredBadge: "★ FEATURED",
+      worldsHeading: "Worlds",
       articlesHeading: "Writing",
       viewRepo: "View on GitHub ↗",
       downloadLatest: "Download Latest",
+      launchWorld: "Launch in VRChat ↗",
+      copyWorldId: "Copy World ID",
+      copiedWorldId: "Copied",
+      copyManual: "Copy manually",
+      viewDarkroom: "Photos in Darkroom →",
       countSuffix: "projects",
+      worldUnit: "World",
+      worldUnitPlural: "Worlds",
       projectUnit: "Project",
       projectUnitPlural: "Projects",
       articleUnit: "Article",
@@ -346,10 +374,17 @@ window.PROJECTS_DATA = {
       title: "精选作品",
       subtitle: "VRChat 实用工具、计算机视觉自动化、AI 工程原型与个人网页实践。",
       featuredBadge: "★ 主推项目",
+      worldsHeading: "世界 · VRChat Worlds",
       articlesHeading: "技术文章 · Writing",
       viewRepo: "查看 GitHub ↗",
       downloadLatest: "下载最新版",
+      launchWorld: "前往 VRChat 世界页 ↗",
+      copyWorldId: "复制 World ID",
+      copiedWorldId: "已复制",
+      copyManual: "请手动复制",
+      viewDarkroom: "暗房样片 →",
       countSuffix: "个项目",
+      worldUnit: "个世界",
       projectUnit: "个项目",
       articleUnit: "篇文章"
     },
@@ -364,10 +399,17 @@ window.PROJECTS_DATA = {
       title: "制作物・プロジェクト",
       subtitle: "VRChat 向け便利ツール、画像処理自動化、AI プロトタイプ、Web 制作のまとめ。",
       featuredBadge: "★ ピックアップ",
+      worldsHeading: "ワールド · VRChat Worlds",
       articlesHeading: "技術記事 · Writing",
       viewRepo: "GitHub で見る ↗",
       downloadLatest: "最新版をダウンロード",
+      launchWorld: "VRChat でワールドを見る ↗",
+      copyWorldId: "World ID をコピー",
+      copiedWorldId: "コピーしました",
+      copyManual: "手動でコピー",
+      viewDarkroom: "暗室で見る →",
       countSuffix: "件",
+      worldUnit: "ワールド",
       projectUnit: "作品",
       articleUnit: "記事"
     }
