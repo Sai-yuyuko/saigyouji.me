@@ -341,5 +341,29 @@ window.DARKROOM_DATA = [
     "full": "https://img.saigyouji.me/vrc/20261221-230828232-ffd4df1fe216.webp",
     "thumb": "https://img.saigyouji.me/vrc/20261221-230828232-sm-5839a243f1cf.webp",
     "raw": "https://img.saigyouji.me/vrc/20261221-230828232-raw-c52fb5b767ca.webp"
+  },
+  {
+    "id": "20261222-232710498",
+    "world": "Waiting／待ち",
+    "worldId": "wrld_7ee3b148-348d-487e-853e-9babcd133a35",
+    "preset": "Adaptive Airy",
+    "time": "2026.12.22 23:27",
+    "width": 2560,
+    "height": 1440,
+    "mood": "day",
+    "note": {
+      "zh": "樱花影落在蓝色长椅上，旁边的草帽也在等海风。",
+      "en": "Cherry blossom shadows cross the blue bench, where a straw hat waits in the sea breeze.",
+      "ja": "桜の影が落ちる青いベンチで、隣の麦わら帽子と潮風を待つ。"
+    },
+    "palette": [
+      "#598195",
+      "#3b4558",
+      "#cdcfcb",
+      "#dddfdf",
+      "#7fbac7"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261222-232710498-e8b4aabafbb8.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261222-232710498-sm-bad7cedf26aa.webp"
   }
 ];

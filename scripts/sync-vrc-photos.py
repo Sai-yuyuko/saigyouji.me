@@ -19,7 +19,8 @@ OUT = ROOT / ".wrangler/vrc"
 DATA = ROOT / "darkroom-data.js"
 PREFIX = "window.DARKROOM_DATA = "
 CDN = "https://img.saigyouji.me/vrc/"
-NAME = re.compile(r"VRChat_(\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d\.\d{3})_(\d+)x(\d+)_(wrld_[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})(?:_(\w+))?\.png")
+WORLD_ID = re.compile(r"wrld_[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}")
+NAME = re.compile(r"VRChat_(\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d\.\d{3})_(\d+)x(\d+)(?:_(wrld_[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}))?(?:_(\w+))?\.png")
 
 
 def encode(image, key, width, quality):
@@ -45,9 +46,16 @@ def develop(item, source):
     date = datetime.strptime(stamp, "%Y-%m-%d_%H-%M-%S.%f")
     key = date.strftime("%Y%m%d-%H%M%S") + stamp[-3:]
     with Image.open(path) as original:
-        world = json.loads(original.text["Description"])["world"]
-        if world.get("id", world_id) != world_id or not world["name"].strip():
-            raise ValueError(f"Check VRCX world in {path}")
+        if "Description" in original.text:
+            world = json.loads(original.text["Description"])["world"]
+            if world.get("id", world_id) != world_id or not world["name"].strip():
+                raise ValueError(f"Check VRCX world in {path}")
+            world_name = world["name"]
+        else:
+            world_id = world_id or item.get("worldId", "")
+            world_name = (item.get("world") or "").strip()
+            if not WORLD_ID.fullmatch(world_id) or not world_name:
+                raise ValueError(f"Missing world/worldId for non-VRCX photo {path}")
         if original.size != (int(w), int(h)) or int(w)*9 != int(h)*16:
             raise ValueError(path)
         style = item.get("preset") or suffix
@@ -56,7 +64,7 @@ def develop(item, source):
         photo = optimizer.apply(original).convert("RGB")
         colors = photo.resize((160, 90)).quantize(5).convert("RGB").getcolors()
         palette = ["#%02x%02x%02x" % rgb for _, rgb in sorted(colors, reverse=True)]
-        row = dict(id=key, world=world["name"], worldId=world_id, preset=preset,
+        row = dict(id=key, world=world_name, worldId=world_id, preset=preset,
                    time=date.strftime("%Y.%m.%d %H:%M"), width=int(w), height=int(h),
                    mood=item["mood"], note=item["note"], palette=palette,
                    full=encode(photo, key, int(w), 93), thumb=encode(photo, key+"-sm", 960, 84))
