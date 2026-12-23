@@ -365,5 +365,53 @@ window.DARKROOM_DATA = [
     ],
     "full": "https://img.saigyouji.me/vrc/20261222-232710498-e8b4aabafbb8.webp",
     "thumb": "https://img.saigyouji.me/vrc/20261222-232710498-sm-bad7cedf26aa.webp"
+  },
+  {
+    "id": "20261223-201722774",
+    "world": "Next Station / 次の駅",
+    "worldId": "wrld_53630b6e-2a56-4e06-a5e1-42ae8a554ffb",
+    "preset": "Adaptive Airy",
+    "time": "2026.12.23 20:17",
+    "width": 2560,
+    "height": 1440,
+    "mood": "day",
+    "note": {
+      "zh": "风车转过蓝天，草丛里的雏菊和旧列车一起晒太阳。",
+      "en": "Wind turbines turn against the blue sky while daisies and an old train car soak in the sun.",
+      "ja": "風車が青い空を回り、草むらのヒナギクと古い車両が陽だまりに並ぶ。"
+    },
+    "palette": [
+      "#595134",
+      "#8fbfe1",
+      "#d1dde7",
+      "#84876b",
+      "#ccc5c4"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261223-201722774-62175c8582f6.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261223-201722774-sm-49e5af4a960b.webp"
+  },
+  {
+    "id": "20261223-211519434",
+    "world": "Spring Avenu/春の通り",
+    "worldId": "wrld_7bc4587b-b009-478a-b0e0-7aec180385f1",
+    "preset": "Film",
+    "time": "2026.12.23 21:15",
+    "width": 2560,
+    "height": 1440,
+    "mood": "day",
+    "note": {
+      "zh": "樱花瓣落满斑马线，挥手的瞬间刚好定格在春天里。",
+      "en": "Sakura petals scatter across the crosswalk, catching a wave mid-step in spring.",
+      "ja": "横断歩道に舞う桜のなかで、手を振る瞬間が春に溶ける。"
+    },
+    "palette": [
+      "#614c66",
+      "#866d7f",
+      "#3d2a3e",
+      "#aa8f9a",
+      "#d2bdc4"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261223-211519434-c5f1c0e8b479.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261223-211519434-sm-0f89a3587813.webp"
   }
 ];
