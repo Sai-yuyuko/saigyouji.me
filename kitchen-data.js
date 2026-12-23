@@ -30,6 +30,7 @@ window.KITCHEN_DATA = {
       copiedLink: "Copied ✓",
       closeLabel: "Close recipe",
       noTime: "Not timed",
+      emptyCategory: "No recipes in this category yet.",
       status: {
         verified: "Verified",
         final: "Finalized",
@@ -62,6 +63,7 @@ window.KITCHEN_DATA = {
       copiedLink: "已复制 ✓",
       closeLabel: "关闭食谱",
       noTime: "未记录耗时",
+      emptyCategory: "这个分类暂时还没有收录食谱。",
       status: {
         verified: "已验证",
         final: "正式定稿",
@@ -94,6 +96,7 @@ window.KITCHEN_DATA = {
       copiedLink: "コピー済み ✓",
       closeLabel: "レシピを閉じる",
       noTime: "所要時間未記録",
+      emptyCategory: "このカテゴリのレシピはまだありません。",
       status: {
         verified: "検証済",
         final: "定稿",
@@ -107,7 +110,8 @@ window.KITCHEN_DATA = {
     { id: "all", label: { en: "All", zh: "全部", ja: "すべて" } },
     { id: "noodles", label: { en: "Pasta & Yakisoba", zh: "意面与炒面", ja: "パスタ・焼きそば" } },
     { id: "mains", label: { en: "Soup & Mains", zh: "汤物与主菜", ja: "汁物・おかず" } },
-    { id: "sweets", label: { en: "Sweets & Drinks", zh: "甜品与热饮", ja: "甘味・ドリンク" } }
+    { id: "sweets", label: { en: "Sweets & Drinks", zh: "甜品与热饮", ja: "甘味・ドリンク" } },
+    { id: "discoveries", label: { en: "Happy Accidents", zh: "意外发现", ja: "偶然の発見" } }
   ],
 
   recipes: [
@@ -1060,6 +1064,66 @@ window.KITCHEN_DATA = {
           zh: "统一每张面糊用量，提高饼皮翻面的完整度，改善金黄色泽，并尝试蜂蜜黄油、草莓奶油等不同馅料。",
           ja: "1枚ごとの生地量を統一し、破らずに裏返せるようにする。焼き色をよりきれいなきつね色にし、はちみつバターやいちごクリームなど別のフィリングも試す。"
         }
+      }
+    },
+    {
+      id: "chocolate-pancake-bites",
+      code: "D04",
+      version: "V1.0",
+      status: "verified",
+      category: "discoveries",
+      date: "2026-12-23",
+      cover: "./assets/kitchen/chocolate-pancake-bites.webp",
+      baseRecipeId: "mini-crepes",
+      title: {
+        en: "Chocolate Pancake Bites",
+        zh: "巧克力碎煎饼",
+        ja: "チョコソースのひと口パンケーキ"
+      },
+      subtitle: {
+        en: "Happy Accidents · Crêpe Batter Remix",
+        zh: "意外发现 · 可丽饼面糊的另一种吃法",
+        ja: "偶然の発見 · クレープ生地のアレンジ"
+      },
+      alt: {
+        en: "Irregular golden pancake bites drizzled with chocolate sauce",
+        zh: "淋有巧克力酱的不规则金黄色碎煎饼",
+        ja: "ひと口大に切ったパンケーキにチョコレートソースをかけた一皿"
+      },
+      servings: null,
+      time: null,
+      equipment: { en: "Frying pan and spatula", zh: "使用平底锅和锅铲", ja: "フライパンとフライ返しを使用" },
+      ingredients: [
+        { name: { en: "Crêpe batter (D03 V1.0)", zh: "可丽饼面糊（D03 V1.0）", ja: "クレープ生地（D03 V1.0）" }, amount: { en: "Leftover batter or as needed", zh: "剩余面糊或按需使用", ja: "余った生地、または必要量" } },
+        { name: { en: "Chocolate sauce", zh: "巧克力酱", ja: "チョコレートソース" }, amount: { en: "To taste", zh: "适量", ja: "適量" } }
+      ],
+      steps: {
+        en: [
+          "Use the V1.0 batter from D03 Mini Crêpes.",
+          "Pour into a frying pan and cook into a thicker pancake.",
+          "Divide the pancake into irregular bite-sized pieces with a spatula.",
+          "Turn the individual pieces and cook until the centres are completely cooked through.",
+          "Plate the bites and drizzle with chocolate sauce."
+        ],
+        zh: [
+          "使用 D03 可丽饼 V1.0 的面糊。",
+          "倒入平底锅，煎成一张较厚的饼。",
+          "用锅铲分割成不规则小块。",
+          "翻动各个小块，煎至内部完全熟透。",
+          "装盘，淋上巧克力酱。"
+        ],
+        ja: [
+          "D03 ミニクレープ V1.0 の生地を使う。",
+          "フライパンに流し入れ、やや厚めのパンケーキに焼く。",
+          "フライ返しで不揃いなひと口大の小片に分ける。",
+          "小片をそれぞれ返しながら、中までしっかり火を通す。",
+          "皿に盛り、チョコレートソースをかける。"
+        ]
+      },
+      notes: {
+        en: "Too much batter made a crêpe fold and stick while flipping, so I cut it up, cooked the pieces, and added chocolate sauce. Today's taste test passed. Irregular pieces are forgiving, easy to turn, and a great use for leftover batter.",
+        zh: "面糊过多，翻面时饼皮折叠粘连，索性切块煎熟后淋上巧克力酱。今日实测风味通过。无需完整翻面，不规则造型容错率高，适合处理剩余面糊。",
+        ja: "生地を入れすぎて裏返すときに折れ重なったクレープを切って焼き、チョコソースをかけたら今日の実食で合格。不揃いでも作りやすく、丸ごと返す必要がない。余った生地の活用にも。"
       }
     }
   ]

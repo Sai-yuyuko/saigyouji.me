@@ -289,6 +289,21 @@
     ingHint.textContent = loc.ingredientsHint || "";
     ingSec.appendChild(ingHint);
 
+    const baseRecipe = recipes.find(r => r.id === recipe.baseRecipeId);
+    if (baseRecipe) {
+      const baseLink = document.createElement("a");
+      baseLink.className = "recipe-base-link";
+      baseLink.href = `#${baseRecipe.id}`;
+      baseLink.textContent = `${baseRecipe.code} · ${pick(baseRecipe.title, currentLang)} →`;
+      baseLink.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (!getFilteredRecipes().includes(baseRecipe)) selectFilter("all");
+        openRecipe(baseRecipe.id);
+      });
+      ingSec.appendChild(baseLink);
+    }
+
     ingSec.appendChild(renderIngredientList(recipe.ingredients || [], recipe.id, "main"));
 
     if (Array.isArray(recipe.subtables)) {
@@ -596,7 +611,15 @@
     const grid = document.getElementById("recipes-grid");
     if (grid) {
       grid.textContent = "";
-      visible.forEach((r) => grid.appendChild(buildCard(r)));
+      if (visible.length) {
+        visible.forEach((r) => grid.appendChild(buildCard(r)));
+      } else {
+        const empty = document.createElement("p");
+        empty.className = "kitchen-empty";
+        empty.setAttribute("role", "status");
+        empty.textContent = loc.emptyCategory || "No recipes in this category yet.";
+        grid.appendChild(empty);
+      }
     }
 
     if (activeRecipeId && modal && !modal.hidden) {

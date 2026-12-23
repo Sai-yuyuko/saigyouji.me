@@ -1176,7 +1176,7 @@ test("first paint contains the localized profile, tags and full social grid befo
   }
 });
 
-test("kitchen.js renders 12 recipes, filters categories, switches languages, checks ingredients, and manages modal focus", (t) => {
+test("kitchen.js renders 13 recipes, filters categories, switches languages, checks ingredients, and manages modal focus", (t) => {
   const kitchenHtml = fs.readFileSync(path.join(rootDir, "kitchen.html"), "utf8");
   const kitchenDataJs = fs.readFileSync(path.join(rootDir, "kitchen-data.js"), "utf8");
   const kitchenJs = fs.readFileSync(path.join(rootDir, "kitchen.js"), "utf8");
@@ -1205,8 +1205,8 @@ test("kitchen.js renders 12 recipes, filters categories, switches languages, che
   });
 
   const doc = win.document;
-  assert.equal(doc.querySelectorAll("#recipes-grid .recipe-card").length, 12);
-  assert.equal(doc.getElementById("kitchen-count").textContent, "12 道食谱");
+  assert.equal(doc.querySelectorAll("#recipes-grid .recipe-card").length, 13);
+  assert.equal(doc.getElementById("kitchen-count").textContent, "13 道食谱");
 
   const recipes = win.KITCHEN_DATA.recipes;
   assert.equal(new Set(recipes.map(recipe => recipe.cover)).size, recipes.length);
@@ -1252,13 +1252,29 @@ test("kitchen.js renders 12 recipes, filters categories, switches languages, che
 
   // Switch to EN and filter by Sweets & Drinks
   doc.querySelector('.lang-btn[data-lang="en"]').click();
-  assert.equal(doc.getElementById("kitchen-count").textContent, "12 Recipes");
+  assert.equal(doc.getElementById("kitchen-count").textContent, "13 Recipes");
   const filterBtns = [...doc.querySelectorAll("#filter-row button")];
   const sweetsBtn = filterBtns.find((b) => b.textContent === "Sweets & Drinks");
   assert.ok(sweetsBtn);
   sweetsBtn.click();
   assert.equal(doc.querySelectorAll("#recipes-grid .recipe-card").length, 5);
   assert.equal(doc.getElementById("kitchen-count").textContent, "5 Recipes");
+
+  const discoveriesBtn = [...doc.querySelectorAll("#filter-row button")].find((b) => b.textContent === "Happy Accidents");
+  assert.ok(discoveriesBtn);
+  discoveriesBtn.click();
+  const discoveryCount = recipes.filter((r) => r.category === "discoveries").length;
+  assert.equal(discoveryCount, 1);
+  assert.equal(doc.querySelectorAll("#recipes-grid .recipe-card").length, discoveryCount);
+  const discoveryTrigger = doc.querySelector('[data-recipe-id="chocolate-pancake-bites"] .recipe-card-trigger');
+  assert.ok(discoveryTrigger);
+  discoveryTrigger.click();
+  assert.equal(doc.querySelector(".recipe-base-link").getAttribute("href"), "#mini-crepes");
+  doc.querySelector(".recipe-base-link").click();
+  assert.equal(win.location.hash, "#mini-crepes");
+  assert.equal(doc.getElementById("recipe-modal-title").textContent, "Mini Crêpes");
+  doc.getElementById("recipe-modal-close").click();
+  sweetsBtn.click();
 
   // Open a card and verify focus moves to close button & restores on Escape
   const firstTrigger = doc.querySelector(".recipe-card-trigger");
@@ -1297,7 +1313,7 @@ function mountKitchenTest(t, { blocked = false, clipboard, saved } = {}) {
 
 test("kitchen works without persistent or session storage and offers manual copy", async t => {
   const {win, doc, get} = mountKitchenTest(t, { blocked: true });
-  assert.equal(doc.querySelectorAll(".recipe-card").length, 12);
+  assert.equal(doc.querySelectorAll(".recipe-card").length, 13);
   doc.querySelector('[data-lang="ja"]').click();
   assert.equal(win.SiteCore.getStorage("saigyouji-lang"), "ja");
   doc.querySelector(".recipe-card-trigger").click();
@@ -1361,7 +1377,7 @@ test("kitchen recommendations stay in category and terminal cook restores the fu
   doc.querySelectorAll("#filter-row button")[2].click();
   assert.equal(get("recipe-pick").hidden, true);
   win.dispatchEvent(new win.CustomEvent("saigyouji:open-recipe", {detail:"verona-mocha"}));
-  assert.equal(doc.querySelectorAll(".recipe-card").length,12);
+  assert.equal(doc.querySelectorAll(".recipe-card").length,13);
   get("recipe-copy-link").click();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(get("recipe-manual-copy").hidden,false);

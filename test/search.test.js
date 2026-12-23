@@ -116,6 +116,9 @@ test("cross-language aliases, recipe codes, ingredients and grouped ranking", ()
   for (const query of ["D03", "可丽饼", "Mini Crêpes", "crepes", "ミニクレープ"]) {
     assert.equal(search(query)[0].url, "kitchen.html#mini-crepes");
   }
+  for (const query of ["D04", "巧克力碎煎饼", "Chocolate Pancake Bites", "偶然の発見"]) {
+    assert.equal(search(query)[0].url, "kitchen.html#chocolate-pancake-bites");
+  }
   assert.deepEqual(new Set(search("cloud flare").map(r => r.type)), new Set(["article", "work", "changelog"]));
   assert.deepEqual(search(" "), matchCommands(COMMANDS, "", false));
   const broad = search("a");

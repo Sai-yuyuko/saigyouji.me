@@ -97,6 +97,16 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.8.5",
+      date: "2026.12.23",
+      type: "new",
+      items: {
+        zh: ["白玉楼厨房新增「意外发现」分类与首道食谱 D04 巧克力碎煎饼，可通过食谱内链接回到 D03 可丽饼的面糊配方。全部 13 道食谱已同步至全站搜索和离线内容。"],
+        en: ["Added the Happy Accidents category to Hakugyokurou Kitchen, starting with D04 Chocolate Pancake Bites. A link opens the D03 crêpe batter recipe. All 13 recipes are included in site search and offline content."],
+        ja: ["白玉楼キッチンに「偶然の発見」カテゴリを追加し、D04 チョコソースのひと口パンケーキを掲載しました。記事内リンクからD03のクレープ生地レシピを開けます。全13品をサイト内検索とオフラインコンテンツに反映しました。"]
+      }
+    },
+    {
       version: "v2.8.4",
       date: "2026.12.23",
       type: "new",
