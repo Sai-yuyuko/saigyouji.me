@@ -97,6 +97,16 @@ window.SITE_CONFIG = {
   // Localized content for English, Simplified Chinese, and Japanese
   changelog: [
     {
+      version: "v2.8.4",
+      date: "2026.12.23",
+      type: "new",
+      items: {
+        zh: ["白玉楼厨房新增 D03 法式迷你可丽饼，收录松饼粉、脱脂牛奶与鸡蛋的实测配方，以及 IH 三挡煎制和 V1.1 改良笔记。全部 12 道食谱已同步至全站搜索和离线内容。"],
+        en: ["Added D03 Mini Crêpes to Hakugyokurou Kitchen, with the tested pancake-mix, skim-milk and egg recipe, IH level 3 instructions, and notes for V1.1. All 12 recipes are included in site search and offline content."],
+        ja: ["白玉楼キッチンに D03 フレンチ風ミニクレープを追加しました。ホットケーキミックス・無脂肪牛乳・卵の実作済み配合、IH 火力3での焼き方、V1.1 の改善メモを掲載。全12品をサイト内検索とオフラインコンテンツに反映しました。"]
+      }
+    },
+    {
       version: "v2.8.3",
       date: "2026.12.20",
       type: "new",

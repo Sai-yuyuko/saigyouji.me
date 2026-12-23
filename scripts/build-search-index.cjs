@@ -25,7 +25,7 @@ const aliases = {
   27: ["Ōsaka", "Oosaka"], 28: ["Hyōgo", "Hyougo"], 39: ["Kōchi", "Kouchi"],
   44: ["Ōita", "Ooita"]
 };
-const recipeAliases = { "verona-mocha": ["coffee", "コーヒー"], yakitori: ["味淋"], "honey-butter-scones": ["scone", "司康饼", "英式司康", "スコーン", "はちみつ"] };
+const recipeAliases = { "verona-mocha": ["coffee", "コーヒー"], yakitori: ["味淋"], "honey-butter-scones": ["scone", "司康饼", "英式司康", "スコーン", "はちみつ"], "mini-crepes": ["crepe", "crepes", "mini crepes", "法式薄饼", "可丽饼", "可麗餅", "クレープ", "ミニクレープ"] };
 const arcadeAliases = {
   bangdream: ["邦邦", "ガルパ", "Roselia"],
   arcaea: ["193", "#193", "韵律源点"],

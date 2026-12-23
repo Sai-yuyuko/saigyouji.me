@@ -779,7 +779,8 @@
   ];
   const KITCHEN_MENU = [
     ...ORIGINAL_KITCHEN_MENU,
-    { id: "honey-butter-scones", noodles: false, title: {"en":"Honey Butter Scones","zh":"蜂蜜黄油司康","ja":"はちみつバタースコーン"} }
+    { id: "honey-butter-scones", noodles: false, title: {"en":"Honey Butter Scones","zh":"蜂蜜黄油司康","ja":"はちみつバタースコーン"} },
+    { id: "mini-crepes", noodles: false, title: {"en":"Mini Crêpes","zh":"法式迷你可丽饼","ja":"フレンチ風ミニクレープ"} }
   ];
   const FESTIVAL_MENU = ["yakisoba", "yakitori"];
   function kitchenAwards(progress) {

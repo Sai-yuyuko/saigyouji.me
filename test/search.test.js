@@ -113,6 +113,9 @@ test("cross-language aliases, recipe codes, ingredients and grouped ranking", ()
   for (const query of ["D02", "蜂蜜黄油司康", "Honey Butter Scones", "はちみつバタースコーン"]) {
     assert.equal(search(query)[0].url, "kitchen.html#honey-butter-scones");
   }
+  for (const query of ["D03", "可丽饼", "Mini Crêpes", "crepes", "ミニクレープ"]) {
+    assert.equal(search(query)[0].url, "kitchen.html#mini-crepes");
+  }
   assert.deepEqual(new Set(search("cloud flare").map(r => r.type)), new Set(["article", "work", "changelog"]));
   assert.deepEqual(search(" "), matchCommands(COMMANDS, "", false));
   const broad = search("a");
@@ -168,7 +171,7 @@ test("one lazy request, latest input wins, grouped selection and Escape", async 
   type("牛奶");
   resolve({ ok: true, json: async () => rows });
   await flush();
-  assert.equal(document.querySelectorAll('[role="option"]').length, 3);
+  assert.equal(document.querySelectorAll('[role="option"]').length, search("牛奶").length);
   assert.equal(measures(), previousMeasures + 1);
   assert.equal(document.querySelector("mark").textContent, "牛奶");
   key("ArrowDown");

@@ -973,6 +973,94 @@ window.KITCHEN_DATA = {
           ja: "IH の火加減と時間は実際に2回焼いて調整した目安であり、分単位の実作記録ではない。焼き色と火の通り具合に応じて調整する。温かいスコーンを層に沿って横に割り、いちごジャムを塗って、ストレートのダージリン、アールグレイ、プリンス・オブ・ウェールズを合わせるのがおすすめ。"
         }
       }
+    },
+    {
+      id: "mini-crepes",
+      code: "D03",
+      version: "V1.0",
+      status: "verified",
+      category: "sweets",
+      date: "2026-12-23",
+      cover: "./assets/kitchen/mini-crepes.webp",
+      title: {
+        en: "Mini Crêpes",
+        zh: "法式迷你可丽饼",
+        ja: "フレンチ風ミニクレープ"
+      },
+      subtitle: {
+        en: "French Dessert · Afternoon Tea · ★★★☆☆",
+        zh: "法式甜品 · 下午茶 · 难度 ★★★☆☆",
+        ja: "フランス風のお菓子 · アフタヌーンティー · 難易度 ★★★☆☆"
+      },
+      alt: {
+        en: "Thin golden mini crêpes folded into fans with cream and chocolate sauce",
+        zh: "折成扇形的金黄色迷你可丽饼，夹有奶油和巧克力酱",
+        ja: "クリームとチョコレートソースを挟んだ扇形のミニクレープ"
+      },
+      servings: null,
+      time: { en: "25–35 min", zh: "25–35 分钟", ja: "25〜35分" },
+      equipment: {
+        en: "IH stove, frying pan, hand whisk, and spatula",
+        zh: "使用 IH 炉、平底锅、手动打蛋器和锅铲",
+        ja: "IH コンロ、フライパン、泡立て器、フライ返しを使用"
+      },
+      ingredients: [
+        { name: { en: "Pancake mix", zh: "松饼粉", ja: "ホットケーキミックス" }, amount: { en: "100 g", zh: "100 g", ja: "100 g" } },
+        { name: { en: "Skim milk", zh: "脱脂牛奶", ja: "無脂肪牛乳" }, amount: { en: "200 ml", zh: "200 ml", ja: "200 ml" } },
+        { name: { en: "Egg", zh: "鸡蛋", ja: "卵" }, amount: { en: "1", zh: "1 个", ja: "1個" } },
+        { name: { en: "Unsalted butter", zh: "无盐黄油", ja: "無塩バター" }, amount: { en: "10 g", zh: "10 g", ja: "10 g" } },
+        { name: { en: "Cooking oil", zh: "食用油", ja: "サラダ油" }, amount: { en: "A little", zh: "少量", ja: "少量" } },
+        { name: { en: "Cream", zh: "奶油", ja: "クリーム" }, amount: { en: "To taste", zh: "适量", ja: "適量" } },
+        { name: { en: "Chocolate sauce", zh: "巧克力酱", ja: "チョコレートソース" }, amount: { en: "To taste", zh: "适量", ja: "適量" } }
+      ],
+      steps: {
+        en: [
+          "Whisk the egg with 100 ml of milk until combined.",
+          "Add 100 g pancake mix and gradually whisk in the remaining 100 ml of milk until the batter is smooth.",
+          "Melt 10 g unsalted butter in the microwave, allow it to cool slightly, then whisk it into the batter.",
+          "Rest the batter at room temperature for 10 minutes.",
+          "Preheat the frying pan and brush the base with a thin layer of cooking oil.",
+          "Pour in about 50–60 ml of batter and quickly swirl the pan to spread it into a thin round crêpe.",
+          "Cook on IH level 3. Once the surface sets and the edges lift away from the pan, flip the crêpe.",
+          "Cook the second side for about 20–30 seconds, then remove once cooked through.",
+          "Allow the crêpe to cool, add cream and chocolate sauce, and fold it into a fan shape."
+        ],
+        zh: [
+          "将鸡蛋与 100 ml 牛奶混合，搅拌均匀。",
+          "加入 100 g 松饼粉，逐渐加入剩余 100 ml 牛奶，搅拌至面糊顺滑。",
+          "将 10 g 无盐黄油用微波炉融化，稍微冷却后加入面糊。",
+          "室温静置 10 分钟。",
+          "平底锅预热，锅底涂抹一层薄薄的食用油。",
+          "倒入约 50–60 ml 面糊，迅速转动锅身，将面糊摊成薄圆饼。",
+          "使用 IH 三挡煎制，待表面凝固、边缘脱离锅底后翻面。",
+          "另一面继续煎约 20–30 秒，确认熟透后出锅。",
+          "待饼皮冷却，加入奶油与巧克力酱，对折成扇形即可。"
+        ],
+        ja: [
+          "卵と牛乳100 mlを泡立て器で混ぜ合わせる。",
+          "ホットケーキミックス100 gを加え、残りの牛乳100 mlを少しずつ混ぜ、なめらかな生地にする。",
+          "無塩バター10 gを電子レンジで溶かし、少し冷ましてから生地に混ぜる。",
+          "生地を室温で10分休ませる。",
+          "フライパンを予熱し、底にサラダ油を薄く塗る。",
+          "生地を約50〜60 ml流し入れ、すばやくフライパンを回して薄い円形に広げる。",
+          "IH 火力3で焼き、表面が固まり、縁がフライパンから離れてきたら裏返す。",
+          "裏面も約20〜30秒焼き、中まで火が通ったら取り出す。",
+          "生地を冷ましてからクリームとチョコレートソースをのせ、扇形に折りたたむ。"
+        ]
+      },
+      notes: {
+        en: "The first batch passed the flavour test: the egg and butter aroma pairs nicely with cream and chocolate sauce for afternoon tea, so I am keeping the ingredient proportions for now. Thinner crêpes have a more characteristic texture than thick ones. The wrappers tear easily when flipped, so more practice is needed. Use only a little oil and avoid pouring too much batter at once. Mini crêpes are easier to flip.",
+        zh: "首次制作风味验证通过：鸡蛋和黄油的香味搭配奶油与巧克力酱，很适合作为下午茶甜品，原料配比暂时保留。薄皮比厚皮更符合可丽饼的口感。翻面时饼皮容易破损，还需要练习；锅底油量不宜过多，一次也不要倒入过多面糊。推荐制作迷你版本，降低翻面难度。",
+        ja: "初回は味の検証に合格。卵とバターの香りがクリームとチョコレートソースによく合い、午後のおやつにぴったり。材料の配合はひとまず維持する。厚い生地より薄い生地の方がクレープらしい食感。裏返す際に破れやすいため、さらに練習が必要。油を引きすぎず、生地を一度に流しすぎない。裏返しやすいミニサイズがおすすめ。"
+      },
+      extraNote: {
+        label: { en: "V1.1 · Next time", zh: "V1.1 · 改良方向", ja: "V1.1・次回の改善案" },
+        text: {
+          en: "Standardise the amount of batter per crêpe, improve flipping without tearing, aim for a more golden colour, and try other fillings such as honey butter or strawberry cream.",
+          zh: "统一每张面糊用量，提高饼皮翻面的完整度，改善金黄色泽，并尝试蜂蜜黄油、草莓奶油等不同馅料。",
+          ja: "1枚ごとの生地量を統一し、破らずに裏返せるようにする。焼き色をよりきれいなきつね色にし、はちみつバターやいちごクリームなど別のフィリングも試す。"
+        }
+      }
     }
   ]
 };
