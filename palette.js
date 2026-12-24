@@ -2413,13 +2413,13 @@
       if (window.location.protocol === "file:") {
         rows = await new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = "./assets/search-index.local.js?v=bc7f766ec7cc1d66";
+          script.src = "./assets/search-index.local.js?v=ae8f2f32c743d9e5";
           script.onload = () => resolve(window.SITE_SEARCH_INDEX);
           script.onerror = reject;
           document.head.appendChild(script);
         });
       } else {
-        const response = await fetch("/assets/search-index.json?v=bc7f766ec7cc1d66", {
+        const response = await fetch("/assets/search-index.json?v=ae8f2f32c743d9e5", {
           cache: "no-cache", signal: AbortSignal.timeout(8000)
         });
         if (!response.ok) throw Error("Search index unavailable");

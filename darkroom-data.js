@@ -413,5 +413,29 @@ window.DARKROOM_DATA = [
     ],
     "full": "https://img.saigyouji.me/vrc/20261223-211519434-c5f1c0e8b479.webp",
     "thumb": "https://img.saigyouji.me/vrc/20261223-211519434-sm-0f89a3587813.webp"
+  },
+  {
+    "id": "20261224-234519695",
+    "world": "狐の嫁入り -The Fox's Wedding-",
+    "worldId": "wrld_e8082e85-4430-43b5-ac3d-8a7598d20318",
+    "preset": "Adaptive Airy",
+    "time": "2026.12.24 23:45",
+    "width": 2560,
+    "height": 1440,
+    "mood": "night",
+    "note": {
+      "zh": "青苔石阶悬在暖灯之上，雪点与萤光浮过深蓝夜色。",
+      "en": "Moss-covered stepping stones float above warm lanterns as snow and fireflies drift through the deep blue night.",
+      "ja": "苔むした飛び石が温かい提灯の上に浮かび、雪と光が深い夜を漂う。"
+    },
+    "palette": [
+      "#604e30",
+      "#25242a",
+      "#96703d",
+      "#bf9055",
+      "#dab472"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261224-234519695-3b82934fee46.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261224-234519695-sm-66a1e865e608.webp"
   }
 ];
