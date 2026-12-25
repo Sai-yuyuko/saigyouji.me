@@ -437,5 +437,77 @@ window.DARKROOM_DATA = [
     ],
     "full": "https://img.saigyouji.me/vrc/20261224-234519695-3b82934fee46.webp",
     "thumb": "https://img.saigyouji.me/vrc/20261224-234519695-sm-66a1e865e608.webp"
+  },
+  {
+    "id": "20261225-221343802",
+    "world": "暁の遊歩道-Promenade at Dawn-",
+    "worldId": "wrld_45663bfa-f7ce-4fe8-83be-2a31ce7359e0",
+    "preset": "Adaptive Airy",
+    "time": "2026.12.25 22:13",
+    "width": 2560,
+    "height": 1440,
+    "mood": "dream",
+    "note": {
+      "zh": "夕阳穿过铁丝网与高架电车，晴空塔立在粉紫云海里。",
+      "en": "Sunset light cuts through the wire fence and elevated train as Skytree rises into pastel clouds.",
+      "ja": "金網と高架電車の向こうに夕日が差し、スカイツリーが淡い紫の雲へ伸びる。"
+    },
+    "palette": [
+      "#785c63",
+      "#3c2f49",
+      "#c79ed0",
+      "#a28598",
+      "#ebbfc6"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261225-221343802-03ca2b88b1aa.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261225-221343802-sm-bf210a9ec29b.webp"
+  },
+  {
+    "id": "20261225-232622923",
+    "world": "Charlotte's Raindrop Island 天気雨と夕焼けの港町",
+    "worldId": "wrld_689e7533-f2e4-4f7f-92ca-868a96a357a2",
+    "preset": "Adaptive Airy",
+    "time": "2026.12.25 23:26",
+    "width": 2560,
+    "height": 1440,
+    "mood": "day",
+    "note": {
+      "zh": "暖色街灯与前景花影交错，金黄树影洒满木屋前的斑马线。",
+      "en": "Warm lantern light and blurred roses frame a sunlit crosswalk beneath golden trees.",
+      "ja": "柔らかな灯りと手前の花影の向こう、木漏れ日が町家の横断歩道へ落ちる。"
+    },
+    "palette": [
+      "#5b4769",
+      "#122b80",
+      "#c7afb5",
+      "#8d86a4",
+      "#e9c4b2"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261225-232622923-e7df1682561a.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261225-232622923-sm-bd1d137d6a4c.webp"
+  },
+  {
+    "id": "20261225-233926497",
+    "world": "夕焼けの帰り道ーOn my way home in the Sunset",
+    "worldId": "wrld_854020c3-426a-4e55-b36a-65ecbbf5d491",
+    "preset": "Film",
+    "time": "2026.12.25 23:39",
+    "width": 2560,
+    "height": 1440,
+    "mood": "dream",
+    "note": {
+      "zh": "电线杆与晚霞一起倒映在蓝水里，站在水边像踏进另一面天空。",
+      "en": "Powerlines and sunset clouds mirror across deep blue water, turning a puddle into another sky.",
+      "ja": "電線と夕焼け雲が青い水面に映り込み、足元にもう一つの空が広がる。"
+    },
+    "palette": [
+      "#012463",
+      "#1c1849",
+      "#1c3b6b",
+      "#d0aa9e",
+      "#756d81"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261225-233926497-3e0ed317ba8e.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261225-233926497-sm-c288c8366865.webp"
   }
 ];

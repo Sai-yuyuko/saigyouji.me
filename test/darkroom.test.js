@@ -40,15 +40,16 @@ function page(t, query = "", count = 0) {
 test("darkroom renders the approved cover, switches view and language, combines filters", t => {
   const {get, win, length, select} = page(t);
   const total = win.DARKROOM_DATA.length;
+  const firstPage = Math.min(total, 18);
   const filmNight = win.DARKROOM_DATA.filter(p => p.preset === "Film" && p.mood === "night").length;
   const filmDay = win.DARKROOM_DATA.filter(p => p.preset === "Film" && p.mood === "day").length;
-  assert.equal(length(), total);
+  assert.equal(length(), firstPage);
   assert.equal(get("h1").textContent, "暗房");
   assert.match(get(".kicker").textContent, /SA1GYOUJIUUZ/);
   assert.match(get("#gallery figcaption small").textContent, /Photo by Sa1gyoujiUUZ/);
   assert.match(get("#gallery img").src, /^https:\/\/img.saigyouji.me\/vrc\/20261217-235023193-/);
-  assert.equal(get("#rolls").hidden, true);
-  assert.equal(get("#rolls button"), null);
+  assert.equal(get("#rolls").hidden, total <= 18);
+  if (total <= 18) assert.equal(get("#rolls button"), null);
   assert.equal(get("#result-count").textContent, `${total} / ${total} 张`);
   for (const img of win.document.querySelectorAll("#gallery img")) {
     assert.equal(img.loading, "lazy");
@@ -57,11 +58,12 @@ test("darkroom renders the approved cover, switches view and language, combines 
   get("#sheet").click();
   assert.equal(get(".film").textContent, "01A");
   assert.match(get("#gallery img").src, /-sm-/);
-  select("#preset", "Film");
-  select("#mood", "dream");
+  select("#preset", "Dream");
+  select("#mood", "day");
   assert.equal(length(), 0);
   assert.equal(get("#empty").hidden, false);
   assert.equal(get("#result-count").textContent, `0 / ${total} 张`);
+  select("#preset", "Film");
   select("#mood", "night");
   assert.equal(length(), filmNight);
   assert.equal(get("#empty").hidden, true);
@@ -237,7 +239,7 @@ for (const width of [1440, 390, 320]) {
     for (const selector of ["#viewer", "#viewer .metadata", "#preset-list", "#mood-list", "#month-list"]) {
       assert.ok(get(selector).classList.contains("themed-scroll"));
     }
-    assert.equal(css("#rolls").display, "none");
+    assert.equal(css("#rolls").display, win.DARKROOM_DATA.length > 18 ? "flex" : "none");
     assert.equal(get("#stats").children.length, 3);
     for (const selector of [".intro", "#stats"]) {
       assert.ok(["", "transparent", "rgba(0, 0, 0, 0)"].includes(css(selector).backgroundColor));

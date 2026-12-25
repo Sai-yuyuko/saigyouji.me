@@ -1290,7 +1290,7 @@
       if (typeof window.JournalBackup?.open === "function") return Promise.resolve(window.JournalBackup);
       if (!backupLoading) {
         const script = document.createElement("script");
-        script.src = assetPrefix() + "journal-backup.js?v=ae8f2f32c743d9e5";
+        script.src = assetPrefix() + "journal-backup.js?v=22c4d2e0793b51fd";
         backupLoading = loadJournalAsset(script, () => typeof window.JournalBackup?.open === "function")
           .then(() => window.JournalBackup)
           .finally(() => { backupLoading = null; });
@@ -2402,13 +2402,13 @@
       if (!document.querySelector('link[data-recollection-css]')) {
         const link = document.createElement("link");
         link.rel = "stylesheet";
-        link.href = `${base}recollection.css?v=ae8f2f32c743d9e5`;
+        link.href = `${base}recollection.css?v=22c4d2e0793b51fd`;
         link.setAttribute("data-recollection-css", "1");
         tasks.push(loadJournalAsset(link, undefined, controller.signal));
       }
       if (!moduleReady()) {
         const script = document.createElement("script");
-        script.src = `${base}recollection.js?v=ae8f2f32c743d9e5`;
+        script.src = `${base}recollection.js?v=22c4d2e0793b51fd`;
         tasks.push(loadJournalAsset(script, moduleReady, controller.signal));
       }
       try {

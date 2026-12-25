@@ -1,0 +1,32 @@
+[
+  {
+    "stamp": "2026-12-25_22-13-43.802",
+    "preset": "adaptive_airy",
+    "mood": "dream",
+    "note": {
+      "zh": "夕阳穿过铁丝网与高架电车，晴空塔立在粉紫云海里。",
+      "en": "Sunset light cuts through the wire fence and elevated train as Skytree rises into pastel clouds.",
+      "ja": "金網と高架電車の向こうに夕日が差し、スカイツリーが淡い紫の雲へ伸びる。"
+    }
+  },
+  {
+    "stamp": "2026-12-25_23-26-22.923",
+    "preset": "adaptive_airy",
+    "mood": "day",
+    "note": {
+      "zh": "暖色街灯与前景花影交错，金黄树影洒满木屋前的斑马线。",
+      "en": "Warm lantern light and blurred roses frame a sunlit crosswalk beneath golden trees.",
+      "ja": "柔らかな灯りと手前の花影の向こう、木漏れ日が町家の横断歩道へ落ちる。"
+    }
+  },
+  {
+    "stamp": "2026-12-25_23-39-26.497",
+    "preset": "film",
+    "mood": "dream",
+    "note": {
+      "zh": "电线杆与晚霞一起倒映在蓝水里，站在水边像踏进另一面天空。",
+      "en": "Powerlines and sunset clouds mirror across deep blue water, turning a puddle into another sky.",
+      "ja": "電線と夕焼け雲が青い水面に映り込み、足元にもう一つの空が広がる。"
+    }
+  }
+]
