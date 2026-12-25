@@ -439,6 +439,30 @@ window.DARKROOM_DATA = [
     "thumb": "https://img.saigyouji.me/vrc/20261224-234519695-sm-66a1e865e608.webp"
   },
   {
+    "id": "20261225-215823004",
+    "world": "Way to you / 君へ至る道",
+    "worldId": "wrld_ddc945c1-aae9-412f-8915-f621651f5852",
+    "preset": "Adaptive Airy",
+    "time": "2026.12.25 21:58",
+    "width": 2560,
+    "height": 1440,
+    "mood": "day",
+    "note": {
+      "zh": "暖色街灯与前景花影交错，金黄树影洒满木屋前的斑马线。",
+      "en": "Warm lantern light and blurred roses frame a sunlit crosswalk beneath golden trees.",
+      "ja": "柔らかな灯りと手前の花影の向こう、木漏れ日が町家の横断歩道へ落ちる。"
+    },
+    "palette": [
+      "#6d472e",
+      "#bb9d83",
+      "#4a291e",
+      "#210f0a",
+      "#44110f"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261225-215823004-7aba501f5a2b.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261225-215823004-sm-4013c508f2dc.webp"
+  },
+  {
     "id": "20261225-221343802",
     "world": "暁の遊歩道-Promenade at Dawn-",
     "worldId": "wrld_45663bfa-f7ce-4fe8-83be-2a31ce7359e0",
@@ -461,30 +485,6 @@ window.DARKROOM_DATA = [
     ],
     "full": "https://img.saigyouji.me/vrc/20261225-221343802-03ca2b88b1aa.webp",
     "thumb": "https://img.saigyouji.me/vrc/20261225-221343802-sm-bf210a9ec29b.webp"
-  },
-  {
-    "id": "20261225-232622923",
-    "world": "Charlotte's Raindrop Island 天気雨と夕焼けの港町",
-    "worldId": "wrld_689e7533-f2e4-4f7f-92ca-868a96a357a2",
-    "preset": "Adaptive Airy",
-    "time": "2026.12.25 23:26",
-    "width": 2560,
-    "height": 1440,
-    "mood": "day",
-    "note": {
-      "zh": "暖色街灯与前景花影交错，金黄树影洒满木屋前的斑马线。",
-      "en": "Warm lantern light and blurred roses frame a sunlit crosswalk beneath golden trees.",
-      "ja": "柔らかな灯りと手前の花影の向こう、木漏れ日が町家の横断歩道へ落ちる。"
-    },
-    "palette": [
-      "#5b4769",
-      "#122b80",
-      "#c7afb5",
-      "#8d86a4",
-      "#e9c4b2"
-    ],
-    "full": "https://img.saigyouji.me/vrc/20261225-232622923-e7df1682561a.webp",
-    "thumb": "https://img.saigyouji.me/vrc/20261225-232622923-sm-bd1d137d6a4c.webp"
   },
   {
     "id": "20261225-233926497",
