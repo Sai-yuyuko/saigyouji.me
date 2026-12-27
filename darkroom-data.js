@@ -509,5 +509,29 @@ window.DARKROOM_DATA = [
     ],
     "full": "https://img.saigyouji.me/vrc/20261225-233926497-3e0ed317ba8e.webp",
     "thumb": "https://img.saigyouji.me/vrc/20261225-233926497-sm-c288c8366865.webp"
+  },
+  {
+    "id": "20261227-192957698",
+    "world": "新浜市 - 七番街 ⁄ Niihama City",
+    "worldId": "wrld_8ba8333e-74a6-49ec-b027-cebe8af18180",
+    "preset": "Film",
+    "time": "2026.12.27 19:29",
+    "width": 2560,
+    "height": 1440,
+    "mood": "day",
+    "note": {
+      "zh": "新浜市的蓝天里停着一艘飞艇。她抬手敬礼，朝镜头眨了眨眼。",
+      "en": "An airship hangs in the blue sky over Niihama City. She salutes and winks at the camera.",
+      "ja": "新浜市の青空に飛行船が浮かぶ。彼女は敬礼しながら、カメラに向かってウインク。"
+    },
+    "palette": [
+      "#75838a",
+      "#3b3e47",
+      "#aaafaa",
+      "#d2bc9d",
+      "#dad1c1"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261227-192957698-065a5e2fc111.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261227-192957698-sm-a7d21024dc40.webp"
   }
 ];
