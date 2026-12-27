@@ -116,6 +116,9 @@ test("cross-language aliases, recipe codes, ingredients and grouped ranking", ()
   for (const query of ["D03", "可丽饼", "Mini Crêpes", "crepes", "ミニクレープ"]) {
     assert.equal(search(query)[0].url, "kitchen.html#mini-crepes");
   }
+  for (const query of ["D05", "皇帝煎饼", "Honig-Kaiserschmarrn", "カイザーシュマーレン"]) {
+    assert.equal(search(query)[0].url, "kitchen.html#honig-kaiserschmarrn");
+  }
   for (const query of ["D04", "巧克力碎煎饼", "Chocolate Pancake Bites", "偶然の発見"]) {
     assert.equal(search(query)[0].url, "kitchen.html#chocolate-pancake-bites");
   }

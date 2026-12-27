@@ -1125,6 +1125,86 @@ window.KITCHEN_DATA = {
         zh: "面糊过多，翻面时饼皮折叠粘连，索性切块煎熟后淋上巧克力酱。今日实测风味通过。无需完整翻面，不规则造型容错率高，适合处理剩余面糊。",
         ja: "生地を入れすぎて裏返すときに折れ重なったクレープを切って焼き、チョコソースをかけたら今日の実食で合格。不揃いでも作りやすく、丸ごと返す必要がない。余った生地の活用にも。"
       }
+    },
+    {
+      id: "honig-kaiserschmarrn",
+      code: "D05",
+      version: "V2.0",
+      status: "final",
+      category: "sweets",
+      date: "2026-12-27",
+      cover: "./assets/kitchen/honig-kaiserschmarrn.svg",
+      title: {
+        en: "Honey Caramel Kaiserschmarrn",
+        zh: "蜂蜜焦糖皇帝煎饼",
+        ja: "はちみつキャラメルのカイザーシュマーレン"
+      },
+      subtitle: {
+        en: "Honig-Kaiserschmarrn · Austrian-inspired",
+        zh: "Honig-Kaiserschmarrn · 奥地利风味改良版",
+        ja: "Honig-Kaiserschmarrn · オーストリア風アレンジ"
+      },
+      alt: {
+        en: "Kitchen icon with pancakes and tea",
+        zh: "白玉楼厨房的松饼与茶杯图标",
+        ja: "パンケーキと紅茶のキッチンアイコン"
+      },
+      servings: {
+        en: "1 serving",
+        zh: "1 人份",
+        ja: "1人前"
+      },
+      time: null,
+      ingredients: [
+        { name: { en: "Pancake mix", zh: "松饼粉", ja: "ホットケーキミックス" }, amount: { en: "100 g", zh: "100 g", ja: "100 g" } },
+        { name: { en: "Milk", zh: "牛奶", ja: "牛乳" }, amount: { en: "70 ml", zh: "70 ml", ja: "70 ml" } },
+        { name: { en: "Egg", zh: "鸡蛋", ja: "卵" }, amount: { en: "1", zh: "1 个", ja: "1個" } },
+        { name: { en: "Butter", zh: "黄油", ja: "バター" }, amount: { en: "5 g + 10 g", zh: "5 g ＋ 10 g", ja: "5 g ＋ 10 g" } },
+        { name: { en: "Japanese white sugar (jōhakutō)", zh: "上白糖", ja: "上白糖" }, amount: { en: "5 g", zh: "5 g", ja: "5 g" } },
+        { name: { en: "Honey", zh: "蜂蜜", ja: "はちみつ" }, amount: { en: "To taste", zh: "适量", ja: "適量" } },
+        { name: { en: "Icing sugar", zh: "糖粉", ja: "粉砂糖" }, amount: { en: "To taste", zh: "适量", ja: "適量" } },
+        { name: { en: "Strawberry jam", zh: "草莓果酱", ja: "いちごジャム" }, amount: { en: "To taste", zh: "适量", ja: "適量" } }
+      ],
+      steps: {
+        en: [
+          "Beat the egg, then whisk in the milk.",
+          "Fold in the pancake mix until evenly combined. Let the batter rest for 3 minutes.",
+          "Preheat a frying pan on a 1.5 kW induction hob at level 3 for 30 seconds. Melt 5 g of butter in the pan.",
+          "Pour in the batter, cover and cook at level 2 for 4–6 minutes. If the underside is still pale, turn up to level 3.",
+          "Cut into quarters, flip each piece and cook, covered, for another 2–3 minutes.",
+          "Remove the lid. Break the pancake into uneven bite-sized pieces and toss until cooked through.",
+          "Turn up to level 4. Add 10 g of butter and 5 g of sugar and toss until golden and crisp.",
+          "Turn off the heat. Drizzle with honey and toss in the residual heat to coat the pieces.",
+          "Dust with icing sugar and serve with strawberry jam."
+        ],
+        zh: [
+          "鸡蛋打散，加入牛奶搅拌均匀。",
+          "加入松饼粉，翻拌均匀后静置 3 分钟。",
+          "使用 1.5 kW IH 炉，三挡预热平底锅 30 秒，放入 5 g 黄油融化。",
+          "倒入面糊，盖上锅盖，二挡煎 4–6 分钟。视底面上色情况调至三挡。",
+          "用锅铲将饼切成四块，分别翻面，盖上锅盖再煎 2–3 分钟。",
+          "开盖，用锅铲分成不规则的小块，翻炒至内部熟透。",
+          "调至四挡，加入 10 g 黄油和 5 g 上白糖，翻炒至表面金黄焦脆。",
+          "关火后淋入蜂蜜，趁着锅里的余温翻拌，让每一块都裹上蜂蜜。",
+          "装盘，撒上糖粉，搭配草莓果酱食用。"
+        ],
+        ja: [
+          "卵を溶き、牛乳を加えてよく混ぜる。",
+          "ホットケーキミックスを加え、全体をさっくり混ぜて 3 分休ませる。",
+          "1.5 kW の IH コンロの火力 3 でフライパンを 30 秒予熱し、バター 5 g を溶かす。",
+          "生地を流し入れ、ふたをして火力 2 で 4〜6 分焼く。裏面の焼き色を見て、薄ければ火力 3 に上げる。",
+          "フライ返しで 4 等分し、それぞれ裏返してふたをし、さらに 2〜3 分焼く。",
+          "ふたを取り、フライ返しで不揃いなひと口大に切り分け、時々返しながら中まで火を通す。",
+          "火力 4 に上げ、バター 10 g と上白糖 5 g を加え、表面がきつね色にカリッとするまで炒める。",
+          "火を止めてはちみつを回しかけ、余熱で全体に絡める。",
+          "皿に盛って粉砂糖を振り、いちごジャムを添える。"
+        ]
+      },
+      notes: {
+        en: "I add the butter in two batches. The second 10 g goes in with the sugar, giving the edges a crisp caramel crust while the centres stay soft. A little tart strawberry jam goes well with the butter and honey.",
+        zh: "黄油分两次放。最后的 10 g 和上白糖一起炒，边角焦脆，掰开里面还是软的。趁热吃有黄油的奶香和焦糖香，蘸一点酸酸甜甜的草莓果酱，正好中和蜂蜜的甜味。",
+        ja: "バターは 2 回に分けて入れる。仕上げの 10 g を上白糖と一緒に炒めると、端はカリッと、中はふんわり。熱いうちはバターとキャラメルの香りがよく、いちごジャムのほどよい酸味がはちみつの甘さによく合う。"
+      }
     }
   ]
 };

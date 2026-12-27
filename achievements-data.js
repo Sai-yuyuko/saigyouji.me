@@ -781,7 +781,8 @@
     ...ORIGINAL_KITCHEN_MENU,
     { id: "honey-butter-scones", noodles: false, title: {"en":"Honey Butter Scones","zh":"蜂蜜黄油司康","ja":"はちみつバタースコーン"} },
     { id: "mini-crepes", noodles: false, title: {"en":"Mini Crêpes","zh":"法式迷你可丽饼","ja":"フレンチ風ミニクレープ"} },
-    { id: "chocolate-pancake-bites", noodles: false, title: {"en":"Chocolate Pancake Bites","zh":"巧克力碎煎饼","ja":"チョコソースのひと口パンケーキ"} }
+    { id: "chocolate-pancake-bites", noodles: false, title: {"en":"Chocolate Pancake Bites","zh":"巧克力碎煎饼","ja":"チョコソースのひと口パンケーキ"} },
+    { id: "honig-kaiserschmarrn", noodles: false, title: {"en":"Honey Caramel Kaiserschmarrn","zh":"蜂蜜焦糖皇帝煎饼","ja":"はちみつキャラメルのカイザーシュマーレン"} }
   ];
   const FESTIVAL_MENU = ["yakisoba", "yakitori"];
   function kitchenAwards(progress) {
