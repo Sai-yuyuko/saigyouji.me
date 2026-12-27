@@ -1133,7 +1133,7 @@ window.KITCHEN_DATA = {
       status: "final",
       category: "sweets",
       date: "2026-12-27",
-      cover: "./assets/kitchen/honig-kaiserschmarrn.svg",
+      cover: "./assets/kitchen/honig-kaiserschmarrn.webp",
       title: {
         en: "Honey Caramel Kaiserschmarrn",
         zh: "蜂蜜焦糖皇帝煎饼",
@@ -1145,9 +1145,9 @@ window.KITCHEN_DATA = {
         ja: "Honig-Kaiserschmarrn · オーストリア風アレンジ"
       },
       alt: {
-        en: "Kitchen icon with pancakes and tea",
-        zh: "白玉楼厨房的松饼与茶杯图标",
-        ja: "パンケーキと紅茶のキッチンアイコン"
+        en: "Golden pieces of honey caramel Kaiserschmarrn dusted with icing sugar and served with strawberry jam",
+        zh: "撒了糖粉的金黄色蜂蜜焦糖皇帝煎饼，盘边配草莓果酱",
+        ja: "粉砂糖を振り、いちごジャムを添えたはちみつキャラメルのカイザーシュマーレン"
       },
       servings: {
         en: "1 serving",
