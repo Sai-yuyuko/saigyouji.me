@@ -637,7 +637,8 @@
   function computeNyeTargetMs(state) {
     if (state.isPreview) {
       // In preview mode, simulate a crisp 15-second countdown so the owner can inspect final 10s + midnight transition
-      return Date.now() + 15000;
+      const base = typeof state.nowMs === "number" && isFinite(state.nowMs) ? state.nowMs : Date.now();
+      return base + 15000;
     }
     const nextYear = state.jst.year + 1;
     // Midnight JST on Jan 1 of nextYear = UTC Dec 31 15:00:00
@@ -648,6 +649,8 @@
     const data = getData();
     if (!data) return;
     const copy = data.CEREMONY_COPY.nye;
+    const mountWallMs = Date.now();
+    const baseNowMs = typeof state.nowMs === "number" && isFinite(state.nowMs) ? state.nowMs : mountWallMs;
     const targetMs = computeNyeTargetMs(state);
     const nextYear = state.jst.year + 1;
 
@@ -709,11 +712,12 @@
 
     function renderTick() {
       const lang = getLang();
-      const remainMs = Math.max(0, targetMs - Date.now());
+      const currentNowMs = baseNowMs + (Date.now() - mountWallMs);
+      const remainMs = Math.max(0, targetMs - currentNowMs);
       const totalSec = Math.ceil(remainMs / 1000);
 
       if (totalSec <= 0) {
-        triggerCelebration(Date.now());
+        triggerCelebration(currentNowMs);
         return;
       }
 
