@@ -533,5 +533,53 @@ window.DARKROOM_DATA = [
     ],
     "full": "https://img.saigyouji.me/vrc/20261227-192957698-065a5e2fc111.webp",
     "thumb": "https://img.saigyouji.me/vrc/20261227-192957698-sm-a7d21024dc40.webp"
+  },
+  {
+    "id": "20261231-214100733",
+    "world": "Elysion - 硝子の午後",
+    "worldId": "wrld_ca6774db-fdc6-45a4-b9dc-0a609a30ccb3",
+    "preset": "Adaptive Airy",
+    "time": "2026.12.31 21:41",
+    "width": 2560,
+    "height": 1440,
+    "mood": "night",
+    "note": {
+      "zh": "推开木门，蓝紫色星河和串灯亮在风车与帆船之间。",
+      "en": "Beyond the open doorway, string lights glow against a cyan-blue nebula above windmills and a sailboat.",
+      "ja": "木の扉の向こう、風車と帆船の空に星河と電飾が灯る。"
+    },
+    "palette": [
+      "#0945b2",
+      "#0b51c7",
+      "#073183",
+      "#0b7aef",
+      "#18bcfc"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261231-214100733-530c930105d5.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261231-214100733-sm-0aa48dc7ba9f.webp"
+  },
+  {
+    "id": "20261231-220646853",
+    "world": "路地裏喫茶と夏の空 Alley Cafe, Summer Sky",
+    "worldId": "wrld_eb590813-bdd5-4a53-9029-3d068063d50a",
+    "preset": "Film",
+    "time": "2026.12.31 22:06",
+    "width": 2560,
+    "height": 1440,
+    "mood": "dream",
+    "note": {
+      "zh": "倚在展望台的木栏杆边，山谷里的小镇正浸在落日余晖里。",
+      "en": "Leaning on the wooden overlook railing as the valley town below settles into golden sunset light.",
+      "ja": "展望台の木の手すりに寄りかかり、夕日に染まる谷間の町を見下ろす。"
+    },
+    "palette": [
+      "#62574b",
+      "#282620",
+      "#a88f81",
+      "#363e38",
+      "#504238"
+    ],
+    "full": "https://img.saigyouji.me/vrc/20261231-220646853-3c04a0244fbf.webp",
+    "thumb": "https://img.saigyouji.me/vrc/20261231-220646853-sm-99d603e86706.webp"
   }
 ];
